@@ -6,9 +6,9 @@ public class BlockerTrait : TargetPriorityTrait
 {
 	private const string initialName = "Blocker";
 	private const string initialTraitDescription = "This enemy prevents you or your allies from attacking anything else.";
-	private const string initialTraitIconName = "Blocker";
+	private const IconType initialTraitIcon = IconType.Blocker;
 	
-	public BlockerTrait(): base(initialName, initialTraitDescription, initialTraitIconName)
+	public BlockerTrait(): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		
 	}

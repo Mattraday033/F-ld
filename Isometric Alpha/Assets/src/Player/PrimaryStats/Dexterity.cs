@@ -91,7 +91,7 @@ public static class Dexterity
 
 	public static CombatAction[] getStartingActions(AllyStats statSource)
 	{
-		return new CombatAction[] { new FistAttack(statSource), AbilityList.getAbility(statSource, "d-2-1"), null, null, null, null, null, null, AbilityList.getAbility(statSource, "d-2-2"), null, null, null, };
+		return new CombatAction[] { new FistAttack(statSource), CombatActionList.getCombatAction(statSource, "d-2-1"), null, null, null, null, null, null, CombatActionList.getCombatAction(statSource, "d-2-2"), null, null, null, };
 	}
 
 	public static int getPartyMemberDexterityAtLevel(string partyMemberName, int level)

@@ -37,6 +37,10 @@ public class CharacterFacing
         }
     }
 
+    public bool facingNorth => currentFacing == Facing.NorthEast || currentFacing == Facing.NorthWest;
+
+    public bool facingSouth => currentFacing == Facing.SouthEast || currentFacing == Facing.SouthWest;
+
 	public CharacterFacing()
 	{
 		currentFacing = Facing.Random;
@@ -56,18 +60,6 @@ public class CharacterFacing
 	{
 		return currentFacing;
 	}
-
-    public bool facingNorth()
-    {
-        return currentFacing == Facing.NorthEast || 
-            currentFacing == Facing.NorthWest;
-    }
-
-    public bool facingSouth()
-    {
-        return currentFacing == Facing.SouthEast || 
-            currentFacing == Facing.SouthWest;
-    }
 
     public bool flipSprite()
     {

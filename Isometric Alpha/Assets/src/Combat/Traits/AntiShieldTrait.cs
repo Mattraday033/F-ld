@@ -11,7 +11,7 @@ public class AntiShieldTrait : Trait
     base("AntiShieldTrait",
          TraitType.Influence, 
          "This character lost access to their shield because they attacked with a Two Handed Weapon.", 
-         iconName: IconList.armorShredIconName, 
+         icon: IconType.ArmorShred, 
          immobile: false, 
          pacifistic: false, 
          permanent: false, 

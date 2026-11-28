@@ -77,19 +77,19 @@ public struct Tab
 
             case DescribableList.Strength:
 
-                return AbilityList.getAllStrengthAbilities();
+                return CombatActionList.getAllStrengthAbilities();
 
             case DescribableList.Dexterity:
 
-                return AbilityList.getAllDexterityAbilities();
+                return CombatActionList.getAllDexterityAbilities();
 
             case DescribableList.Wisdom:
 
-                return AbilityList.getAllWisdomAbilities();
+                return CombatActionList.getAllWisdomAbilities();
 
             case DescribableList.Charisma:
 
-                return AbilityList.getAllCharismaAbilities();
+                return CombatActionList.getAllCharismaAbilities();
 
             case DescribableList.Saves:
 
@@ -189,7 +189,7 @@ public struct Tab
                     return new List<IDescribable>();
                 } else
                 {
-                    return AbilityList.getCompanionAbilities(OverallUIManager.getCurrentPartyMember().uniqueName);
+                    return CombatActionList.getCompanionAbilities(OverallUIManager.getCurrentPartyMember().uniqueName);
                 }
             case DescribableList.AllItems:
                     return State.inventory.Values;
@@ -262,12 +262,18 @@ public abstract class ScreenManager : MonoBehaviour, ITabParent
     //where each scroll area sat when the screen was made, which is where one that had just been instantiated would sit
     private Dictionary<RectTransform, Vector2> scrollStartPositions = new Dictionary<RectTransform, Vector2>();
 
-    //a prebuilt screen that has been hidden is still alive, so "it exists" no longer means "it is on screen"
+    //Only on a prebuilt screen hidden by switching its canvas off rather than switching the screen off. Nothing inside it is
+    //switched off, so its rows and text stay built while it is hidden and showing it again is a redraw rather than a rebuild
+    private Canvas hidingCanvas;
+    private GraphicRaycaster hidingRaycaster;
+
+    //a prebuilt screen that has been hidden is still alive, so "it exists" no longer means "it is on screen".
+    //One hidden by its canvas is even still switched on
     public bool isShowing
     {
         get
         {
-            return gameObject.activeInHierarchy;
+            return gameObject.activeInHierarchy && (hidingCanvas == null || hidingCanvas.enabled);
         }
     }
 
@@ -304,6 +310,17 @@ public abstract class ScreenManager : MonoBehaviour, ITabParent
         }
     }
 
+    //for a prebuilt screen that stays under the parent it was made under and is hidden by its canvas
+    public void markAsPrebuiltHiddenByCanvas()
+    {
+        markAsPrebuilt();
+
+        hidingCanvas = gameObject.AddComponent<Canvas>();
+
+        //a nested canvas needs its own raycaster, or nothing inside the screen receives clicks or hovers
+        hidingRaycaster = gameObject.AddComponent<GraphicRaycaster>();
+    }
+
     //for anything a screen only builds the first time part of it is switched on
     protected virtual void onPrebuilt()
     {
@@ -323,17 +340,49 @@ public abstract class ScreenManager : MonoBehaviour, ITabParent
             //a screen that was just made had no remembered tab, so it opened on its default
             AbilityGridSideTab.forgetTab(this);
 
-            foreach (KeyValuePair<RectTransform, Vector2> scrollStartPosition in scrollStartPositions)
-            {
-                if (scrollStartPosition.Key != null)
-                {
-                    scrollStartPosition.Key.anchoredPosition = scrollStartPosition.Value;
-                }
-            }
+            resetScrollPositions();
 
             //the pieces inside refresh once, after all of this has gone out, rather than once for each event it sets off
             ScreenUpdateBatch.run(this, announceShow);
         }
+    }
+
+    //does for a screen hidden by its canvas what Awake does for one that was just instantiated. Its grids still hold the rows
+    //they had when it was hidden, so nothing is filled again
+    public void showByCanvas()
+    {
+        using (showMarker.Auto())
+        {
+            //drawn over anything opened under the same parent since the screen was made
+            transform.SetAsLastSibling();
+
+            OverallUIManager.currentScreenManager = this;
+
+            resetScrollPositions();
+
+            OnScreenDeclaration.Invoke(this);
+
+            setRenderedByCanvas(true);
+
+            prepareToShow();
+        }
+    }
+
+    private void resetScrollPositions()
+    {
+        foreach (KeyValuePair<RectTransform, Vector2> scrollStartPosition in scrollStartPositions)
+        {
+            if (scrollStartPosition.Key != null)
+            {
+                scrollStartPosition.Key.anchoredPosition = scrollStartPosition.Value;
+            }
+        }
+    }
+
+    private void setRenderedByCanvas(bool rendered)
+    {
+        hidingCanvas.enabled = rendered;
+        hidingRaycaster.enabled = rendered;
     }
 
     private void announceShow()
@@ -353,7 +402,7 @@ public abstract class ScreenManager : MonoBehaviour, ITabParent
         //Empty on purpose
     }
 
-    //puts a prebuilt screen away, leaving things the way destroying it used to
+    //puts a prebuilt screen away, leaving things the way destroying it used to. One hidden by its canvas stays where it is
     public void hide(Transform holder)
     {
         //first, while the screen can still hear a drag being dropped and put back what was being dragged
@@ -361,9 +410,18 @@ public abstract class ScreenManager : MonoBehaviour, ITabParent
 
         MouseHoverManager.destroyHoverIconInside(transform);
 
-        cleanUpToHide();
+        if (hidingCanvas != null)
+        {
+            cleanUpToHideByCanvas();
 
-        park(holder);
+            setRenderedByCanvas(false);
+        }
+        else
+        {
+            cleanUpToHide();
+
+            park(holder);
+        }
 
         if (OverallUIManager.currentScreenManager == this)
         {
@@ -374,11 +432,7 @@ public abstract class ScreenManager : MonoBehaviour, ITabParent
     //whatever destroying the screen used to take with it that hiding leaves behind
     protected virtual void cleanUpToHide()
     {
-        //a tutorial step pointing at something in here would otherwise leave it tinted, with its cut-out, for the next time it is shown
-        foreach (TutorialSequenceStepTargetUIObject tutorialTarget in GetComponentsInChildren<TutorialSequenceStepTargetUIObject>(true))
-        {
-            tutorialTarget.clearHighlight();
-        }
+        clearTutorialHighlights();
 
         //rows and built descriptions listen to things themselves, and a screen that was just made has none of either yet.
         //Each grid is filled again, and each slot described again, by the update that showing the screen fires
@@ -390,12 +444,43 @@ public abstract class ScreenManager : MonoBehaviour, ITabParent
             }
         }
 
+        clearDescriptionSlots();
+
+        reportGridsLeftFilled();
+    }
+
+    //the same tidying for a screen hidden by its canvas, except its grids keep their rows. Showing it doesn't fill them again,
+    //so a row left chosen is only let go, the way none is chosen on a screen that was just made
+    protected virtual void cleanUpToHideByCanvas()
+    {
+        clearTutorialHighlights();
+
+        foreach (UIListenerGrid listenerGrid in GetComponentsInChildren<UIListenerGrid>(true))
+        {
+            if (listenerGrid.grid != null)
+            {
+                listenerGrid.grid.enableAllGridRows();
+            }
+        }
+
+        clearDescriptionSlots();
+    }
+
+    //a tutorial step pointing at something in here would otherwise leave it tinted, with its cut-out, for the next time it is shown
+    private void clearTutorialHighlights()
+    {
+        foreach (TutorialSequenceStepTargetUIObject tutorialTarget in GetComponentsInChildren<TutorialSequenceStepTargetUIObject>(true))
+        {
+            tutorialTarget.clearHighlight();
+        }
+    }
+
+    private void clearDescriptionSlots()
+    {
         foreach (DescriptionPanelSlot slot in GetComponentsInChildren<DescriptionPanelSlot>(true))
         {
             slot.clearAllDescribables();
         }
-
-        reportGridsLeftFilled();
     }
 
     //Editor only. The grids emptied above are the ones showing the screen fills again. A grid filled some other way keeps its rows

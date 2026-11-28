@@ -30,6 +30,13 @@ public static class PrebuiltScreenManager
     private static MapPopUpWindow mapWindow;
     private static WorldMapPopUpWindow worldMapWindow;
 
+    //The start menu's save screen, built while the menu is still black from its fade in. It stays under the pop-up parent it
+    //was made under and is hidden by its canvas, so opening it doesn't make its rows again, one for every save
+    private static SaveHandler startMenuSaveScreen;
+
+    //the start menu loads the overworld's UI a frame after itself, and the save screen is built under that UI
+    private const int framesToWaitForPopUpParent = 10;
+
     //the loading screen holds its prompt until this is true, so it is set on every way out of build
     public static bool buildFinished { get; private set; } = true;
 
@@ -40,6 +47,7 @@ public static class PrebuiltScreenManager
         screens = new Dictionary<ScreenType, ScreenManager>();
         mapWindow = null;
         worldMapWindow = null;
+        startMenuSaveScreen = null;
         buildFinished = true;
 
         //the scene changes that start a load discard the screens already. This is for a load that reaches the reset some other way
@@ -151,6 +159,85 @@ public static class PrebuiltScreenManager
     private static string describeBuild(string name, bool built)
     {
         return name + (built ? " prebuilt" : " NOT prebuilt");
+    }
+
+    //Run by the start menu's fade before it fades in, so the pause of building the save screen happens behind the black.
+    //If the pop-up parent never turns up, the save screen is instantiated when it is opened, as it always was
+    public static IEnumerator buildStartMenuScreens()
+    {
+        for (int frame = 0; frame < framesToWaitForPopUpParent && PopUpScreenBlockerManager.getPopUpParent() == null; frame++)
+        {
+            yield return null;
+        }
+
+        Transform liveParent = PopUpScreenBlockerManager.getPopUpParent();
+
+        if (liveParent == null || !PlayerStateManager.inMainMenu() || startMenuSaveScreen != null)
+        {
+            yield break;
+        }
+
+        buildStartMenuSaveScreen(liveParent);
+
+        //GC is manual in builds, so nothing else would clear what the build threw away
+        GC.Collect();
+
+        //The frame the build ran in is a long one. Waiting it out keeps it from being the first step of the fade,
+        //which would otherwise jump most of the way in at once
+        yield return null;
+    }
+
+    //built showing, under a screen that is still black, so that everything in it is laid out and drawn before it is hidden
+    private static void buildStartMenuSaveScreen(Transform liveParent)
+    {
+        GameObject screenObject = null;
+
+        try
+        {
+            screenObject = GameObject.Instantiate(Resources.Load<GameObject>(PrefabNames.saveScreen), liveParent);
+
+            SaveHandler screen = screenObject.GetComponent<SaveHandler>();
+
+            screen.markAsPrebuiltHiddenByCanvas();
+
+            Canvas.ForceUpdateCanvases();
+
+            hide(screen);
+
+            startMenuSaveScreen = screen;
+        }
+        catch (Exception exception)
+        {
+            //left out, and instantiated when it is opened instead
+            Debug.LogException(exception);
+
+            if (screenObject != null)
+            {
+                GameObject.Destroy(screenObject);
+            }
+        }
+
+        //the screen's Awake named it the current screen, which everything else reads as "the UI is open"
+        OverallUIManager.removeCurrentScreenType();
+    }
+
+    //null when there is no prebuilt save screen under this parent, and the caller instantiates one as it always did
+    public static SaveHandler showStartMenuSaveScreen(Transform parent)
+    {
+        if (!PlayerStateManager.inMainMenu() ||
+            parent == null ||
+            startMenuSaveScreen == null ||
+            startMenuSaveScreen.transform.parent != parent)
+        {
+            return null;
+        }
+
+        if (!startMenuSaveScreen.isShowing)
+        {
+            startMenuSaveScreen.showByCanvas();
+        }
+
+        return startMenuSaveScreen;
     }
 
     //built under the live pop-up parent rather than the holder, so that anything read from the canvas in Awake is real,
@@ -373,5 +460,12 @@ public static class PrebuiltScreenManager
 
         mapWindow = null;
         worldMapWindow = null;
+
+        if (startMenuSaveScreen != null)
+        {
+            GameObject.Destroy(startMenuSaveScreen.gameObject);
+        }
+
+        startMenuSaveScreen = null;
     }
 }

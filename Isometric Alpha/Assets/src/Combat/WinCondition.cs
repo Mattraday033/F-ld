@@ -11,14 +11,14 @@ public class WinCondition : IDescribable
 
     protected string winConName= "";
     private string winConDescription = "";
-    private string iconName = "";
+    private IconType icon = IconType.NoIcon;
 
     private WinConditionCheck winLogic;
     private CombatEndBehaviour winBehaviour;
     private CombatEndBehaviour lossBehaviour;
 
     public WinCondition( string winConName, 
-                         string iconName, 
+                         IconType icon, 
                          string winConDescription = "", 
                          WinConditionCheck winLogic = null, 
                          CombatEndBehaviour winBehaviour = null, 
@@ -26,7 +26,7 @@ public class WinCondition : IDescribable
     {
         this.winConName = winConName;
         this.winConDescription = winConDescription;
-        this.iconName = iconName;
+        this.icon = icon;
         this.winLogic = winLogic ?? WinLoseConditionList.defeatAllEnemiesLogic;
         this.winBehaviour = winBehaviour ?? WinLoseConditionList.showCombatResults;
         this.lossBehaviour = lossBehaviour ?? WinLoseConditionList.gameOver;
@@ -44,7 +44,7 @@ public class WinCondition : IDescribable
 
     public Sprite getSprite()
     {
-        return SpriteUtil.loadSpriteFromResources(iconName);
+        return IconSpriteList.getSprite(icon);
     }
 
     public virtual bool playerHasWon()
@@ -131,9 +131,9 @@ public class WinCondition : IDescribable
 public class DefaultWinCondition : WinCondition
 {
     public DefaultWinCondition( string winConName, 
-                         string iconName, 
+                         IconType icon, 
                          string winConDescription = "") :
-    base(winConName, iconName, winConDescription)
+    base(winConName, icon, winConDescription)
     {
         
     }
@@ -155,10 +155,10 @@ public class WavesWinCondition : WinCondition
     private int wavesRequiredToWin = 0;
 
     public WavesWinCondition(int wavesRequiredToWin, 
-                             string iconName, 
+                             IconType icon, 
                              CombatEndBehaviour winBehaviour = null, 
                              CombatEndBehaviour lossBehaviour = null) : 
-    base(wavesRequiredToWin.ToString(), iconName, winBehaviour: winBehaviour, lossBehaviour: lossBehaviour)
+    base(wavesRequiredToWin.ToString(), icon, winBehaviour: winBehaviour, lossBehaviour: lossBehaviour)
     {
         this.wavesRequiredToWin = wavesRequiredToWin;
     }

@@ -6,8 +6,8 @@ public class SelfTargetAOEOnDeathTrait : OnDeathEffectTrait
 {
 	private bool thisTraitPreventsResurrection;
 	
-	public SelfTargetAOEOnDeathTrait(string traitName, string traitDescription, string iconName, string abilityKey, bool thisTraitPreventsResurrection = true, TargetPriorityTrait targetPriority = null):
-	base(traitName, traitDescription, iconName, abilityKey, null)
+	public SelfTargetAOEOnDeathTrait(string traitName, string traitDescription, IconType icon, string abilityKey, bool thisTraitPreventsResurrection = true, TargetPriorityTrait targetPriority = null):
+	base(traitName, traitDescription, icon, abilityKey, null)
 	{
         this.thisTraitPreventsResurrection = thisTraitPreventsResurrection;
 

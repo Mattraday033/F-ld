@@ -6,7 +6,6 @@ using UnityEngine;
 [System.Serializable]
 public class QuestItem: EssentialItem,IJSONConvertable
 {
-	public const string typeIconName = "Quest Item";
 	public const string subtype = "Quest";
 	private int questID;
 	
@@ -25,9 +24,9 @@ public class QuestItem: EssentialItem,IJSONConvertable
 		questID = ID;
 	}
 	
-	public override string getTypeIconName()
+	public override IconType getTypeIcon()
 	{
-		return typeIconName;
+		return IconType.QuestItem;
 	}
 	
 	public int getQuestID(){

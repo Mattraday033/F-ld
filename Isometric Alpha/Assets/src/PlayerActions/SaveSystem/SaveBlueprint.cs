@@ -480,9 +480,17 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
 		return false;
 	}
 
+	//loaded once and shared, since the save screen asks for it once per save row
+	private static GameObject saveRowPrefab;
+
 	public GameObject getRowType(RowType rowType)
 	{
-		return Resources.Load<GameObject>(PrefabNames.saveRow);
+		if (saveRowPrefab == null)
+		{
+			saveRowPrefab = Resources.Load<GameObject>(PrefabNames.saveRow);
+		}
+
+		return saveRowPrefab;
 	}
 
 	public GameObject getDescriptionPanelFull()

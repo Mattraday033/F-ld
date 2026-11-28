@@ -10,12 +10,12 @@ public class TraitWithRelatedTraits : Trait
                  TraitType traitType, 
                  List<IDescribable> relatedDescribables,
                  string traitDescription = "", 
-                 string iconName = "",
+                 IconType icon = IconType.NoIcon,
                  bool immobile = false, 
                  bool pacifistic = false,
                  bool permanent = true,
                  int roundsLeft = Constants.oneRoundDuration):
-    base(traitName, traitType, traitDescription, iconName, immobile, pacifistic, permanent, roundsLeft)
+    base(traitName, traitType, traitDescription, icon, immobile, pacifistic, permanent, roundsLeft)
     {
         this.relatedDescribables = relatedDescribables;
     }

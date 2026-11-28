@@ -72,11 +72,11 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
             case DescriptionPanelBuildingBlockType.Name:
                 return nameParent;
             case DescriptionPanelBuildingBlockType.Text:
-                switch (block.iconName)
+                switch (block.icon)
                 {
-                    case IconList.healthIconName:
+                    case IconType.Health:
                         return rowParent;
-                    case IconList.levelIconName:
+                    case IconType.Level:
                         return levelParent;
                     default:
                         return base.getParent(block);
@@ -98,11 +98,9 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
             return false;
         }
 
-        Sprite icon = block.getIcon();
-
-        return icon == null ||
-                (CombatStateManager.inCombat && !icon.name.Equals(IconList.vulnerableIconName)) ||
-                (!CombatStateManager.inCombat && !icon.name.Equals(IconList.invulnerableIconName));
+        return block.icon == IconType.NoIcon ||
+                (CombatStateManager.inCombat && block.icon != IconType.Vulnerability) ||
+                (!CombatStateManager.inCombat && block.icon != IconType.Invulnerability);
     }
 
     protected override void applyBlockToRow(DescriptionPanelRow row, DescriptionPanelBuildingBlock block, bool newRow)
@@ -119,7 +117,7 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         //     setPivotY(row.gameObject, typePivotY);
         // }
 
-        if(block.iconName != null && block.iconName.Equals(IconList.healthIconName))
+        if(block.icon == IconType.Health)
         {
             DescriptionPanel.setTextAutoSize(row.descriptionText, true);
         }

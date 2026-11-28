@@ -16,16 +16,6 @@ public abstract class EquippableItem : Item, IJSONConvertable
     public const string trinketSlotText = "Trinket";
     public const string mainHandSlotText = "Main Hand";
 
-    public const string offHandSlotIconName = "Off Hand Slot";
-    public const string headSlotIconName = "Head Slot";
-    public const string bodySlotIconName = "Body Slot";
-    public const string handsSlotIconName = "Hands Slot";
-    public const string feetSlotIconName = "Feet Slot";
-    public const string trinketSlotIconName = "Trinket Slot";
-    public const string mainHandSlotIconName = "Main Hand Slot";
-    public const string twoHandedSlotIconName = "Two Handed";
-    public const string oneHandedSlotIconName = "One Handed";
-
     public const string type = "Equip";
 
     public EquippableItem(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, string subtype, int worth = 0) : 
@@ -82,7 +72,7 @@ public abstract class EquippableItem : Item, IJSONConvertable
 
         // if (panel.slotIconPanel != null && !(panel.slotIconPanel is null))
         // {
-        //     panel.slotIconPanel.sprite = SpriteUtil.loadSpriteFromResources(getSlotIconName());
+        //     panel.slotIconPanel.sprite = IconSpriteList.getSprite(getSlotIcon());
         // }
 
         // if (panel.slotIconBackgroundPanel != null && !(panel.slotIconBackgroundPanel is null))
@@ -151,7 +141,7 @@ public abstract class EquippableItem : Item, IJSONConvertable
         }
     }
 
-    public abstract string getIconName();
+    public abstract IconType getIcon();
     public override List<DescriptionPanelBuildingBlock> getDescriptionBuildingBlocks()
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
@@ -162,7 +152,7 @@ public abstract class EquippableItem : Item, IJSONConvertable
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getLoreDescription()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getSlotIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getSlotIcon()));
 
         return buildingBlocks;
     }

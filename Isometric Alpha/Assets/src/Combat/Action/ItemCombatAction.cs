@@ -26,8 +26,16 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 		}
 	}
 
-	public ItemCombatAction(Stats actor, UsableItem sourceItem, Catalog<IQueuingUnit> queuingUnits = null, List<TargetingLogic> targetingLogics = null):
-    base(actor, SelectorFactory.buildByTemplate(sourceItem.getRangeTemplate()), queuingUnits, targetingLogics)
+	public ItemCombatAction(Stats actor, 
+                            UsableItem sourceItem, 
+                            Catalog<IQueuingUnit> queuingUnits = null, 
+                            List<ActivationLogic> activationLogics = null, 
+                            List<TargetingLogic> targetingLogics = null):
+    base(actor,
+            SelectorFactory.buildByTemplate(sourceItem.getRangeTemplate()), 
+            queuingUnits, 
+            activationLogics, 
+            targetingLogics)
 	{
 		_SourceItem = sourceItem.clone() as UsableItem;
         _SourceItem.equipTarget = actor;
@@ -36,11 +44,13 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 		{
 			_QueuingUnits.Add(new ChargeItemUse());
 		}
+
+        _ActivationAnimationType = CharacterAnimationType.Attack_Special;
 	}
 
 	public override string getDisplayType()
 	{
-		return AbilityList.itemActionTypeName;
+		return CombatActionList.itemActionTypeName;
 	}
 
 	public override string key => _SourceItem.getKey();
@@ -59,7 +69,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 
 	public override string loreDescription => _SourceItem.getLoreDescription();
 
-	public override string iconName => _SourceItem.getIconName();
+	public override IconType icon => _SourceItem.getIcon();
 
 	//item keys are written to be shown to the player
 	public override string displayName { get { return key; } }
@@ -191,9 +201,9 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 			buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(loreDescription));
 		}
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: iconName));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: icon));
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: sourceItem.getTypeIconName()));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: sourceItem.getTypeIcon()));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getAmountBlock(sourceItem.getQuantityForDisplay()));
 

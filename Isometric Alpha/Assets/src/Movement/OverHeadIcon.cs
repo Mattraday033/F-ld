@@ -154,23 +154,23 @@ public class OverHeadIcon : SlotIconHover
         switch(type)
         {
             case OverHeadIconType.Intimidate:
-                iconImage.sprite = SpriteUtil.loadSpriteFromResources(IconList.intimidateIconName);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.Intimidate);
                 hoverMessageKey = source.getIntimidatedDescriptionKey();
                 break;
             case OverHeadIconType.Cunning:
-                iconImage.sprite = SpriteUtil.loadSpriteFromResources(IconList.cunningIconName);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.Cunning);
                 hoverMessageKey = HoverMessageList.distractedKey;
                 break;
             case OverHeadIconType.Retreat:
-                iconImage.sprite = SpriteUtil.loadSpriteFromResources(IconList.retreatChanceIconName);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.RetreatChance);
                 hoverMessageKey = HoverMessageList.evadedKey;
                 break;
             case OverHeadIconType.Shopkeeper:
-                iconImage.sprite = SpriteUtil.loadSpriteFromResources(IconList.shopIcon);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.Shop);
                 hoverMessageKey = HoverMessageList.shopkeeperIconKey;
                 break;
             case OverHeadIconType.RestStop:
-                iconImage.sprite = SpriteUtil.loadSpriteFromResources(IconList.restPointIcon);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.RestPoint);
                 hoverMessageKey = HoverMessageList.restPointCharacterKey;
                 break;
             default:

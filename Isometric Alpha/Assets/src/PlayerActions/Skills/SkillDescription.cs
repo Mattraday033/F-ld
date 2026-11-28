@@ -7,16 +7,16 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
 {
     private string name;
     private string useDescription;
-    private string iconName;
+    private IconType icon;
 
     private PrimaryStat requiredPrimaryStat;
     private int requiredStatLevel;
 
-    public SkillDescription(string name, string useDescription, string iconName, PrimaryStat requiredPrimaryStat, int requiredStatLevel)
+    public SkillDescription(string name, string useDescription, IconType icon, PrimaryStat requiredPrimaryStat, int requiredStatLevel)
     {
         this.name = name;
         this.useDescription = useDescription;
-        this.iconName = iconName;
+        this.icon = icon;
 
 
         this.requiredPrimaryStat = requiredPrimaryStat;
@@ -27,9 +27,9 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     {
         return useDescription;
     }
-    public string getIconName()
+    public IconType getIcon()
     {
-        return iconName;
+        return icon;
     }
     public string getType()
     {
@@ -37,7 +37,7 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     }
     public Sprite getIconSprite()
     {
-        return SpriteUtil.loadSpriteFromResources(getIconName());
+        return IconSpriteList.getSprite(getIcon());
     }
     public string getRange()
     {
@@ -148,7 +148,7 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getUseDescription()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
 
         return buildingBlocks;
         

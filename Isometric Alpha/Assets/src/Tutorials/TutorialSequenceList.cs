@@ -1158,12 +1158,12 @@ public static class TutorialSequenceList
         }
 
 
-        if(block.iconName != null && block.iconName.Equals(IconList.critIconName))
+        if(block.icon == IconType.Crit)
         {
             return descriptionPanelCritText;
         }
 
-        if(block.iconName != null && block.iconName.Equals(IconList.rangeIconName))
+        if(block.icon == IconType.Range)
         {
             return descriptionPanelRangeText;
         }

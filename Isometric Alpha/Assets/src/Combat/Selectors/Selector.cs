@@ -220,10 +220,12 @@ public class Selector : ICloneable
 		{
             Stats stats = combatant.stats;
 
-			if (GameObjectUtil.tagMatchesCriteria(combatant.gameObject, tagCriteria) && !stats.queuedToMove)
+			bool queuedToMove = RepositionChainLookup.isQueuedToMove(stats);
+
+			if (GameObjectUtil.tagMatchesCriteria(combatant.gameObject, tagCriteria) && !queuedToMove)
 			{
 				return true;
-			} else if(stats.queuedToMove)
+			} else if(queuedToMove)
             {
                 targetsQueuedToMove.Add(stats);
             }
@@ -234,12 +236,17 @@ public class Selector : ICloneable
         return false;
 	}
 
-    //a target queued to move is drawn by its reposition clone's placeholder, which is what gets highlighted
+    //a target queued to move is drawn by the placeholder at the end of its chain, which is what gets highlighted
     private static void highlightRepositionClones(List<Stats> targetsQueuedToMove)
     {
         foreach(Stats target in targetsQueuedToMove)
         {
-            Combatant placeholder = target.repositionClone.getCombatant();
+            if(!RepositionChainLookup.tryGetFinalPlaceholder(target, out Stats finalPlaceholder))
+            {
+                continue;
+            }
+
+            Combatant placeholder = finalPlaceholder.getCombatant();
 
             if(placeholder != null && placeholder.hover != null)
             {
@@ -261,10 +268,12 @@ public class Selector : ICloneable
 				continue;
 			}
 
-			if (GameObjectUtil.tagMatchesCriteria(combatant.gameObject, tagCriteria) && !stats.queuedToMove)
+			bool queuedToMove = RepositionChainLookup.isQueuedToMove(stats);
+
+			if (GameObjectUtil.tagMatchesCriteria(combatant.gameObject, tagCriteria) && !queuedToMove)
 			{
 				return true;
-			}else if(stats.queuedToMove)
+			}else if(queuedToMove)
             {
                 targetsQueuedToMove.Add(stats);
             }
@@ -283,7 +292,7 @@ public class Selector : ICloneable
 		{
 			if (CombatGrid.tryGetCombatantAt(targetTileCoord, out Combatant targetCombatant) &&
                     Helpers.hasQuality<Trait>(targetCombatant.stats.traitContainer, t => t.isMandatoryTarget()) &&
-                    !targetCombatant.stats.queuedToMove)
+                    !RepositionChainLookup.isQueuedToMove(targetCombatant.stats))
 			{
 				return true;
 			}

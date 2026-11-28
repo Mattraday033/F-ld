@@ -64,8 +64,8 @@ public class GameplayOptionManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod]
     private static void init()
     {
-        boxOutlineEmpty = SpriteUtil.loadSpriteFromResources(IconList.settingBoxEmpty);
-        boxOutlineFull = SpriteUtil.loadSpriteFromResources(IconList.settingBoxFull);
+        boxOutlineEmpty = IconSpriteList.getSprite(IconType.SettingBoxEmpty);
+        boxOutlineFull = IconSpriteList.getSprite(IconType.SettingBoxFull);
     }
 
 }

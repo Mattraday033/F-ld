@@ -9,8 +9,8 @@ public class OnDeathEffectTrait : Trait
 	public bool deleteIfIsDead {private get; set;}
     private bool usedEffect = false;
 	
-	public OnDeathEffectTrait(string traitName, string traitDescription, string iconName, string abilityKey, TargetPriorityTrait targetPriority, TraitType traitType = TraitType.OnDeath):
-	base(traitName, traitType, traitDescription, iconName)
+	public OnDeathEffectTrait(string traitName, string traitDescription, IconType icon, string abilityKey, TargetPriorityTrait targetPriority, TraitType traitType = TraitType.OnDeath):
+	base(traitName, traitType, traitDescription, icon)
 	{
 		this.abilityKey = abilityKey;
 		this.targetPriority = targetPriority;
@@ -23,7 +23,7 @@ public class OnDeathEffectTrait : Trait
             return;
         }
 
-		CombatAction actionOnDeath = AbilityList.enemyAbilityDictionary[abilityKey].clone();
+		CombatAction actionOnDeath = CombatActionList.enemyAbilityDictionary[abilityKey].clone();
 		actionOnDeath.actorStats = actor;
         actor.inOnDeathEffect = true;
 		Selector actionSelector = SelectorFactory.buildByTemplate(actionOnDeath.getRangeTemplate());

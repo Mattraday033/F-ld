@@ -17,13 +17,13 @@ public class FastTravelIcon : MonoBehaviour
     public void setToFastTravelAllowed()
     {
         interiorImage.color = ColorList.surpriseIconGreen;
-        arrowIconImage.sprite = SpriteUtil.loadSpriteFromResources(MapTileSpriteList.fastTravelIndicatorSprite);
+        arrowIconImage.sprite = IconSpriteList.getSprite(IconType.FastTravelIndicator);
     }
 
     public void setToFastTravelNotAllowed()
     {
         interiorImage.color = ColorList.surpriseIconRed;
-        arrowIconImage.sprite = SpriteUtil.loadSpriteFromResources(MapTileSpriteList.fastTravelBlockedSprite);
+        arrowIconImage.sprite = IconSpriteList.getSprite(IconType.FastTravelBlocked);
     }
 
 }

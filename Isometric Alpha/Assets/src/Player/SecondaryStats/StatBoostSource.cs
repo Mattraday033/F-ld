@@ -113,7 +113,7 @@ public abstract class StatBoostSource : INameSource
         {
             case ItemList.unsentLettersKey:
                 return "S+4";       
-            case AbilityList.crushingBlowName:
+            case CombatActionList.crushingBlowName:
                 return "50";
         }
 

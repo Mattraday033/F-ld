@@ -21,9 +21,9 @@ public class PlayerSideStatsDescriptionPanelBuilder : DescriptionPanelBuilder
     {
         // if(!CombatStateManager.inCombat)
         // {
-        //     switch(block.iconName)
+        //     switch(block.icon)
         //     {
-        //         case IconList.vulnerableIconName:
+        //         case IconType.Vulnerability:
         //             return null;
         //     }
         // }
@@ -32,19 +32,18 @@ public class PlayerSideStatsDescriptionPanelBuilder : DescriptionPanelBuilder
         {
             case DescriptionPanelBuildingBlockType.Text:
 
-                switch (block.iconName)
+                switch (block.icon)
                 {
-                    case IconList.levelIconName:
-                    case IconList.experienceIconName:
+                    case IconType.Level:
+                    case IconType.XP:
                         return levelParent;
-                    case IconList.healthIconName:
-                    case IconList.armorScoreIconName:
-                    case IconList.invulnerableIconName:
+                    case IconType.Health:
+                    case IconType.ArmorScore:
+                    case IconType.Invulnerability:
                         return healthParent;
-                    case IconList.affinityIconName:
-                    case IconList.worthIconName:
+                    case IconType.Worth:
                         return goldParent;
-                    case IconList.vulnerableIconName:
+                    case IconType.Vulnerability:
                         return null;
                 }
 
@@ -52,10 +51,10 @@ public class PlayerSideStatsDescriptionPanelBuilder : DescriptionPanelBuilder
             case DescriptionPanelBuildingBlockType.BonusDamageText:
                 return healthParent;
             case DescriptionPanelBuildingBlockType.SecondaryStat:
-                switch (block.iconName)
+                switch (block.icon)
                 {
-                    case IconList.mentalResistIconName:
-                    case IconList.woundResistIconName:
+                    case IconType.MentalResist:
+                    case IconType.WoundResist:
                         return resistanceParent;
                 }
                 break;

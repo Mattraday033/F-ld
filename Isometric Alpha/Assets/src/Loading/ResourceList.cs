@@ -14,6 +14,9 @@ using UnityEngine;
 /// A manifest line can stand for one asset or for several - a sliced sprite sheet is one line and N
 /// frames - so the mapping always holds arrays. Lists that were never sliced hold one-element arrays
 /// and getAsset() unwraps them, which is why AudioClipList and InkAssetList are untouched by this.
+///
+/// Lists load every asset in init() unless built with loadOnDemand, which defers each load to the first
+/// time its key is asked for - IconSpriteList, where hundreds of icons exist and a screen shows a few.
 /// </summary>
 public class ResourceList<TKey, TAsset> where TKey : struct, Enum where TAsset : UnityEngine.Object
 {
@@ -21,6 +24,10 @@ public class ResourceList<TKey, TAsset> where TKey : struct, Enum where TAsset :
     private readonly static string[] lineSeperators = new string[] { "\r\n", "\n", "\r" };
 
     private readonly Dictionary<TKey, TAsset[]> assets = new Dictionary<TKey, TAsset[]>();
+
+    // The manifest line behind each key, kept so a key can name its asset (getPath) and so an
+    // on-demand list knows what to load the first time a key is asked for.
+    private readonly Dictionary<TKey, string> assetPaths = new Dictionary<TKey, string>();
 
     // Resources path of the generated manifest, with no extension - the form Resources.Load wants.
     private readonly string manifestFileName;
@@ -36,15 +43,20 @@ public class ResourceList<TKey, TAsset> where TKey : struct, Enum where TAsset :
     // Resources.Load would pick - sprite sheets, where the frames are the whole point.
     private readonly bool loadAll;
 
+    // True when init() should only read the manifest and leave each asset to load the first time
+    // its key is asked for - icons, where hundreds of textures exist and any one screen shows a few.
+    private readonly bool loadOnDemand;
+
     private bool initialized;
 
-    public ResourceList(string manifestFileName, int reservedKeyCount, string logPrefix, string regenerateHint, bool loadAll = false)
+    public ResourceList(string manifestFileName, int reservedKeyCount, string logPrefix, string regenerateHint, bool loadAll = false, bool loadOnDemand = false)
     {
         this.manifestFileName = manifestFileName;
         this.reservedKeyCount = reservedKeyCount;
         this.logPrefix = logPrefix;
         this.regenerateHint = regenerateHint;
         this.loadAll = loadAll;
+        this.loadOnDemand = loadOnDemand;
     }
 
     /// <summary>
@@ -57,6 +69,7 @@ public class ResourceList<TKey, TAsset> where TKey : struct, Enum where TAsset :
         // than trust these to be empty. Stale references would point at objects the previous
         // session already unloaded.
         assets.Clear();
+        assetPaths.Clear();
 
         // Set before the early returns: a missing or stale manifest is a permanent condition, and
         // retrying the failed load on every single getAsset() call would bury the console.
@@ -70,19 +83,27 @@ public class ResourceList<TKey, TAsset> where TKey : struct, Enum where TAsset :
             return;
         }
 
-        string[] assetPaths = manifest.text.Split(lineSeperators, StringSplitOptions.RemoveEmptyEntries);
+        string[] manifestLines = manifest.text.Split(lineSeperators, StringSplitOptions.RemoveEmptyEntries);
 
         int expectedPathCount = Enum.GetValues(typeof(TKey)).Length - reservedKeyCount;
 
-        if(assetPaths.Length != expectedPathCount)
+        if(manifestLines.Length != expectedPathCount)
         {
-            Debug.LogError($"{logPrefix} {manifestFileName} has {assetPaths.Length} paths but {typeof(TKey).Name} expects {expectedPathCount}. Run {regenerateHint}.");
+            Debug.LogError($"{logPrefix} {manifestFileName} has {manifestLines.Length} paths but {typeof(TKey).Name} expects {expectedPathCount}. Run {regenerateHint}.");
             return;
         }
 
-        for(int i = Constants.indexZero; i < assetPaths.Length; i++)
+        for(int i = Constants.indexZero; i < manifestLines.Length; i++)
         {
-            assets[toKey(i + reservedKeyCount)] = loadAssets(assetPaths[i].Trim());
+            TKey key = toKey(i + reservedKeyCount);
+            string assetPath = manifestLines[i].Trim();
+
+            assetPaths[key] = assetPath;
+
+            if(!loadOnDemand)
+            {
+                assets[key] = loadAssets(assetPath);
+            }
         }
     }
 
@@ -148,13 +169,53 @@ public class ResourceList<TKey, TAsset> where TKey : struct, Enum where TAsset :
             init();
         }
 
-        if(!assets.ContainsKey(key))
+        if(!assetPaths.ContainsKey(key))
         {
             Debug.LogError($"{logPrefix} No asset for {typeof(TKey).Name}.{key}. Run {regenerateHint}.");
             return Array.Empty<TAsset>();
         }
 
+        if(loadOnDemand && needsLoading(key))
+        {
+            assets[key] = loadAssets(assetPaths[key]);
+        }
+
         return assets[key];
+    }
+
+    /// <summary>
+    /// For an on-demand list: whether a key has never been loaded, or was loaded and has since been
+    /// unloaded by Unity - an unloaded object compares equal to null, so it is loaded again rather
+    /// than handed out dead. A path that failed to load is retried too, the same as the string
+    /// loader this replaced.
+    /// </summary>
+    private bool needsLoading(TKey key)
+    {
+        if(!assets.TryGetValue(key, out TAsset[] loaded))
+        {
+            return true;
+        }
+
+        return loaded.Length == Constants.indexZero || loaded[Constants.indexZero] == null;
+    }
+
+    /// <summary>
+    /// The Resources-relative path (no extension) that a key stands for, e.g.
+    /// "Sprites/Icons/UI/Stat Symbols/Armor Score". Null for a reserved key or a lookup failure.
+    /// </summary>
+    public string getPath(TKey key)
+    {
+        if(Convert.ToInt32(key) < reservedKeyCount)
+        {
+            return null;
+        }
+
+        if(!initialized)
+        {
+            init();
+        }
+
+        return assetPaths.TryGetValue(key, out string assetPath) ? assetPath : null;
     }
 
     /// <summary>

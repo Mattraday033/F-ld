@@ -8,11 +8,12 @@ using UnityEngine;
 //The action is passed in, so one unit can serve every action that uses it
 public interface IQueuingUnit
 {
-    //costs come first, and PushBack has to work out its moves before GeneratePlaceholder reads them
+    //costs come first, and PushBack and MoveToChosenCell have to work out their moves before GeneratePlaceholder reads them
     public readonly static Type[] executionOrder =  {
                                                         typeof(ChargeActionCost),
                                                         typeof(ChargeItemUse),
                                                         typeof(PushBack),
+                                                        typeof(MoveToChosenCell),
                                                         typeof(GeneratePlaceholder)
                                                     };
 
@@ -73,6 +74,81 @@ public class PushBack : IQueuingUnit
     public void onUnqueue(CombatAction action)
     {
         action.actionCatalog.clear();
+    }
+}
+
+public enum MoverSource { Actor, SecondaryCoords }
+public enum DestinationSource { PrimarySelector, TertiarySelector }
+
+//works out, when the action is queued, the move to a cell the player picked, and adds it to the action's catalog so
+//GeneratePlaceholder can show it. An immobile mover gets a move to the spot it's already on.
+//Reads the action's secondary coords and tertiary selector, so the action has to store what the player chose for them
+public class MoveToChosenCell : IQueuingUnit
+{
+    private readonly MoverSource moverSource;
+    private readonly DestinationSource destinationSource;
+
+    public MoveToChosenCell(MoverSource moverSource, DestinationSource destinationSource)
+    {
+        this.moverSource = moverSource;
+        this.destinationSource = destinationSource;
+    }
+
+    public void onQueue(CombatAction action)
+    {
+        Stats mover = getMover(action);
+
+        if(mover == null)
+        {
+            return;
+        }
+
+        if(mover.isImmobile)
+        {
+            action.actionCatalog.Add(new MoveCombatant(mover, mover.positions));
+            return;
+        }
+
+        GridCoords destination = getDestination(action);
+
+        if(destination.Equals(GridCoords.getDefaultCoords()))
+        {
+            return;
+        }
+
+        action.actionCatalog.Add(new MoveCombatant(mover, new List<GridCoords>() { destination }));
+    }
+
+    //the move only held while the action was queued, so unqueuing throws it away
+    public void onUnqueue(CombatAction action)
+    {
+        action.actionCatalog.clear();
+    }
+
+    private Stats getMover(CombatAction action)
+    {
+        switch(moverSource)
+        {
+            case MoverSource.Actor:
+                return action.actorStats;
+            case MoverSource.SecondaryCoords:
+                return CombatGrid.tryGetCombatantAt(action.getSecondaryCoords(), out Combatant combatant) ? combatant.stats : null;
+            default:
+                return null;
+        }
+    }
+
+    private GridCoords getDestination(CombatAction action)
+    {
+        switch(destinationSource)
+        {
+            case DestinationSource.PrimarySelector:
+                return action.selector?.getCoords() ?? GridCoords.getDefaultCoords();
+            case DestinationSource.TertiarySelector:
+                return action.getTertiarySelector()?.getCoords() ?? GridCoords.getDefaultCoords();
+            default:
+                return GridCoords.getDefaultCoords();
+        }
     }
 }
 

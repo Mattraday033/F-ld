@@ -10,7 +10,7 @@ public class ZoneOfInfluenceTrait : Trait
 
 
 	public ZoneOfInfluenceTrait(AllyStats zoneOwner): 
-    base(zoneOwner.nameWithoutPlayerMarker + zoiTraitName, TraitType.Influence, iconName: HoverMessageList.zoneOfInfluenceKey)
+    base(zoneOwner.nameWithoutPlayerMarker + zoiTraitName, TraitType.Influence, icon: IconType.ZOIIcon)
     {
         traitApplier = zoneOwner;
     }
@@ -39,20 +39,24 @@ public class ZoneOfInfluenceTrait : Trait
 		return true;
 	}
 
-    public override string getIconName()
+    public override IconType getIcon()
     {
         string companionName = uniqueName.Replace(zoiTraitName, "");
 
         switch(companionName)
         {
             case NPCNameList.thatch:
+                return IconType.ThatchZOIIcon;
             case NPCNameList.nandor:
+                return IconType.NandorZOIIcon;
             case NPCNameList.carter:
+                return IconType.CarterZOIIcon;
             case NPCNameList.gaspar:
+                return IconType.GasparZOIIcon;
             case NPCNameList.weft:
-                return companionName + "-" + HoverMessageList.zoneOfInfluenceKey;
+                return IconType.WeftZOIIcon;
             default:
-                return base.getIconName();
+                return base.getIcon();
         }
     }
 
@@ -60,7 +64,7 @@ public class ZoneOfInfluenceTrait : Trait
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = base.getDescriptionBuildingBlocks();
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.ZOIIconName));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.ZoneofInfluence));
 
         return buildingBlocks;
     }

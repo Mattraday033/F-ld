@@ -7,7 +7,6 @@ using UnityEngine;
 public class TreasureItem: Item, IJSONConvertable
 {
 	
-	public const string typeIconName = "Treasure";
 
     public const string type = "Treasure";
     public const string subtype = "Treasure";
@@ -22,9 +21,9 @@ public class TreasureItem: Item, IJSONConvertable
 		
 	}
 	
-	public override string getTypeIconName()
+	public override IconType getTypeIcon()
 	{
-		return typeIconName;
+		return IconType.Treasure;
 	}
 	
 	public override bool mustBeJunk()

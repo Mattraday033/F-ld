@@ -494,7 +494,7 @@ public static class DamageCalculator
 
         switch (key)
         {
-            case AbilityList.waylayName:
+            case CombatActionList.waylayName:
                 if (CombatStateManager.isPlayerSurpriseRound())
                 {
                     critStatus = true;
@@ -512,9 +512,9 @@ public static class DamageCalculator
 	{
         switch (critKey)
         {
-            case AbilityList.crippleName:
+            case CombatActionList.crippleName:
 
-				CombatAction fear = AbilityList.getAbility(currentStatSource, AbilityList.fearName);
+				CombatAction fear = CombatActionList.getCombatAction(currentStatSource, CombatActionList.fearName);
 
 				Selector targetSelector = TraitList.chaotic.findTargetLocation(SelectorFactory.buildByTemplate(fear.getRangeTemplate()), CombatGrid.getAllAliveEnemyCombatants());
 

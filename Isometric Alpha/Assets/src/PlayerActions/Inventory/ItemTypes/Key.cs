@@ -6,7 +6,6 @@ using UnityEngine;
 [System.Serializable]
 public class Key: EssentialItem, IJSONConvertable
 {
-	public const string typeIconName = "Key";
 	public const string subtype = "Key";
 	private int ID;
 	
@@ -20,9 +19,9 @@ public class Key: EssentialItem, IJSONConvertable
 		this.ID = ID;
 	}
 	
- 	public override string getTypeIconName()
+ 	public override IconType getTypeIcon()
 	{
-		return typeIconName;
+		return IconType.Key;
 	}
 	
 	public override int getID()

@@ -8,26 +8,22 @@ public class DescriptionParams
     public string name;
     public string useDescription;
     public string loreDescription;
-    public string iconName;
+    public IconType icon;
 
     public static DescriptionParams build()
     {
-        return build("", "", "");
+        return build("", IconType.NoIcon);
     }
 
-    public static DescriptionParams build(string name, string useDescription = "", string loreDescription = "")
-    {
-        return build(name, iconName: name, useDescription: useDescription, loreDescription: loreDescription);
-    }
-
-    public static DescriptionParams build(string name, string iconName, string useDescription = "", string loreDescription = "")
+    //the icon is required, rather than defaulting to the name, so every action states which icon it shows
+    public static DescriptionParams build(string name, IconType icon, string useDescription = "", string loreDescription = "")
     {
         DescriptionParams parameters = new DescriptionParams();
 
         parameters.name = name;
         parameters.useDescription = useDescription;
         parameters.loreDescription = loreDescription;
-        parameters.iconName = iconName;
+        parameters.icon = icon;
 
         return parameters;
     }
@@ -185,10 +181,9 @@ public class CostParams
 
 public class AnimationParams
 {
-    public const bool useSpecialAttack = true;
-
     public EffectAnimationType effectAnimationType;
-    public bool useSpecialAttackAnimation = false;
+    //the animation the actor plays when the action is used
+    public CharacterAnimationType activationAnimationType = CharacterAnimationType.Attack_Normal;
 
 
     public static AnimationParams build()
@@ -196,21 +191,17 @@ public class AnimationParams
         return build(EffectAnimationType.Default);
     }
 
-    public static AnimationParams build(bool useSpecialAttackAnimation)
+    public static AnimationParams build(CharacterAnimationType activationAnimationType)
     {
-        AnimationParams animationParams = build();
-
-        animationParams.useSpecialAttackAnimation = useSpecialAttackAnimation;
-
-        return animationParams;
+        return build(EffectAnimationType.Default, activationAnimationType);
     }
 
-    public static AnimationParams build(EffectAnimationType effectAnimationType, bool useSpecialAttackAnimation = false)
+    public static AnimationParams build(EffectAnimationType effectAnimationType, CharacterAnimationType activationAnimationType = CharacterAnimationType.Attack_Normal)
     {
         AnimationParams animationParams = new AnimationParams();
 
         animationParams.effectAnimationType = effectAnimationType;
-        animationParams.useSpecialAttackAnimation = useSpecialAttackAnimation;
+        animationParams.activationAnimationType = activationAnimationType;
 
         return animationParams;
     }

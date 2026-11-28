@@ -5,12 +5,11 @@ using UnityEngine;
 
 public class BookItem : UsableItem
 {
-	public const string typeIconName = "Book";
 	public const string subtype = "Book";
 	
 	public const int bookWorth = 5;
 	public const string bookUseDescription = "Use this book by dragging it onto a Party Member to read it's contents.";
-	public const string bookIconName = "Book";
+	public const IconType bookIcon = IconType.Book;
 	
 	public int index;
 	public string questName;
@@ -20,14 +19,14 @@ public class BookItem : UsableItem
 	public BookPopUpButton bookPopUpButton;
 
     public BookItem(ItemListID listID, string key, string loreDescription, int index): 
-    base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+    base(listID, key, loreDescription, bookUseDescription, subtype, bookIcon, bookWorth) 
 	{
 		this.index = index;
 
 		this.bookPopUpButton = new BookPopUpButton();
     }
 
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead): base(listID, key, loreDescription, bookUseDescription, subtype, bookIcon, bookWorth) 
 	{
 		this.index = index;
 		this.flagsFlippedWhenRead = flagsFlippedWhenRead;
@@ -35,7 +34,7 @@ public class BookItem : UsableItem
         this.bookPopUpButton = new BookPopUpButton();
     }
 
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtype, bookIcon, bookWorth) 
 	{
 		this.index = index;
 		this.questName = questName;
@@ -44,7 +43,7 @@ public class BookItem : UsableItem
         this.bookPopUpButton = new BookPopUpButton();
     }
 
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtype, bookIcon, bookWorth) 
 	{
 		this.index = index;
 		this.flagsFlippedWhenRead = flagsFlippedWhenRead;
@@ -54,7 +53,7 @@ public class BookItem : UsableItem
         this.bookPopUpButton = new BookPopUpButton();
     }
 	
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName, int quantity): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth, quantity) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName, int quantity): base(listID, key, loreDescription, bookUseDescription, subtype, bookIcon, bookWorth, quantity) 
 	{
 		this.index = index;
 		this.flagsFlippedWhenRead = flagsFlippedWhenRead;
@@ -173,14 +172,14 @@ public class BookItem : UsableItem
 		return output;
 	}
 
-	public override string getTypeIconName()
+	public override IconType getTypeIcon()
 	{
-		return typeIconName;
+		return IconType.Book;
 	}
 
-	public override string getIconName()
+	public override IconType getIcon()
 	{
-		return getTypeIconName();
+		return getTypeIcon();
 	}
 
 	//IDescribable methods

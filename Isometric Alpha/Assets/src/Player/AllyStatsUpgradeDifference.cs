@@ -217,7 +217,7 @@ public class AllyStatsUpgradeDifference: IDescribable, IDescribableInBlocks
 
         if (upperLevelStats.totalCharisma > lowerLevelStats.totalCharisma)
         {
-            listOfBlocks.Add(DescriptionPanelBuildingBlock.getZOIBlock(getDifferenceForDisplay(upperLevelStats.totalCharisma, lowerLevelStats.totalCharisma), lowerLevelStats.zoneOfInfluenceTrait.getIconName()));
+            listOfBlocks.Add(DescriptionPanelBuildingBlock.getZOIBlock(getDifferenceForDisplay(upperLevelStats.totalCharisma, lowerLevelStats.totalCharisma), lowerLevelStats.zoneOfInfluenceTrait.getIcon()));
         }
 
         #endregion

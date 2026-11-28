@@ -194,6 +194,34 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
                 colorsPending = false;
 
                 return;
+
+            case CharacterAnimationType.Attack_Special:            
+
+                if(characterFacing.facingNorth)
+                {
+                    playAnimation(CharacterAnimationType.Attack_Special_Back);
+                }
+
+                if(characterFacing.facingSouth)
+                {
+                    playAnimation(CharacterAnimationType.Attack_Special_Front);
+                }
+                return;
+            case CharacterAnimationType.Attack_Normal:
+
+                if(characterFacing.facingNorth)
+                {
+                    playAnimation(CharacterAnimationType.Attack_Normal_Back);
+                }
+
+                if(characterFacing.facingSouth)
+                {
+                    playAnimation(CharacterAnimationType.Attack_Normal_Front);
+                }
+                return;
+
+            case CharacterAnimationType.Attack_Special_Front:
+            case CharacterAnimationType.Attack_Special_Back:
             case CharacterAnimationType.Attack_Normal_Front:
             case CharacterAnimationType.Attack_Normal_Back:
 
@@ -319,7 +347,7 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
 
     public void playAttackAnimation()
     {
-        if(characterFacing.facingNorth())
+        if(characterFacing.facingNorth)
         {
             playAnimation(CharacterAnimationType.Attack_Normal_Back);
         } else
@@ -345,7 +373,7 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
     {
         playAttackAnimation();
         
-        if(characterFacing.facingNorth())
+        if(characterFacing.facingNorth)
         {
             currentIdle = CharacterAnimationType.Secondary_Idle_Back;
         } else

@@ -7,9 +7,9 @@ public class TerritorialTargetPriorityTrait : TargetPriorityTrait
 {
 	public const string initialName = "Territorial";
 	private const string initialTraitDescription = "This creature always attacks the target with the most health left.";
-	public const string initialTraitIconName = "Territorial";
+	public const IconType initialTraitIcon = IconType.Territorial;
 	
-	public TerritorialTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIconName)
+	public TerritorialTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		
 	}

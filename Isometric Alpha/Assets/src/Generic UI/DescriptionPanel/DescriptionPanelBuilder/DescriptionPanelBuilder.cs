@@ -60,18 +60,25 @@ public interface IDescribableInBlocks : INameSource
 public class DescriptionPanelBuildingBlock
 {
     public DescriptionPanelBuildingBlockType type;
-    public string iconName;
+
+    // The sprite shown beside the row, and separately the HoverMessageList key its hover title and
+    // text come from. They usually go together (getKey), but not always: every "Action Type: X" row
+    // shares the Type icon, and Bonus Armor borrows the Armor Score icon.
+    public IconType icon;
+    public string hoverKey;
+
     public string symbolCharacter;
     public string text;
     public string formula;
     public Item item;
 
-    public DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType type, string text = null, string iconName = null, string formula = null, char symbolChar = ' ')
+    public DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType type, string text = null, IconType icon = IconType.NoIcon, string formula = null, char symbolChar = ' ', string hoverKey = null)
     {
         this.type = type;
 
         this.text = text;
-        this.iconName = iconName;
+        this.icon = icon;
+        this.hoverKey = hoverKey ?? HoverMessageList.getKey(icon);
 
         if(symbolChar == ' ')
         {
@@ -88,16 +95,27 @@ public class DescriptionPanelBuildingBlock
     public DescriptionPanelBuildingBlock(Item item)
     {
         this.type = DescriptionPanelBuildingBlockType.Item;
-        this.iconName = null;
+        this.icon = IconType.NoIcon;
+        this.hoverKey = null;
 
         this.text = null;
         this.formula = null;
         this.symbolCharacter = null;
         this.item = item;
     }
-    public virtual Sprite getIcon()
+
+    public Sprite getIcon()
     {
-        return SpriteUtil.loadSpriteFromResources(iconName);
+        return IconSpriteList.getSprite(icon);
+    }
+
+    /// <summary>
+    /// Whether the row shows an icon slot (sprite and hover) rather than a stat symbol. An Icon block
+    /// always does, even with no icon, so a trait without one still clears its row's old sprite.
+    /// </summary>
+    public bool showsIcon()
+    {
+        return icon != IconType.NoIcon || hoverKey != null || type == DescriptionPanelBuildingBlockType.Icon;
     }
 
     #region 
@@ -105,9 +123,9 @@ public class DescriptionPanelBuildingBlock
     {
         return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Name, text: text);
     }
-    public static DescriptionPanelBuildingBlock getActionTypeBlock(string text, string iconName)
+    public static DescriptionPanelBuildingBlock getActionTypeBlock(string text, string hoverKey)
     {
-        return new DescriptionPanelTypeBuildingBlock(text, iconName);
+        return new DescriptionPanelTypeBuildingBlock(text, hoverKey);
     }
 
     public static DescriptionPanelBuildingBlock getDamageBlock(string text, string formula)
@@ -127,100 +145,100 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getCritBlock(string text, string formula)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.critIconName, formula);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Crit, formula);
     }
 
     public static DescriptionPanelBuildingBlock getInvulnerableBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.invulnerableIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Invulnerability);
     }
 
     public static DescriptionPanelBuildingBlock getInvulnerableBlock(string text, string formula)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.invulnerableIconName, formula);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Invulnerability, formula);
     }
 
     public static DescriptionPanelBuildingBlock getVulnerableBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.vulnerableIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Vulnerability);
     }
 
     public static DescriptionPanelBuildingBlock getVulnerableBlock(string text, string formula)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.vulnerableIconName, formula);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Vulnerability, formula);
     }
 
     public static DescriptionPanelBuildingBlock getHealingBoostBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.healingBoostIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.HealingBoost);
     }
 
     public static DescriptionPanelBuildingBlock getHealingBoostBlock(string text, string formula)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.healingBoostIconName, formula);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.HealingBoost, formula);
     }
 
     public static DescriptionPanelBuildingBlock getRangeBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Range, text, IconList.rangeIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Range, text, IconType.Range);
     }
 
     public static DescriptionPanelBuildingBlock getCooldownBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.cooldownIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Cooldown);
     }
 
     public static DescriptionPanelBuildingBlock getSlotsBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.slotsIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Slots);
     }
 
     public static DescriptionPanelBuildingBlock getDurationBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.durationIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Duration);
     }
 
     //Trait Blocks
 
-    public static DescriptionPanelBuildingBlock getTraitTypeBlock(string text, string iconName)
+    public static DescriptionPanelBuildingBlock getTraitTypeBlock(string text, string hoverKey)
     {
-        return new DescriptionPanelTypeBuildingBlock(text, iconName);
+        return new DescriptionPanelTypeBuildingBlock(text, hoverKey);
     }
 
     //Item Blocks
     public static DescriptionPanelBuildingBlock getArmorBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.armorScoreIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.ArmorScore);
     }
 
     public static DescriptionPanelBuildingBlock getArmorBlock(string text, string formula)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.armorScoreIconName, formula);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.ArmorScore, formula);
     }
 
     public static DescriptionPanelBuildingBlock getArmorShredBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.armorShredIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.ArmorShred);
     }
 
     public static DescriptionPanelBuildingBlock getArmorShredBlock(string text, string formula)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.armorShredIconName, formula);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.ArmorShred, formula);
     }
 
     public static DescriptionPanelBuildingBlock getAmountBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.amountIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Amount);
     }
 
     public static DescriptionPanelBuildingBlock getWorthBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.worthIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Worth);
     }
 
     public static DescriptionPanelBuildingBlock getPartyGoldBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.partyGoldIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.TotalPartyGold);
     }
 
     public static DescriptionPanelBuildingBlock getDescriptionBlock(string text)
@@ -232,37 +250,32 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getHealthBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.healthIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Health);
     }
 
     public static DescriptionPanelBuildingBlock getHealthBlock(int currentHealth)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, currentHealth.ToString(), IconList.healthIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, currentHealth.ToString(), IconType.Health);
     }
 
     public static DescriptionPanelBuildingBlock getHealthBlock(string currentHealth, string totalHealth)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text,  currentHealth + "/" + totalHealth, IconList.healthIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text,  currentHealth + "/" + totalHealth, IconType.Health);
     }
 
     public static DescriptionPanelBuildingBlock getHealthBlock(int currentHealth, int totalHealth)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, currentHealth + "/" + totalHealth, IconList.healthIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, currentHealth + "/" + totalHealth, IconType.Health);
     }
 
     public static DescriptionPanelBuildingBlock getLevelBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.levelIconName);
-    }
-
-    public static DescriptionPanelBuildingBlock getAffinityTotalBlock(string text)
-    {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.affinityIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.Level);
     }
 
     public static DescriptionPanelBuildingBlock getExperienceBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconList.experienceIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, text, IconType.XP);
     }
 
     public static DescriptionPanelBuildingBlock getCharBlock(string text, string symbolChar)
@@ -282,22 +295,22 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getStrengthBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, iconName: IconList.strengthIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, icon: IconType.Strength);
     }
 
     public static DescriptionPanelBuildingBlock getBonusHealthBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.bonusHealthIconName, symbolChar: Strength.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.BonusHealth, symbolChar: Strength.symbolChar[0]);
     }
 
     public static DescriptionPanelBuildingBlock getCriticalHitDamageBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.criticalHitDamageIconName, symbolChar: Strength.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.CritDamageMultiplier, symbolChar: Strength.symbolChar[0]);
     }
 
     public static DescriptionPanelBuildingBlock getWoundResistBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.woundResistIconName, symbolChar: Strength.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.WoundResist, symbolChar: Strength.symbolChar[0]);
     }
 
     #endregion
@@ -306,22 +319,22 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getDexterityBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, iconName: IconList.dexterityIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, icon: IconType.Dexterity);
     }
 
     public static DescriptionPanelBuildingBlock getExtraArmorBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.bonusArmorIconName, symbolChar: Dexterity.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.ArmorScore, symbolChar: Dexterity.symbolChar[0], hoverKey: HoverMessageList.bonusArmorKey);
     }
 
     public static DescriptionPanelBuildingBlock getSurpriseRoundDamageMultiplierBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.surpriseRoundDamageMultiplierIconName, symbolChar: Dexterity.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.SurpriseRoundDamage, symbolChar: Dexterity.symbolChar[0]);
     }
 
     public static DescriptionPanelBuildingBlock getArmorPenetrationBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.armorPenetrationIconName, symbolChar: Dexterity.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.ArmorPenetration, symbolChar: Dexterity.symbolChar[0]);
     }
 
     #endregion
@@ -330,22 +343,22 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getWisdomBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, iconName: IconList.wisdomIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, icon: IconType.Wisdom);
     }
 
     public static DescriptionPanelBuildingBlock getMentalResistBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.mentalResistIconName, symbolChar: Wisdom.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.MentalResist, symbolChar: Wisdom.symbolChar[0]);
     }
 
     public static DescriptionPanelBuildingBlock getPassiveSlotsBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.passiveSlotsIconName, symbolChar: Wisdom.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.PassiveSlots, symbolChar: Wisdom.symbolChar[0]);
     }
 
     public static DescriptionPanelBuildingBlock getBonusWeaponSlotsBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.weaponSlotsIconName, symbolChar: Wisdom.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.WeaponSlots, symbolChar: Wisdom.symbolChar[0]);
     }
     #endregion
 
@@ -353,22 +366,22 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getCharismaBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, iconName: IconList.charismaIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.PrimaryStat, text, icon: IconType.Charisma);
     }
 
     public static DescriptionPanelBuildingBlock getSynergyBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.synergyIconName, symbolChar: Charisma.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.Synergy, symbolChar: Charisma.symbolChar[0]);
     }
 
     public static DescriptionPanelBuildingBlock getBonusExuberancesBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.allExuberancesIconName, symbolChar: Charisma.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.StartingExuberances, symbolChar: Charisma.symbolChar[0]);
     }
 
-    public static DescriptionPanelBuildingBlock getZOIBlock(string text, string zoiIconName)
+    public static DescriptionPanelBuildingBlock getZOIBlock(string text, IconType zoiIcon)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, zoiIconName, symbolChar: Charisma.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, zoiIcon, symbolChar: Charisma.symbolChar[0]);
     }
 
     #endregion
@@ -377,42 +390,42 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getRegenBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.regenIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.Regeneration);
     }
 
     public static DescriptionPanelBuildingBlock getPartyActionsBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.partyActionsIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.PartyActions);
     }
 
     public static DescriptionPanelBuildingBlock getPartySlotsBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.partySlotsIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.PartySlots);
     }
 
     public static DescriptionPanelBuildingBlock getSurpriseRoundAmountBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.surpriseRoundAmountIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.SurpriseRoundDuration);
     }
 
     public static DescriptionPanelBuildingBlock getRetreatChanceBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.retreatChanceIconName, symbolChar: Dexterity.symbolChar[0]);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.RetreatChance, symbolChar: Dexterity.symbolChar[0]);
     }
 
     public static DescriptionPanelBuildingBlock getDiscountBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.discountIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.Discount);
     }
 
     public static DescriptionPanelBuildingBlock getVolleyBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.volleyIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.Volley);
     }
 
     public static DescriptionPanelBuildingBlock getGoldMultiplierBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconList.goldMultiplierIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text, IconType.GoldMultiplier);
     }
 
     #endregion
@@ -421,22 +434,22 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getIntimidateBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconList.intimidateIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconType.Intimidate);
     }
 
     public static DescriptionPanelBuildingBlock getCunningBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconList.cunningIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconType.Cunning);
     }
 
     public static DescriptionPanelBuildingBlock getObservationBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconList.observationIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconType.Observation);
     }
 
     public static DescriptionPanelBuildingBlock getLeadershipBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconList.leadershipIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Skills, text, IconType.Leadership);
     }
 
     #endregion
@@ -445,22 +458,22 @@ public class DescriptionPanelBuildingBlock
 
     public static DescriptionPanelBuildingBlock getRedKnifeBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconList.redKnifeIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconType.RedKnife);
     }
 
     public static DescriptionPanelBuildingBlock getBlueShieldBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconList.blueShieldIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconType.BlueShield);
     }
 
     public static DescriptionPanelBuildingBlock getYellowThornBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconList.yellowThornIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconType.YellowThorn);
     }
     
     public static DescriptionPanelBuildingBlock getGreenLeafBlock(string text)
     {
-        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconList.greenLeafIconName);
+        return new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Exuberances, text, IconType.GreenLeaf);
     }
 
     #endregion
@@ -470,18 +483,14 @@ public class DescriptionPanelBuildingBlock
 
 }
 
+//an "Action Type: X" or "Trait Type: X" row: every one shows the Type icon, and its prefixed key picks the hover text
 public class DescriptionPanelTypeBuildingBlock : DescriptionPanelBuildingBlock
 {
 
-    public DescriptionPanelTypeBuildingBlock(string text, string iconName) :
-    base(DescriptionPanelBuildingBlockType.Text, text: text, iconName: iconName)
+    public DescriptionPanelTypeBuildingBlock(string text, string hoverKey) :
+    base(DescriptionPanelBuildingBlockType.Text, text: text, icon: IconType.Type, hoverKey: hoverKey)
     {
-        
-    }
 
-    public override Sprite getIcon()
-    {
-        return SpriteUtil.loadSpriteFromResources(iconName);
     }
 }
 
@@ -514,7 +523,8 @@ public class DescriptionPanelBuilder : MonoBehaviour
     {
         public DescriptionPanelBuildingBlockType type;
         public Transform parent;
-        public string textIconName;
+        public IconType textIcon;
+        public string textHoverKey;
         public bool hasRow;
     }
 
@@ -655,7 +665,8 @@ public class DescriptionPanelBuilder : MonoBehaviour
 
             if (builtFrom.type != wanted.type ||
                 builtFrom.parent != wanted.parent ||
-                builtFrom.textIconName != wanted.textIconName ||
+                builtFrom.textIcon != wanted.textIcon ||
+                builtFrom.textHoverKey != wanted.textHoverKey ||
                 builtFrom.hasRow != rowStillExists)
             {
                 return false;
@@ -665,14 +676,18 @@ public class DescriptionPanelBuilder : MonoBehaviour
         return true;
     }
 
-    //Text blocks share a type, so their icon is what tells them apart, and it decides whether a full parent keeps them
+    //Text blocks share a type, so their icon is what tells them apart, and it decides whether a full parent keeps them.
+    //The hover key counts too: every type row shares the Type icon and differs only in its key
     private RowSignature getRowSignature(DescriptionPanelBuildingBlock block, bool hasRow)
     {
+        bool isText = block.type == DescriptionPanelBuildingBlockType.Text;
+
         return new RowSignature()
         {
             type = block.type,
             parent = getParent(block),
-            textIconName = block.type == DescriptionPanelBuildingBlockType.Text ? block.iconName : null,
+            textIcon = isText ? block.icon : IconType.NoIcon,
+            textHoverKey = isText ? block.hoverKey : null,
             hasRow = hasRow
         };
     }
@@ -742,11 +757,11 @@ public class DescriptionPanelBuilder : MonoBehaviour
     //fills a row with a block's content. Shared by fresh rows and rows refilled in place, so both always show the same thing
     protected virtual void applyBlockToRow(DescriptionPanelRow row, DescriptionPanelBuildingBlock block, bool newRow)
     {
-        if (block.iconName != null)
+        if (block.showsIcon())
         {
             row.setIcon(block.getIcon());
 
-            row.setIconHoverText(block.iconName, HoverMessageList.getMessage(block.iconName));
+            row.setIconHoverText(block.hoverKey, HoverMessageList.getMessage(block.hoverKey));
         }
         else if (block.symbolCharacter != null)
         {
@@ -940,100 +955,3 @@ public class DescriptionPanelBuilder : MonoBehaviour
 
 }
 
-public static class IconList
-{
-
-    //Action Icons
-    public const string actionTypeIconName = "ActionType";
-    public const string traitTypeIconName = "TraitType";
-    public const string armorTypeIconName = "ArmorType";
-    public const string typeIconName = "Type";
-    public const string critIconName = "Crit";
-    public const string rangeIconName = "Range";
-    public const string cooldownIconName = "Cooldown";
-    public const string slotsIconName = "Slots";
-    public const string durationIconName = "Duration";
-    public const string stanceWeaponIconName = "Stance Weapon";
-    public const string stanceIconName = "Stance";
-    public const string noActionRequiredIconName = "No Action Required";
-
-    //Item Icons
-    public const string armorScoreIconName = "Armor Score";
-    public const string amountIconName = "Amount";
-    public const string worthIconName = "Worth";
-    public const string partyGoldIconName = "Total Party Gold";
-    public const string junkIconName = "Junk";
-
-    //Stats Icons
-    public const string strengthIconName = "Strength";
-    public const string dexterityIconName = "Dexterity";
-    public const string wisdomIconName = "Wisdom";
-    public const string charismaIconName = "Charisma";
-
-    public const string healthIconName = "Health";
-    public const string levelIconName = "Level";
-    public const string affinityIconName = "Affinity";
-    public const string experienceIconName = "XP";
-
-    public const string invulnerableIconName = "Invulnerability";
-    public const string vulnerableIconName = "Vulnerability";
-
-    public const string healingBoostIconName = "Healing Boost";
-
-    public const string intimidateIconName = "Intimidate";
-    public const string bonusHealthIconName = "Bonus Health";
-    public const string criticalHitDamageIconName = "Crit Damage Multiplier";
-    public const string woundResistIconName = "Wound Resist";
-    public const string regenIconName = "Regeneration";
-    public const string cunningIconName = "Cunning";
-    public const string bonusArmorIconName = "Bonus Armor";
-    public const string armorShredIconName = "Armor Shred";
-    public const string surpriseRoundDamageMultiplierIconName = "Surprise Round Damage";
-    public const string surpriseRoundAmountIconName = "Surprise Round Duration";
-    public const string armorPenetrationIconName = "Armor Penetration";
-    public const string observationIconName = "Observation";
-    public const string mentalResistIconName = "Mental Resist";
-    public const string retreatChanceIconName = "Retreat Chance";
-    public const string passiveSlotsIconName = "Passive Slots";
-    public const string weaponSlotsIconName = "Weapon Slots";
-    public const string synergyIconName = "Synergy";
-    public const string leadershipIconName = "Leadership";
-    public const string partySlotsIconName = "Party Slots";
-    public const string partyActionsIconName = "Party Actions";
-    public const string goldMultiplierIconName = "Gold Multiplier";
-    public const string ZOIIconName = "Zone of Influence";
-
-
-    public const string allExuberancesIconName = "Starting Exuberances";
-    public const string redKnifeIconName = "Red Knife";
-    public const string blueShieldIconName = "Blue Shield";
-    public const string yellowThornIconName = "Yellow Thorn";
-    public const string greenLeafIconName = "Green Leaf";
-
-    public const string discountIconName = "Discount";
-    public const string volleyIconName = "Volley";
-
-    public const string surpriseIconName = "SurpriseIcon";
-
-    //Status Icons
-    public const string mandatoryTargetIcon = "Mandatory Target";
-    public const string stunnedIcon = "Stunned";
-
-    public const string masterIcon = "Master";
-    public const string minionIcon = "Minion";
-
-    //Map Icons
-    public const string restPointIcon = "Rest Point";
-    public const string shopIcon = "Shop";
-
-    //Hostility Icons
-    public const string flowerIcon = "Flower";
-    public const string hostileSkullIcon = "Skull";
-
-    //Victory Conditions:
-    public const string waves = "Waves";
-
-    //Setting Boxes
-    public const string settingBoxEmpty = "Setting Box Empty";
-    public const string settingBoxFull = "Setting Box Full";
-}

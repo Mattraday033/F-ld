@@ -16,8 +16,8 @@ public class CombatItem : UsableItem, IJSONConvertable
 	private SelectorTemplate rangeTemplate;
 	private bool itemUseRequiresAnAction;
 
-	public CombatItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, string iconName, int worth, SelectorTemplate rangeTemplate, bool useRequiresAnAction, bool targetsEnemySection = false, bool healsTarget = false, PlaySFXLogic OOCOnUseSFX = null) :
-    base(listID, key, loreDescription, useDescription, subtype, iconName, worth, OOCOnUseSFX)
+	public CombatItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, IconType icon, int worth, SelectorTemplate rangeTemplate, bool useRequiresAnAction, bool targetsEnemySection = false, bool healsTarget = false, PlaySFXLogic OOCOnUseSFX = null) :
+    base(listID, key, loreDescription, useDescription, subtype, icon, worth, OOCOnUseSFX)
 	{
 		this.rangeTemplate = rangeTemplate;
 		this.itemUseRequiresAnAction = useRequiresAnAction;
@@ -25,8 +25,8 @@ public class CombatItem : UsableItem, IJSONConvertable
 		this.healsTarget = healsTarget;		
 	}
 
-	public CombatItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, string iconName, int worth, SelectorTemplate rangeTemplate, bool useRequiresAnAction, int quantity, bool targetsEnemySection = false, bool healsTarget = false, PlaySFXLogic OOCOnUseSFX = null) :
-    base(listID, key, loreDescription, useDescription, subtype, iconName, worth, quantity, OOCOnUseSFX)
+	public CombatItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, IconType icon, int worth, SelectorTemplate rangeTemplate, bool useRequiresAnAction, int quantity, bool targetsEnemySection = false, bool healsTarget = false, PlaySFXLogic OOCOnUseSFX = null) :
+    base(listID, key, loreDescription, useDescription, subtype, icon, worth, quantity, OOCOnUseSFX)
 	{
 		this.rangeTemplate = rangeTemplate;
 		this.itemUseRequiresAnAction = useRequiresAnAction;

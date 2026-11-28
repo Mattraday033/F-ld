@@ -98,6 +98,12 @@ public class FadeToBlackManager : MonoBehaviour
         yield return null;
         yield return null;
 
+        //the start menu's save screen is built here, while the screen is still black, so the pause it makes can't be seen
+        if(PlayerStateManager.inMainMenu())
+        {
+            yield return PrebuiltScreenManager.buildStartMenuScreens();
+        }
+
         instance = this;
 
         if(!isMidScreenFade())

@@ -100,6 +100,9 @@ public class SaveHandler : ScreenManager, IEscapable
     //the things Awake sets on a copy that was just made, set again for the prebuilt copy each time it is shown
     protected override void prepareToShow()
     {
+        //a copy hidden by its canvas is never switched off and on, so OnEnable doesn't do this for it
+        instance = this;
+
         saveButton.gameObject.SetActive(!PlayerStateManager.inMainMenu() && !CombatStateManager.inCombat);
 
         currentSaveFile = null;
@@ -112,7 +115,27 @@ public class SaveHandler : ScreenManager, IEscapable
     {
         base.cleanUpToHide();
 
-        //the screen keys check for a selected name field before they open anything, and a hidden one would still count as selected
+        deselectSaveNameField();
+    }
+
+    //a copy hidden by its canvas stays switched on, so what OnDisable does as the screen goes is done here instead
+    protected override void cleanUpToHideByCanvas()
+    {
+        base.cleanUpToHideByCanvas();
+
+        deselectSaveNameField();
+
+        hideRedCloseButton();
+
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
+
+    //the screen keys check for a selected name field before they open anything, and a hidden one would still count as selected
+    private void deselectSaveNameField()
+    {
         if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == saveNameField.gameObject)
         {
             EventSystem.current.SetSelectedGameObject(null);
@@ -650,7 +673,16 @@ public class SaveHandler : ScreenManager, IEscapable
 		{
             AudioManager.playChangeScreenSFX();
             OverallUIManager.UIParentPanel.SetActive(false);
-            Destroy(gameObject);
+
+            //the start menu's prebuilt copy is kept for the next time the screen is opened
+            if (isPrebuilt)
+            {
+                PrebuiltScreenManager.hide(this);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
 		} else if(CombatStateManager.inCombat && CombatStateManager.whoseTurn != WhoseTurn.Lost)
         {
             EscapeStack.removeTopObjectFromStack();
@@ -696,14 +728,20 @@ public class SaveHandler : ScreenManager, IEscapable
 
     private void OnDisable()
     {
-        if(PlayerStateManager.inMainMenu() && redCloseButton != null)
-        {
-            redCloseButton.SetActive(false);
-        }
+        hideRedCloseButton();
 
         if(instance == this)
         {
             instance = null;
+        }
+    }
+
+    //the start menu's close button belongs to the screen, and goes when it does
+    private void hideRedCloseButton()
+    {
+        if(PlayerStateManager.inMainMenu() && redCloseButton != null)
+        {
+            redCloseButton.SetActive(false);
         }
     }
 

@@ -77,6 +77,7 @@ public static class ResourceEnumGenerator
             yield return SFXTypeGenerator.Definition;
             yield return DialogueKeyGenerator.Definition;
             yield return SpritePathGenerator.Definition;
+            yield return IconTypeGenerator.Definition;
         }
     }
 

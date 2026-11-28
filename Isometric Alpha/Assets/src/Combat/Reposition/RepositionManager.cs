@@ -108,7 +108,7 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 		
 		// repositionUIManager.updateOnStateChange();
 		
-		// currentSingleTargetRepositionCombatAction = AbilityList.getAbility(AbilityList.moveAllyAbilityKey);
+		// currentSingleTargetRepositionCombatAction = CombatActionList.getCombatAction(CombatActionList.moveAllyAbilityKey);
 	}
 	
 	public void startAllyFormationReposition()

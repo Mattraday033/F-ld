@@ -817,7 +817,7 @@ public static class AudioClipList
             case NPCNameList.unstablePillar:
             case NPCNameList.toppledStatue:
             case NPCNameList.vaultableGap:
-            case ItemSpriteList.rockCakeSprite:
+            case NPCNameList.rockCake:
                 return () => AudioManager.playAudioClipAsSingleton(getAudioClip(SFXType.RockIntro), VolumeType.Voice);
             case NPCNameList.slate:
                 return () => { };

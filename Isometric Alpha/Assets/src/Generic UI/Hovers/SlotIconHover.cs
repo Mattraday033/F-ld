@@ -246,13 +246,13 @@ public class SlotIconHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         switch(hoverMessageKey)
         {
             case HoverMessageList.restPointCharacterKey:
-                return IconList.restPointIcon;
+                return HoverMessageList.restPointKey;
             case HoverMessageList.intimidatedShopkeeperKey:
                 return HoverMessageList.intimidatedKey;
-            case IconList.intimidateIconName:
-            case IconList.cunningIconName:
-            case IconList.observationIconName:
-            case IconList.leadershipIconName:
+            case HoverMessageList.intimidateKey:
+            case HoverMessageList.cunningKey:
+            case HoverMessageList.observationKey:
+            case HoverMessageList.leadershipKey:
 
                 switch(PlayerStateManager.currentActivity)
                 {
@@ -285,7 +285,7 @@ public class SlotIconHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 return HoverMessageList.settingsScreenKey + " ["+KeyBindingList.settingsScreenKey.ToString()+"]" ;
             case HoverMessageList.retreatButtonKey:
                 return "Retreat";
-            case IconList.surpriseIconName:
+            case HoverMessageList.surpriseKey:
                 return "Surprise Status";
             case HoverMessageList.zoneOfInfluenceKey:
                 return HoverMessageList.zoiKey;
@@ -357,6 +357,201 @@ public class SlotIconHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
 public static class HoverMessageList
 {
+    #region Icon Hover Keys
+    // The hover keys that icons show their title and message under. These values are also stored
+    // as hoverMessageKey strings on prefabs and scenes, so a value must never change, even when the
+    // icon file behind it is renamed. getKey(IconType) maps each icon to its key.
+
+    public const string critKey = "Crit";
+    public const string rangeKey = "Range";
+    public const string cooldownKey = "Cooldown";
+    public const string slotsKey = "Slots";
+    public const string durationKey = "Duration";
+    public const string stanceWeaponKey = "Stance Weapon";
+    public const string stanceKey = "Stance";
+    public const string noActionRequiredKey = "No Action Required";
+
+    public const string amountKey = "Amount";
+    public const string worthKey = "Worth";
+
+    public const string strengthKey = "Strength";
+    public const string dexterityKey = "Dexterity";
+    public const string wisdomKey = "Wisdom";
+    public const string charismaKey = "Charisma";
+
+    public const string healthKey = "Health";
+    public const string levelKey = "Level";
+    public const string affinityKey = "Affinity";
+    public const string experienceKey = "XP";
+
+    public const string invulnerableKey = "Invulnerability";
+    public const string vulnerableKey = "Vulnerability";
+    public const string healingBoostKey = "Healing Boost";
+
+    public const string intimidateKey = "Intimidate";
+    public const string cunningKey = "Cunning";
+    public const string observationKey = "Observation";
+    public const string leadershipKey = "Leadership";
+
+    public const string bonusHealthKey = "Bonus Health";
+    public const string criticalHitDamageKey = "Crit Damage Multiplier";
+    public const string woundResistKey = "Wound Resist";
+    public const string regenKey = "Regeneration";
+    public const string bonusArmorKey = "Bonus Armor";
+    public const string armorShredKey = "Armor Shred";
+    public const string surpriseRoundDamageMultiplierKey = "Surprise Round Damage";
+    public const string surpriseRoundAmountKey = "Surprise Round Duration";
+    public const string armorPenetrationKey = "Armor Penetration";
+    public const string mentalResistKey = "Mental Resist";
+    public const string retreatChanceKey = "Retreat Chance";
+    public const string synergyKey = "Synergy";
+    public const string partySlotsKey = "Party Slots";
+    public const string partyActionsKey = "Party Actions";
+    public const string goldMultiplierKey = "Gold Multiplier";
+    public const string volleyKey = "Volley";
+
+    public const string allExuberancesKey = "Starting Exuberances";
+    public const string redKnifeKey = "Red Knife";
+    public const string blueShieldKey = "Blue Shield";
+    public const string yellowThornKey = "Yellow Thorn";
+    public const string greenLeafKey = "Green Leaf";
+
+    public const string surpriseKey = "SurpriseIcon";
+
+    public const string mandatoryTargetKey = "Mandatory Target";
+    public const string stunnedKey = "Stunned";
+    public const string masterKey = "Master";
+    public const string minionKey = "Minion";
+
+    public const string restPointKey = "Rest Point";
+    public const string shopKey = "Shop";
+
+    public const string offHandSlotKey = "Off Hand Slot";
+    public const string headSlotKey = "Head Slot";
+    public const string bodySlotKey = "Body Slot";
+    public const string handsSlotKey = "Hands Slot";
+    public const string feetSlotKey = "Feet Slot";
+    public const string trinketSlotKey = "Trinket Slot";
+    public const string mainHandSlotKey = "Main Hand Slot";
+    public const string twoHandedKey = "Two Handed";
+    public const string oneHandedKey = "One Handed";
+
+    public const string keyTypeKey = "Key";
+    public const string questItemTypeKey = "Quest Item";
+    public const string usableItemTypeKey = "Usable Item";
+    public const string bookTypeKey = "Book";
+    public const string healingItemTypeKey = "Healing Item";
+    public const string treasureTypeKey = "Treasure";
+    public const string weaponTypeKey = "Weapon";
+    public const string armorTypeKey = "Armor";
+
+    /// <summary>
+    /// The hover key an icon shows its title and message under, or null for an icon with no hover
+    /// text. Explicit rather than derived from the icon's file name, so renaming an icon file can't
+    /// silently change what the player reads or break the keys stored on prefabs.
+    /// </summary>
+    public static string getKey(IconType icon)
+    {
+        switch (icon)
+        {
+            case IconType.Crit: return critKey;
+            case IconType.Range: return rangeKey;
+            case IconType.Cooldown: return cooldownKey;
+            case IconType.Slots: return slotsKey;
+            case IconType.Duration: return durationKey;
+            case IconType.StanceWeapon: return stanceWeaponKey;
+            case IconType.Stance: return stanceKey;
+            case IconType.NoActionRequired: return noActionRequiredKey;
+
+            case IconType.ArmorScore: return armorScoreKey;
+            case IconType.Amount: return amountKey;
+            case IconType.Worth: return worthKey;
+
+            case IconType.Strength: return strengthKey;
+            case IconType.Dexterity: return dexterityKey;
+            case IconType.Wisdom: return wisdomKey;
+            case IconType.Charisma: return charismaKey;
+
+            case IconType.Health: return healthKey;
+            case IconType.Level: return levelKey;
+            case IconType.XP: return experienceKey;
+
+            case IconType.Invulnerability: return invulnerableKey;
+            case IconType.Vulnerability: return vulnerableKey;
+            case IconType.HealingBoost: return healingBoostKey;
+
+            case IconType.Intimidate: return intimidateKey;
+            case IconType.Cunning: return cunningKey;
+            case IconType.Observation: return observationKey;
+            case IconType.Leadership: return leadershipKey;
+
+            case IconType.BonusHealth: return bonusHealthKey;
+            case IconType.CritDamageMultiplier: return criticalHitDamageKey;
+            case IconType.WoundResist: return woundResistKey;
+            case IconType.Regeneration: return regenKey;
+            case IconType.ArmorShred: return armorShredKey;
+            case IconType.SurpriseRoundDamage: return surpriseRoundDamageMultiplierKey;
+            case IconType.SurpriseRoundDuration: return surpriseRoundAmountKey;
+            case IconType.ArmorPenetration: return armorPenetrationKey;
+            case IconType.MentalResist: return mentalResistKey;
+            case IconType.RetreatChance: return retreatChanceKey;
+            case IconType.PassiveSlots: return passiveSlotsKey;
+            case IconType.WeaponSlots: return weaponSlotKey;
+            case IconType.Synergy: return synergyKey;
+            case IconType.PartySlots: return partySlotsKey;
+            case IconType.PartyActions: return partyActionsKey;
+            case IconType.GoldMultiplier: return goldMultiplierKey;
+            case IconType.Volley: return volleyKey;
+            case IconType.Discount: return discountKey;
+            case IconType.ZoneofInfluence: return zoiKey;
+
+            case IconType.StartingExuberances: return allExuberancesKey;
+            case IconType.RedKnife: return redKnifeKey;
+            case IconType.BlueShield: return blueShieldKey;
+            case IconType.YellowThorn: return yellowThornKey;
+            case IconType.GreenLeaf: return greenLeafKey;
+
+            case IconType.MandatoryTarget: return mandatoryTargetKey;
+            case IconType.Stunned: return stunnedKey;
+            case IconType.Master: return masterKey;
+            case IconType.Minion: return minionKey;
+
+            case IconType.RestPoint: return restPointKey;
+            case IconType.Shop: return shopKey;
+
+            case IconType.OffHandSlot: return offHandSlotKey;
+            case IconType.HeadSlot: return headSlotKey;
+            case IconType.BodySlot: return bodySlotKey;
+            case IconType.HandsSlot: return handsSlotKey;
+            case IconType.FeetSlot: return feetSlotKey;
+            case IconType.TrinketSlot: return trinketSlotKey;
+            case IconType.MainHandSlot: return mainHandSlotKey;
+            case IconType.TwoHanded: return twoHandedKey;
+            case IconType.OneHanded: return oneHandedKey;
+
+            case IconType.Key: return keyTypeKey;
+            case IconType.QuestItem: return questItemTypeKey;
+            case IconType.UsableItem: return usableItemTypeKey;
+            case IconType.Book: return bookTypeKey;
+            case IconType.HealingItem: return healingItemTypeKey;
+            case IconType.Treasure: return treasureTypeKey;
+            case IconType.Armor: return armorTypeKey;
+
+            // Every companion's ZOI icon shares the generic Zone of Influence hover text and title.
+            case IconType.ZOIIcon:
+            case IconType.CarterZOIIcon:
+            case IconType.GasparZOIIcon:
+            case IconType.NandorZOIIcon:
+            case IconType.ThatchZOIIcon:
+            case IconType.WeftZOIIcon:
+                return zoneOfInfluenceKey;
+
+            default:
+                return null;
+        }
+    }
+    #endregion
+
     public const string zoneOfInfluenceKey = "ZOI-Icon";
     public const string zoneOfInfluenceMessage = "A Trait applied to the Zone's owner and all allies directly adjacent to this creature. Zones of Influence are not applied diagonally.";
     
@@ -482,10 +677,10 @@ public static class HoverMessageList
     public const string charismaMessage = "This Primary Stat increases your Synergy, gives access to Exuberances, and boosts a character's Zone of Influence. Charisma also governs the Leadership Skill.";
 
     public const string tabSuffix = " Tab";
-    public const string strengthTabKey = IconList.strengthIconName + tabSuffix;
-    public const string dexterityTabKey = IconList.dexterityIconName + tabSuffix;
-    public const string wisdomTabKey = IconList.wisdomIconName + tabSuffix;
-    public const string charismaTabKey = IconList.charismaIconName + tabSuffix;
+    public const string strengthTabKey = strengthKey + tabSuffix;
+    public const string dexterityTabKey = dexterityKey + tabSuffix;
+    public const string wisdomTabKey = wisdomKey + tabSuffix;
+    public const string charismaTabKey = charismaKey + tabSuffix;
     public const string strengthTabMessage = "Here you can see all Abilities a Character can learn by raising the Strength Stat when gaining a Level. Strength Abilities tend to be larger, flashier, and deal their damage on impact, rather than over time.";
     public const string dexterityTabMessage = "Here you can see all Abilities a Character can learn by raising the Dexterity Stat when gaining a Level. Dexterity Abilities tend to be more selective with who they target, and provide debilitating effects along with their damage.";
     public const string wisdomTabMessage = "Here you can see all Abilities a Character can learn by raising the Wisdom Stat when gaining a Level. Wisdom Abilities tend to be more tactically oriented, and can bolster your Party Members or hinder your enemies in equal measure.\n\nMost Wisdom Abilities require Stance Stacks to activate.";
@@ -537,21 +732,21 @@ public static class HoverMessageList
 
     public const string noActionRequiredMessage = "This Action does not count against the Party's total Party Actions limit. When activated, it will occur instantly.";
 
-    public const string startingRedKnifeMessage = "This shows the amount of the Red Knife Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.redKnifeAcquisitionMethodExplanation;
-    public const string redKnifeMessage = "This shows the amount of the Red Knife Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.redKnifeAcquisitionMethodExplanation;
-    public const string startingBlueShieldMessage = "This shows the amount of the Blue Shield Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.blueShieldAcquisitionMethodExplanation;
-    public const string blueShieldMessage = "This shows the amount of the Blue Shield Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.blueShieldAcquisitionMethodExplanation;
-    public const string startingYellowThornMessage = "This shows the amount of the Yellow Thorn Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.yellowThornAcquisitionMethodExplanation;
-    public const string yellowThornMessage = "This shows the amount of the Yellow Thorn Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.yellowThornAcquisitionMethodExplanation;
-    public const string startingGreenLeafMessage = "This shows the amount of the Grean Leaf Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.greenLeafAcquisitionMethodExplanation;
-    public const string greenLeafMessage = "This shows the amount of the Grean Leaf Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + AbilityList.greenLeafAcquisitionMethodExplanation;
+    public const string startingRedKnifeMessage = "This shows the amount of the Red Knife Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.redKnifeAcquisitionMethodExplanation;
+    public const string redKnifeMessage = "This shows the amount of the Red Knife Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.redKnifeAcquisitionMethodExplanation;
+    public const string startingBlueShieldMessage = "This shows the amount of the Blue Shield Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.blueShieldAcquisitionMethodExplanation;
+    public const string blueShieldMessage = "This shows the amount of the Blue Shield Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.blueShieldAcquisitionMethodExplanation;
+    public const string startingYellowThornMessage = "This shows the amount of the Yellow Thorn Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.yellowThornAcquisitionMethodExplanation;
+    public const string yellowThornMessage = "This shows the amount of the Yellow Thorn Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.yellowThornAcquisitionMethodExplanation;
+    public const string startingGreenLeafMessage = "This shows the amount of the Grean Leaf Exuberance your Party will gain at the start of Combat. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.greenLeafAcquisitionMethodExplanation;
+    public const string greenLeafMessage = "This shows the amount of the Grean Leaf Exuberance your Party currently has. Exuberances are used to power certain Abilities, usually tied to the Charisma Stat.\n\n" + CombatActionList.greenLeafAcquisitionMethodExplanation;
     
 
     public const string exuberanceCostMessage = "This Action costs Exuberances to use. Exuberances are resources you receive for completing certain feats in Combat. There are four types of Exuberances: Red Knife, Blue Shield, Yellow Thorn, and Green Leaf.\n\n";
-    public const string redKnifeCostMessage = exuberanceCostMessage + AbilityList.redKnifeAcquisitionMethodExplanation;
-    public const string blueShieldCostMessage = exuberanceCostMessage + AbilityList.blueShieldAcquisitionMethodExplanation;
-    public const string yellowThornCostMessage = exuberanceCostMessage + AbilityList.yellowThornAcquisitionMethodExplanation;
-    public const string greenLeafCostMessage = exuberanceCostMessage + AbilityList.greenLeafAcquisitionMethodExplanation;
+    public const string redKnifeCostMessage = exuberanceCostMessage + CombatActionList.redKnifeAcquisitionMethodExplanation;
+    public const string blueShieldCostMessage = exuberanceCostMessage + CombatActionList.blueShieldAcquisitionMethodExplanation;
+    public const string yellowThornCostMessage = exuberanceCostMessage + CombatActionList.yellowThornAcquisitionMethodExplanation;
+    public const string greenLeafCostMessage = exuberanceCostMessage + CombatActionList.greenLeafAcquisitionMethodExplanation;
     
     #region Action Type Messages
     public const string abilityActionTypeMessage = "An Ability is a Combat Action that is gained by meeting certain Level and/or stat requirements. Abilities often have cooldown periods after use, and may be able to take up multiple Slots on the Action Wheel.\n\n<b>Abilities are the only Action Type to benefit from Bonus Damage.</b>";
@@ -624,65 +819,65 @@ public static class HoverMessageList
     public const string restPointCharacterKey = "Rest Point Character";
     public const string restPointCharacterMessage = "This Character serves as a Rest Point. Using a Rest Point will restore the Health of all Party Members, as well as any expended Skill charges.";
 
-    public static string getMessage(string iconName)
+    public static string getMessage(string hoverKey)
     {
-        switch (iconName)
+        switch (hoverKey)
         {
-            case EquippableItem.headSlotIconName:
+            case headSlotKey:
                 return headSlotMessage;
-            case EquippableItem.bodySlotIconName:
+            case bodySlotKey:
                 return bodySlotMessage;
-            case EquippableItem.handsSlotIconName:
+            case handsSlotKey:
                 return handsSlotMessage;
-            case EquippableItem.feetSlotIconName:
+            case feetSlotKey:
                 return feetSlotMessage;
-            case EquippableItem.trinketSlotIconName:
+            case trinketSlotKey:
                 return trinketSlotMessage;
 
-            case EquippableItem.offHandSlotIconName:
+            case offHandSlotKey:
                 return offhandSlotMessage;
 
             case allItemsTabKey:
                     return allItemsTabMessage;
-            case EquippableItem.mainHandSlotIconName:
+            case mainHandSlotKey:
                 return mainHandWeaponMessage + " " + mainHandWeaponSlotMessage;
             case mainHandWeaponTabKey:
                 return mainHandWeaponTabMessage;
-            case EquippableItem.twoHandedSlotIconName:
+            case twoHandedKey:
                 return twoHandedWeaponMessage;
-            case EquippableItem.oneHandedSlotIconName:
+            case oneHandedKey:
                 return oneHandedWeaponMessage;
 
-            case Key.typeIconName:
+            case keyTypeKey:
                 return keySubtypeMessage;
-            case QuestItem.typeIconName:
+            case questItemTypeKey:
                 return questSubtypeMessage;
 
-            case UsableItem.typeIconName:
+            case usableItemTypeKey:
                 return usableSubMessage + howToUseItemMessage;
-            case BookItem.typeIconName:
+            case bookTypeKey:
                 return bookSubtypeMessage + howToUseItemMessage;
-            case HealingItem.typeIconName:
+            case healingItemTypeKey:
                 return healingSubtypeMessage + howToUseItemMessage;
 
-            case TreasureItem.typeIconName:
+            case treasureTypeKey:
                 return treasureSubtypeMessage;
 
-            case Weapon.typeIconName:
+            case weaponTypeKey:
                 return weaponSubtypeMessage;
-            case Armor.typeIconName:
+            case armorTypeKey:
                 return armorSubtypeMessage;
 
             #region Action Types
-            case actionTypePrefix + AbilityList.abilityActionTypeName:
+            case actionTypePrefix + CombatActionList.abilityActionTypeName:
                 return abilityActionTypeMessage;
-            case actionTypePrefix + AbilityList.attackActionTypeName:
+            case actionTypePrefix + CombatActionList.attackActionTypeName:
                 return attackActionTypeMessage;
-            case actionTypePrefix + AbilityList.itemActionTypeName:
+            case actionTypePrefix + CombatActionList.itemActionTypeName:
                 return itemActionTypeMessage;
-            case actionTypePrefix + AbilityList.passiveActionTypeName:
+            case actionTypePrefix + CombatActionList.passiveActionTypeName:
                 return passiveActionTypeMessage;
-            case actionTypePrefix + AbilityList.equippedPassiveActionTypeName:
+            case actionTypePrefix + CombatActionList.equippedPassiveActionTypeName:
                 return equippedPassiveActionTypeMessage;
             #endregion
 
@@ -692,7 +887,7 @@ public static class HoverMessageList
                 return boostTraitTypeMessage;
             case traitTypePrefix + TraitList.chargeName:
                 return chargeTraitTypeMessage;
-            case traitTypePrefix + AbilityList.equippedPassiveActionTypeName:
+            case traitTypePrefix + CombatActionList.equippedPassiveActionTypeName:
                 return equippedPassiveTraitTypeMessage;
             case traitTypePrefix + TraitList.foeTypeName:
                 return foeTypeTraitTypeMessage;
@@ -712,22 +907,22 @@ public static class HoverMessageList
                 return woundTraitTypeMessage;
             #endregion
 
-            case IconList.critIconName:
+            case critKey:
                 return critIconMessage;
-            case IconList.rangeIconName:
+            case rangeKey:
                 return rangeIconMessage;
-            case IconList.cooldownIconName:
+            case cooldownKey:
                 return cooldownIconMessage;
-            case IconList.slotsIconName:
+            case slotsKey:
                 return slotsIconMessage;
-            case IconList.durationIconName:
+            case durationKey:
                 return durationIconMessage;
 
-            case IconList.amountIconName:
+            case amountKey:
                 return amountIconMessage;
             case goldKey:
                 return goldIconMessage;
-            case IconList.worthIconName:
+            case worthKey:
                 if (!CombatStateManager.inCombat && PlayerStateManager.currentActivity == CurrentActivity.InUI && OverallUIManager.lastScreenType == ScreenType.Character)
                 {
                     return goldIconMessage;
@@ -751,24 +946,24 @@ public static class HoverMessageList
             case bonusDamageKey:
                 return bonusDamageMessage;
 
-            case IconList.invulnerableIconName:
+            case invulnerableKey:
                 return invulnerableIconMessage;
-            case IconList.vulnerableIconName:
+            case vulnerableKey:
                 return vulnerableIconMessage;
-            case IconList.healingBoostIconName:
+            case healingBoostKey:
                 return healingBoostIconMessage;
 
-            case IconList.stanceIconName:
+            case stanceKey:
                 return stanceMessage;
-            case IconList.stanceWeaponIconName:
+            case stanceWeaponKey:
                 return stanceWeaponMessage;
 
-            case IconList.levelIconName:
+            case levelKey:
                 return levelMessage;
-            case IconList.healthIconName:
+            case healthKey:
                 return healthMessage;
-            case IconList.affinityIconName:
-            case IconList.experienceIconName:
+            case affinityKey:
+            case experienceKey:
                 return experienceMessage;
 
             case characterAbilityKey:
@@ -783,25 +978,25 @@ public static class HoverMessageList
             case evadedKey:
                 return evadedMessage;
 
-            case IconList.mandatoryTargetIcon:
+            case mandatoryTargetKey:
                 return mandatoryTargetMessage;
-            case IconList.stunnedIcon:
+            case stunnedKey:
                 return stunnedTargetMessage;
-            case IconList.minionIcon:
+            case minionKey:
                 return minionMessage;
-            case IconList.masterIcon:
+            case masterKey:
                 return masterMessage;
 
-            case IconList.strengthIconName:
+            case strengthKey:
             case Strength.symbolChar:
                 return strengthMessage;
-            case IconList.dexterityIconName:
+            case dexterityKey:
             case Dexterity.symbolChar:
                 return dexterityMessage;
-            case IconList.wisdomIconName:
+            case wisdomKey:
             case Wisdom.symbolChar:
                 return wisdomMessage;
-            case IconList.charismaIconName:
+            case charismaKey:
             case Charisma.symbolChar:
                 return charismaMessage;
 
@@ -825,54 +1020,54 @@ public static class HoverMessageList
             case footingKey:
                 return footingMessage;
 
-            case IconList.intimidateIconName:
+            case intimidateKey:
                 return intimidateMessage;
-            case IconList.bonusHealthIconName:
+            case bonusHealthKey:
                 return bonusHealthMessage;
-            case IconList.criticalHitDamageIconName:
+            case criticalHitDamageKey:
                 return criticalHitDamageMessage;
-            case IconList.woundResistIconName:
+            case woundResistKey:
                 return woundResistMessage;
-            case IconList.regenIconName:
+            case regenKey:
                 return regenMessage;
-            case IconList.cunningIconName:
+            case cunningKey:
                 return cunningMessage;
-            case IconList.bonusArmorIconName:
+            case bonusArmorKey:
                 return extraArmorMessage;
-            case IconList.surpriseRoundDamageMultiplierIconName:
+            case surpriseRoundDamageMultiplierKey:
                 return surpriseRoundDamageMultiplierMessage;
-            case IconList.surpriseRoundAmountIconName:
+            case surpriseRoundAmountKey:
                 return surpriseRoundAmountMessage;
-            case IconList.observationIconName:
+            case observationKey:
                 return observationMessage;
-            case IconList.armorPenetrationIconName:
+            case armorPenetrationKey:
                 return armorPenetrationMessage;
-            case IconList.armorShredIconName:
+            case armorShredKey:
                 return armorShredMessage;
-            case IconList.mentalResistIconName:
+            case mentalResistKey:
                 return mentalResistMessage;
-            case IconList.retreatChanceIconName:
+            case retreatChanceKey:
                 return retreatChanceMessage;
-            case IconList.passiveSlotsIconName:
+            case passiveSlotsKey:
                 return passiveSlotsMessage;
-            case IconList.allExuberancesIconName:
+            case allExuberancesKey:
                 return bonusExuberancesMessage;
-            case IconList.synergyIconName:
+            case synergyKey:
                 return synergyMessage;
-            case IconList.leadershipIconName:
+            case leadershipKey:
                 return leadershipMessage;
-            case IconList.partySlotsIconName:
+            case partySlotsKey:
                 return partySlotsMessage;
-            case IconList.partyActionsIconName:
+            case partyActionsKey:
                 return partyActionsMessage;
-            case IconList.volleyIconName:
+            case volleyKey:
                 return volleyAccuracyMessage;
-            case IconList.goldMultiplierIconName:
+            case goldMultiplierKey:
                 return goldMultiplierMessage;
-            case IconList.noActionRequiredIconName:
+            case noActionRequiredKey:
                 return noActionRequiredMessage;
 
-            case IconList.redKnifeIconName:
+            case redKnifeKey:
                 if(CombatStateManager.inCombat)
                 {
                     return redKnifeMessage;
@@ -880,7 +1075,7 @@ public static class HoverMessageList
                 {
                     return startingRedKnifeMessage;
                 }
-            case IconList.blueShieldIconName:
+            case blueShieldKey:
                 if(CombatStateManager.inCombat)
                 {
                     return blueShieldMessage;
@@ -888,7 +1083,7 @@ public static class HoverMessageList
                 {
                     return startingBlueShieldMessage;
                 }
-            case IconList.yellowThornIconName:
+            case yellowThornKey:
                 if(CombatStateManager.inCombat)
                 {
                     return yellowThornMessage;
@@ -896,7 +1091,7 @@ public static class HoverMessageList
                 {
                     return startingYellowThornMessage;
                 }
-            case IconList.greenLeafIconName:
+            case greenLeafKey:
                 if(CombatStateManager.inCombat)
                 {
                     return greenLeafMessage;
@@ -905,13 +1100,13 @@ public static class HoverMessageList
                     return startingGreenLeafMessage;
                 }
 
-            case IconList.redKnifeIconName + CostIcon.costSuffix:
+            case redKnifeKey + CostIcon.costSuffix:
                 return redKnifeCostMessage;
-            case IconList.blueShieldIconName + CostIcon.costSuffix:
+            case blueShieldKey + CostIcon.costSuffix:
                 return blueShieldCostMessage;
-            case IconList.yellowThornIconName + CostIcon.costSuffix:
+            case yellowThornKey + CostIcon.costSuffix:
                 return yellowThornCostMessage;
-            case IconList.greenLeafIconName + CostIcon.costSuffix:
+            case greenLeafKey + CostIcon.costSuffix:
                 return greenLeafCostMessage;
 
             case stanceCostKey:
@@ -988,18 +1183,18 @@ public static class HoverMessageList
             case zoiKey:
                 return zoiMessage;
 
-            case IconList.restPointIcon:
+            case restPointKey:
                 return restPointMessage;
             case restPointCharacterKey:
                 return restPointCharacterMessage;
-            case IconList.shopIcon:
+            case shopKey:
                 return shopIconMessage;
             case shopkeeperIconKey:
                 return shopkeeperIconMessage;
 
             default:
 
-                if(iconName != null && iconName.Contains(zoneOfInfluenceKey))
+                if(hoverKey != null && hoverKey.Contains(zoneOfInfluenceKey))
                 {
                     return zoiMessage;
                 }

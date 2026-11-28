@@ -262,9 +262,9 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		return false;
 	}
 
-	public virtual string getTypeIconName()
+	public virtual IconType getTypeIcon()
 	{
-		throw new IOException("Base Version of getTypeIconName() was called erroneously");
+		throw new IOException("Base Version of getTypeIcon() was called erroneously");
 	}
 
 	public virtual Color getTypeIconBackgroundColor()
@@ -272,9 +272,9 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		return Color.black;
 	}
 
-	public virtual string getSlotIconName()
+	public virtual IconType getSlotIcon()
 	{
-		throw new IOException("Base Version of getSlotIconName() was called erroneously");
+		throw new IOException("Base Version of getSlotIcon() was called erroneously");
 	}
 
 	public virtual Color getSlotIconBackgroundColor()
@@ -298,6 +298,12 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 	public virtual EffectAnimationType getEffectAnimationType()
 	{
 		return EffectAnimationType.Slash;
+	}
+
+	//the animation the user plays when an action made from this item is used
+	public virtual CharacterAnimationType getActivationAnimationType()
+	{
+		return CharacterAnimationType.Attack_Normal;
 	}
 
 	//used when calculating worth via some formula, such as in the case of finding worth of armor via it's armorRating
@@ -471,8 +477,8 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
         DescriptionPanel.setText(panel.loreDescriptionText, getLoreDescription());
 
         DescriptionPanel.setImageColor(panel.typeIconBackgroundPanel, getTypeIconBackgroundColor());
-        DescriptionPanel.setImage(panel.typeIconPanel, SpriteUtil.loadSpriteFromResources(getTypeIconName()));
-        DescriptionPanel.setImage(panel.iconPanel, SpriteUtil.loadSpriteFromResources(getTypeIconName()));
+        DescriptionPanel.setImage(panel.typeIconPanel, IconSpriteList.getSprite(getTypeIcon()));
+        DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(getTypeIcon()));
     }
 
 	public virtual void describeSelfRow(DescriptionPanel panel)
@@ -552,7 +558,7 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getLoreDescription()));
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getTypeIconName()));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getTypeIcon()));
 
 		return buildingBlocks;
 	}

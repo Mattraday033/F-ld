@@ -74,10 +74,6 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
     //true when the player picks this combatant's targets, false when its actions find their own targets
     public virtual bool usePlayerTargeting => false;
 
-    public Stats repositionClone;
-    //used to track if Reposition Ability
-    //is already moving creature
-
     public int currentHealth;
 
     public TraitContainer traitContainer;
@@ -91,8 +87,6 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
     public virtual bool multiSpaceEnemy => false;
     public bool isAlive => currentHealth > 0;
     public bool isDead => currentHealth <= 0;
-    public bool queuedToMove => repositionClone != null;
-    public bool isRepositionClone => Helpers.hasQuality<Trait>(traitContainer, t => t.Equals(TraitList.repositioningInvulnerability));
     public virtual bool isPriorityAttacker => false;
     public virtual bool isLowPriorityAttacker => false;
     public virtual bool costsPartyCombatActions => false;
@@ -972,7 +966,6 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
     {
         Stats clone = (Stats)Clone();
 
-        clone.repositionClone = null;
         clone.positions = positions.Select(p => p.clone()).ToList();
 
         clone.detachCombatant();

@@ -35,8 +35,6 @@ public class CombatActionManager : MonoBehaviour
 
 	public static Stats currentActor;
 
-    public static CombatActionState actionState = CombatActionState.NoAction;
-
 	public static CombatActionManager getInstance()
 	{
 		return instance;
@@ -53,6 +51,7 @@ public class CombatActionManager : MonoBehaviour
         //the action units work on Stats, so the Combatants under the selector hand theirs over
         targets ??= action.selector.getAllTargets().Select(c => c.stats).ToList();
 
+        CombatActionState actionState = CombatActionState.NoAction;
         List<IActionUnit> actionUnits = new List<IActionUnit>();
         List<IAnimationUnit> animationUnits = new List<IAnimationUnit>();
         int unitIndex = 0;
@@ -60,6 +59,11 @@ public class CombatActionManager : MonoBehaviour
         try
         {
             actionState = CombatActionState.Calculation;
+
+            foreach(ActivationLogic logic in action.activationLogics)
+            {
+                logic(action);
+            }
 
             foreach(TargetingLogic logic in action.targetingLogics)
             {
@@ -97,7 +101,6 @@ public class CombatActionManager : MonoBehaviour
 
         } catch(Exception e)
         {
-            //logs the message and full stack trace, so a failed action doesn't fail silently
             Debug.LogException(e);
             try
             {
@@ -107,7 +110,6 @@ public class CombatActionManager : MonoBehaviour
                         return;
                     case CombatActionState.Application:
 
-                        //start at the unit that threw, since it may have partially applied before failing
                         for(unitIndex = Math.Min(unitIndex, actionUnits.Count - 1); unitIndex >= 0; unitIndex--)
                         {
                             actionUnits[unitIndex].repeal();
@@ -116,7 +118,6 @@ public class CombatActionManager : MonoBehaviour
                         return;
                     case CombatActionState.Animation:
 
-                        //start at the unit that threw, since it may have partially started before failing
                         for(unitIndex = Math.Min(unitIndex, animationUnits.Count - 1); unitIndex >= 0; unitIndex--)
                         {
                             animationUnits[unitIndex].halt();
@@ -136,8 +137,6 @@ public class CombatActionManager : MonoBehaviour
 
         } finally
         {
-            //runs on every exit, previews and failures included, so the next run starts from empty catalogs.
-            //clear swaps in new lists, so units already pulled out above carry on unaffected
             action.actionCatalog.clear();
             action.animationCatalog.clear();
         }
@@ -240,12 +239,7 @@ public class CombatActionManager : MonoBehaviour
         return standardWaitBetweenCombatActions;
     }
 	
-	public void decideAndShowEnemyCombatActions()
-	{
-		decideAndShowEnemyCombatActions(true);
-	}
-	
-	public void decideAndShowEnemyCombatActions(bool populateCombatActionPanels)
+	public void decideAndShowEnemyCombatActions(bool populateCombatActionPanels = true)
 	{
 		if(!CombatStateManager.isPlayerSurpriseRound()) 
 		{

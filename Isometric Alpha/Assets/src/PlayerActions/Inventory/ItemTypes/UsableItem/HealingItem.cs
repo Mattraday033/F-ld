@@ -6,20 +6,19 @@ using UnityEngine;
 [System.Serializable]
 public class HealingItem: UsableItem, IJSONConvertable
 {
-	public const string typeIconName = "Healing Item";
 	public const string subtype = "Healing";
 	public const bool treatAmountAsHealing = true;
 	private int amountToHeal;
 	
-	public HealingItem(ItemListID listId, string key, string loreDescription, string iconName, int worth, int amountToHeal, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtype, iconName, worth, OOCOnUseSFX) 
+	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, PlaySFXLogic OOCOnUseSFX = null): 
+    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtype, icon, worth, OOCOnUseSFX) 
 	{
 
 		this.amountToHeal = amountToHeal;
 	}
 	
-	public HealingItem(ItemListID listId, string key, string loreDescription, string iconName, int worth, int amountToHeal, int quantity, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtype, iconName, worth, quantity, OOCOnUseSFX) 
+	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, int quantity, PlaySFXLogic OOCOnUseSFX = null): 
+    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtype, icon, worth, quantity, OOCOnUseSFX) 
 	{
 		
 		this.amountToHeal = amountToHeal;
@@ -68,9 +67,9 @@ public class HealingItem: UsableItem, IJSONConvertable
         return target != null && target.currentHealth < target.totalHealth;
     }
 	
-	public override string getTypeIconName() 
+	public override IconType getTypeIcon() 
 	{
-		return typeIconName;
+		return IconType.HealingItem;
 	}
 
     public override void describeSelfFull(DescriptionPanel panel)

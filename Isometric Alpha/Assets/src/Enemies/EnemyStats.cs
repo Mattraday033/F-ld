@@ -15,16 +15,8 @@ public class EnemyStats : Stats
 
     #region Global Variables
 
-    [SerializeField]
-    private int _TotalHealth;
-    [SerializeField]
     private bool priorityAttacker;
-    [SerializeField]
     private bool lowPriorityAttacker;
-    public int armor;
-
-    public bool gendered;
-    protected string _GenderMarker;
 
     //an enemy takes at most one layout from its pack's spawn layouts, see CombatantSpawnDetails.forSpawn
     public bool obtainedSpawnLayout = false;
@@ -69,13 +61,14 @@ public class EnemyStats : Stats
     #endregion
 
     #region Health
-
+    private int _TotalHealth;
     public override int totalHealth => _TotalHealth;
 
     #endregion
 
     #region Combat and Actions
 
+    private int armor;
     public override int totalArmorRating => armor + StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getArmorFormula());
 
     //a fresh clone on every read, so callers can't change the enemy's own action
@@ -135,6 +128,8 @@ public class EnemyStats : Stats
 
     #region Miscellanious
 
+    public bool gendered;
+    protected string _GenderMarker;
     public override string genderMarker
     {
         get
@@ -170,8 +165,7 @@ public class EnemyStats : Stats
     {
         this.armor = armor;
 
-        // this._TotalHealth = tHP;
-        this._TotalHealth = 1;
+        this._TotalHealth = tHP;
         this.currentHealth = _TotalHealth;
 
         this.gendered = gendered;

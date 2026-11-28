@@ -7,14 +7,14 @@ public class DamageOverTimeTrait : Trait
 	private int damageOnTickDown = 0;
 	private string damageFormula = "";
 
-	public DamageOverTimeTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int damageOnTickDown) :
-	base(traitName, traitType, traitDescription, iconName)
+	public DamageOverTimeTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int damageOnTickDown) :
+	base(traitName, traitType, traitDescription, icon)
 	{
 		this.damageOnTickDown = damageOnTickDown;
 	}
 
-	public DamageOverTimeTrait(string traitName, TraitType traitType, string traitDescription, string iconName, string damageFormula) :
-	base(traitName, traitType, traitDescription, iconName)
+	public DamageOverTimeTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, string damageFormula) :
+	base(traitName, traitType, traitDescription, icon)
 	{
 		this.damageFormula = damageFormula;
 	}
@@ -52,7 +52,7 @@ public class DamageOverTimeTrait : Trait
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getDescription()));
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
 
 		return buildingBlocks;
 	}

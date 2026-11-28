@@ -46,13 +46,13 @@ public class HostilityBarManager : MonoBehaviour
     private void setIconToPeaceful(Image icon)
     {
         icon.color = ColorList.surpriseIconGreen;
-        icon.sprite = SpriteUtil.loadSpriteFromResources(IconList.flowerIcon);
+        icon.sprite = IconSpriteList.getSprite(IconType.Flower);
     }
 
     private void setIconToHostile(Image icon)
     {
         icon.color = ColorList.surpriseIconRed;
-        icon.sprite = SpriteUtil.loadSpriteFromResources(IconList.hostileSkullIcon);
+        icon.sprite = IconSpriteList.getSprite(IconType.Skull);
     }
 
     private void revealAlertIcons()

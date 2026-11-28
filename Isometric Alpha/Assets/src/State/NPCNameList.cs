@@ -136,6 +136,7 @@ public static class NPCNameList
     public const string toppledStatue = "Toppled Statue";
     public const string spike = "Spike";
     public const string unstablePillar = "Unstable Pillar";
+    public const string rockCake = "Rock Cake";
     public const string unseenBarrier = "Unseen Barrier";
     public const string water = "Water";
     public const string waveTop = "Wave Top";

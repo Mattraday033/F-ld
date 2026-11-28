@@ -270,41 +270,41 @@ public static class ItemList
 		List<Item> books = new List<Item>();
 
 		//HealingItem(string key, string loreDescription, string useDescription, int worth, int amountToHeal)
-		usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, rationsIndex), "Rations", "Moldy bread and grimy pemmican.", ItemSpriteList.rationsSprite, 5, rationsHealingAmount, AudioClipList.playEatingSFX));
-		usableItems.Add(new RestorationItem(new ItemListID(usableItemListIndex, bandagesIndex), "Bandages", "Wrappings made from a coarse, firm cloth.", "Used to remove all " + TraitType.Wound.ToString() + " Traits from a friendly target.", ItemSpriteList.bandagesSprite, 15, SelectorTemplate.BoxThree, TraitType.Wound));
-		usableItems.Add(new SkillReplenishItem(new ItemListID(usableItemListIndex, thistleTeaIndex), "Thistle Tea", "Tea made from the flower of local thistle plants. Sharpens the senses and reinvigorates the mind.", "Used to replenish a use of the Cunning Skill. Can not be used to increase your cunning uses above your maximum.", ItemSpriteList.teaSprite, 25, AudioClipList.playSipSFX));
-		usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, properFoodIndex), "Proper Food", "Food worth eating. It'll fill you up and more so.", ItemSpriteList.properFoodSprite, 15, properFoodHealingAmount, AudioClipList.playEatingSFX));
-		usableItems.Add(new TraitApplicationItem(new ItemListID(usableItemListIndex, chokegrassBombIndex), "Chokegrass Bomb", "A small tin casing filled with a powder that ignites when exposed to air. The smoke from this bomb attacks the eyes and lungs, preventing it's victims from attacking or defending themselves.", "Stuns all targets for 1 round.", ItemSpriteList.smokeBombSprite, 50, SelectorTemplate.BoxThree, TraitList.choking, CombatItem.useDoesRequireAnAction, targetsEnemySection: true));
-		usableItems.Add(new TraitApplicationItem(new ItemListID(usableItemListIndex, chewIndex), "Chew", "A leaf that is ground between one's teeth to get at the juices within. These secretions provide an energetic numbness that removes the ache from wounds and fatigue from muscles.", "Heals the user and increases their damage and crit chance.", StatSourceNameList.chewKey, 15, SelectorTemplate.Single, TraitList.chewBuzz, CombatItem.useDoesNotRequireAnAction, healsTarget: true));
-        usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, rockCakeIndex), "Rock Cake", "A brittle roll that looks like a grey stone. Surprisingly, it appears to still be edible.", ItemSpriteList.rockCakeSprite, 8, rockCakeHealingAmount, AudioClipList.playEatingRockCakeSFX));
-        usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, horseFleshIndex), "Horse Flesh", "Strips of salted horsemeat. Chewier than beef, but no less nutritious.", ItemSpriteList.meatSprite, 10, horseFleshHealingAmount, AudioClipList.playEatingSFX));
+		usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, rationsIndex), "Rations", "Moldy bread and grimy pemmican.", IconType.Rations, 5, rationsHealingAmount, AudioClipList.playEatingSFX));
+		usableItems.Add(new RestorationItem(new ItemListID(usableItemListIndex, bandagesIndex), "Bandages", "Wrappings made from a coarse, firm cloth.", "Used to remove all " + TraitType.Wound.ToString() + " Traits from a friendly target.", IconType.Bandages, 15, SelectorTemplate.BoxThree, TraitType.Wound));
+		usableItems.Add(new SkillReplenishItem(new ItemListID(usableItemListIndex, thistleTeaIndex), "Thistle Tea", "Tea made from the flower of local thistle plants. Sharpens the senses and reinvigorates the mind.", "Used to replenish a use of the Cunning Skill. Can not be used to increase your cunning uses above your maximum.", IconType.Tea, 25, AudioClipList.playSipSFX));
+		usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, properFoodIndex), "Proper Food", "Food worth eating. It'll fill you up and more so.", IconType.ProperFood, 15, properFoodHealingAmount, AudioClipList.playEatingSFX));
+		usableItems.Add(new TraitApplicationItem(new ItemListID(usableItemListIndex, chokegrassBombIndex), "Chokegrass Bomb", "A small tin casing filled with a powder that ignites when exposed to air. The smoke from this bomb attacks the eyes and lungs, preventing it's victims from attacking or defending themselves.", "Stuns all targets for 1 round.", IconType.SmokeBomb, 50, SelectorTemplate.BoxThree, TraitList.choking, CombatItem.useDoesRequireAnAction, targetsEnemySection: true));
+		usableItems.Add(new TraitApplicationItem(new ItemListID(usableItemListIndex, chewIndex), "Chew", "A leaf that is ground between one's teeth to get at the juices within. These secretions provide an energetic numbness that removes the ache from wounds and fatigue from muscles.", "Heals the user and increases their damage and crit chance.", IconType.Chew, 15, SelectorTemplate.Single, TraitList.chewBuzz, CombatItem.useDoesNotRequireAnAction, healsTarget: true));
+        usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, rockCakeIndex), "Rock Cake", "A brittle roll that looks like a grey stone. Surprisingly, it appears to still be edible.", IconType.RockCake, 8, rockCakeHealingAmount, AudioClipList.playEatingRockCakeSFX));
+        usableItems.Add(new HealingItem(new ItemListID(usableItemListIndex, horseFleshIndex), "Horse Flesh", "Strips of salted horsemeat. Chewier than beef, but no less nutritious.", IconType.Meat, 10, horseFleshHealingAmount, AudioClipList.playEatingSFX));
 
 		//Weapon(string key, string loreDescription, string damageFormula, string critFormula, string iconName, SelectorTemplate rangeTemplate, int worth, int slotID)
 		//Weapon(string key, string loreDescription, string damageFormula, string critFormula, string iconName, SelectorTemplate rangeTemplate, int worth, int slotID, bool isTwoHanded)
 
-		weapons.Add(new Weapon(new WeaponListID(cudgelIndex), "Cudgel", "A wooden club made from a fallen tree branch.", "2S + 5", "S+D", ItemSpriteList.cudgelSprite, SelectorTemplate.VerticalOne, 3, isOneHanded, EffectAnimationType.Blunt));
-		weapons.Add(new Weapon(new WeaponListID(shivIndex), "Shiv", "A weapon made from a bronze nail tied to a small piece of wood.", "2D + 7", "3D", ItemSpriteList.shivSprite, SelectorTemplate.Single, 3, isOneHanded, EffectAnimationType.Pierce));
-		weapons.Add(new Fist(new WeaponListID(mainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "S+D+W", "D+W", "FistIcon", SelectorTemplate.Single));
+		weapons.Add(new Weapon(new WeaponListID(cudgelIndex), "Cudgel", "A wooden club made from a fallen tree branch.", "2S + 5", "S+D", IconType.Cudgel, SelectorTemplate.VerticalOne, 3, isOneHanded, EffectAnimationType.Blunt));
+		weapons.Add(new Weapon(new WeaponListID(shivIndex), "Shiv", "A weapon made from a bronze nail tied to a small piece of wood.", "2D + 7", "3D", IconType.Shiv, SelectorTemplate.Single, 3, isOneHanded, EffectAnimationType.Pierce));
+		weapons.Add(new Fist(new WeaponListID(mainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "S+D+W", "D+W", IconType.FistIcon, SelectorTemplate.Single));
         weapons.Add(null);
-		weapons.Add(new Weapon(new WeaponListID(malletIndex), "Mallet", "A large hammer used to beat pitons into rock walls.", "3S + 6", "D", ItemSpriteList.malletSprite, SelectorTemplate.HorizontalOne, 15, isOneHanded, EffectAnimationType.Blunt));
-		weapons.Add(new Weapon(new WeaponListID(lightPickIndex), "Light Pick", "A bronze pick meant to be used in one hand.", "3D + 8", "3D", ItemSpriteList.oneHandedPickSprite, SelectorTemplate.HorizontalOne, 15, isOneHanded, EffectAnimationType.Pierce));
-		weapons.Add(new Weapon(new WeaponListID(heavyPickIndex), "Heavy Pick", "A large bronze pick meant to be used in two hands.", "4S + 7", "D", ItemSpriteList.twoHandedPickSprite, SelectorTemplate.HookOne, 15, isTwoHanded, EffectAnimationType.Pierce));
-		weapons.Add(new Weapon(new WeaponListID(bronzeBarIndex), "Bronze Bar", "A long thin bronze ingot. A bit oxidized, but hefty.", "3S + 8", "D + 2", ItemSpriteList.bronzeBarSprite, SelectorTemplate.HorizontalThree, 5, isTwoHanded, EffectAnimationType.Blunt));
+		weapons.Add(new Weapon(new WeaponListID(malletIndex), "Mallet", "A large hammer used to beat pitons into rock walls.", "3S + 6", "D", IconType.Mallet, SelectorTemplate.HorizontalOne, 15, isOneHanded, EffectAnimationType.Blunt));
+		weapons.Add(new Weapon(new WeaponListID(lightPickIndex), "Light Pick", "A bronze pick meant to be used in one hand.", "3D + 8", "3D", IconType.OneHandedPick, SelectorTemplate.HorizontalOne, 15, isOneHanded, EffectAnimationType.Pierce));
+		weapons.Add(new Weapon(new WeaponListID(heavyPickIndex), "Heavy Pick", "A large bronze pick meant to be used in two hands.", "4S + 7", "D", IconType.TwoHandedPick, SelectorTemplate.HookOne, 15, isTwoHanded, EffectAnimationType.Pierce));
+		weapons.Add(new Weapon(new WeaponListID(bronzeBarIndex), "Bronze Bar", "A long thin bronze ingot. A bit oxidized, but hefty.", "3S + 8", "D + 2", IconType.BronzeBar, SelectorTemplate.HorizontalThree, 5, isTwoHanded, EffectAnimationType.Blunt));
 		weapons.Add(null);
-		weapons.Add(new Fist(new WeaponListID(improvedMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "2W+S+D+4", "W+D+2", "ImprovedFistIcon", SelectorTemplate.VerticalOne));
-		weapons.Add(new Fist(new WeaponListID(greaterMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "3W+S+D+8", "W+D+4", "GreaterFistIcon", SelectorTemplate.BoxOne));
-		weapons.Add(new Fist(new WeaponListID(ruinousMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "4W+S+D+16", "W+D+8", "RuinousFistIcon", SelectorTemplate.Single)); //When implementing 6 range selectors, this gets Sextuple Box/Horizontal
-		weapons.Add(new Weapon(new WeaponListID(bronzeGreatspearIndex), "Bronze Greatspear", "A long spear with a bronze tip, made to be wielded in two hands.", "6S+12", "S+D", ItemSpriteList.bronzeSpearSprite, SelectorTemplate.VerticalThree, 50, isTwoHanded, EffectAnimationType.Pierce));
-		weapons.Add(new Weapon(new WeaponListID(wornBowIndex), "Worn Bow", "This bow is a little weathered, but can still answer the call of it's wielder", "7D+16", "3D", ItemSpriteList.wornBowSprite, SelectorTemplate.VerticalOne, 55, isTwoHanded, EffectAnimationType.Pierce));
-		weapons.Add(new Weapon(new WeaponListID(fightingCapeIndex), "Fighting Cape", "A cape wrapped around the mainhand, used to both deflect small blows and disorient the opponent. Often paired with a dagger in the offhand.", "3C+4", "C", ItemSpriteList.capeSprite, SelectorTemplate.Single, 35, isOneHanded, EffectAnimationType.Slash));
-		weapons.Add(new Staff (new WeaponListID(staffIndex), "Staff", "A weathered length of oak-spar. It would serve as well as a walking aid or a bludgeon.", "W+12", "D+W", ItemSpriteList.staffSprite, SelectorTemplate.HorizontalOne, 10, isTwoHanded));
+		weapons.Add(new Fist(new WeaponListID(improvedMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "2W+S+D+4", "W+D+2", IconType.ImprovedFistIcon, SelectorTemplate.VerticalOne));
+		weapons.Add(new Fist(new WeaponListID(greaterMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "3W+S+D+8", "W+D+4", IconType.GreaterFistIcon, SelectorTemplate.BoxOne));
+		weapons.Add(new Fist(new WeaponListID(ruinousMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "4W+S+D+16", "W+D+8", IconType.RuinousFistIcon, SelectorTemplate.Single)); //When implementing 6 range selectors, this gets Sextuple Box/Horizontal
+		weapons.Add(new Weapon(new WeaponListID(bronzeGreatspearIndex), "Bronze Greatspear", "A long spear with a bronze tip, made to be wielded in two hands.", "6S+12", "S+D", IconType.BronzeSpear, SelectorTemplate.VerticalThree, 50, isTwoHanded, EffectAnimationType.Pierce));
+		weapons.Add(new Weapon(new WeaponListID(wornBowIndex), "Worn Bow", "This bow is a little weathered, but can still answer the call of it's wielder", "7D+16", "3D", IconType.WornBow, SelectorTemplate.VerticalOne, 55, isTwoHanded, EffectAnimationType.Pierce));
+		weapons.Add(new Weapon(new WeaponListID(fightingCapeIndex), "Fighting Cape", "A cape wrapped around the mainhand, used to both deflect small blows and disorient the opponent. Often paired with a dagger in the offhand.", "3C+4", "C", IconType.Cape, SelectorTemplate.Single, 35, isOneHanded, EffectAnimationType.Slash));
+		weapons.Add(new Staff (new WeaponListID(staffIndex), "Staff", "A weathered length of oak-spar. It would serve as well as a walking aid or a bludgeon.", "W+12", "D+W", IconType.Staff, SelectorTemplate.HorizontalOne, 10, isTwoHanded));
 		weapons.Add(null);
 		weapons.Add(null);
-		weapons.Add(new Staff (new WeaponListID(plankIndex), "Plank", "A long piece of wood, pulled from a shack wall. Poorly balanced, but it'll do in a pinch.", "2W + 2", "W+D", ItemSpriteList.plankSprite, SelectorTemplate.Single, 3, isOneHanded));
-		weapons.Add(new Weapon(new WeaponListID(sharpRockIndex), "Sharp Rock", "A stone, chipped to have a meager edge. ", "2C + 3", "C+D", ItemSpriteList.sharpRockSprite, SelectorTemplate.Single, 1, isOneHanded, EffectAnimationType.Pierce));
-        weapons.Add(new StanceWeapon(new WeaponListID(thinBladeIndex), "Bronze <nobr>Thin-Blade</nobr>", "A long, slender, double-edged blade with no crossguard. Favored by swordsmen for its long reach, they are either wielded solo or with a matching dagger.", "2W+2D+6", "D+W+1", ItemSpriteList.thinbladeSprite, SelectorTemplate.VerticalOne, worth: 55, isOneHanded, EffectAnimationType.Slash));
-		weapons.Add(new Weapon(new WeaponListID(scaldIndex), "Scald", "Kende's trusty frying pan. Those struck with it come away burned.", "2S+2D+2C+9", "S+D+C", ItemSpriteList.fryingPanSprite, SelectorTemplate.HorizontalOne, worth: 75, isOneHanded, EffectAnimationType.Blunt, traitToApply: TraitList.roasted));
-		weapons.Add(new Weapon(new WeaponListID(whipIndex), "Whip", "A coiled snake of pain.", "2S+2D+10", "S+D", ItemSpriteList.whipSprite, SelectorTemplate.VerticalThree, worth: 35, isOneHanded, EffectAnimationType.Slash, traitToApply: TraitList.wounded));
+		weapons.Add(new Staff (new WeaponListID(plankIndex), "Plank", "A long piece of wood, pulled from a shack wall. Poorly balanced, but it'll do in a pinch.", "2W + 2", "W+D", IconType.Plank, SelectorTemplate.Single, 3, isOneHanded));
+		weapons.Add(new Weapon(new WeaponListID(sharpRockIndex), "Sharp Rock", "A stone, chipped to have a meager edge. ", "2C + 3", "C+D", IconType.SharpRock, SelectorTemplate.Single, 1, isOneHanded, EffectAnimationType.Pierce));
+        weapons.Add(new StanceWeapon(new WeaponListID(thinBladeIndex), "Bronze <nobr>Thin-Blade</nobr>", "A long, slender, double-edged blade with no crossguard. Favored by swordsmen for its long reach, they are either wielded solo or with a matching dagger.", "2W+2D+6", "D+W+1", IconType.Thinblade, SelectorTemplate.VerticalOne, worth: 55, isOneHanded, EffectAnimationType.Slash));
+		weapons.Add(new Weapon(new WeaponListID(scaldIndex), "Scald", "Kende's trusty frying pan. Those struck with it come away burned.", "2S+2D+2C+9", "S+D+C", IconType.FryingPan, SelectorTemplate.HorizontalOne, worth: 75, isOneHanded, EffectAnimationType.Blunt, traitToApply: TraitList.roasted));
+		weapons.Add(new Weapon(new WeaponListID(whipIndex), "Whip", "A coiled snake of pain.", "2S+2D+10", "S+D", IconType.Whip, SelectorTemplate.VerticalThree, worth: 35, isOneHanded, EffectAnimationType.Slash, traitToApply: TraitList.wounded));
 
 		//Armor(string key, string loreDescription, int worth, int armorRating, int slotID)
 
@@ -332,14 +332,14 @@ public static class ItemList
 		armor.Add(new Trinket(new ItemListID(armorListIndex, bronzeBadgeIndex), bronzeBadgeKey, "This bronze badge looks bruised and worn, as if it was just pulled from a fire."));
 		armor.Add(new TierOneHelmet(new ItemListID(armorListIndex, plumedHelmetIndex), plumedHelmetKey, "A battered helmet, with a ragged plume made of hair from an unknown beast."));
 		armor.Add(new OffHandFist(new ItemListID(armorListIndex, offHandFistIndex), fistKey, "Good old fashioned meat bludgeons.", "S+D+W", "D+W"));
-        armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, bronzeDirkIndex), bronzeDirkKey, "A curved bronze blade, held in the off hand.", "S + D + 3", "D+2", ItemSpriteList.curvedDaggerSprite));
-		armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, ancientClawIndex), ancientClawKey, "This battered gauntlet has sharp spikes protruding from its knuckles, which immitate an animal's claw. Its main use is to catch and hold an opponent, helping to line up a strike from your other hand or an ally.", "2S + 2D + 3", "D+2", "Claw"));
-		armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, wickedKnifeIndex), wickedKnifeKey, "A barbed knife, meant for gouging.", "2D + 3", "2D + 1", ItemSpriteList.wickedKnifeSprite));
+        armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, bronzeDirkIndex), bronzeDirkKey, "A curved bronze blade, held in the off hand.", "S + D + 3", "D+2", IconType.CurvedDagger));
+		armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, ancientClawIndex), ancientClawKey, "This battered gauntlet has sharp spikes protruding from its knuckles, which immitate an animal's claw. Its main use is to catch and hold an opponent, helping to line up a strike from your other hand or an ally.", "2S + 2D + 3", "D+2", IconType.Claw));
+		armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, wickedKnifeIndex), wickedKnifeKey, "A barbed knife, meant for gouging.", "2D + 3", "2D + 1", IconType.WickedKnife));
 		armor.Add(new TierOneBody(new ItemListID(armorListIndex, leatherArmorIndex), leatherArmorKey, "Leather pads of tanned oxhide that cover the torso."));
 		armor.Add(new Trinket(new ItemListID(armorListIndex, signalTorchIndex), signalTorchKey, "A large torch used to direct archers in combat."));
 		armor.Add(new TierZeroBody(new ItemListID(armorListIndex, servantsClothesIndex), servantsClothesKey, "A plain robe, bleached white and paired with a colored sash."));
         armor.Add(new Trinket(new ItemListID(armorListIndex, unsentLettersIndex), unsentLettersKey, "A small trove of paper scraps, scribbled with charcoal. Each contains a journal entry, addressed from Dezso to a woman named 'Teréz'. Scattered across these smudged and grimy pages are one man's affection, fear, and loneliness."));
-        armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, pagesLetterOpenerIndex), "Page's Letter Opener", "A sturdy little knife. Perfect for cutting the twine on a missive, or cleaning one's nails.", "D+C+2", "D+C", ItemSpriteList.letterOpenerSprite));
+        armor.Add(new OffHandWeapon(new ItemListID(armorListIndex, pagesLetterOpenerIndex), "Page's Letter Opener", "A sturdy little knife. Perfect for cutting the twine on a missive, or cleaning one's nails.", "D+C+2", "D+C", IconType.LetterOpener));
         armor.Add(new TierOneHelmet(new ItemListID(armorListIndex, priestsShawlIndex), priestsShawlKey, "The cover of a Lovashi priest. Made of simple cloth, and dyed a faded blue and yellow."));
 		
 		//QuestItem(string key, string loreDescription, int ID)
@@ -529,34 +529,4 @@ public static class ItemList
 		return (Armor) getItem(armorListIndex, offHandFistIndex, 1);
 	}
 
-}
-
-public static class ItemSpriteList
-{
-    public const string bandagesSprite = "Bandages";
-    public const string bronzeBarSprite = "BronzeBar";
-    public const string bronzeSpearSprite = "BronzeSpear";
-    public const string capeSprite = "Cape";
-    public const string cudgelSprite = "Cudgel";
-    public const string curvedDaggerSprite = "CurvedDagger";
-    public const string fryingPanSprite = "FryingPan";
-    public const string letterOpenerSprite = "Letter Opener";
-    public const string malletSprite = "Mallet";
-    public const string meatSprite = "Meat";
-    public const string oneHandedPickSprite = "OneHandedPick";
-    public const string plankSprite = "Plank";
-    public const string properFoodSprite = "ProperFood";
-    public const string rationsSprite = "Rations";
-    public const string rockCakeSprite = "Rock Cake";
-    public const string sharpRockSprite = "SharpRock";
-    public const string shivSprite = "Shiv";
-    public const string smallCoinPurseSprite = "Small Coin Purse";
-    public const string smokeBombSprite = "SmokeBomb";
-    public const string staffSprite = "Staff";
-    public const string teaSprite = "Tea";
-    public const string thinbladeSprite = "Thinblade";
-    public const string twoHandedPickSprite = "TwoHandedPick";
-    public const string whipSprite = "Whip";
-    public const string wickedKnifeSprite = "WickedKnife";
-    public const string wornBowSprite = "WornBow";
 }

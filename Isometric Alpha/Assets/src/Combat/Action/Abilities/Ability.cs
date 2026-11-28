@@ -30,7 +30,7 @@ public class Ability: CombatAction, IJSONConvertable
 	private int _MaximumSlots;
 	
 	private int maximumCooldown;
-	
+
 	public EnemyStats spawnType;
 
     public bool targetsOnlyAllies;
@@ -62,19 +62,19 @@ public class Ability: CombatAction, IJSONConvertable
 
             switch(statKeyChar)
             {
-                case AbilityList.levelKeyChar:
+                case CombatActionList.levelKeyChar:
                     currentStat = OverallUIManager.getCurrentPartyMember().level;
                     break;
-                case AbilityList.strengthKeyChar:
+                case CombatActionList.strengthKeyChar:
                     currentStat = OverallUIManager.getCurrentPartyMember().totalStrength;
                     break;
-                case AbilityList.dexterityKeyChar:
+                case CombatActionList.dexterityKeyChar:
                     currentStat = OverallUIManager.getCurrentPartyMember().totalDexterity;
                     break;
-                case AbilityList.wisdomKeyChar:
+                case CombatActionList.wisdomKeyChar:
                     currentStat = OverallUIManager.getCurrentPartyMember().totalWisdom;
                     break;
-                case AbilityList.charismaKeyChar:
+                case CombatActionList.charismaKeyChar:
                     currentStat = OverallUIManager.getCurrentPartyMember().totalCharisma;
                     break;
             }
@@ -86,8 +86,15 @@ public class Ability: CombatAction, IJSONConvertable
     //abilities don't come from an item
     public override Item sourceItem => null;
 
-    public Ability(CombatActionSettings settings, Catalog<IQueuingUnit> queuingUnits = null, List<TargetingLogic> targetingLogics = null) :
-    base(null, SelectorFactory.buildByTemplate(settings.targetParams.rangeTemplate), queuingUnits, targetingLogics)
+    public Ability(CombatActionSettings settings, 
+                    Catalog<IQueuingUnit> queuingUnits = null, 
+                    List<ActivationLogic> activationLogics = null, 
+                    List<TargetingLogic> targetingLogics = null) :
+    base(null, 
+        SelectorFactory.buildByTemplate(settings.targetParams.rangeTemplate), 
+        queuingUnits, 
+        activationLogics, 
+        targetingLogics)
     {
         applySettings(settings);
     }
@@ -99,7 +106,7 @@ public class Ability: CombatAction, IJSONConvertable
 		name = settings.descriptionParams.name;
 		_UseDescription = settings.descriptionParams.useDescription;
 		_LoreDescription = settings.descriptionParams.loreDescription;
-		iconName = settings.descriptionParams.iconName;
+		icon = settings.descriptionParams.icon;
 
 		damageFormula = settings.damageParams.damageFormula;
 		critFormula = settings.damageParams.critFormula;
@@ -120,7 +127,7 @@ public class Ability: CombatAction, IJSONConvertable
 		}
 
         _EffectAnimationType = settings.animationParams.effectAnimationType;
-        useSpecialAttackAnimation = settings.animationParams.useSpecialAttackAnimation;
+        _ActivationAnimationType = settings.animationParams.activationAnimationType;
 
         _AppliedTrait = settings.appliedTrait;
 
@@ -260,7 +267,7 @@ public class Ability: CombatAction, IJSONConvertable
 	
 	public override string getDisplayType()
 	{
-		return AbilityList.abilityActionTypeName;
+		return CombatActionList.abilityActionTypeName;
 	}
 
 	public override int getRequiredStatLevel()

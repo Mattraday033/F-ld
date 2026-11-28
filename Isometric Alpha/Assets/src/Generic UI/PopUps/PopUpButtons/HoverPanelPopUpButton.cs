@@ -37,17 +37,7 @@ public class HoverPanelPopUpButton : PopUpButton
         }
 
         //a reposition placeholder stands in for its original on either path, so the panel sees them as the same combatant
-        if(currentCombatant != null && currentCombatant.isRepositionClone)
-        {
-            Stats originalCombatant = CombatGrid.findOriginalCombatant(currentCombatant);
-
-            if(originalCombatant != null)
-            {
-                return originalCombatant;
-            }
-        }
-
-        return currentCombatant;
+        return RepositionChainLookup.getOriginal(currentCombatant);
     }
 
     //the panel is created once and then kept, so this only instantiates it the first time

@@ -95,7 +95,7 @@ public class OOCUIManager : MonoBehaviour, IQuestListSource, ICounter
             return;
         }
 
-        skillIconHover.iconImage.sprite = SpriteUtil.loadSpriteFromResources(State.currentSkillType.ToString());
+        skillIconHover.iconImage.sprite = IconSpriteList.getSprite(State.currentSkillType.getIcon());
 
         switch(State.currentSkillType)
         {

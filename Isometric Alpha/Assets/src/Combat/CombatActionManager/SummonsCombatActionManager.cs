@@ -10,8 +10,6 @@ public class SummonsCombatActionManager : MonoBehaviour
 	public static List<CombatAction> enemySummonsCombatActionQueue = new List<CombatAction>();
 	public static List<CombatAction> alliedSummonsCombatActionQueue = new List<CombatAction>();
 	
-	public CombatAction volleyCombatAction;
-
 	public void updateSummonedCombatActions()
 	{
 		List<Stats> listOfSummonedAllies = CombatGrid.getAllAliveSummonedAllies();

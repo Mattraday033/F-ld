@@ -492,6 +492,9 @@ public class CombatStateManager : MonoBehaviour
 
     public void endResolvingPhase()
     {
+        //every queued action has run, so no unit will look for an original through a placeholder again
+        RepositionChainLookup.clear();
+
         updateTurnState(WhoseTurn.Player);
 
         //the tick down can end the combat, in which case there's no new turn to start

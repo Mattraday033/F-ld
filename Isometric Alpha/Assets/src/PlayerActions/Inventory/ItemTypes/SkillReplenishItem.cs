@@ -8,14 +8,14 @@ public class SkillReplenishItem: UsableItem, IJSONConvertable
 {
     public const string subtype = "SkillReplenish";
 
-	public SkillReplenishItem(ItemListID listId, string key, string loreDescription, string useDescription, string iconName, int worth, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, useDescription, subtype, iconName, worth, OOCOnUseSFX) 
+	public SkillReplenishItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, PlaySFXLogic OOCOnUseSFX = null): 
+    base(listId, key, loreDescription, useDescription, subtype, icon, worth, OOCOnUseSFX) 
 	{
 
 	}
 	
-	public SkillReplenishItem(ItemListID listId, string key, string loreDescription, string useDescription, string iconName, int worth, int quantity, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, useDescription, subtype, iconName, worth, quantity, OOCOnUseSFX) 
+	public SkillReplenishItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, int quantity, PlaySFXLogic OOCOnUseSFX = null): 
+    base(listId, key, loreDescription, useDescription, subtype, icon, worth, quantity, OOCOnUseSFX) 
 	{
 
 	}

@@ -7,14 +7,14 @@ public class MandatoryTargetTrait: Trait
 {
     private double percentageDamageReduction = 0.0;
 
-    public MandatoryTargetTrait(string traitName, TraitType traitType, string traitDescription, string iconName):
-	base(traitName, traitType, traitDescription, iconName)
+    public MandatoryTargetTrait(string traitName, TraitType traitType, string traitDescription, IconType icon):
+	base(traitName, traitType, traitDescription, icon)
 	{
 		
 	}	
 	
-	public MandatoryTargetTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft, double percentageDamageReduction) :
-	base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft)
+	public MandatoryTargetTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft, double percentageDamageReduction) :
+	base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft)
 	{
 		this.percentageDamageReduction = percentageDamageReduction;
     }

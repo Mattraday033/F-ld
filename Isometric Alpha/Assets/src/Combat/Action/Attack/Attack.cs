@@ -34,8 +34,9 @@ public class Attack : CombatAction, IJSONConvertable
         }
     }
 
-    public Attack(Stats actor, Weapon mainHandWeapon, Catalog<IQueuingUnit> queuingUnits = null, List<TargetingLogic> targetingLogics = null) :
-    base(actor, SelectorFactory.buildByTemplate(mainHandWeapon.getRangeTemplate()), queuingUnits, targetingLogics)
+    public Attack(Stats actor, Weapon mainHandWeapon) :
+    base(actor, SelectorFactory.buildByTemplate(mainHandWeapon.getRangeTemplate()), 
+            targetingLogics: new List<TargetingLogic>() { TargetingLogicList.modifyHealth })
     {
         this.mainHandWeapon = (Weapon) mainHandWeapon.clone();
         this.mainHandWeapon.setQuantity(1);
@@ -44,7 +45,7 @@ public class Attack : CombatAction, IJSONConvertable
 
 	public override string key => getMainHandWeapon().getKey();
 
-	public override string iconName => getMainHandWeapon().getIconName();
+	public override IconType icon => getMainHandWeapon().getIcon();
 
 	public override string displayName { get { return getMainHandWeapon().displayName; } }
 	public override string uniqueName { get { return getMainHandWeapon().uniqueName; } }
@@ -112,7 +113,7 @@ public class Attack : CombatAction, IJSONConvertable
 
 	public override string getDisplayType()
 	{
-		return AbilityList.attackActionTypeName;
+		return CombatActionList.attackActionTypeName;
 	}
 
 	public override int maximumSlots => OverallUIManager.getCurrentPartyMember().weaponSlots;
@@ -259,15 +260,15 @@ public class Attack : CombatAction, IJSONConvertable
 			buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(loreDescription));
 		}
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: iconName));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: icon));
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: sourceItem.getSlotIconName()));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: sourceItem.getSlotIcon()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: sourceItem.getTypeIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: sourceItem.getTypeIcon()));
 
 		if (sourceItem.appliesStanceStacks())
 		{
-			buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.stanceWeaponIconName));
+			buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.StanceWeapon));
 		}
 
 

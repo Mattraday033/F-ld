@@ -39,7 +39,8 @@ public static class EnemyStatsList
         enemyStatsDict.Add(NPCNameList.guardVazul, new EnemyStats(NPCNameList.guardVazul,
                                                                                     Constants.twentyFiveArmor,
                                                                                             50,
-null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, AbilityList.getAbility(null, AbilityList.skewerKey) as Ability) */,
+                                                                                            CombatActionList.getCombatAction(),
+                                            /*new ChargeUpAbility(TraitList.charged, CombatActionList.getCombatAction(key: CombatActionList.skewerKey) as Ability) */
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.territorial,
                                                                           TraitList.frontLine
@@ -49,7 +50,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.guardAndras, new EnemyStats(NPCNameList.guardAndras,
                                                                                     Constants.fifteenArmor,
                                                                                             40,
-                                    AbilityList.getAbility(null, AbilityList.slashKey) as Ability,
+                                    CombatActionList.getCombatAction(key: CombatActionList.slashKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.chaotic
                                                                             },
@@ -58,7 +59,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.guardReka, new EnemyStats(NPCNameList.guardReka,
                                                                         Constants.twentyFiveArmor,
                                                                                     95,
-                        AbilityList.getAbility(null, AbilityList.guardAxeKey) as Ability,
+                        CombatActionList.getCombatAction(key: CombatActionList.guardAxeKey) as Ability,
                                                             new Trait[] { TraitList.master,
                                                                         TraitList.chaotic,
                                                                         TraitList.frontLine
@@ -68,7 +69,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.guardVirag, new EnemyStats(NPCNameList.guardVirag,
                                                                             Constants.fifteenArmor,
                                                                                     75,
-                    AbilityList.getAbility(null, AbilityList.guardJavelinKey) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.guardJavelinKey) as Ability,
                                                         new Trait[] { TraitList.master,
                                                                     TraitList.chaotic,
                                                                     TraitList.backLine
@@ -78,7 +79,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.overseerGaspar, new EnemyStats(NPCNameList.overseerGaspar,
                                                                                     Constants.twentyArmor,
                                                                                             130,
-                            AbilityList.getAbility(null, AbilityList.guardLashKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardLashKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.predatory
                                                                             },
@@ -87,7 +88,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.guardPazman, new EnemyStats(NPCNameList.guardPazman,
                                                                                 Constants.fifteenArmor,
                                                                                         95,
-                        AbilityList.getAbility(null, AbilityList.guardSpearKey) as Ability,
+                        CombatActionList.getCombatAction(key: CombatActionList.guardSpearKey) as Ability,
                                                             new Trait[] { TraitList.master,
                                                                         TraitList.territorial
                                                                         },
@@ -97,7 +98,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.director, new EnemyStats(NPCNameList.director,
                                                                                     Constants.fortyArmor,
                                                                                             25,
-                            AbilityList.getAbility(null, AbilityList.guardSpearKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardSpearKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                             TraitList.territorial,
                                                                             TraitList.backLine
@@ -107,7 +108,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.kende, new EnemyStats(NPCNameList.kende,
                                                                     Constants.thirtyArmor,
                                                                                     160,
-                            AbilityList.getAbility(null, AbilityList.guardWarriorSummonKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardWarriorSummonKey) as Ability,
                                                                 new Trait[] { 
                                                                                 TraitList.master,
                                                                                 TraitList.emptyGenerated2,
@@ -118,7 +119,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.guardMuzsa, new EnemyStats(NPCNameList.guardMuzsa,
                                                                 Constants.twentyFiveArmor,
                                                                                         65,
-null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new BuffChargeUpAbility(TraitList.coordinated, AbilityList.getAbility(null, AbilityList.bladeBlitzKey) as Ability) */,
+null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new BuffChargeUpAbility(TraitList.coordinated, CombatActionList.getCombatAction(key: CombatActionList.bladeBlitzKey) as Ability) */,
                                                                     new Trait[] { TraitList.master,
                                                                             TraitList.territorial,
                                                                                 TraitList.frontLine
@@ -128,7 +129,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.chiefTabor, new EnemyStats(NPCNameList.chiefTabor,
                                                                     Constants.thirtyArmor,
                                                                                             220,
-                                            AbilityList.getAbility(null, AbilityList.takeHostageKey),
+                                            CombatActionList.getCombatAction(key: CombatActionList.takeHostageKey),
                                                                 new Trait[] { 
                                                                                 TraitList.master,
                                                                                 TraitList.nonMasterChaotic,
@@ -145,7 +146,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
                                                                                 TraitList.clockwiseFourCornersEnemySide,
                                                                                 TraitList.indomitable
                                                                             },
-                                                                            AbilityList.getAbility(null, AbilityList.shoreUpKey),
+                                                                            CombatActionList.getCombatAction(key: CombatActionList.shoreUpKey),
                                                                             animationAudioClipDictionary: AnimationSFXDictionaryList.femaleHumanAudioDictionary));
 
         enemyStatsDict.Add(NPCNameList.barricade, new MultiAnimationEnemyStats(NPCNameList.barricade,
@@ -164,7 +165,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.imre, new EnemyStats(NPCNameList.imre,
                                                                             Constants.fiveArmor,
                                                                                     50,
-                    AbilityList.getAbility(null, AbilityList.punchKey) as Ability,
+                    CombatActionList.getCombatAction() as Ability,
                                                         new Trait[] { TraitList.master,
                                                                       TraitList.chaotic
                                                                             },
@@ -175,7 +176,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.clay, new EnemyStats(NPCNameList.clay,
                                                                             Constants.tenArmor,
                                                                                     250,
-                    AbilityList.getAbility(null, AbilityList.gutKey) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.gutKey) as Ability,
                                                         new Trait[] { 
                                                                       TraitList.master,
                                                                       TraitList.territorial
@@ -185,7 +186,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.dezso, new EnemyStats(NPCNameList.dezso+1,
                                                                             Constants.twentyFiveArmor,
                                                                                     95,
-null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, AbilityList.getAbility(null, AbilityList.guardAxeKey) as Ability) */,
+null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, CombatActionList.getCombatAction(key: CombatActionList.guardAxeKey) as Ability) */,
                                                         new Trait[] { 
                                                                       TraitList.master,
                                                                       TraitList.territorial,
@@ -196,7 +197,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.nandor, new EnemyStats(NPCNameList.nandor,
                                                                             Constants.twentyArmor,
                                                                                     120,
-                    AbilityList.getAbility(null, AbilityList.doubleStrikeName) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.doubleStrikeName) as Ability,
                                                         new Trait[] { 
                                                                       TraitList.master,
                                                                       TraitList.chaotic
@@ -206,7 +207,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.carter, new EnemyStats(NPCNameList.carter,
                                                                             Constants.tenArmor,
                                                                                     100,
-                    AbilityList.getAbility(null, AbilityList.flenseName) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.flenseName) as Ability,
                                                         new Trait[] { 
                                                                       TraitList.master,
                                                                       TraitList.chaotic
@@ -216,7 +217,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.thatch, new EnemyStats(NPCNameList.thatch,
                                                                             Constants.fortyArmor,
                                                                                     165,
-                    AbilityList.getAbility(null, AbilityList.makeItBleedName) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.makeItBleedName) as Ability,
                                                         new Trait[] { 
                                                                       TraitList.master,
                                                                       TraitList.chaotic
@@ -231,7 +232,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.takacs, new EnemyStats(NPCNameList.takacs,
                                                                             Constants.zeroArmor,
                                                                                                 5,
-                                            AbilityList.getAbility(null, AbilityList.guardAxeKey),
+                                            CombatActionList.getCombatAction(key: CombatActionList.guardAxeKey),
                                                         new Trait[] { 
                                                                       TraitList.master,
                                                                       TraitList.chaotic,
@@ -246,7 +247,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.puppetedPrefix + MonsterNameList.axeman, new MinionStats(MonsterNameList.puppetedPrefix + MonsterNameList.axeman,
                                                                             Constants.fifteenArmor,
                                                                                                 50,
-                                            AbilityList.getAbility(null, AbilityList.guardAxeKey),
+                                            CombatActionList.getCombatAction(key: CombatActionList.guardAxeKey),
                                                         new Trait[] { 
                                                                       TraitList.minion,
                                                                       TraitList.chaotic,
@@ -257,7 +258,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.puppetedPrefix + MonsterNameList.spearman, new MinionStats(MonsterNameList.puppetedPrefix + MonsterNameList.spearman,
                                                                             Constants.tenArmor,
                                                                                                 35,
-                                            AbilityList.getAbility(null, AbilityList.guardSpearKey),
+                                            CombatActionList.getCombatAction(key: CombatActionList.guardSpearKey),
                                                         new Trait[] { 
                                                                       TraitList.minion,
                                                                       TraitList.chaotic,
@@ -268,7 +269,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.puppetedPrefix + MonsterNameList.disciplinarian, new MinionStats(MonsterNameList.puppetedPrefix + MonsterNameList.disciplinarian,
                                                                             Constants.fifteenArmor,
                                                                                                 45,
-                                            AbilityList.getAbility(null, AbilityList.guardLashKey),
+                                            CombatActionList.getCombatAction(key: CombatActionList.guardLashKey),
                                                         new Trait[] { 
                                                                       TraitList.minion,
                                                                       TraitList.chaotic,
@@ -279,7 +280,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.puppetedPrefix + MonsterNameList.javelineer, new MinionStats(MonsterNameList.puppetedPrefix + MonsterNameList.javelineer,
                                                                             Constants.fiveArmor,
                                                                                                 20,
-                                            AbilityList.getAbility(null, AbilityList.guardJavelinKey),
+                                            CombatActionList.getCombatAction(key: CombatActionList.guardJavelinKey),
                                                         new Trait[] { 
                                                                       TraitList.minion,
                                                                       TraitList.chaotic,
@@ -294,7 +295,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.axeman, new EnemyStats(MonsterNameList.axeman,
                                                                                     Constants.twentyFiveArmor,
                                                                                             55,
-                            AbilityList.getAbility(null, AbilityList.guardAxeKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardAxeKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.predatory,
                                                                           TraitList.frontLine
@@ -304,7 +305,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.disciplinarian, new EnemyStats(MonsterNameList.disciplinarian,
                                                                                     Constants.twentyArmor,
                                                                                             55,
-                            AbilityList.getAbility(null, AbilityList.guardLashKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardLashKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.predatory
                                                                             },
@@ -313,7 +314,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.executioner, new EnemyStats(MonsterNameList.executioner,
                                                                                     Constants.twentyArmor,
                                                                                             70,
-                            AbilityList.getAbility(null, AbilityList.executeKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.executeKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.predatory
                                                                             },
@@ -322,7 +323,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.javelineer, new MinionStats(MonsterNameList.javelineer,
                                                                                     Constants.fiveArmor,
                                                                                             25,
-                            AbilityList.getAbility(null, AbilityList.guardJavelinKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardJavelinKey) as Ability,
                                                                 new Trait[] { 
                                                                                 TraitList.chaotic,
                                                                                 TraitList.backLine
@@ -332,7 +333,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.lancer, new EnemyStats(MonsterNameList.lancer,
                                                                                     Constants.twentyArmor,
                                                                                             60,
-                            AbilityList.getAbility(null, AbilityList.skewerKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.skewerKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                             TraitList.territorial
                                                                             },
@@ -341,7 +342,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.lieutenant, new EnemyStats(MonsterNameList.lieutenant,
                                                                                     Constants.twentyArmor,
                                                                                             60,
-                            AbilityList.getAbility(null, AbilityList.squadStrikeKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.squadStrikeKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.territorial
                                                                             },
@@ -350,7 +351,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.linebreaker, new EnemyStats(MonsterNameList.linebreaker,
                                                                                     Constants.twentyArmor,
                                                                                             60,
-                            AbilityList.getAbility(null, AbilityList.skullBashKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.skullBashKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.chaotic
                                                                             },
@@ -359,7 +360,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.overseer, new EnemyStats(MonsterNameList.overseer,
                                                                                     Constants.twentyArmor,
                                                                                             120,
-                            AbilityList.getAbility(null, AbilityList.guardSlaveSummonKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardSlaveSummonKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                           TraitList.empty,
                                                                           TraitList.backLine
@@ -369,7 +370,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.signaleer, new EnemyStats(MonsterNameList.signaleer,
                                                                                     Constants.fifteenArmor,
                                                                                             45,
-null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, AbilityList.getAbility(null, AbilityList.guardArrowBarrageKey) as Ability) */,
+null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, CombatActionList.getCombatAction(key: CombatActionList.guardArrowBarrageKey) as Ability) */,
                                                                 new Trait[] { 
                                                                                 TraitList.master,
                                                                                 TraitList.rapidInaccurateBombardment,
@@ -380,7 +381,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.spearman, new EnemyStats(MonsterNameList.spearman,
                                                                                     Constants.fifteenArmor,
                                                                                             40,
-                            AbilityList.getAbility(null, AbilityList.guardSpearKey) as Ability,
+                            CombatActionList.getCombatAction(key: CombatActionList.guardSpearKey) as Ability,
                                                                 new Trait[] { TraitList.master,
                                                                             TraitList.territorial
                                                                             },
@@ -393,7 +394,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.noBrandLoyalist, new MinionStats(MonsterNameList.noBrandLoyalist,
                                                                             Constants.fiveArmor,
                                                                                     20,
-                        AbilityList.getAbility(null, AbilityList.guardJavelinKey) as Ability,
+                        CombatActionList.getCombatAction(key: CombatActionList.guardJavelinKey) as Ability,
                                                             new Trait[] { 
                                                                             TraitList.minion,
                                                                             TraitList.chaotic,
@@ -405,7 +406,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.noBrandRioter, new MinionStats(MonsterNameList.noBrandRioter,
                                                                             Constants.fiveArmor,
                                                                                     20,
-                    AbilityList.getAbility(null, AbilityList.guardJavelinKey) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.guardJavelinKey) as Ability,
                                                         new Trait[] { 
                                                                         TraitList.minion,
                                                                         TraitList.chaotic
@@ -416,7 +417,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(NPCNameList.beam, new EnemyStats(NPCNameList.beam,
                                                                             Constants.tenArmor,
                                                                                     70,
-                    AbilityList.getAbility(null, AbilityList.feedKey) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.feedKey) as Ability,
                                                         new Trait[] { 
                                                                         TraitList.minion,
                                                                         TraitList.healer
@@ -429,7 +430,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.angryBranded, new MinionStats(MonsterNameList.angryBranded,
                                                                             Constants.fiveArmor,
                                                                                     15,
-                    AbilityList.getAbility(null, AbilityList.brandedVolleyKey) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.brandedVolleyKey) as Ability,
                                                         new Trait[] { 
                                                                         TraitList.minion,
                                                                         TraitList.chaotic,
@@ -441,7 +442,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.brandedConscript, new MinionStats(MonsterNameList.brandedConscript,
                                                                             Constants.fiveArmor,
                                                                                     15,
-                    AbilityList.getAbility(null, AbilityList.guardJavelinKey) as Ability,
+                    CombatActionList.getCombatAction(key: CombatActionList.guardJavelinKey) as Ability,
                                                         new Trait[] { 
                                                                         TraitList.minion,
                                                                         TraitList.chaotic,
@@ -453,7 +454,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.brandedRioter, new MinionStats(MonsterNameList.brandedRioter,
                                                                                             Constants.fiveArmor,
                                                                                                     15,
-                                    AbilityList.getAbility(null, AbilityList.guardJavelinKey) as Ability,
+                                    CombatActionList.getCombatAction(key: CombatActionList.guardJavelinKey) as Ability,
                                                                         new Trait[] { 
                                                                                         TraitList.minion,
                                                                                         TraitList.chaotic
@@ -466,7 +467,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.giantBat, new EnemyStats(MonsterNameList.giantBat,
                                                                                       Constants.fiveArmor,
                                                                                             25,
-                                               AbilityList.getAbility(null, AbilityList.batClawName),
+                                               CombatActionList.getCombatAction(key: CombatActionList.batClawName),
                                                                 new Trait[] { TraitList.master,
                                                                              TraitList.chaotic
                                                                             },
@@ -476,7 +477,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.batSwarm, new MinionStats(MonsterNameList.batSwarm,
                                                                                       Constants.zeroArmor,
                                                                                             5,
-                                               AbilityList.getAbility(null, AbilityList.swarmRushKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.swarmRushKey),
                                                                 traits: new Trait[] { 
                                                                                         TraitList.chaotic
                                                                                     },
@@ -487,7 +488,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.screecher, new EnemyStats(MonsterNameList.screecher,
                                                                                       Constants.tenArmor,
                                                                                             38,
-  null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, AbilityList.getAbility(null, AbilityList.screechKey) as Ability) */,
+  null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, CombatActionList.getCombatAction(key: CombatActionList.screechKey) as Ability) */,
                                                                     new Trait[] { TraitList.master,
                                                                                   TraitList.chaotic
                                                                                 },
@@ -497,7 +498,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.armoredBat, new EnemyStats(MonsterNameList.armoredBat,
                                                                                       Constants.fifteenArmor,
                                                                                             45,
-  null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.shielded, AbilityList.getAbility(null, AbilityList.flurryKey) as Ability) */,
+  null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.shielded, CombatActionList.getCombatAction(key: CombatActionList.flurryKey) as Ability) */,
                                                                     new Trait[] { TraitList.master,
                                                                                   TraitList.territorial
                                                                                 },
@@ -506,7 +507,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.armoredBatShielded, new EnemyStats(MonsterNameList.armoredBat,
                                                                                       Constants.fifteenArmor,
                                                                                             45,
-  null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.shielded, AbilityList.getAbility(null, AbilityList.flurryKey) as Ability) */,
+  null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.shielded, CombatActionList.getCombatAction(key: CombatActionList.flurryKey) as Ability) */,
                                                                     new Trait[] { TraitList.master,
                                                                                   TraitList.territorial,
                                                                                   TraitList.shielded
@@ -517,7 +518,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.denMother, new EnemyStats(MonsterNameList.denMother,
                                                                                       Constants.tenArmor,
                                                                                             32,
-                                            AbilityList.getAbility(null, AbilityList.spawnPupsKey),
+                                            CombatActionList.getCombatAction(key: CombatActionList.spawnPupsKey),
                                                                     new Trait[] { TraitList.master,
                                                                                   TraitList.empty
                                                                                 },
@@ -527,7 +528,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.caveMatron, new EnemyStats(MonsterNameList.caveMatron,
                                                                                       Constants.zeroArmor,
                                                                                             70,
-    null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new LastManStandingAbility(TraitList.extraShielded, AbilityList.getAbility(null, AbilityList.rouseColonyKey) as Ability) */,
+    null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new LastManStandingAbility(TraitList.extraShielded, CombatActionList.getCombatAction(key: CombatActionList.rouseColonyKey) as Ability) */,
                                                                     new Trait[] { TraitList.master,
                                                                                   TraitList.emptyGenerated2
                                                                                 },
@@ -546,7 +547,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
                                                                                     TraitList.chaotic,
                                                                                     TraitList.wormBossExplodes
                                                                                 },
-                                               AbilityList.getAbility(null, AbilityList.trampleKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.trampleKey),
                     animationAudioClipDictionary : AnimationSFXDictionaryList.biteWormAudioDictionary));
         enemyStatsDict.Add(MonsterNameList.martyrWormNest, new LargeEnemyStats(MonsterNameList.martyrWormNest,
                                                                               Constants.tenArmor,
@@ -556,7 +557,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
                                                                                     TraitList.territorial,
                                                                                     TraitList.wormBossRevive
                                                                                 },
-                                               AbilityList.getAbility(null, AbilityList.wallopKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.wallopKey),
                     animationAudioClipDictionary : AnimationSFXDictionaryList.biteWormAudioDictionary));
         enemyStatsDict.Add(MonsterNameList.toxicWormNest, new LargeEnemyStats(MonsterNameList.toxicWormNest,
                                                                               Constants.tenArmor,
@@ -565,7 +566,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
                                                                                     TraitList.master,
                                                                                     TraitList.rapidInaccurateBombardment
                                                                                 },
-null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, AbilityList.getAbility(null, AbilityList.bossWormFumesKey) as Ability) */,
+null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, CombatActionList.getCombatAction(key: CombatActionList.bossWormFumesKey) as Ability) */,
 animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictionary));
         enemyStatsDict.Add(MonsterNameList.wormNest, new LargeEnemyStats(MonsterNameList.wormNest,
                                                                               Constants.tenArmor,
@@ -575,7 +576,7 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
                                                                                     TraitList.predatory,
                                                                                     TraitList.wormBossSplits
                                                                                 },
-                                               AbilityList.getAbility(null, AbilityList.slamKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.slamKey),
                 animationAudioClipDictionary : AnimationSFXDictionaryList.biteWormAudioDictionary));
         #endregion
 
@@ -583,7 +584,7 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
         enemyStatsDict.Add(MonsterNameList.armoredWorm, new EnemyStats(MonsterNameList.armoredWorm,
                                                                               Constants.fiftyArmor,
                                                                                                 65,
-                                               AbilityList.getAbility(null, AbilityList.wallopKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.wallopKey),
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.territorial,
@@ -595,7 +596,7 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
         enemyStatsDict.Add(MonsterNameList.broodling, new MinionStats(MonsterNameList.broodling,
                                                                               Constants.zeroArmor,
                                                                                                 5,
-                                               AbilityList.getAbility(null, AbilityList.acidVomitKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.acidVomitKey),
                                                                     new Trait[] { 
                                                                                   TraitList.chaotic
                                                                             },
@@ -610,7 +611,7 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
                                                                             TraitList.large,
                                                                             TraitList.territorial
                                                                         },
-                    AbilityList.getAbility(null, AbilityList.trampleKey) as Ability));
+                    CombatActionList.getCombatAction(key: CombatActionList.trampleKey) as Ability));
         #endregion
         #region Dire Guardian Worm
         enemyStatsDict.Add(MonsterNameList.direGuardianWorm, new LargeEnemyStats(MonsterNameList.direGuardianWorm,
@@ -622,13 +623,13 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
                                                                             TraitList.chaotic,
                                                                             TraitList.bossLinked
                                                                         },
-                    AbilityList.getAbility(null, AbilityList.trampleKey) as Ability));
+                    CombatActionList.getCombatAction(key: CombatActionList.trampleKey) as Ability));
         #endregion
         #region Guardian Worm
         enemyStatsDict.Add(MonsterNameList.guardianWorm, new EnemyStats(MonsterNameList.guardianWorm,
                                                                               Constants.seventyFiveArmor,
                                                                                                 120,
-                                               AbilityList.getAbility(null, AbilityList.wallopKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.wallopKey),
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.predatory,
@@ -641,7 +642,7 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
         enemyStatsDict.Add(MonsterNameList.hiveHerald, new EnemyStats(MonsterNameList.hiveHerald,
                                                                               Constants.fifteenArmor,
                                                                                                 45,
-                                               AbilityList.getAbility(null, AbilityList.spawnBroodlingKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.spawnBroodlingKey),
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.emptyGenerated2,
@@ -654,7 +655,7 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
         enemyStatsDict.Add(MonsterNameList.martyrWorm, new EnemyStats(MonsterNameList.martyrWorm,
                                                                               Constants.fifteenArmor,
                                                                                                 25,
-                                               AbilityList.getAbility(null, AbilityList.wallopKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.wallopKey),
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.chaotic,
@@ -667,7 +668,7 @@ animationAudioClipDictionary : AnimationSFXDictionaryList.vomitWormAudioDictiona
         enemyStatsDict.Add(MonsterNameList.toxicWorm, new EnemyStats(MonsterNameList.toxicWorm,
                                                                               Constants.fifteenArmor,
                                                                                                 75,
-null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, AbilityList.getAbility(null, AbilityList.wormAcidBarrageKey) as Ability) */,
+null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, CombatActionList.getCombatAction(key: CombatActionList.wormAcidBarrageKey) as Ability) */,
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.chaotic,
@@ -679,7 +680,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.worm, new EnemyStats(MonsterNameList.worm,
                                                                               Constants.tenArmor,
                                                                                                 45,
-                                               AbilityList.getAbility(null, AbilityList.wallopKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.wallopKey),
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.territorial,
@@ -699,7 +700,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
                                                                             TraitList.large,
                                                                             TraitList.territorial
                                                                         },
-                    AbilityList.getAbility(null, AbilityList.chargeKey) as Ability, 
+                    CombatActionList.getCombatAction(key: CombatActionList.chargeKey) as Ability, 
                 animationAudioClipDictionary: AnimationSFXDictionaryList.horseAudioDictionary));
 
         enemyStatsDict.Add(MonsterNameList.horseStomper, new LargeEnemyStats(MonsterNameList.horseStomper,
@@ -710,7 +711,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
                                                                             TraitList.large,
                                                                             TraitList.chaotic
                                                                         },
-null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, AbilityList.getAbility(null, AbilityList.stompKey) as Ability) */, 
+null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions: new ChargeUpAbility(TraitList.charged, CombatActionList.getCombatAction(key: CombatActionList.stompKey) as Ability) */, 
                 animationAudioClipDictionary: AnimationSFXDictionaryList.horseAudioDictionary));
                                                             
         enemyStatsDict.Add(NPCNameList.csalan, new LargeEnemyStats(NPCNameList.csalan,
@@ -721,7 +722,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
                                                                             TraitList.large,
                                                                             TraitList.predatory
                                                                         },
-                    AbilityList.getAbility(null, AbilityList.chargeKey) as Ability, 
+                    CombatActionList.getCombatAction(key: CombatActionList.chargeKey) as Ability, 
                 animationAudioClipDictionary: AnimationSFXDictionaryList.horseAudioDictionary));
         #endregion
 
@@ -730,7 +731,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.stoneSaint, new EnemyStats(MonsterNameList.stoneSaint,
                                                                               Constants.sixtyFiveArmor,
                                                                                                 185,
-                                               AbilityList.getAbility(null, AbilityList.evolveKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.evolveKey),
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.saintly,
@@ -741,7 +742,7 @@ null /* uses a deprecated combat action, see Assets/src/DepricatedCombatActions:
         enemyStatsDict.Add(MonsterNameList.lesserStoneSaint, new EnemyStats(MonsterNameList.stoneSaint,
                                                                               Constants.sixtyFiveArmor,
                                                                                                 100,
-                                               AbilityList.getAbility(null, AbilityList.lesserBoulderRollKey),
+                                               CombatActionList.getCombatAction(key: CombatActionList.lesserBoulderRollKey),
                                                                     new Trait[] { 
                                                                                     TraitList.master,
                                                                                     TraitList.territorial,

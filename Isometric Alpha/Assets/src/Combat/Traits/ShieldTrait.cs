@@ -5,13 +5,13 @@ using UnityEngine;
 public class ShieldTrait : Trait
 {
 
-    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName):
-    base(traitName, traitType, traitDescription, iconName)
+    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon):
+    base(traitName, traitType, traitDescription, icon)
     {
     }
 
-    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft, bool permanent):
-    base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft, permanent: permanent)
+    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft, bool permanent):
+    base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft, permanent: permanent)
     {
     }
 
@@ -30,8 +30,8 @@ public class ShieldTrait : Trait
 public class HiddenShieldTrait : ShieldTrait
 {
 
-    public HiddenShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName) :
-    base(traitName, traitType, traitDescription, iconName)
+    public HiddenShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon) :
+    base(traitName, traitType, traitDescription, icon)
     {
     }
 
@@ -54,8 +54,8 @@ public class HiddenShieldTrait : ShieldTrait
 public class CaveMatronShieldTrait : ShieldTrait
 {
 
-    public CaveMatronShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft):
-    base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft, permanent: false)
+    public CaveMatronShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft):
+    base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft, permanent: false)
     {
     }
 

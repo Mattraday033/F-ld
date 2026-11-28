@@ -504,15 +504,15 @@ public class AnimationManager : MonoBehaviour//, IAnimationTracker
 
     // public void playRunAnimation()
     // {
-    //     if(State.onLeftFoot && facing.facingNorth())
+    //     if(State.onLeftFoot && facing.facingNorth)
     //     {
     //         currentIdle = CharacterAnimationType.Run_Back_Left;
     //         playIdleAnimation(CharacterAnimationType.Run_Back_Left);
-    //     } else if(!State.onLeftFoot && facing.facingNorth())
+    //     } else if(!State.onLeftFoot && facing.facingNorth)
     //     {
     //         currentIdle = CharacterAnimationType.Run_Back_Right;
     //         playIdleAnimation(CharacterAnimationType.Run_Back_Right);
-    //     } else if(State.onLeftFoot && facing.facingSouth())
+    //     } else if(State.onLeftFoot && facing.facingSouth)
     //     {
     //         currentIdle = CharacterAnimationType.Run_Front_Left;
     //         playIdleAnimation(CharacterAnimationType.Run_Front_Left);

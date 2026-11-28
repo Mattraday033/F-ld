@@ -58,8 +58,14 @@ public class LoadScreenButton : PopUpButton
         //     parent = PopUpScreenBlockerManager.getPopUpParent(PopUpType.LoadOnlyScreen);
         // }
 		
-		Instantiate(Resources.Load<GameObject>(PrefabNames.saveScreen), PopUpScreenBlockerManager.getPopUpParent(PopUpType.LoadOnlyScreen)); 
-		
+		Transform parent = PopUpScreenBlockerManager.getPopUpParent(PopUpType.LoadOnlyScreen);
+
+		//the start menu builds its save screen while it fades in, so there opening it is only showing it
+		if (PrebuiltScreenManager.showStartMenuSaveScreen(parent) == null)
+		{
+			Instantiate(Resources.Load<GameObject>(PrefabNames.saveScreen), parent);
+		}
+
 		OverallUIManager.setCurrentScreenType(getCurrentPopUpGameObject().GetComponent<SaveHandler>());
 		
 		EscapeStack.addEscapableObject(getCurrentPopUpGameObject().GetComponent<SaveHandler>()); 

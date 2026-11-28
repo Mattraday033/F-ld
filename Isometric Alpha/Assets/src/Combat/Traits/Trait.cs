@@ -43,7 +43,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
 
     private bool immobile = false;
 
-    private string iconName;
+    private IconType icon;
 
     private string loreDescription;
     #endregion
@@ -56,8 +56,8 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
     public Trait(string traitName, 
                  TraitType traitType, 
                  string traitDescription = "", 
-                 string iconName = "",
-                 bool immobile = false, 
+                 IconType icon = IconType.NoIcon,
+                 bool immobile = false,
                  bool pacifistic = false,
                  bool permanent = true,
                  int roundsLeft = Constants.oneRoundDuration,
@@ -67,7 +67,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
         this.traitType = traitType;
         this.traitDescription = traitDescription;
         this.loreDescription = loreDescription;
-        this.iconName = iconName;
+        this.icon = icon;
 
         this.roundsLeft = roundsLeft;
         this.maxRoundsLeft = roundsLeft;
@@ -134,14 +134,14 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
         return "Permanent";
     }
 
-    public virtual string getIconName()
+    public virtual IconType getIcon()
     {
-        return iconName;
+        return icon;
     }
 
     public Sprite getIconSprite()
     {
-        return SpriteUtil.loadSpriteFromResources(getIconName());
+        return IconSpriteList.getSprite(getIcon());
     }
 
     public virtual bool isMandatoryTarget()
@@ -590,31 +590,31 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getDescription()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
 
         if(preventsCombatAction())
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.stunnedIcon));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Stunned));
         }
 
         if(isMandatoryTarget())
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.mandatoryTargetIcon));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.MandatoryTarget));
         }
 
 
         // if(TraitList.minion.Equals(this))
         // {
-        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.minionIcon));
+        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Minion));
         // }
         // if(TraitList.master.Equals(this))
         // {
-        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.masterIcon));
+        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Master));
         // }
 
         if(traitType == TraitType.Stance)
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.stanceIconName));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Stance));
         }
 
         return buildingBlocks;

@@ -6,9 +6,9 @@ public class EmptyTargetPriorityTrait : TargetPriorityTrait
 {
 	private const string initialName = "Empty";
 	private const string initialTraitDescription = "This creature targets an empty space on it's side of the field.";
-	private const string initialTraitIconName = "Empty";
+	private const IconType initialTraitIcon = IconType.Empty;
 	
-	public EmptyTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIconName)
+	public EmptyTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		
 	}

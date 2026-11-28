@@ -65,7 +65,7 @@ public static class PartyMemberList
 
     public static PartyMember getResetPartyMember(string allyName)
     {
-        AbilityList.initialize();
+        CombatActionList.initialize();
 
         switch (allyName)
         {
@@ -82,7 +82,7 @@ public static class PartyMemberList
             case NPCNameList.gaspar:
                 PartyMember gaspar = new PartyMember(new AllyStats(NPCNameList.gaspar, higherStrength, higherDexterity, normalStat, normalStat));
 
-                gaspar.stats.combatActionArray = new CombatActionArray(gaspar.stats, new CombatAction[] { null, AbilityList.getAbility(gaspar.stats,"d-2-1"), AbilityList.getAbility(gaspar.stats,"s-2-1"), AbilityList.getAbility(gaspar.stats,"s-2-1"), null, null, null, null, AbilityList.getAbility(gaspar.stats, "d-2-2"), null, null, null });
+                gaspar.stats.combatActionArray = new CombatActionArray(gaspar.stats, new CombatAction[] { null, CombatActionList.getCombatAction(gaspar.stats,"d-2-1"), CombatActionList.getCombatAction(gaspar.stats,"s-2-1"), CombatActionList.getCombatAction(gaspar.stats,"s-2-1"), null, null, null, null, CombatActionList.getCombatAction(gaspar.stats, "d-2-2"), null, null, null });
                 gaspar.stats.combatActionArray.equipCombatAction(new Attack(gaspar.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.whipIndex) as Weapon), 0, removeItem: false, skipUIUpdate: true);
                 gaspar.stats.setEquippedItems(new EquippedItems(gaspar.stats, gasparStartingArmor));
                 gaspar.stats.setLevel(Constants.sizeTwo);

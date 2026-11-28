@@ -39,7 +39,7 @@ public class EquippedPassive : Ability
 
 	public override string getDisplayType()
 	{
-		return AbilityList.equippedPassiveActionTypeName;
+		return CombatActionList.equippedPassiveActionTypeName;
 	}
 
 	public override string getRangeTitle()

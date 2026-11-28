@@ -18,20 +18,18 @@ public class AddStatPoint : IDecision
 
     public void execute()
     {
-        string currentStatSymbol = PrimaryStatIncreaseButton.currentButton.getStatName();
-
-        switch (currentStatSymbol)
+        switch (PrimaryStatIncreaseButton.currentButton.getPrimaryPrimaryStat())
         {
-                case IconList.strengthIconName:
+                case PrimaryStat.Strength:
                     targetStats.incrementStrength();
                     break;
-                case IconList.dexterityIconName:
+                case PrimaryStat.Dexterity:
                     targetStats.incrementDexterity();
                     break;
-                case IconList.wisdomIconName:
+                case PrimaryStat.Wisdom:
                     targetStats.incrementWisdom();
                     break;
-                case IconList.charismaIconName:
+                case PrimaryStat.Charisma:
                     targetStats.incrementCharisma();
                     break;
         }

@@ -6,8 +6,8 @@ using UnityEngine;
 
 public class TargetPriorityTrait : Trait 
 {
-	public TargetPriorityTrait(string traitName, string traitDescription, string iconName): 
-	base(traitName, TraitType.TargetPriority, traitDescription, iconName)
+	public TargetPriorityTrait(string traitName, string traitDescription, IconType icon): 
+	base(traitName, TraitType.TargetPriority, traitDescription, icon)
 	{
 		
 	}

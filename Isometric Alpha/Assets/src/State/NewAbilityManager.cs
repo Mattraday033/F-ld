@@ -112,7 +112,7 @@ public static class NewAbilityManager
             return false;
         }
 
-        char statCharacter = AbilityList.getPrimaryStatCharacter(stat);
+        char statCharacter = CombatActionList.getPrimaryStatCharacter(stat);
 
         foreach(Ability newAbility in newAbilityDict[owner])
         {
@@ -155,7 +155,7 @@ public static class NewAbilityManager
 
             foreach(string key in wrapper.newAbilityKeys)
             {
-                Ability ability = AbilityList.getAbility(owner, key) as Ability;
+                Ability ability = CombatActionList.getCombatAction(owner, key) as Ability;
 
                 if(ability != null)
                 {

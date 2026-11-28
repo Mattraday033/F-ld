@@ -473,7 +473,7 @@ public class SelectorManager : MonoBehaviour
 		if (!SelectionInfo.selectedAllyCanAct(currentSelector.getCoords()) ||
             !CombatGrid.tryGetCombatantAt(currentSelector.getCoords(), out Combatant currentTarget) ||
             !(currentTarget.stats is AllyStats) ||
-            currentTarget.stats.isRepositionClone)
+            RepositionChainLookup.isPlaceholder(currentTarget.stats))
 		{
 			return;
 		}

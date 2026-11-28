@@ -39,7 +39,8 @@ public class HealthBarManager : MonoBehaviour
         DescriptionPanelBuilder.OnFormulaSwap.AddListener(updateCreatureTypeSymbols);
         DescriptionPanelBuilder.OnFormulaSwap.AddListener(showIfFormulasShown);
         CombatUIModule.OnHideCombatUI.AddListener(hide);
-        GameplaySettingsList.OnHealthBarVisibilitySettingChange.AddListener(show);
+        GameplaySettingsList.OnHealthBarVisibilitySettingChange.AddListener(refreshVisibility);
+        CombatStateManager.OnTurnChangeToPlayer.AddListener(refreshVisibility);
         SelectorManager.SelectorMoved.AddListener(determineVisibility);
 
         if(CombatStateManager.whoseTurn == WhoseTurn.Won ||
@@ -63,7 +64,8 @@ public class HealthBarManager : MonoBehaviour
         DescriptionPanelBuilder.OnFormulaSwap.RemoveListener(showIfFormulasShown);
         SelectorManager.SelectorMoved.RemoveListener(determineVisibility);
         CombatUIModule.OnHideCombatUI.RemoveListener(hide);
-        GameplaySettingsList.OnHealthBarVisibilitySettingChange.RemoveListener(show);
+        GameplaySettingsList.OnHealthBarVisibilitySettingChange.RemoveListener(refreshVisibility);
+        CombatStateManager.OnTurnChangeToPlayer.RemoveListener(refreshVisibility);
     }
 
     // Called by CombatantHover when the mouse enters/leaves this bar's owner.
@@ -124,17 +126,32 @@ public class HealthBarManager : MonoBehaviour
         backgroundImage.color = ColorList.healthyGreen;
     }
 
+    //only refreshes what the bar shows. Whether it's visible is left to determineVisibility, hovers and the always-visible setting,
+    //so taking damage while actions resolve doesn't bring the bar up
     public void setLinkedStats(Stats statsToLink)
     {
-        if(statsToLink != null && statsToLink.isRepositionClone)
+        if(RepositionChainLookup.isPlaceholder(statsToLink))
         {
             return;
         }
 
         linkedStats = statsToLink;
 
+        updateCreatureTypeSymbols();
         updateHealthBarColor(null);
-        show();
+    }
+
+    //run when the always-visible setting changes and when the turn passes back to the player.
+    //Goes by the setting alone; showing a bar for a selector or hover is left to determineVisibility
+    private void refreshVisibility()
+    {
+        if(healthBarsAlwaysVisibleSettingOn())
+        {
+            show();
+        } else
+        {
+            hide();
+        }
     }
 
     private void determineVisibility(List<Selector> declaredSelectors)

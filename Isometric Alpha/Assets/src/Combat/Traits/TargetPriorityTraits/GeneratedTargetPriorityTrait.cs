@@ -11,7 +11,7 @@ public class GeneratedTargetPriorityTrait : TargetPriorityTrait
 	private int amountOfTargets;
 	
 	public GeneratedTargetPriorityTrait(TargetPriorityTrait targetParameters, int amountOfTargets):
-	base(targetParameters.uniqueName, targetParameters.getDescription(), targetParameters.getIconName())
+	base(targetParameters.uniqueName, targetParameters.getDescription(), targetParameters.getIcon())
 	{
 		this.targetParameters = targetParameters;
 		this.amountOfTargets = amountOfTargets;

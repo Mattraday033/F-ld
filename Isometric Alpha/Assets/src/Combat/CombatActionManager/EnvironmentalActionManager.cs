@@ -72,7 +72,7 @@ public class EnvironmentalCombatActionManager : MonoBehaviour
         switch(actorStats.characterName)
         {
             case NPCNameList.kende:
-                envCombatAction = AbilityList.getAbility(actorStats, AbilityList.turnUpTheHeatKey);
+                envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.turnUpTheHeatKey);
                 targetingTrait = TraitList.specificCheckeredLeftAlliedSide.clone();
                 break;
             case MonsterNameList.stoneSaint:
@@ -82,42 +82,42 @@ public class EnvironmentalCombatActionManager : MonoBehaviour
                     return;
                 }
 
-                envCombatAction = AbilityList.getAbility(actorStats, AbilityList.stoneSaintMaterialsSummonKey);
+                envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.stoneSaintMaterialsSummonKey);
                 targetingTrait = TraitList.emptyGenerated2;
                 break;
             case NPCNameList.chiefTabor:
 
                 if(actorStats.positions.Any(p => CombatGrid.positionIsOnAlliedSide(p)))
                 {
-                    envCombatAction = AbilityList.getAbility(actorStats, AbilityList.taborsWhipKey);
+                    envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.taborsWhipKey);
                     targetingTrait = TraitList.chaotic;
 
                     environmentalCombatActions.Add(envCombatAction.clone(actorStats), targetingTrait.clone(actorStats));
                 } else
                 {
-                    envCombatAction = AbilityList.getAbility(actorStats, AbilityList.frontHandKey);
+                    envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.frontHandKey);
                     targetingTrait = TraitList.chaotic;
 
                     environmentalCombatActions.Add(envCombatAction.clone(actorStats), targetingTrait.clone(actorStats));
 
-                    envCombatAction = AbilityList.getAbility(actorStats, AbilityList.backHandKey);
+                    envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.backHandKey);
                     
                     environmentalCombatActions.Add(envCombatAction.clone(actorStats), targetingTrait.clone(actorStats));
                 }
                 return;
             case NPCNameList.clay:
 
-                envCombatAction = AbilityList.getAbility(actorStats, AbilityList.swapKey);
+                envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.swapKey);
                 targetingTrait = TraitList.singleTargetBuffer;
 
                 environmentalCombatActions.Add(envCombatAction.clone(actorStats), targetingTrait.clone(actorStats));
 
-                envCombatAction = AbilityList.getAbility(actorStats, AbilityList.growMobKey);
+                envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.growMobKey);
                 targetingTrait = TraitList.emptyGenerated3;
                 
                 environmentalCombatActions.Add(envCombatAction.clone(actorStats), targetingTrait.clone(actorStats));
 
-                envCombatAction = AbilityList.getAbility(actorStats, AbilityList.rileKey);
+                envCombatAction = CombatActionList.getCombatAction(actorStats, CombatActionList.rileKey);
                 targetingTrait = TraitList.buffer;
                 
                 environmentalCombatActions.Add(envCombatAction.clone(actorStats), targetingTrait.clone(actorStats));
@@ -150,19 +150,19 @@ public static class EnvironmentalCombatActionList
         CombatActionManager.skipWaitBetweenCombatActions = true;
 
         //uses deprecated combat actions (SummonAbility), see Assets/src/DepricatedCombatActions
-        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(AbilityList.summonAxemanPuppetsKey, 3));
+        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(CombatActionList.summonAxemanPuppetsKey, 3));
 
-        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(AbilityList.summonSpearmanPuppetsKey, 2));
+        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(CombatActionList.summonSpearmanPuppetsKey, 2));
 
-        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(AbilityList.summonDisciplinarianPuppetsKey, 1));
+        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(CombatActionList.summonDisciplinarianPuppetsKey, 1));
 
-        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(AbilityList.summonJavelineerPuppetsKey, 0));
+        // CombatActionManager.addCritCombatAction(prepareSummonWaveAbility(CombatActionList.summonJavelineerPuppetsKey, 0));
     }
 
     //uses deprecated combat actions (SummonAbility), see Assets/src/DepricatedCombatActions
     // private static SummonAbility prepareSummonWaveAbility(string key, int row)
     // {
-    //     SummonAbility summonAbility = AbilityList.getAbility(EnemyStatsList.getEnemyStats(NPCNameList.takacs), key) as SummonAbility;
+    //     SummonAbility summonAbility = CombatActionList.getCombatAction(EnemyStatsList.getEnemyStats(NPCNameList.takacs), key) as SummonAbility;
     //     Selector summonSelector = SelectorFactory.buildByTemplate(SelectorTemplate.HorizontalThree).clone();
     //     summonSelector.setToLocation(new GridCoords(row,0));
     //     summonAbility.selector = summonSelector;

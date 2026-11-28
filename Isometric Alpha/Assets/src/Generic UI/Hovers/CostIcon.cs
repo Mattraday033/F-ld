@@ -45,7 +45,7 @@ public class CostIcon : SlotIconHover
 
         } else
         {
-            iconImage.sprite = SpriteUtil.loadSpriteFromResources(costName);
+            iconImage.sprite = IconSpriteList.getSprite(getCostIcon(costType));
             hoverMessageKey = costName;
             setHoverMessage(HoverMessageList.getMessage(costName + costSuffix));
         }
@@ -65,6 +65,26 @@ public class CostIcon : SlotIconHover
     {
         forceVerticalLayoutDescriptionPanels = false;
         base.OnPointerExit(eventData);
+    }
+
+    //the icon for a cost that isn't a trait's stacks; trait costs show their trait's own icon
+    private static IconType getCostIcon(ActionCostType costType)
+    {
+        switch(costType)
+        {
+            case ActionCostType.Stance:
+                return IconType.Stance;
+            case ActionCostType.RedKnife:
+                return IconType.RedKnife;
+            case ActionCostType.BlueShield:
+                return IconType.BlueShield;
+            case ActionCostType.YellowThorn:
+                return IconType.YellowThorn;
+            case ActionCostType.GreenLeaf:
+                return IconType.GreenLeaf;
+            default:
+                return IconType.NoIcon;
+        }
     }
 
     private bool costTypeUsesDescriptionPanelSlot()

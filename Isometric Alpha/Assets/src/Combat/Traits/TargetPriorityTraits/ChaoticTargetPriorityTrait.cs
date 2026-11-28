@@ -7,9 +7,9 @@ public class ChaoticTargetPriorityTrait : TargetPriorityTrait
 {
 	public const string initialName = "Chaotic";
 	public const string initialTraitDescription = "This creature chooses it's targets at random. Ignores summons.";
-	public const string initialTraitIconName = "Dice";
+	public const IconType initialTraitIcon = IconType.Dice;
 	
-	public ChaoticTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIconName)
+	public ChaoticTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		
 	}
@@ -64,7 +64,7 @@ public class NonMasterChaoticTargetPriorityTrait : TargetPriorityTrait
 	public NonMasterChaoticTargetPriorityTrait(): 
     base( ChaoticTargetPriorityTrait.initialName,
           ChaoticTargetPriorityTrait.initialTraitDescription,
-          ChaoticTargetPriorityTrait.initialTraitIconName)
+          ChaoticTargetPriorityTrait.initialTraitIcon)
 	{
 		
 	}

@@ -198,7 +198,7 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         showPageDetails();
 
         statIcon.setHoverMessage(currentPrimaryStatPage.ToString(), HoverMessageList.getMessage(currentPrimaryStatPage.ToString()));
-        statIcon.iconImage.sprite = SpriteUtil.loadSpriteFromResources(currentPrimaryStatPage.ToString());
+        statIcon.iconImage.sprite = IconSpriteList.getSprite(currentPrimaryStatPage.getIcon());
 
         primaryStatsPanel.updateStatsPanel(currentStats);
 

@@ -797,20 +797,20 @@ public class AllyStats : Stats
         switch(primaryStat)
         {
             case PrimaryStat.Strength:
-                newCombatActions = AbilityList.getAllAvailableAbilitiesOfStat(primaryStat, strength, strength);
+                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, strength, strength);
                 break;
             case PrimaryStat.Dexterity:
-                newCombatActions = AbilityList.getAllAvailableAbilitiesOfStat(primaryStat, dexterity, dexterity);
+                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, dexterity, dexterity);
                 break;
             case PrimaryStat.Wisdom:
-                newCombatActions = AbilityList.getAllAvailableAbilitiesOfStat(primaryStat, wisdom, wisdom);
+                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, wisdom, wisdom);
                 break;
             case PrimaryStat.Charisma:
-                newCombatActions = AbilityList.getAllAvailableAbilitiesOfStat(primaryStat, charisma, charisma);
+                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, charisma, charisma);
                 break;
             default:
                 newCombatActions = new List<CombatAction>();
-                List<CombatAction> companionAbilities = AbilityList.getCompanionAbilities(uniqueName);
+                List<CombatAction> companionAbilities = CombatActionList.getCompanionAbilities(uniqueName);
 
                 foreach(CombatAction companionAbility in companionAbilities)
                 {
@@ -991,7 +991,7 @@ public class AllyStats : Stats
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getBonusExuberancesBlock(bonusExuberances.ToString()));
         if(zoneOfInfluenceTrait != null)
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text: zoiStat.ToString(), iconName: IconList.ZOIIconName, symbolChar: Charisma.symbolChar[0]));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.SecondaryStat, text: zoiStat.ToString(), icon: IconType.ZoneofInfluence, symbolChar: Charisma.symbolChar[0]));
         }
         // buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, getZoneOfInfluenceTrait().getIconName()));
 

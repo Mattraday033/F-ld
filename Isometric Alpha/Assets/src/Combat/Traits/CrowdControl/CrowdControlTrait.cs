@@ -6,14 +6,14 @@ using UnityEngine;
 public class CrowdControlTrait: Trait
 {
 
-	public CrowdControlTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft):
-		   base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft, permanent: false)
+	public CrowdControlTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft):
+		   base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft, permanent: false)
 	{
 
 	}
 
-    public CrowdControlTrait(string traitName, TraitType traitType, string traitDescription, string iconName) :
-       base(traitName, traitType, traitDescription, iconName)
+    public CrowdControlTrait(string traitName, TraitType traitType, string traitDescription, IconType icon) :
+       base(traitName, traitType, traitDescription, icon)
     {
 
     }

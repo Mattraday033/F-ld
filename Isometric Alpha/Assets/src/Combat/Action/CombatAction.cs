@@ -40,7 +40,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public bool inPreviewMode { get; private set; } = false;
 
     public bool cannotDealDamage;
-    public bool useSpecialAttackAnimation = false;
 
     #region Stacks At Start
 
@@ -185,6 +184,11 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     {
         get
         {
+            if(_Selector != null)
+            {
+                return _Selector;
+            }
+
             if (selfTargeting)
             {
                 _Selector = SelectorFactory.buildByTemplate(getRangeTemplate());
@@ -276,11 +280,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         }
     }
 
-    public virtual Vector3 getTertiaryPosition()
-    {
-        throw new IOException("Called base version of getTertiaryPosition");
-    }
-
     public virtual Selector getTertiarySelector()
     {
         Selector tertiarySelector = SelectorFactory.buildByTemplate(SelectorTemplate.Single);
@@ -299,6 +298,31 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     protected List<TargetingLogic> _TargetingLogics;
     public List<TargetingLogic> targetingLogics => _TargetingLogics;
+
+    #endregion
+
+    #region Activation Logic
+
+    protected CharacterAnimationType _ActivationAnimationType = CharacterAnimationType.Attack_Normal;
+	public virtual CharacterAnimationType activationAnimationType => _ActivationAnimationType;
+
+    protected List<ActivationLogic> _ActivationLogics;
+    public List<ActivationLogic> activationLogics
+    {
+        get
+        {
+            List<ActivationLogic> finalLogics = new List<ActivationLogic>();
+
+            if(targetingLogics.Count > 0)
+            {
+                finalLogics.Add(ActivationLogicList.activationAnimation);
+            }
+
+            finalLogics.AddRange(_ActivationLogics);
+
+            return finalLogics;
+        }
+    }
 
     #endregion
 
@@ -344,20 +368,20 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Sprite and GameObject
 
-    protected string _IconName;
-    public virtual string iconName
+    protected IconType _Icon;
+    public virtual IconType icon
     {
         get
         {
-            return _IconName;
+            return _Icon;
         }
         protected set
         {
-            _IconName = value;
+            _Icon = value;
         }
     }
 
-    public Sprite iconSprite => SpriteUtil.loadSpriteFromResources(iconName);
+    public Sprite iconSprite => IconSpriteList.getSprite(icon);
 
     #endregion
 
@@ -397,10 +421,15 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Constructors
 
-    public CombatAction(Stats actor, Selector selector, Catalog<IQueuingUnit> queuingUnits = null, List<TargetingLogic> targetingLogics = null)
+    public CombatAction(Stats actor, 
+                        Selector selector, 
+                        Catalog<IQueuingUnit> queuingUnits = null, 
+                        List<ActivationLogic> activationLogics = null, 
+                        List<TargetingLogic> targetingLogics = null)
     {
         _ActorStats = actor;
         _Selector = selector;
+        _ActivationLogics = activationLogics ?? new List<ActivationLogic>();
         _TargetingLogics = targetingLogics ?? new List<TargetingLogic>();
 
         //copied, so adding a ChargeActionCost in applySettings can't change a catalog the caller also gave to other actions
@@ -758,7 +787,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
             //older ability json is missing its opening quote, so it's read by hand rather than as json
             string abilityKey = json.Replace("{", "").Replace("}", "").Replace("\"", "").Split(":")[1];
 
-            return AbilityList.getAbility(statsSource, abilityKey);
+            return CombatActionList.getCombatAction(statsSource, abilityKey);
         }
 
         //checked by type rather than through getCombatAction, so a weapon always loads as an Attack as it did before
@@ -1052,11 +1081,11 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(useDescription));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: iconName));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: icon));
 
         if(!requiresAnAction)
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.noActionRequiredIconName));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.NoActionRequired));
         }
 
         //buildingBlocks.Add(DescriptionPanelBuildingBlock.getDurationBlock(getCritTotalForDisplay()));

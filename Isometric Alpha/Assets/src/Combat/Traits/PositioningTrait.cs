@@ -8,8 +8,8 @@ public class PositioningTrait : Trait
 {
 	private PositioningType positioningType;
 	
-	public PositioningTrait(string traitName, TraitType traitType, string traitDescription, string iconName, PositioningType positioningType):
-	base(traitName, traitType, traitDescription, iconName)
+	public PositioningTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, PositioningType positioningType):
+	base(traitName, traitType, traitDescription, icon)
 	{
 		this.positioningType = positioningType;
 	}

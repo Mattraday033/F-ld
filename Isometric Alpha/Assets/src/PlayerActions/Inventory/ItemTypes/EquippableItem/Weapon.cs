@@ -7,22 +7,21 @@ using Newtonsoft.Json;
 [System.Serializable]
 public class Weapon : EquippableItem, IJSONConvertable
 {
-	public const string typeIconName = "Weapon";
 	public const string subtype = "Weapon";
 	public const int mainHandSlotIndex = 6;
 
     private SelectorTemplate rangeTemplate;
-    private string iconName;
+    private IconType icon;
     private bool isTwoHanded;
     private EffectAnimationType effectAnimationType;
 
     public Trait traitToApply;
 
-	public Weapon(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, string iconName, SelectorTemplate rangeTemplate, int worth, bool isTwoHanded, EffectAnimationType effectAnimationType = EffectAnimationType.Slash, Trait traitToApply = null) :
+	public Weapon(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, IconType icon, SelectorTemplate rangeTemplate, int worth, bool isTwoHanded, EffectAnimationType effectAnimationType = EffectAnimationType.Slash, Trait traitToApply = null) :
     base(listId, key, loreDescription, damageFormula, critFormula, subtype, worth)
 	{
 		this.isTwoHanded = isTwoHanded;
-		this.iconName = iconName;
+		this.icon = icon;
 		this.rangeTemplate = rangeTemplate;
         this.effectAnimationType = effectAnimationType;
         this.traitToApply = traitToApply;
@@ -54,9 +53,9 @@ public class Weapon : EquippableItem, IJSONConvertable
 		return isTwoHanded;
 	}
 
-	public override string getIconName()
+	public override IconType getIcon()
 	{
-		return iconName;
+		return icon;
 	}
 
 	public string getRange()
@@ -114,7 +113,7 @@ public class Weapon : EquippableItem, IJSONConvertable
 		}
 
 		DescriptionPanel.setText(panel.rangeText, getRange());
-		DescriptionPanel.setImage(panel.iconPanel, SpriteUtil.loadSpriteFromResources(getIconName()));
+		DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(getIcon()));
 	}
 
 	public override void describeSelfRow(DescriptionPanel panel)
@@ -125,25 +124,25 @@ public class Weapon : EquippableItem, IJSONConvertable
 		DescriptionPanel.setText(panel.damageText, getDamageFormulaTotal());
 		DescriptionPanel.setText(panel.critRatingText, getCritTotalForDisplay());
 
-		DescriptionPanel.setImage(panel.iconPanel, SpriteUtil.loadSpriteFromResources(getIconName()));
+		DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(getIcon()));
 
 	}
 
-	public override string getTypeIconName()
+	public override IconType getTypeIcon()
 	{
         if (isTwoHanded)
         {
-            return twoHandedSlotIconName;
+            return IconType.TwoHanded;
         }
         else
         {
-            return oneHandedSlotIconName;
+            return IconType.OneHanded;
         }
 	}
 
-	public override string getSlotIconName()
+	public override IconType getSlotIcon()
 	{
-        return mainHandSlotIconName;
+        return IconType.MainHandSlot;
 	}
 
     public override string getBonusDamageFormula()
@@ -167,15 +166,15 @@ public class Weapon : EquippableItem, IJSONConvertable
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getLoreDescription()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getSlotIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getSlotIcon()));
         
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getTypeIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getTypeIcon()));
 
         if (appliesStanceStacks())
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.stanceWeaponIconName));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.StanceWeapon));
         }
 
         return buildingBlocks;

@@ -66,9 +66,10 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     private Stats getHighlightTarget()
     {
-        if(hasTargetStats(out Stats target) && target.queuedToMove)
+        //a target queued to move is highlighted where it will end up
+        if(hasTargetStats(out Stats target) && RepositionChainLookup.tryGetFinalPlaceholder(target, out Stats finalPlaceholder))
         {
-            return target.repositionClone;
+            return finalPlaceholder;
         }
 
         return target;
@@ -227,15 +228,8 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     protected override bool hasTargetStats(out Stats target)
     {
-        Stats originalCombatant = CombatGrid.findOriginalCombatant(linkedStats);
-
-        if(originalCombatant == null)
-        {
-            target = linkedStats;
-        } else
-        {
-            target = originalCombatant;
-        }
+        //a placeholder's hover stands for the combatant at the root of its chain
+        target = RepositionChainLookup.getOriginal(linkedStats);
 
         return target != null;
     }
@@ -309,7 +303,7 @@ public class CombatantHover : CombatMouseHover, IRevealable
     {
         this.selectors = selectors;
 
-        if(revealPriorityHeld || linkedStats.isRepositionClone || !hasTargetStats(out Stats target))
+        if(revealPriorityHeld || RepositionChainLookup.isPlaceholder(linkedStats) || !hasTargetStats(out Stats target))
         {
             return;
         }
@@ -323,8 +317,8 @@ public class CombatantHover : CombatMouseHover, IRevealable
         {
             GridCoords[] gridCoords = selector.getAllSelectorCoords();
 
-            if(linkedStats.isInsideCoordinates(gridCoords) || 
-                (linkedStats.queuedToMove && linkedStats.repositionClone.isInsideCoordinates(gridCoords)))
+            if(linkedStats.isInsideCoordinates(gridCoords) ||
+                RepositionChainLookup.getLivePlaceholders(linkedStats).Any(p => p.isInsideCoordinates(gridCoords)))
             {
                 return true;
             }

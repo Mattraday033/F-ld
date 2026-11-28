@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -172,7 +173,7 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
 
         Stats target = combatant.stats;
 
-        if(target.isRepositionClone || outlineIsHeld(target))
+        if(RepositionChainLookup.isPlaceholder(target) || outlineIsHeld(target))
         {
             return;
         }
@@ -216,7 +217,7 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
             GridCoords[] gridCoords = selector.getAllSelectorCoords();
 
             if(target.isInsideCoordinates(gridCoords) ||
-                (target.queuedToMove && target.repositionClone.isInsideCoordinates(gridCoords)))
+                RepositionChainLookup.getLivePlaceholders(target).Any(p => p.isInsideCoordinates(gridCoords)))
             {
                 return true;
             }

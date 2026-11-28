@@ -6,20 +6,20 @@ public class TutorialMessage : IDescribable
 {
     private string name;
     private string message;
-    private string imageKey;
+    private IconType image;
 
     public TutorialMessage(string name, string message)
     {
         this.name = name;
         this.message = message;
-        this.imageKey = "";
+        this.image = IconType.NoIcon;
     }
 
-    public TutorialMessage(string name, string message, string imageKey)
+    public TutorialMessage(string name, string message, IconType image)
     {
         this.name = name;
         this.message = message;
-        this.imageKey = imageKey;
+        this.image = image;
     }
 
     //IDescribable Methods
@@ -61,7 +61,7 @@ public class TutorialMessage : IDescribable
         panel.setObjectBeingDescribed(this);
 
         DescriptionPanel.setText(panel.useDescriptionText, message);
-        DescriptionPanel.setImage(panel.iconPanel, SpriteUtil.loadSpriteFromResources(imageKey));
+        DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(image));
     }
 
     public void describeSelfRow(DescriptionPanel panel)

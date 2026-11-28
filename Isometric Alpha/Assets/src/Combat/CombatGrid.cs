@@ -450,21 +450,6 @@ public static class CombatGrid
 		return getAllCombatantsThatMeetCriteria(c => c.positions.Any(p => positionIsOnEnemySide(p)) && c.isTargetable);
 	}
 
-    public static Stats findOriginalCombatant(Stats repositionClone)
-    {
-        List<Stats> stats = getAllCombatants();
-
-        foreach(Stats stat in stats)
-        {
-            if(stat != null && stat.repositionClone != null && stat.repositionClone.Equals(repositionClone))
-            {
-                return stat;
-            }
-        }
-
-        return null;
-    }
-
 	public static List<Stats> getAllCombatants()
 	{
 		return getAllCombatantsThatMeetCriteria(c => c.isTargetable);
@@ -638,6 +623,6 @@ public static class CombatGrid
             return false;
         }
 
-        return combatant.stats.isRepositionClone;
+        return RepositionChainLookup.isPlaceholder(combatant.stats);
     }
 }

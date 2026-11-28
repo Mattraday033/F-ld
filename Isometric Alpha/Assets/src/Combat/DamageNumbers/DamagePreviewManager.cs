@@ -79,7 +79,7 @@ public static class DamagePreviewManager
 	{
 		if ((actionToPreview.targetsAllySection && actualTarget.positions.Any(p => CombatGrid.positionIsOnEnemySide(p))) ||
             (!actionToPreview.targetsAllySection && actualTarget.positions.Any(p => CombatGrid.positionIsOnAlliedSide(p))) ||
-                actualTarget.queuedToMove)
+                RepositionChainLookup.isQueuedToMove(actualTarget))
 		{
 			return true;
 		}
