@@ -13,10 +13,10 @@ public class TutorialSequenceStepTargetItemRow : TutorialSequenceStepTargetRow
 
 		if (itemBeingDescribed.isEquippable())
 		{
-			return itemBeingDescribed.getSubtype() + HoverMessageList.getKey(itemBeingDescribed.getSlotIcon());
+			return itemBeingDescribed.subtype + HoverMessageList.getKey(itemBeingDescribed.getSlotIcon());
 		}
 
-		return itemBeingDescribed.getSubtype();
+		return itemBeingDescribed.subtype;
 	}
 
 }

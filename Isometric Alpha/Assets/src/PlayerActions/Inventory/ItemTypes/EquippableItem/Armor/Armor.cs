@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 [System.Serializable]
 public abstract class Armor : EquippableItem, IJSONConvertable
 {
-	public const string subtype = "Armor";
+	public const string subtypeName = "Armor";
 
 	public const int trinketBaseWorthWithoutArmor = 75;
 
@@ -27,11 +27,11 @@ public abstract class Armor : EquippableItem, IJSONConvertable
 	public Armor(ItemListID listID, string key, string loreDescription, int slotID, int armorTier, 
                                                                                                          string damageFormula = Constants.zeroRating, 
                                                                                                          string critFormula = Constants.zeroRating) : 
-    base(listID, key, loreDescription, damageFormula, critFormula, subtype) 
+    base(listID, key, loreDescription, damageFormula, critFormula, subtypeName) 
     {
         this.slotID = slotID;
         this.armorTier = armorTier;
-        this.worth = calculateWorth(DamageCalculator.calculateFormula(getArmorFormula(), worthStatsSource), slotID);
+        this._Worth = calculateWorth(DamageCalculator.calculateFormula(getArmorFormula(), worthStatsSource), slotID);
     }
 
     public override IconType getIcon()

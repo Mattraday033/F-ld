@@ -57,7 +57,7 @@ public class PartyMemberSelectionScreen : PopUpWindow
 
             currentDescriptionPanel.nameText.text = "Use " + itemBeingDescribed.getKey() + " on a Party Member?";
 			currentDescriptionPanel.hpText.text = itemBeingDescribed.getAmountToHeal() + " HP";
-			currentDescriptionPanel.amountText.text = "x" + itemBeingDescribed.getQuantity();
+			currentDescriptionPanel.amountText.text = "x" + itemBeingDescribed.quantity;
 		} else
 		{
 			currentDescriptionPanel.amountText.text = "x0";

@@ -797,16 +797,16 @@ public class AllyStats : Stats
         switch(primaryStat)
         {
             case PrimaryStat.Strength:
-                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, strength, strength);
+                newCombatActions = StrengthCombatActions.allCombatActions;
                 break;
             case PrimaryStat.Dexterity:
-                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, dexterity, dexterity);
+                newCombatActions = DexterityCombatActions.allCombatActions;
                 break;
             case PrimaryStat.Wisdom:
-                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, wisdom, wisdom);
+                newCombatActions = WisdomCombatActions.allCombatActions;
                 break;
             case PrimaryStat.Charisma:
-                newCombatActions = CombatActionList.getAllAvailableAbilitiesOfStat(primaryStat, charisma, charisma);
+                newCombatActions = CharismaCombatActions.allCombatActions;
                 break;
             default:
                 newCombatActions = new List<CombatAction>();
@@ -814,7 +814,7 @@ public class AllyStats : Stats
 
                 foreach(CombatAction companionAbility in companionAbilities)
                 {
-                    if(companionAbility.getRequiredStatLevel() == level)
+                    if(companionAbility.requiredStatLevel == level)
                     {
                         newCombatActions.Add(companionAbility);
                     }

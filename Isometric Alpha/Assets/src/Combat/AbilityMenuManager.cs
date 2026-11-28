@@ -346,7 +346,7 @@ public class AbilityMenuManager : MonoBehaviour, IHandlesAbilityWheelSelectionIn
         {
             Item sourceItem = abilityButtons[currentlySelectedAbilityIndex].loadedCombatAction.sourceItem;
             itemQuantityPanel.SetActive(true);
-            itemQuantityText.text = "x" + Inventory.getItem(sourceItem.getKey()).getQuantity();
+            itemQuantityText.text = "x" + Inventory.getItem(sourceItem.getKey()).quantity;
         }
         else
         {
@@ -508,7 +508,7 @@ public class AbilityMenuManager : MonoBehaviour, IHandlesAbilityWheelSelectionIn
         {
             if (button.loadedCombatAction != null && button.enabled && !button.loadedCombatAction.usableWithoutItemsInInventory)
             {
-                if (button.loadedCombatAction.sourceItem.getQuantity() == 0)
+                if (button.loadedCombatAction.sourceItem.quantity == 0)
                 {
                     button.greyOutAbility();
                 }

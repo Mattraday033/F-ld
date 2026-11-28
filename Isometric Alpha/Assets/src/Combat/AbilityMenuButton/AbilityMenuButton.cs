@@ -132,7 +132,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
                 loadedCombatAction.cooldownRemaining <= 0 &&
                 (loadedCombatAction.usableWithoutItemsInInventory ||
                     (loadedCombatAction.sourceItem != null &&
-                        loadedCombatAction.sourceItem.getQuantity() > 0));
+                        loadedCombatAction.sourceItem.quantity > 0));
     }
 
 

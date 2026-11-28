@@ -10,13 +10,31 @@ public class EquippedPassive : Ability
 	private const string personalRangeTitle = "Personal";
 
 	private List<Trait> relatedTraits = new List<Trait>();
+	public override List<Trait> nonAppliedRelatedTraits => relatedTraits;
+	public override Trait appliedTraitForDescription => null;
 
 	public override bool unactivatable => true;
 	public override bool autoApply => true;
 	public override bool canBePlacedInPassiveSlot => true;
 
-	public EquippedPassive(CombatActionSettings settings, List<TargetingLogic> targetingLogics = null) :
-	base(settings, targetingLogics)
+	public override string type => "Equipped Passive";
+	public override string displayType => CombatActionList.equippedPassiveActionTypeName;
+	public override string rangeTitle => personalRangeTitle;
+    public override string useDescription
+    {
+        get
+        {
+            if(appliedTrait == null)
+            {
+                Debug.LogError("Null applied Trait in Equipped Passive: " + uniqueName);
+            }
+
+            return "Applies the " + appliedTrait.displayName + " Trait at the start of Combat to whoever equips this Ability to their Action Wheel.";
+        }
+    }
+
+	public EquippedPassive(CombatActionSettings settings) :
+	base(settings)
 	{
 
 	}
@@ -25,7 +43,7 @@ public class EquippedPassive : Ability
 	{
 		if (settings.appliedTrait != null)
 		{
-			settings.descriptionParams = DescriptionParams.build(settings.appliedTrait.displayName, iconName: settings.appliedTrait.getIconName(), useDescription: settings.appliedTrait.getDescription());
+			settings.descriptionParams = DescriptionParams.build(settings.appliedTrait.displayName, settings.appliedTrait.getIcon(), useDescription: settings.appliedTrait.getDescription());
 			settings.frequencyParams = FrequencyParams.build(mustBeUnique, noCooldown);
 		}
 
@@ -37,43 +55,6 @@ public class EquippedPassive : Ability
 		base.applySettings(settings);
 	}
 
-	public override string getDisplayType()
-	{
-		return CombatActionList.equippedPassiveActionTypeName;
-	}
-
-	public override string getRangeTitle()
-	{
-		return personalRangeTitle;
-	}
-
-	public override List<Trait> getNonAppliedRelatedTraits()
-	{
-		return relatedTraits;
-	}
-
-	public override Trait getAppliedTraitForDescription()
-	{
-		return null;
-	}
-
-	public override string getUseDescription()
-    {
-        if(appliedTrait == null)
-        {
-            Debug.LogError("Null applied Trait in Equipped Passive: " + uniqueName);
-        }
-
-        return "Applies the " + appliedTrait.displayName + " Trait at the start of Combat to whoever equips this Ability to their Action Wheel.";
-    }
-
-	//ISortable Methods
-
-	public override string getType()
-	{
-		return "Equipped Passive";
-	}
-
 	//IDescribableInBlocks methods
 	public override List<DescriptionPanelBuildingBlock> getDescriptionBuildingBlocks()
 	{
@@ -81,11 +62,11 @@ public class EquippedPassive : Ability
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getUseDescription()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(useDescription));
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: iconName));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: icon));
 
         buildingBlocks.AddRange(getStatBoostDescriptionBuildingBlocks(getStatSource(), this));
 

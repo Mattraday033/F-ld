@@ -192,14 +192,14 @@ public enum GenericNotificationType { Alert, Update }
 
 public class Notification : ISortable
 {
-    private GenericNotificationType type;
+    private GenericNotificationType notificationType;
     private string notificationName;
     private string _NPCName;
     private string notificationDescription;
 
     public Notification(string notificationName, string notificationDescription, GenericNotificationType type = GenericNotificationType.Alert)
     {
-        this.type = type;
+        this.notificationType = type;
         this.notificationName = notificationName;
         this._NPCName = NameSourceExtensions.toNPCName(notificationName);
         this.notificationDescription = notificationDescription;
@@ -262,7 +262,7 @@ public class Notification : ISortable
 	{
 		panel.setObjectBeingDescribed(this);
 
-        DescriptionPanel.setText(panel.notificationNameText, type.ToString() + "!");
+        DescriptionPanel.setText(panel.notificationNameText, notificationType.ToString() + "!");
 
 		DescriptionPanel.setText(panel.secondaryNameText, displayName);
 		DescriptionPanel.setText(panel.loreDescriptionText, notificationDescription);
@@ -314,39 +314,27 @@ public class Notification : ISortable
 
     #region ISortable
 
-    public int getQuantity()
-    {
-        return 1;
-    }
+    public int quantity => 1;
 
-    public int getWorth()
-    {
-        return 1;
-    }
+    public int worth => 1;
 
-    public string getType()
-    {
-        return type.ToString();
-    }
+    public string type => notificationType.ToString();
 
-    public string getSubtype()
-    {
-        return type.ToString();
-    }
+    public string subtype => notificationType.ToString();
 
-    public int getLevel()
-    {
-        return 1;
-    }
+    public int level => 1;
 
-    public int getNumber()
+    public int number
     {
-        switch(type)
+        get
         {
-            case GenericNotificationType.Alert:
-                return Constants.sizeThree;
-            default:
-                return Constants.sizeOne;
+            switch(notificationType)
+            {
+                case GenericNotificationType.Alert:
+                    return Constants.sizeThree;
+                default:
+                    return Constants.sizeOne;
+            }
         }
     }
 

@@ -5,17 +5,17 @@ using UnityEngine;
 
 public interface ISortable : IDescribable
 {
-    public int getQuantity();
+    public int quantity { get; }
 
-    public int getWorth();
+    public int worth { get; }
 
-    public string getType();
+    public string type { get; }
 
-    public string getSubtype();
+    public string subtype { get; }
 
-    public int getLevel();
+    public int level { get; }
 
-    public int getNumber();
+    public int number { get; }
 }
 
 public enum SortBy { Name = 1, Quantity = 2, Worth = 3, Type = 4, Level = 5, Number = 6, Eligibility = 7}
@@ -61,7 +61,7 @@ public class QuantityComparer : IComparer<ISortable>
 {
     public int Compare(ISortable x, ISortable y)
     {
-        int comparisonInt = x.getQuantity() - y.getQuantity();
+        int comparisonInt = x.quantity - y.quantity;
 
         if (comparisonInt != 0)
         {
@@ -78,7 +78,7 @@ public class WorthComparer : IComparer<ISortable>
 {
     public int Compare(ISortable x, ISortable y)
     {
-        int comparisonInt = x.getWorth() - y.getWorth();
+        int comparisonInt = x.worth - y.worth;
 
         if (comparisonInt != 0)
         {
@@ -95,7 +95,7 @@ public class TypeComparer : IComparer<ISortable>
 {
     public int Compare(ISortable x, ISortable y)
     {
-        int comparisonInt = x.getType().CompareTo(y.getType());
+        int comparisonInt = x.type.CompareTo(y.type);
 
         if (comparisonInt != 0)
         {
@@ -103,7 +103,7 @@ public class TypeComparer : IComparer<ISortable>
         }
         else
         {
-            comparisonInt = x.getSubtype().CompareTo(y.getSubtype());
+            comparisonInt = x.subtype.CompareTo(y.subtype);
 
             if (comparisonInt != 0)
             {
@@ -120,7 +120,7 @@ public class LevelComparer : IComparer<ISortable>
 {
     public int Compare(ISortable x, ISortable y)
     {
-        int comparisonInt = x.getLevel() - y.getLevel();
+        int comparisonInt = x.level - y.level;
 
         if (comparisonInt != 0)
         {
@@ -137,7 +137,7 @@ public class NumberComparer : IComparer<ISortable> //NumberComparer is set to co
 {
     public int Compare(ISortable x, ISortable y)
     {
-        int comparisonInt =  y.getNumber() - x.getNumber(); //y and x are flipped
+        int comparisonInt =  y.number - x.number; //y and x are flipped
 
         if (comparisonInt != 0)
         {

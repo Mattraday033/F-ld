@@ -16,10 +16,10 @@ public abstract class EquippableItem : Item, IJSONConvertable
     public const string trinketSlotText = "Trinket";
     public const string mainHandSlotText = "Main Hand";
 
-    public const string type = "Equip";
+    public const string typeName = "Equip";
 
     public EquippableItem(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, string subtype, int worth = 0) : 
-    base(listId, key, loreDescription, damageFormula, critFormula, type, subtype, worth)
+    base(listId, key, loreDescription, damageFormula, critFormula, typeName, subtype, worth)
     {
         
     }

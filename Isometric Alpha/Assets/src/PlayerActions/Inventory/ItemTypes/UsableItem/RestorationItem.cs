@@ -6,18 +6,18 @@ using UnityEngine;
 [System.Serializable]
 public class RestorationItem : CombatItem, IJSONConvertable
 {
-    private const string subtype = "Restoration";
+    private const string subtypeName = "Restoration";
 
     private TraitType traitTypeToRemove;
 
     public RestorationItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, SelectorTemplate rangeTemplate, TraitType traitTypeToRemove, PlaySFXLogic OOCOnUseSFX = null) :
-    base(listId, key, loreDescription, useDescription, subtype, icon, worth, rangeTemplate, useDoesNotRequireAnAction, OOCOnUseSFX: OOCOnUseSFX)
+    base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, rangeTemplate, useDoesNotRequireAnAction, OOCOnUseSFX: OOCOnUseSFX)
     {
         this.traitTypeToRemove = traitTypeToRemove;
     }
 
     public RestorationItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, SelectorTemplate rangeTemplate, TraitType traitTypeToRemove, int quantity, PlaySFXLogic OOCOnUseSFX = null) :
-     base(listId, key, loreDescription, useDescription, subtype, icon, worth, rangeTemplate, useDoesNotRequireAnAction, quantity, OOCOnUseSFX: OOCOnUseSFX)
+     base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, rangeTemplate, useDoesNotRequireAnAction, quantity, OOCOnUseSFX: OOCOnUseSFX)
     {
         this.traitTypeToRemove = traitTypeToRemove;
     }

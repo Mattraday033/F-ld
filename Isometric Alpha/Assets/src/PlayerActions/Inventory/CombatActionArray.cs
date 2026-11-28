@@ -146,7 +146,7 @@ public class CombatActionArray : StatBoostSourceCombiner
 
         Item oldItem = combatActions[slotIndex].sourceItem;
 
-        if (oldItem != null && oldItem.getQuantity() > 0 && !oldItem.usableInCombat())
+        if (oldItem != null && oldItem.quantity > 0 && !oldItem.usableInCombat())
         {
             Inventory.addItem(oldItem, ignoreEvent: true);
             // EquippedItems.OnEquipmentChange.Invoke();

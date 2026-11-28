@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 [System.Serializable]
 public class Weapon : EquippableItem, IJSONConvertable
 {
-	public const string subtype = "Weapon";
+	public const string subtypeName = "Weapon";
 	public const int mainHandSlotIndex = 6;
 
     private SelectorTemplate rangeTemplate;
@@ -18,7 +18,7 @@ public class Weapon : EquippableItem, IJSONConvertable
     public Trait traitToApply;
 
 	public Weapon(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, IconType icon, SelectorTemplate rangeTemplate, int worth, bool isTwoHanded, EffectAnimationType effectAnimationType = EffectAnimationType.Slash, Trait traitToApply = null) :
-    base(listId, key, loreDescription, damageFormula, critFormula, subtype, worth)
+    base(listId, key, loreDescription, damageFormula, critFormula, subtypeName, worth)
 	{
 		this.isTwoHanded = isTwoHanded;
 		this.icon = icon;
@@ -29,8 +29,6 @@ public class Weapon : EquippableItem, IJSONConvertable
 
 	public override string convertToJson()
 	{
-        int quantity = getQuantity();
-
         if(quantity <= 0)
         {
             Debug.LogError("Quantiy = " + quantity);

@@ -295,7 +295,7 @@ public class SaveHandler : ScreenManager, IEscapable
 
 		foreach(SaveBlueprint autosaveBlueprint in autosaveBlueprints)
 		{
-			if(Math.Abs(autosaveBlueprint.getNumber()) < Math.Abs(oldestAutosave.getNumber()))
+			if(Math.Abs(autosaveBlueprint.number) < Math.Abs(oldestAutosave.number))
 			{
 				oldestAutosave = autosaveBlueprint;
             }
@@ -420,9 +420,9 @@ public class SaveHandler : ScreenManager, IEscapable
         {
 			foreach (KeyValuePair<string, SaveBlueprint> kvp in saveGameList)
 			{
-				if (kvp.Value.getNumber() > saveNumber)
+				if (kvp.Value.number > saveNumber)
 				{
-					saveNumber = kvp.Value.getNumber();
+					saveNumber = kvp.Value.number;
 				}
 			}
         }
@@ -551,7 +551,7 @@ public class SaveHandler : ScreenManager, IEscapable
 			return;
 		}
 
-    	SaveBlueprint topSave = saveGameList.Values.OrderByDescending(blueprint => blueprint.getNumber()).First();
+    	SaveBlueprint topSave = saveGameList.Values.OrderByDescending(blueprint => blueprint.number).First();
 
 		new LoadSaveFile(topSave).execute();
 	}	
@@ -652,7 +652,7 @@ public class SaveHandler : ScreenManager, IEscapable
 			{
 				SaveBlueprint currentListedBlueprint = (SaveBlueprint) listOfBlueprints[blueprintIndex];
 
-				if(blueprint.getNumber() < currentListedBlueprint.getNumber())
+				if(blueprint.number < currentListedBlueprint.number)
 				{
 					break;
 				}

@@ -269,42 +269,30 @@ public class QuestStep : IJournalSubcategory, IDescribableInBlocks, ISortable, I
 
     #region ISortable
 
-    public int getQuantity()
-    {
-        return 1;
-    }
+    public int quantity => 1;
 
-    public int getWorth()
-    {
-        return 1;
-    }
+    public int worth => 1;
 
-    public string getType()
-    {
-        return "QuestStep";
-    }
+    public string type => "QuestStep";
 
-    public string getSubtype()
-    {
-        return "QuestStep";
-    }
+    public string subtype => "QuestStep";
 
-    public int getLevel()
-    {
-        return 1;
-    }
+    public int level => 1;
 
-    public int getNumber()
+    public int number
     {
-        if(parentQuest.finished && !parentQuest.succeeded)
+        get
         {
-            return Constants.sizeFour;
-        } else if(parentQuest.finished && parentQuest.succeeded)
-        {
-            return Constants.sizeOne;
-        } else
-        {
-            return Constants.sizeTwo;
+            if(parentQuest.finished && !parentQuest.succeeded)
+            {
+                return Constants.sizeFour;
+            } else if(parentQuest.finished && parentQuest.succeeded)
+            {
+                return Constants.sizeOne;
+            } else
+            {
+                return Constants.sizeTwo;
+            }
         }
     }
 

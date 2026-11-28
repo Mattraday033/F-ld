@@ -11,15 +11,15 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 	protected ItemListID listID;
 
 	private string key;
-	private string type;
-	private string subtype;
+	private string _Type;
+	private string _Subtype;
 	private string loreDescription;
 
     protected string damageFormula;
     protected string critFormula;
 
-	protected int worth;
-	private int quantity;
+	protected int _Worth;
+	private int _Quantity;
 
     public Stats equipTarget;
 
@@ -28,14 +28,14 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		this.listID = listID;
 
 		this.key = key;
-		this.type = type;
-		this.subtype = subtype;
+		this._Type = type;
+		this._Subtype = subtype;
 		this.loreDescription = loreDescription;
 
-		this.worth = worth;
+		this._Worth = worth;
         this.damageFormula = Constants.zeroRating;
         this.critFormula = Constants.zeroRating;
-		this.quantity = 1;
+		this._Quantity = 1;
 	}
 
 	public Item(ItemListID listID, string key, string loreDescription, string type, string subtype, int worth, int quantity)
@@ -43,14 +43,14 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		this.listID = listID;
 
 		this.key = key;
-		this.type = type;
-		this.subtype = subtype;
+		this._Type = type;
+		this._Subtype = subtype;
 		this.loreDescription = loreDescription;
 
-		this.worth = worth;
+		this._Worth = worth;
         this.damageFormula = Constants.zeroRating;
         this.critFormula = Constants.zeroRating;
-		this.quantity = quantity;
+		this._Quantity = quantity;
 	}
 
 	public Item(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula, string type, string subtype, int worth)
@@ -58,14 +58,14 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		this.listID = listID;
 
 		this.key = key;
-		this.type = type;
-		this.subtype = subtype;
+		this._Type = type;
+		this._Subtype = subtype;
 		this.loreDescription = loreDescription;
 
-		this.worth = worth;
+		this._Worth = worth;
 		this.damageFormula = damageFormula;
         this.critFormula = critFormula;
-		this.quantity = 1;
+		this._Quantity = 1;
 	}
 
 	[JsonConstructor]
@@ -74,14 +74,14 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		this.listID = listID;
 
 		this.key = key;
-		this.type = type;
-		this.subtype = subtype;
+		this._Type = type;
+		this._Subtype = subtype;
 		this.loreDescription = loreDescription;
 
-		this.worth = worth;
+		this._Worth = worth;
 		this.damageFormula = damageFormula;
         this.critFormula = critFormula;
-		this.quantity = quantity;
+		this._Quantity = quantity;
 
 	}
 
@@ -92,8 +92,8 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		if (item != null &&
 			item.getSlotID() == getSlotID() &&
 			String.Equals(item.getKey(), getKey(), StringComparison.Ordinal) &&
-			String.Equals(item.getType(), getType(), StringComparison.Ordinal) &&
-			String.Equals(item.getSubtype(), getSubtype(), StringComparison.Ordinal))
+			String.Equals(item.type, type, StringComparison.Ordinal) &&
+			String.Equals(item.subtype, subtype, StringComparison.Ordinal))
 		{
 			return true;
 		}
@@ -112,24 +112,24 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 
 	public int addQuantity(int addition)
 	{
-		quantity += addition;
-		return quantity;
+		_Quantity += addition;
+		return _Quantity;
 	}
 
 	public int removeQuantity(int subtraction)
 	{
-		if ((quantity - subtraction) < 0)
+		if ((_Quantity - subtraction) < 0)
 		{
-			throw new IOException("Quantity of " + key + "cannot go below 0. Quantity = " + quantity + ". subtraction = " + subtraction + ".");
+			throw new IOException("Quantity of " + key + "cannot go below 0. Quantity = " + _Quantity + ". subtraction = " + subtraction + ".");
 		}
 
-		quantity -= subtraction;
-		return quantity;
+		_Quantity -= subtraction;
+		return _Quantity;
 	}
 
 	public void setQuantity(int newQuantity)
 	{
-		quantity = newQuantity;
+		_Quantity = newQuantity;
 	}
 
 	public virtual int getSlotID()
@@ -152,15 +152,9 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		return key;
 	}
 
-	public string getType()
-	{
-		return type;
-	}
+	public string type => _Type;
 
-	public string getSubtype()
-	{
-		return subtype;
-	}
+	public string subtype => _Subtype;
 
 	//empty rather than bare italic tags when there's no lore, so callers can tell there's nothing to show
 	public string getLoreDescription()
@@ -179,10 +173,7 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		loreDescription = newLore;
 	}
 
-	public int getWorth()
-	{
-        return getWorth(ShopPopUpWindow.currentShopMode);
-	}
+	public int worth => getWorth(ShopPopUpWindow.currentShopMode);
 
 	public int getWorth(ShopMode shopMode)
 	{
@@ -190,7 +181,7 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		{
             case ShopMode.Buy:
 
-                int price = (int)(worth * Constants.shopMarkUpMultiplier * (1f - PartyStats.getDiscountMultiplier() * ShopPopUpWindow.getCurrentShopkeeper().getDiscount()));
+                int price = (int)(_Worth * Constants.shopMarkUpMultiplier * (1f - PartyStats.getDiscountMultiplier() * ShopPopUpWindow.getCurrentShopkeeper().getDiscount()));
                 
                 if(price < 1)
                 {
@@ -198,13 +189,13 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
                 }
                 return price;
 			default:
-				return worth;
+				return _Worth;
 		}
 	}
 
     public string getWorthForDisplay()
     {
-        return getWorth() + Purse.moneySymbol;
+        return worth + Purse.moneySymbol;
     }
 
 	public bool isJunk()
@@ -309,17 +300,14 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 	//used when calculating worth via some formula, such as in the case of finding worth of armor via it's armorRating
 	public void setWorth(int worth)
 	{
-		this.worth = worth;
+		this._Worth = worth;
 	}
 
-	public int getQuantity()
-	{
-		return quantity;
-	}
+	public int quantity => _Quantity;
 
 	public string getQuantityForDisplay()
 	{
-        return "x" + getQuantity();
+        return "x" + quantity;
 	}
 
     public override Stats getStatSource()
@@ -424,7 +412,7 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 	{
 		return "{\"listIndex\":\"" + listID.listIndex + "\"," +
 				"\"itemIndex\":\"" + listID.itemIndex + "\"," +
-				"\"quantity\":\"" + getQuantity() + "\"" +
+				"\"quantity\":\"" + quantity + "\"" +
 				"}";
 
 	}
@@ -472,7 +460,7 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
         panel.setObjectBeingDescribed(this);
 
         DescriptionPanel.setText(panel.nameText, getKey());
-        DescriptionPanel.setText(panel.amountText, panel.amountPrefix + getQuantity());
+        DescriptionPanel.setText(panel.amountText, panel.amountPrefix + quantity);
         DescriptionPanel.setText(panel.worthText, getWorthForDisplay());
         DescriptionPanel.setText(panel.loreDescriptionText, getLoreDescription());
 
@@ -511,8 +499,8 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 
 		foreach (string parameter in filterParameters)
 		{
-			if (string.Equals(parameter, getSubtype(), StringComparison.OrdinalIgnoreCase) ||
-				string.Equals(parameter, getType(), StringComparison.OrdinalIgnoreCase))
+			if (string.Equals(parameter, subtype, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(parameter, type, StringComparison.OrdinalIgnoreCase))
 			{
 				return true;
 			}
@@ -572,12 +560,12 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
     
     public static int getTotalWorth(Item item)
 	{
-		return getTotalWorth(item.getWorth(ShopPopUpWindow.currentShopMode), item.getQuantity());
+		return getTotalWorth(item.getWorth(ShopPopUpWindow.currentShopMode), item.quantity);
 	}
 
     public static int getTotalWorth(Item item, ShopMode shopMode)
     {
-        return getTotalWorth(item.getWorth(shopMode), item.getQuantity());
+        return getTotalWorth(item.getWorth(shopMode), item.quantity);
     }
 
 	public static int getTotalWorth(int worth, int amount)
@@ -586,13 +574,19 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
     }
 
 	//ISortable
-	public int getLevel()
+	public int level
 	{
-		throw new NotImplementedException("Cannot sort Items by Level");
+		get
+		{
+			throw new NotImplementedException("Cannot sort Items by Level");
+		}
 	}
 
-	public int getNumber()
+	public int number
 	{
-		throw new NotImplementedException("Cannot sort Items by Number. Did you mean Quantity?");
+		get
+		{
+			throw new NotImplementedException("Cannot sort Items by Number. Did you mean Quantity?");
+		}
 	}
 }

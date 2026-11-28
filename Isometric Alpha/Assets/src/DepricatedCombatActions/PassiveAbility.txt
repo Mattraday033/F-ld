@@ -43,15 +43,9 @@ public class PassiveAbility : EquippedPassive //passives are (currently) mostly 
     }
 
     //ISortable Methods
-    public override string getDisplayType()
-    {
-        return CombatActionList.passiveActionTypeName;
-    }
+    public override string displayType => CombatActionList.passiveActionTypeName;
 
-    public override string getType()
-    {
-        return getDisplayType();
-    }
+    public override string type => displayType;
 }
 
 

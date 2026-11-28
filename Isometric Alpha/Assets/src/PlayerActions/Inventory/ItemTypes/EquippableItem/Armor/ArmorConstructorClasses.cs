@@ -12,7 +12,7 @@ public class OffHandWeapon : Armor
     base(listID, key, loreDescription, offHandSlotIndex, Constants.tierZero, damageFormula, critFormula) 
     {
         this.icon = icon;
-        worth = DamageCalculator.calculateFormula(getDamageFormula(), worthStatsSource);
+        _Worth = DamageCalculator.calculateFormula(getDamageFormula(), worthStatsSource);
     }
 
     public override IconType getIcon()
@@ -101,7 +101,7 @@ public class Shield : Armor
 
         DescriptionPanel.setText(panel.damageText, getDamageFormulaTotal());
         DescriptionPanel.setText(panel.critRatingText, getCritTotalForDisplay());
-        DescriptionPanel.setText(panel.amountText, getQuantity());
+        DescriptionPanel.setText(panel.amountText, quantity);
         DescriptionPanel.setText(panel.worthText, getWorthForDisplay());
 
         if(PlayerStateManager.currentActivity == CurrentActivity.InUI && 

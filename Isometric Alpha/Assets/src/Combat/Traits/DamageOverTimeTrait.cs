@@ -37,7 +37,7 @@ public class DamageOverTimeTrait : Trait
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getTraitTypeBlock(getType(), HoverMessageList.traitTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getTraitTypeBlock(type, HoverMessageList.traitTypePrefix + type));
 
 		if (damageFormula.Length <= 0)
 		{

@@ -38,14 +38,17 @@ public class EvolveAbility : Ability
 		}
 	}
 
-	public override string getRangeTitle()
+	public override string rangeTitle
 	{
-		if(inAttackMode())
+		get
 		{
-			return actionWhenInAttackMode.getRangeTemplate().ToFriendlyString();
-		} else
-		{
-			return base.getRangeTemplate().ToFriendlyString();
+			if(inAttackMode())
+			{
+				return actionWhenInAttackMode.getRangeTemplate().ToFriendlyString();
+			} else
+			{
+				return base.getRangeTemplate().ToFriendlyString();
+			}
 		}
 	}
 	

@@ -8,15 +8,15 @@ public class TreasureItem: Item, IJSONConvertable
 {
 	
 
-    public const string type = "Treasure";
-    public const string subtype = "Treasure";
+    public const string typeName = "Treasure";
+    public const string subtypeName = "Treasure";
 	
-	public TreasureItem(ItemListID listId, string key, string loreDescription, int worth): base(listId, key, loreDescription, type, subtype, worth) 
+	public TreasureItem(ItemListID listId, string key, string loreDescription, int worth): base(listId, key, loreDescription, typeName, subtypeName, worth) 
 	{
 		
 	}
 	
-	public TreasureItem(ItemListID listId, string key, string loreDescription, int worth, int quantity): base(listId, key, loreDescription, type, subtype, worth, quantity) 
+	public TreasureItem(ItemListID listId, string key, string loreDescription, int worth, int quantity): base(listId, key, loreDescription, typeName, subtypeName, worth, quantity) 
 	{
 		
 	}

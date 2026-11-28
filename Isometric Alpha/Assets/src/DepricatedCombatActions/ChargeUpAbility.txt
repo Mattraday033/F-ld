@@ -80,15 +80,18 @@ public class ChargeUpAbility : Ability
 		}
 	}
 
-	public override string getRangeTitle()
+	public override string rangeTitle
 	{
-		if (charged)
+		get
 		{
-			return actionWhenCharged.getRangeTemplate().ToFriendlyString();
-		}
-		else
-		{
-			return base.getRangeTemplate().ToFriendlyString();
+			if (charged)
+			{
+				return actionWhenCharged.getRangeTemplate().ToFriendlyString();
+			}
+			else
+			{
+				return base.getRangeTemplate().ToFriendlyString();
+			}
 		}
 	}
 

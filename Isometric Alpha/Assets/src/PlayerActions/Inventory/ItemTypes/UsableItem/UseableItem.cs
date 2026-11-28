@@ -8,7 +8,7 @@ public delegate void PlaySFXLogic();
 [System.Serializable]
 public abstract class UsableItem : Item, IJSONConvertable
 {
-    public const string type = "Use";
+    public const string typeName = "Use";
 
     private string useDescription;
     private IconType icon;
@@ -16,7 +16,7 @@ public abstract class UsableItem : Item, IJSONConvertable
     protected PlaySFXLogic OOCOnUseSFX;
 
     public UsableItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, IconType icon, int worth, PlaySFXLogic OOCOnUseSFX = null) : 
-    base(listID, key, loreDescription, type, subtype, worth)
+    base(listID, key, loreDescription, typeName, subtype, worth)
     {
         this.useDescription = useDescription;
         this.icon = icon;
@@ -25,7 +25,7 @@ public abstract class UsableItem : Item, IJSONConvertable
     }
 
     public UsableItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, IconType icon, int worth, int quantity, PlaySFXLogic OOCOnUseSFX = null) : 
-    base(listID, key, loreDescription, Constants.zeroRating, Constants.zeroRating, type, subtype, worth, quantity)
+    base(listID, key, loreDescription, Constants.zeroRating, Constants.zeroRating, typeName, subtype, worth, quantity)
     {
         this.useDescription = useDescription;
         this.icon = icon;

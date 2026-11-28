@@ -532,7 +532,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
         DescriptionPanel.setText(panel.nameText, displayName);
         DescriptionPanel.setText(panel.useDescriptionText, traitDescription);
         DescriptionPanel.setText(panel.timerText, getRoundsLeftForDisplay());
-        DescriptionPanel.setText(panel.typeText, getType());
+        DescriptionPanel.setText(panel.typeText, type);
 
         DescriptionPanel.setImage(panel.iconPanel, getIconSprite());
     }
@@ -576,7 +576,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getTraitTypeBlock(getType(), HoverMessageList.traitTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getTraitTypeBlock(type, HoverMessageList.traitTypePrefix + type));
 
         buildingBlocks.AddRange(getStatBoostDescriptionBuildingBlocks(getStatSource(), this));
 
@@ -627,48 +627,54 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
     #endregion
 
     #region ISortable
-    public int getQuantity()
+    public int quantity => getNumberOfStacks();
+    public int worth
     {
-        return getNumberOfStacks();
-    }
-    public int getWorth()
-    {
-        throw new NotImplementedException("Traits cannot be sorted by Worth");
-    }
-
-    public string getType()
-    {
-        switch(traitType)
+        get
         {
-            case TraitType.InteractionBuff:
-            case TraitType.InteractionDebuff:
-            case TraitType.Interaction:
-                return TraitList.interactionName;
-            case TraitType.FoeType:
-                return TraitList.foeTypeName;
-            case TraitType.Stance:
-            case TraitType.EquippedPassive:
-                return TraitList.equippedPassiveName;
-            case TraitType.OnDeath:
-                return TraitList.onDeathName;
-            case TraitType.TargetPriority:
-                return TraitList.targetPriorityName;
-            default:
-                return traitType.ToString();
+            throw new NotImplementedException("Traits cannot be sorted by Worth");
         }
     }
 
-    public string getSubtype()
+    public string type
     {
-        return getType();
+        get
+        {
+            switch(traitType)
+            {
+                case TraitType.InteractionBuff:
+                case TraitType.InteractionDebuff:
+                case TraitType.Interaction:
+                    return TraitList.interactionName;
+                case TraitType.FoeType:
+                    return TraitList.foeTypeName;
+                case TraitType.Stance:
+                case TraitType.EquippedPassive:
+                    return TraitList.equippedPassiveName;
+                case TraitType.OnDeath:
+                    return TraitList.onDeathName;
+                case TraitType.TargetPriority:
+                    return TraitList.targetPriorityName;
+                default:
+                    return traitType.ToString();
+            }
+        }
     }
-    public int getLevel()
+
+    public string subtype => type;
+    public int level
     {
-        throw new NotImplementedException("Traits cannot be sorted by Level");
+        get
+        {
+            throw new NotImplementedException("Traits cannot be sorted by Level");
+        }
     }
-    public int getNumber()
+    public int number
     {
-        throw new NotImplementedException("Traits cannot be sorted by Number");
+        get
+        {
+            throw new NotImplementedException("Traits cannot be sorted by Number");
+        }
     }
 	#endregion
     

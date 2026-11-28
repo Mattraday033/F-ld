@@ -10,7 +10,9 @@ public class Ability: CombatAction, IJSONConvertable
 	//the save file key an ability's json is stored under. CombatAction.extractFromJson looks for it to tell abilities apart from item actions
 	public const string sourceAbilityElementName = "sourceAbility";
 
-	private int requiredStatLevel = 1;
+	private int _RequiredStatLevel = 1;
+	public override int requiredStatLevel => _RequiredStatLevel;
+
 	public string statKey = "";
 	
 	private string _Key;
@@ -31,8 +33,6 @@ public class Ability: CombatAction, IJSONConvertable
 	
 	private int maximumCooldown;
 
-	public EnemyStats spawnType;
-
     public bool targetsOnlyAllies;
     
     private bool _OnlyUsableDuringSurpriseRound; 
@@ -51,7 +51,7 @@ public class Ability: CombatAction, IJSONConvertable
     {
         get
         {
-            if (statKey.Length <= 0 || getRequiredStatLevel() < 0)
+            if (statKey.Length <= 0 || requiredStatLevel < 0)
             {
                 return true;
             }
@@ -79,7 +79,7 @@ public class Ability: CombatAction, IJSONConvertable
                     break;
             }
 
-            return getRequiredStatLevel() <= currentStat;
+            return requiredStatLevel <= currentStat;
         }
     }
 
@@ -173,10 +173,7 @@ public class Ability: CombatAction, IJSONConvertable
 		}
 	}
 
-	public override string getRangeTitle()
-	{
-		return rangeTemplate.ToFriendlyString();
-	}
+	public override string rangeTitle => rangeTemplate.ToFriendlyString();
 
     //convertToJson is for save files, you will never need to save an actions coords so actor/target coords are not saved
     public override string convertToJson()
@@ -265,21 +262,12 @@ public class Ability: CombatAction, IJSONConvertable
 	
 	public override int maximumSlots => _MaximumSlots;
 	
-	public override string getDisplayType()
-	{
-		return CombatActionList.abilityActionTypeName;
-	}
+	public override string displayType => CombatActionList.abilityActionTypeName;
 
-	public override int getRequiredStatLevel()
-	{
-		//returns -1 if it doesn't require a stat level
-		return requiredStatLevel;
-	}
-	
 	public void setStatRequirements(string statKey)
 	{
 		this.statKey = statKey;
-		this.requiredStatLevel = int.Parse(statKey.Split("-")[1]);
+		_RequiredStatLevel = int.Parse(statKey.Split("-")[1]);
 	}
 
     public virtual void setAppliedTrait(Trait trait)
@@ -364,8 +352,5 @@ public class Ability: CombatAction, IJSONConvertable
 
     //ISortable Methods
 
-    public override int getLevel()
-    {
-		return requiredStatLevel;
-    }
+    public override int level => _RequiredStatLevel;
 }

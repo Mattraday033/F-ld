@@ -6,16 +6,16 @@ using UnityEngine;
 [System.Serializable]
 public class SkillReplenishItem: UsableItem, IJSONConvertable
 {
-    public const string subtype = "SkillReplenish";
+    public const string subtypeName = "SkillReplenish";
 
 	public SkillReplenishItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, useDescription, subtype, icon, worth, OOCOnUseSFX) 
+    base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, OOCOnUseSFX) 
 	{
 
 	}
 	
 	public SkillReplenishItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, int quantity, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, useDescription, subtype, icon, worth, quantity, OOCOnUseSFX) 
+    base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, quantity, OOCOnUseSFX) 
 	{
 
 	}

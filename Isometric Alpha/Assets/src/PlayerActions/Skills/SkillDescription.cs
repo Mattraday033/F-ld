@@ -31,10 +31,7 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     {
         return icon;
     }
-    public string getType()
-    {
-        return "Skill";
-    }
+    public string type => "Skill";
     public Sprite getIconSprite()
     {
         return IconSpriteList.getSprite(getIcon());
@@ -104,7 +101,7 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
 
         DescriptionPanel.setText(panel.nameText, displayName);
         DescriptionPanel.setText(panel.useDescriptionText, getUseDescription());
-        DescriptionPanel.setText(panel.typeText, getType());
+        DescriptionPanel.setText(panel.typeText, type);
         DescriptionPanel.setText(panel.rangeText, getRange());
 
         DescriptionPanel.setImage(panel.iconPanel, getIconSprite());
@@ -142,7 +139,7 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(getRange()));
 

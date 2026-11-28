@@ -112,17 +112,10 @@ public static class NewAbilityManager
             return false;
         }
 
-        char statCharacter = CombatActionList.getPrimaryStatCharacter(stat);
+        List<Ability> statAbilities = CombatActionList.getAbilitiesOfStat(stat);
 
-        foreach(Ability newAbility in newAbilityDict[owner])
-        {
-            if(newAbility != null && newAbility.statKey.Length > 0 && newAbility.statKey[0] == statCharacter)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        //Contains matches loaded clones too, since CombatAction.Equals compares uniqueName outside of combat
+        return newAbilityDict[owner].Exists(ability => ability != null && statAbilities.Contains(ability));
     }
 
 

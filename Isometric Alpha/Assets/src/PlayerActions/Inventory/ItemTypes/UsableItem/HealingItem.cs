@@ -6,19 +6,19 @@ using UnityEngine;
 [System.Serializable]
 public class HealingItem: UsableItem, IJSONConvertable
 {
-	public const string subtype = "Healing";
+	public const string subtypeName = "Healing";
 	public const bool treatAmountAsHealing = true;
 	private int amountToHeal;
 	
 	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtype, icon, worth, OOCOnUseSFX) 
+    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtypeName, icon, worth, OOCOnUseSFX) 
 	{
 
 		this.amountToHeal = amountToHeal;
 	}
 	
 	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, int quantity, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtype, icon, worth, quantity, OOCOnUseSFX) 
+    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtypeName, icon, worth, quantity, OOCOnUseSFX) 
 	{
 		
 		this.amountToHeal = amountToHeal;

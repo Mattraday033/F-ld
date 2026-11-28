@@ -77,19 +77,19 @@ public struct Tab
 
             case DescribableList.Strength:
 
-                return CombatActionList.getAllStrengthAbilities();
+                return StrengthCombatActions.allAbilities;
 
             case DescribableList.Dexterity:
 
-                return CombatActionList.getAllDexterityAbilities();
+                return DexterityCombatActions.allAbilities;
 
             case DescribableList.Wisdom:
 
-                return CombatActionList.getAllWisdomAbilities();
+                return WisdomCombatActions.allAbilities;
 
             case DescribableList.Charisma:
 
-                return CombatActionList.getAllCharismaAbilities();
+                return CharismaCombatActions.allAbilities;
 
             case DescribableList.Saves:
 
@@ -115,10 +115,10 @@ public struct Tab
                 return Inventory.getAllArmorInPocket(State.inventory);
             case DescribableList.Usable:
                 
-                return Inventory.getPocketForDisplayGenericUI(State.inventory, new string[]{UsableItem.type}, new NameComparer());
+                return Inventory.getPocketForDisplayGenericUI(State.inventory, new string[]{UsableItem.typeName}, new NameComparer());
             case DescribableList.QuestItems:
                 
-                return Inventory.getPocketForDisplayGenericUI(State.inventory, new string[]{QuestItem.subtype, Key.subtype}, new NameComparer());
+                return Inventory.getPocketForDisplayGenericUI(State.inventory, new string[]{QuestItem.subtypeName, Key.subtypeName}, new NameComparer());
             case DescribableList.OffHandWeapons:
                 
                 return Inventory.getAllOffHandWeaponsInPocket(State.inventory);
@@ -146,11 +146,11 @@ public struct Tab
 
                 if (ShopPopUpWindow.currentShopMode == ShopMode.Buy)
                 {
-                    return Inventory.getAllItemsOfTypeInPocket(ShopPopUpWindow.getCurrentShopkeeper().getInventory(), UsableItem.type);
+                    return Inventory.getAllItemsOfTypeInPocket(ShopPopUpWindow.getCurrentShopkeeper().getInventory(), UsableItem.typeName);
                 }
                 else
                 {
-                    return getList(DescribableList.Inventory, new string[] { UsableItem.type });
+                    return getList(DescribableList.Inventory, new string[] { UsableItem.typeName });
                 }
             case DescribableList.ShopKeeperOffHandWeapons:
 
@@ -176,7 +176,7 @@ public struct Tab
 
                 if (ShopPopUpWindow.currentShopMode == ShopMode.Buy)
                 {
-                    return Inventory.getPocketForDisplayGenericUI(ShopPopUpWindow.getCurrentShopkeeper().getInventory(), new string[]{EssentialItem.type}, new NameComparer());
+                    return Inventory.getPocketForDisplayGenericUI(ShopPopUpWindow.getCurrentShopkeeper().getInventory(), new string[]{EssentialItem.typeName}, new NameComparer());
                 }
                 else
                 {
@@ -200,7 +200,7 @@ public struct Tab
                 }
                 else
                 {
-                    return State.inventory.Values.Where(item => !item.getSubtype().Equals(QuestItem.subtype) && !item.getSubtype().Equals(Key.subtype));
+                    return State.inventory.Values.Where(item => !item.subtype.Equals(QuestItem.subtypeName) && !item.subtype.Equals(Key.subtypeName));
                 }
             default:
 

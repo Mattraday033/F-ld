@@ -48,10 +48,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
         _ActivationAnimationType = CharacterAnimationType.Attack_Special;
 	}
 
-	public override string getDisplayType()
-	{
-		return CombatActionList.itemActionTypeName;
-	}
+	public override string displayType => CombatActionList.itemActionTypeName;
 
 	public override string key => _SourceItem.getKey();
 
@@ -60,10 +57,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 		return _SourceItem.getRangeTemplate();
 	}
 
-	public override int getQuantity()
-	{
-		return sourceItem.getQuantity();
-	}
+	public override int quantity => sourceItem.quantity;
 
 	public override string useDescription => _SourceItem.getUseDescription();
 
@@ -116,7 +110,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 	{
 		if (Inventory.inventoryContainsItem(sourceItem.getKey()))
 		{
-			_SourceItem.setQuantity(Inventory.getItem(sourceItem.getKey()).getQuantity());
+			_SourceItem.setQuantity(Inventory.getItem(sourceItem.getKey()).quantity);
 		}
 		else
 		{
@@ -143,12 +137,12 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 
 		DescriptionPanel.setText(panel.nameText, displayName);
 		DescriptionPanel.setText(panel.damageText, getDamageTotalForDisplay());
-		DescriptionPanel.setText(panel.rangeText, getRangeTitle());
-		DescriptionPanel.setText(panel.typeText, getDisplayType());
+		DescriptionPanel.setText(panel.rangeText, rangeTitle);
+		DescriptionPanel.setText(panel.typeText, displayType);
 		DescriptionPanel.setText(panel.amountText, getMaximumSlotsForDisplay());
 		DescriptionPanel.setText(panel.timerText, getMaximumCooldownForDisplay());
 		DescriptionPanel.setText(panel.useDescriptionText, useDescription);
-		DescriptionPanel.setText(panel.typeText, getDisplayType());
+		DescriptionPanel.setText(panel.typeText, displayType);
 
 
 		DescriptionPanel.setImage(panel.iconPanel, iconSprite);
@@ -178,14 +172,14 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
         if(!getDamageFormula().Equals(Constants.zeroRating))
         {
 		    buildingBlocks.Add(DescriptionPanelBuildingBlock.getDamageBlock(getDamageTotalForDisplay(), getDamageFormulaForDisplay()));
         }
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(getRangeTitle()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(rangeTitle));
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getCritBlock(getCritTotalForDisplay(), getCritFormulaForDisplay()));
 

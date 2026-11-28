@@ -156,9 +156,9 @@ public class ShopPopUpWindow : PopUpWindow, ITabParent
         handleMoneyExchange(item, updateScreen);
 
         Item newItem = item.clone();
-        newItem.setQuantity(item.getQuantity());
+        newItem.setQuantity(item.quantity);
 
-        Inventory.removeItem(item, item.getQuantity(), startPocket);
+        Inventory.removeItem(item, item.quantity, startPocket);
 
         if(!(item is TreasureItem))
         {

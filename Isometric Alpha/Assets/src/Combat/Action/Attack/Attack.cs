@@ -73,10 +73,7 @@ public class Attack : CombatAction, IJSONConvertable
 		return getMainHandWeapon().getRangeTemplate();
 	}
 
-	public override string getRangeTitle()
-	{
-		return getMainHandWeapon().getRange();
-	}
+	public override string rangeTitle => getMainHandWeapon().getRange();
 
 	//a weapon has no use text of its own; its flavour text is the attack's loreDescription
 	public override string useDescription => "";
@@ -111,10 +108,7 @@ public class Attack : CombatAction, IJSONConvertable
     public override SFXType equipSFX => AudioClipList.getRandomSFXInRange(SFXType.Weapon1, SFXType.Weapon3);
     public override SFXType unequipSFX => equipSFX;
 
-	public override string getDisplayType()
-	{
-		return CombatActionList.attackActionTypeName;
-	}
+	public override string displayType => CombatActionList.attackActionTypeName;
 
 	public override int maximumSlots => OverallUIManager.getCurrentPartyMember().weaponSlots;
 
@@ -131,10 +125,7 @@ public class Attack : CombatAction, IJSONConvertable
 
     public override EffectAnimationType effectAnimationType => sourceItem.getEffectAnimationType();
 
-    public override int getQuantity()
-    {
-        return 1;
-    }
+    public override int quantity => 1;
 
 	private Weapon getMainHandWeapon()
 	{
@@ -237,13 +228,13 @@ public class Attack : CombatAction, IJSONConvertable
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDamageBlock(getDamageTotalForDisplay(), getDamageFormulaForDisplay()));
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getCritBlock(getCritTotalForDisplay(), getCritFormulaForDisplay()));
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(getRangeTitle()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(rangeTitle));
 
 		// if (appliedTrait != null)
 		// {

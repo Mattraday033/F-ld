@@ -72,8 +72,8 @@ public class AmountPanel : MonoBehaviour
 	{
 		if(directionMode.Equals(DirectionMode.BuySendTo))
 		{
-			int mostPlayerCanAfford = Purse.getCoinsInPurse() / descriptionPanel.getItemBeingDescribed().getWorth();
-			int amountInStock = getItemBeingDescribed().getQuantity();
+			int mostPlayerCanAfford = Purse.getCoinsInPurse() / descriptionPanel.getItemBeingDescribed().worth;
+			int amountInStock = getItemBeingDescribed().quantity;
 
             if(mostPlayerCanAfford < amountInStock)
 			{
@@ -84,13 +84,13 @@ public class AmountPanel : MonoBehaviour
 			}
 		} else
 		{
-            return getItemBeingDescribed().getQuantity();
+            return getItemBeingDescribed().quantity;
         }
 	}
 
 	private void setCostWorth()
 	{
-		costWorthAmountTMP.text = "" + Item.getTotalWorth(descriptionPanel.getItemBeingDescribed().getWorth(), currentAmount) + Purse.moneySymbol;
+		costWorthAmountTMP.text = "" + Item.getTotalWorth(descriptionPanel.getItemBeingDescribed().worth, currentAmount) + Purse.moneySymbol;
 	}
 
 	public void setAmountFromText()

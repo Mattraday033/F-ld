@@ -42,7 +42,7 @@ public class PlayerAbilityGridRow : GridRow, IPointerDownHandler, IDragAndDropSo
             action = action.alternateActionWhenPlacedInActionSlot();
         }
 
-        int statRequirement = action.getRequiredStatLevel();
+        int statRequirement = action.requiredStatLevel;
 
         return statRequirement <= CharacterScreen.getCurrentDisplayedStatLevel() &&
                 action.hasAvailableSlots(OverallUIManager.getCurrentActionArray());
@@ -62,7 +62,7 @@ public class PlayerAbilityGridRow : GridRow, IPointerDownHandler, IDragAndDropSo
             return false;
         }
 
-        int statRequirement = action.getRequiredStatLevel();
+        int statRequirement = action.requiredStatLevel;
 
         return statRequirement <= CharacterScreen.getCurrentDisplayedStatLevel();
     }
@@ -119,7 +119,7 @@ public class PlayerAbilityGridRow : GridRow, IPointerDownHandler, IDragAndDropSo
         CombatAction combatAction = getObjectBeingDescribed() as CombatAction;
 
         if(combatAction == null || 
-            !combatAction.getDisplayType().Equals(CombatActionList.passiveActionTypeName) || 
+            !combatAction.displayType.Equals(CombatActionList.passiveActionTypeName) || 
             !combatAction.meetsStatRequirement)
         {
             base.setToIneligible();

@@ -7,23 +7,23 @@ using UnityEngine;
 public class EssentialItem : Item, IJSONConvertable
 {
     private bool canBeRemoved = false;
-    public const string type = "Essential";
+    public const string typeName = "Essential";
 
 
     public EssentialItem(ItemListID listId, string key, string loreDescription, string subtype) : 
-    base(listId, key, loreDescription, type, subtype, 1)
+    base(listId, key, loreDescription, typeName, subtype, 1)
     {
 
     }
 
     public EssentialItem(ItemListID listId, string key, string loreDescription, string subtype, int quantity) : 
-    base(listId, key, loreDescription, type, subtype, 1, quantity)
+    base(listId, key, loreDescription, typeName, subtype, 1, quantity)
     {
 
     }
 
     public EssentialItem(ItemListID listId, string key, string loreDescription, string subtype, int worth, int quantity) : 
-    base(listId, key, loreDescription, type, subtype, worth, quantity)
+    base(listId, key, loreDescription, typeName, subtype, worth, quantity)
     {
 
     }

@@ -92,7 +92,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
     {
         if (isFilled())
         {
-            if (getItemInSlot().getSubtype().Equals(Weapon.subtype))
+            if (getItemInSlot().subtype.Equals(Weapon.subtypeName))
             {
                 DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(getItemInSlot().getIcon()));
             }

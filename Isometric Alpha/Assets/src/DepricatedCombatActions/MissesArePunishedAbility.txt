@@ -63,10 +63,7 @@ public class MissesArePunishedAbility : Ability
         }
     }
 
-	public override string getRangeTitle()
-	{
-		return determineRangeIndex().ToFriendlyString();
-	}
+	public override string rangeTitle => determineRangeIndex().ToFriendlyString();
 
 	public override SelectorTemplate getRangeTemplate()
 	{

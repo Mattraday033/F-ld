@@ -842,14 +842,14 @@ public class DialogueManager : MonoBehaviour
 
                     if(itemInInv != null)
                     {
-                        quantity += itemInInv.getQuantity();
+                        quantity += itemInInv.quantity;
                     }
 
                     Item itemInJunk = Inventory.removeItem(itemName, State.junkPocket);
 
                     if(itemInJunk != null)
                     {
-                        quantity += itemInJunk.getQuantity();
+                        quantity += itemInJunk.quantity;
                     }
 
                     List<PartyMember> partyMembers = PartyManager.getAllPartyMembers();
@@ -2173,7 +2173,7 @@ public class DialogueManager : MonoBehaviour
 
         Inventory.addItem(itemToGive);
 
-        string newLine = itemToGive.getKey() + quantitySymbol + itemToGive.getQuantity();
+        string newLine = itemToGive.getKey() + quantitySymbol + itemToGive.quantity;
 
         currentConversation.addObtainedLine(newLine);
     }

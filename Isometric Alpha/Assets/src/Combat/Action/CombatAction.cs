@@ -28,6 +28,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Global Variables
 
+    public virtual int level => requiredStatLevel;
+    public virtual int requiredStatLevel => -1;
+
     public virtual bool onlyUsableDuringSurpriseRound
     {
         get => false;
@@ -263,10 +266,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         return SelectorTemplate.Single;
     }
 
-	public virtual string getRangeTitle()
-	{
-		return getRangeTemplate().ToFriendlyString();
-	}
+	public virtual string rangeTitle => getRangeTemplate().ToFriendlyString();
 
     public virtual GridCoords getTargetCoords()
     {
@@ -394,6 +394,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     //flavour text shown in italics on the action's description panel; empty for an action with none
     public virtual string loreDescription => "";
 
+    public abstract string displayType { get; }
     #endregion
 
     #region Slots
@@ -593,29 +594,23 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     //sometimes you want an applied trait, but you don't want to describe it as in the case of activated passives which
     //apply a trait that is basically a copy of their ability description. In this case it would be redundant to describe
-    //both, and in these cases the action should reimplement getAppliedTraitForDescription() to return null or another trait
-    public virtual Trait getAppliedTraitForDescription()
-    {
-        return appliedTrait;
-    }
+    //both, and in these cases the action should reimplement appliedTraitForDescription to return null or another trait
+    public virtual Trait appliedTraitForDescription => appliedTrait;
 
     //nonapplied related traits are traits that may be related to an action, but aren't directly applied by it, such as the
     //afraid trait with the activated passive Devastating Criticals. It's applied by a random chance on crit, not applied by the
     //activated passive ability itself.
-    public virtual List<Trait> getNonAppliedRelatedTraits()
-    {
-        return new List<Trait>();
-    }
+    public virtual List<Trait> nonAppliedRelatedTraits => new List<Trait>();
 
     public virtual List<Trait> getTraitsToDescribe()
     {
         List<Trait> listOfTraits = new List<Trait>();
 
-        listOfTraits.AddRange(getNonAppliedRelatedTraits());
+        listOfTraits.AddRange(nonAppliedRelatedTraits);
 
-        if (getAppliedTraitForDescription() != null)
+        if (appliedTraitForDescription != null)
         {
-            listOfTraits.Add(getAppliedTraitForDescription());
+            listOfTraits.Add(appliedTraitForDescription);
         }
 
         return listOfTraits;
@@ -719,8 +714,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         inPreviewMode = true;
     }
 
-    public abstract string getDisplayType();
-
     public virtual void addSlotsTextToRow(DescriptionPanel panel)
     {
         CombatActionArray combatActionArray = OverallUIManager.getCurrentActionArray();
@@ -748,15 +741,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         return null;
     }
 
-    public virtual int getRequiredStatLevel()
-    {
-        //returns -1 if it doesn't require a stat level
-        return -1;
-    }
-
     public string getRequiredStatLevelForDisplay()
     {
-        int reqLevel = getRequiredStatLevel();
+        int reqLevel = requiredStatLevel;
 
         if(reqLevel < 1)
         {
@@ -877,30 +864,29 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region ISortable
 
-    public virtual int getQuantity()
+    public virtual int quantity => 0;
+    public int worth
     {
-        return 0;
+        get
+        {
+            throw new NotImplementedException("CombatActions cannot be sorted by Worth.");
+        }
     }
-    public int getWorth()
-    {
-        throw new NotImplementedException("CombatActions cannot be sorted by Worth.");
-    }
-    public virtual string getType()
-    {
-        return getDisplayType();
-    }
+    public virtual string type => displayType;
 
-    public string getSubtype()
+    public string subtype
     {
-        throw new NotImplementedException("CombatActions cannot be sorted by Subtype.");
+        get
+        {
+            throw new NotImplementedException("CombatActions cannot be sorted by Subtype.");
+        }
     }
-    public virtual int getLevel()
+    public int number
     {
-        return 1;
-    }
-    public int getNumber()
-    {
-        throw new NotImplementedException("CombatActions cannot be sorted by Number.");
+        get
+        {
+            throw new NotImplementedException("CombatActions cannot be sorted by Number.");
+        }
     }
 
     #endregion
@@ -980,8 +966,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
         DescriptionPanel.setText(panel.damageText, getDamageTotalForDisplay());
         DescriptionPanel.setText(panel.critRatingText, getCritTotalForDisplay());
-        DescriptionPanel.setText(panel.rangeText, getRangeTitle());
-        DescriptionPanel.setText(panel.typeText, getDisplayType());
+        DescriptionPanel.setText(panel.rangeText, rangeTitle);
+        DescriptionPanel.setText(panel.typeText, displayType);
         DescriptionPanel.setText(panel.amountText, getMaximumSlotsForDisplay());
         DescriptionPanel.setText(panel.timerText, getMaximumCooldownForDisplay());
         DescriptionPanel.setText(panel.useDescriptionText, useDescription);
@@ -1059,13 +1045,13 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDamageBlock(getDamageTotalForDisplay(), getDamageFormulaForDisplay()));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getCritBlock(getCritTotalForDisplay(), getCritFormulaForDisplay()));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(getRangeTitle()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(rangeTitle));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getCooldownBlock(getMaximumCooldownForDisplay()));
 

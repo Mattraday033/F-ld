@@ -63,15 +63,18 @@ public class BuffChargeUpAbility : ChargeUpAbility
 		}
 	}
 
-	public override string getRangeTitle()
+	public override string rangeTitle
 	{
-		if (charged)
+		get
 		{
-			return actionWhenCharged.getRangeTemplate().ToFriendlyString();
-		}
-		else
-		{
-			return SelectorTemplate.BoxThree.ToFriendlyString();
+			if (charged)
+			{
+				return actionWhenCharged.getRangeTemplate().ToFriendlyString();
+			}
+			else
+			{
+				return SelectorTemplate.BoxThree.ToFriendlyString();
+			}
 		}
 	}
 

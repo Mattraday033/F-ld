@@ -226,16 +226,6 @@ public static class CombatActionList
 	{
 		enemyAbilityDictionary = new Dictionary<string,Ability>();
 
-/*
-        return new Ability(CombatActionSettings.build("testKey", DescriptionParams.build("Send Flying", 
-                                                                                            icon: IconType.SendFlying, 
-                                                                                            useDescription: "Deliver a powerful blow which throws the target backwards into whatever is behind them. Extra damage is dealt depending on how far backwards they travel. If they collide with an enemy, the second enemy also takes damage."), 
-                                                                    DamageParams.build("3S", "D + S"), 
-                                                                    frequencyParams: FrequencyParams.build(2, 5)),
-                            new Catalog<IQueuingUnit>(new List<IQueuingUnit>() { new PushBack(), new GeneratePlaceholder()}),
-                            new List<TargetingLogic>() { TargetingLogicList.damageFromPushback, TargetingLogicList.applyTraitToAllDamaged });
-*/
-
         #region Punch
 		enemyAbilityDictionary.Add(punchKey, new Ability(CombatActionSettings.build(DescriptionParams.build(punchKey, 
                                                                                                             icon: IconType.FistIcon, 
@@ -479,74 +469,21 @@ public static class CombatActionList
 
         #region Companion Mimic Abilities
 
-        //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(doubleStrikeName, new RepetitionAbility(CombatActionSettings.build(doubleStrikeName, DescriptionParams.build(doubleStrikeName, useDescription: "The Caster Damages their opponent twice.", loreDescription: "Two quick taps to the gut, one right after the other."), DamageParams.build("14"), animationParams: AnimationParams.build(EffectAnimationType.Blunt)), doubleStrikeRepetitions));
-        statAbilityDictionary.Add(makeItBleedName, new Ability(CombatActionSettings.build(makeItBleedName, DescriptionParams.build(makeItBleedName, icon: IconType.MakeItBleed, useDescription: "The enemy takes initial damage and every hit the enemy takes for the rest of Combat deals additional damage.", loreDescription: "Impale, bludgeon, or slash the enemy to the point of massive hemorrhaging."), DamageParams.build("18", "5"), TargetParams.build(SelectorTemplate.BoxOne), animationParams: AnimationParams.build(EffectAnimationType.Blunt), appliedTrait: TraitList.wounded)));
-        statAbilityDictionary.Add(flenseName, new Ability(CombatActionSettings.build(flenseName, DescriptionParams.build(flenseName, icon: IconType.Flense), DamageParams.build("15", "10"), appliedTrait: TraitList.npcFlensed)));
-		
         #endregion
 	}
 	
 	private static void instantiateStatAbilities()
 	{
 		statAbilityDictionary = new Dictionary<string,Ability>();  
-		string currentKey;
+		// string currentKey;
 
-        //start of Str Abilities
-        #region Send Flying
-        currentKey = generateAbilityKey(strengthKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Send Flying",
-                                                                                                                        icon: IconType.SendFlying,
-                                                                                                                        useDescription: "Deliver a powerful blow which throws the target backwards into whatever is behind them. Extra damage is dealt depending on how far backwards they travel. If they collide with an enemy, the second enemy also takes damage."),
-                                                                                    DamageParams.build("3S", "D + S"),
-                                                                                    frequencyParams: FrequencyParams.build(2, 5)),
-                                                            queuingUnits: new Catalog<IQueuingUnit>(new List<IQueuingUnit>() {
-                                                                                                                                new PushBack(),
-                                                                                                                                new GeneratePlaceholder()
-                                                                                                                            }),
-                                                            targetingLogics: new List<TargetingLogic>() {
-                                                                                                            TargetingLogicList.damageFromPushback,
-                                                                                                            TargetingLogicList.applyTraitToAllDamaged
-                                                                                                        }));
-        statAbilityDictionary[currentKey].setStatRequirements(currentKey);
+        instantiateAllAbilities(StrengthCombatActions.allAbilities, statAbilityDictionary);
+        instantiateAllAbilities(DexterityCombatActions.allAbilities, statAbilityDictionary);
+        instantiateAllAbilities(WisdomCombatActions.allAbilities, statAbilityDictionary);
+        instantiateAllAbilities(CharismaCombatActions.allAbilities, statAbilityDictionary);
 
-        //old version, which used a deprecated combat action (see Assets/src/DepricatedCombatActions)
-        // statAbilityDictionary.Add(currentKey, new KnockBackAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Send Flying", icon: IconType.SendFlying, useDescription: "Deliver a powerful blow which throws the target backwards into whatever is behind them. Extra damage is dealt depending on how far backwards they travel. If they collide with an enemy, the second enemy also takes damage."), DamageParams.build("3S", "D + S"), frequencyParams: FrequencyParams.build(twoSlotMax, fiveRoundCooldown)), thirtyPercentPerSquare));
-        // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
-        #endregion
-
-		currentKey = generateAbilityKey(strengthKeyChar);
-        //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new EquippedPassive(CombatActionSettings.build(currentKey, appliedTrait: TraitList.intimidatingPressence)));
-		// statAbilityDictionary[currentKey].setStatRequirements(currentKey);
-
-		currentKey = strengthKeyChar + "-2-3";
-        //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new EquippedPassive(CombatActionSettings.build(currentKey, appliedTrait: TraitList.protectTheWeak)));
-		// statAbilityDictionary[currentKey].setStatRequirements(currentKey);
-
-        currentKey = generateAbilityKey(strengthKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Make It Bleed", icon: IconType.MakeItBleed, useDescription: "The enemy takes initial damage and every hit the enemy takes for the rest of Combat deals additional damage.", loreDescription: "You impale, bludgeon, or slash your enemy to the point of massive hemorrhaging."), DamageParams.build("3S + D", "D"), TargetParams.build(SelectorTemplate.BoxOne), FrequencyParams.build(twoSlotMax, fiveRoundCooldown), animationParams: AnimationParams.build(EffectAnimationType.Blunt), appliedTrait: TraitList.wounded)));
-        statAbilityDictionary[currentKey].setStatRequirements(currentKey);
-
-        currentKey = generateAbilityKey(strengthKeyChar);
-        //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new EquippedPassive(CombatActionSettings.build(currentKey, appliedTrait: TraitList.bloodlust)));
-        // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
-
-        #region Power Slam
-        currentKey = generateAbilityKey(strengthKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Power Slam", icon: IconType.PowerSlam, loreDescription: "A potent assault that hits a wide area."), DamageParams.build("5S + 2D", "2S + D"), TargetParams.build(SelectorTemplate.HorizontalFour), FrequencyParams.build(oneSlotMax, sixRoundCooldown), CostParams.build(ActionCostType.Bloodlust, fourStackCastCost), AnimationParams.build(EffectAnimationType.Blunt)),
-                                                        targetingLogics: new List<TargetingLogic>() { 
-                                                                                                        TargetingLogicList.modifyHealth
-                                                                                                    }));
-        statAbilityDictionary[currentKey].setStatRequirements(currentKey);
-        #endregion
-
-        currentKey = generateAbilityKey(strengthKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Rip Apart", icon: IconType.RipApart, useDescription: "Deals massive damage. If the target survives, they cannot act until the next turn."), DamageParams.build("9S+D+W", "10S"), TargetParams.build(SelectorTemplate.Single), FrequencyParams.build(oneSlotMax, sevenRoundCooldown), CostParams.build(ActionCostType.Bloodlust, fiveStackCastCost), AnimationParams.build(EffectAnimationType.Slash), TraitList.aliveBarely)));
-        statAbilityDictionary[currentKey].setStatRequirements(currentKey);
-
+        return;
+    /*
         //start of Dex Abilities
         #region Waylay
         currentKey = generateAbilityKey(dexterityKeyChar);
@@ -670,8 +607,17 @@ public static class CombatActionList
         // currentKey = generateAbilityKey(charismaKeyChar);
         // statAbilityDictionary.Add(currentKey, new RepetitionPerCompanionAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Barrage", useDescription: "Order all companions to rain missiles on a single foe. Delivers an extra attack per Companion on the battlefield."), DamageParams.build("4C", "2C + D"), TargetParams.build(SelectorTemplate.Single), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.BlueShield, ActionCostType.YellowThorn, ActionCostType.GreenLeaf }, new int[] { sixStackCastCost, oneStackCastCost, twoStackCastCost, oneStackCastCost }))));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey); 
+        */
     }
 	
+    private static void instantiateAllAbilities(List<Ability> abilities, Dictionary<string,Ability> dict)
+    {
+        foreach(Ability ability in abilities)
+        {
+            dict[ability.key] = ability;
+        }
+    }
+
 	private static void instantiateCompanionAbilities()
 	{
 		companionAbilityDictionary = new Dictionary<string,List<CombatAction>>();
@@ -895,88 +841,21 @@ public static class CombatActionList
 		
 		return new FistAttack(statSource);
 	}
-	
-	public static List<CombatAction> getAllStrengthAbilities()
-	{
-		return getAllAvailableAbilitiesOfStat(strengthKeyChar, AllyStats.statMaximum);
-	}
-	
-	public static List<CombatAction> getAllDexterityAbilities()
-	{
-		return getAllAvailableAbilitiesOfStat(dexterityKeyChar, AllyStats.statMaximum);
-	}
-	
-	public static List<CombatAction> getAllWisdomAbilities()
-	{
-		return getAllAvailableAbilitiesOfStat(wisdomKeyChar, AllyStats.statMaximum);
-	}
-	
-	public static List<CombatAction> getAllCharismaAbilities()
-	{
-		return getAllAvailableAbilitiesOfStat(charismaKeyChar, AllyStats.statMaximum);
-	}
 
-    public static List<CombatAction> getAllAvailableAbilitiesOfStat(char keyChar, int highestLevel)
-    {
-        return getAllAvailableAbilitiesOfStat(keyChar, lowestLevelForAbilities, highestLevel);
-    }
-
-    public static char getPrimaryStatCharacter(PrimaryStat stat)
+    public static List<Ability> getAbilitiesOfStat(PrimaryStat stat)
     {
         switch(stat)
         {
             case PrimaryStat.Strength:
-                return strengthKeyChar;
+                return StrengthCombatActions.allAbilities;
             case PrimaryStat.Dexterity:
-                return dexterityKeyChar;
+                return DexterityCombatActions.allAbilities;
             case PrimaryStat.Wisdom:
-                return wisdomKeyChar;
+                return WisdomCombatActions.allAbilities;
             case PrimaryStat.Charisma:
-                return charismaKeyChar;
+                return CharismaCombatActions.allAbilities;
             default:
-                return levelKeyChar;
+                return new List<Ability>();
         }
     }
-
-    public static List<CombatAction> getAllAvailableAbilitiesOfStat(PrimaryStat type, int lowestLevel, int highestLevel)
-	{
-        switch (type)
-		{
-			case PrimaryStat.Strength:
-				return getAllAvailableAbilitiesOfStat(strengthKeyChar, lowestLevel, highestLevel);
-            case PrimaryStat.Dexterity:
-                return getAllAvailableAbilitiesOfStat(dexterityKeyChar, lowestLevel, highestLevel);
-            case PrimaryStat.Wisdom:
-                return getAllAvailableAbilitiesOfStat(wisdomKeyChar, lowestLevel, highestLevel);
-            case PrimaryStat.Charisma:
-                return getAllAvailableAbilitiesOfStat(charismaKeyChar, lowestLevel, highestLevel);
-            default:
-				throw new IOException("Unknown PrimaryStat: " + type.ToString());
-		}
-    }
-
-    private static List<CombatAction> getAllAvailableAbilitiesOfStat(char keyChar, int lowestLevel, int highestLevel)
-	{
-		List<CombatAction> availableAbilities = new List<CombatAction>();
-		
-		for(int currentLevel = lowestLevel; currentLevel <= highestLevel; currentLevel++)
-		{
-			for(int currentAbilityIndex = minimumNumberOfAbilitiesPerLevel; currentAbilityIndex < maximumNumberOfAbilitiesPerLevel; currentAbilityIndex++)
-			{
-				Ability currentAbility = null;
-
-                statAbilityDictionary.TryGetValue(keyChar + "-" + currentLevel + "-" + currentAbilityIndex, out currentAbility);
-
-				if(currentAbility != null)
-				{
-                    availableAbilities.Add(currentAbility);
-                } else
-				{
-					break;
-				}
-            }
-		}
-		
-		return availableAbilities;
-	}
 }
