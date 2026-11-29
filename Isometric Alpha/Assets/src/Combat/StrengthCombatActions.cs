@@ -28,24 +28,26 @@ public static class StrengthCombatActions
 
     #region Send Flying
     public const string sendFlyingName = "Send Flying";
-    public const string sendFlyingUseDescription = "Deliver a powerful blow which throws the target " + 
-                                                    "backwards into whatever is behind them. " + 
-                                                    "Extra damage is dealt depending on how far " + 
-                                                    "backwards they travel. If they collide with an " + 
-                                                    "enemy, the second enemy also takes damage.";
+    public const string sendFlyingUseDescription = "Knocks the enemy back. The farther moved, " + 
+                                                    "the more damage is dealt. Collisions hurt both enemies.";
+    public const string sendFlyingLoreDescription = "A powerful blow that throws the target backwards.";
     public const string sendFlyingDamageFormula = "3S";
     public const string sendFlyingCritFormula = "D + S";
     public readonly static Ability sendFlying = 
     new Ability(CombatActionSettings.build(sendFlyingName, 
                                             DescriptionParams.build(name: sendFlyingName,
                                                                     icon: IconType.SendFlying,
-                                                                    useDescription: sendFlyingUseDescription),
+                                                                    useDescription: sendFlyingUseDescription,
+                                                                    loreDescription: sendFlyingLoreDescription),
 
                                             DamageParams.build(damageFormula: sendFlyingDamageFormula, 
                                                                 critFormula: sendFlyingCritFormula),
 
-                                            frequencyParams: FrequencyParams.build(maximumSlots: 2, 
-                                                                                    maximumCooldown: 5)),
+                                            frequencyParams: FrequencyParams.build(maximumSlots: 2,
+                                                                                    maximumCooldown: 5),
+
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
+                                                                                        statRequirement: 2)),
 
                                             queuingUnits: new Catalog<IQueuingUnit>(new List<IQueuingUnit>() {
                                                                                                                 new PushBack(),
@@ -62,6 +64,9 @@ public static class StrengthCombatActions
     public const string intimidatingPressenceName = StatSourceNameList.intimidatingPressenceKey;
     public readonly static Ability intimidatingPressence =
     new EquippedPassive(CombatActionSettings.build(intimidatingPressenceName,
+                                                    requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
+                                                                                                statRequirement: 2),
+
                                                     appliedTrait: TraitList.intimidatingPressence));
     #endregion
 
@@ -69,6 +74,9 @@ public static class StrengthCombatActions
     public const string protectTheWeakName = StatSourceNameList.protectTheWeakKey;
     public readonly static Ability protectTheWeak =
     new EquippedPassive(CombatActionSettings.build(protectTheWeakName,
+                                                    requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
+                                                                                                statRequirement: 2),
+
                                                     appliedTrait: TraitList.protectTheWeak));
     #endregion
 
@@ -97,6 +105,9 @@ public static class StrengthCombatActions
 
                                             animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
 
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
+                                                                                        statRequirement: 3),
+
                                             appliedTrait: TraitList.wounded));
     #endregion
 
@@ -104,6 +115,9 @@ public static class StrengthCombatActions
     public const string bloodlustName = StatSourceNameList.bloodlustKey;
     public readonly static Ability bloodlust =
     new EquippedPassive(CombatActionSettings.build(bloodlustName,
+                                                    requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
+                                                                                                statRequirement: 3),
+
                                                     appliedTrait: TraitList.bloodlust));
     #endregion
 
@@ -128,7 +142,10 @@ public static class StrengthCombatActions
 
                                             CostParams.build(ActionCostType.Bloodlust, 4),
 
-                                            AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt)),
+                                            AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
+
+                                            RequirementParams.build(requiredStat: PrimaryStat.Strength,
+                                                                    statRequirement: 4)),
 
                                             targetingLogics: new List<TargetingLogic>() {
                                                                                             TargetingLogicList.modifyHealth
@@ -158,6 +175,9 @@ public static class StrengthCombatActions
                                                 CostParams.build(ActionCostType.Bloodlust, 5),
 
                                                 AnimationParams.build(effectAnimationType: EffectAnimationType.Slash),
+
+                                                RequirementParams.build(requiredStat: PrimaryStat.Strength,
+                                                                        statRequirement: 4),
 
                                                 TraitList.aliveBarely));
         #endregion

@@ -33,6 +33,9 @@ public static class WisdomCombatActions
     // new Stance(CombatActionSettings.build(halfHandStanceName,
     //                                         costParams: CostParams.build(ActionCostType.Stance),
     //
+    //                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+    //                                                                                     statRequirement: 2),
+    //
     //                                         appliedTrait: TraitList.halfHandStance));
     #endregion
 
@@ -58,6 +61,9 @@ public static class WisdomCombatActions
     //
     //                                                         animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
     //
+    //                                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+    //                                                                                                     statRequirement: 2),
+    //
     //                                                         appliedTrait: TraitList.tripped));
     #endregion
 
@@ -78,12 +84,16 @@ public static class WisdomCombatActions
     //                                                                         useDescription: throatJabUseDescription,
     //                                                                         loreDescription: throatJabLoreDescription),
     //
-    //                                                 DamageParams.build(damageFormula: throatJabDamageFormula),
+    //                                                 DamageParams.build(damageFormula: throatJabDamageFormula,
+    //                                                                     critFormula: "0"),
     //
     //                                                 frequencyParams: FrequencyParams.build(maximumSlots: 1,
     //                                                                                         maximumCooldown: 7),
     //
-    //                                                 animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt)),
+    //                                                 animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
+    //
+    //                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+    //                                                                                             statRequirement: 3)),
     //
     //                                                 TraitType.Charge);
     #endregion
@@ -102,14 +112,18 @@ public static class WisdomCombatActions
     //                                                                             useDescription: doubleStrikeUseDescription,
     //                                                                             loreDescription: doubleStrikeLoreDescription),
     //
-    //                                                     DamageParams.build(damageFormula: doubleStrikeDamageFormula),
+    //                                                     DamageParams.build(damageFormula: doubleStrikeDamageFormula,
+    //                                                                         critFormula: "0"),
     //
     //                                                     frequencyParams: FrequencyParams.build(maximumSlots: 2,
     //                                                                                             maximumCooldown: 5),
     //
     //                                                     costParams: CostParams.build(ActionCostType.Stance, 1),
     //
-    //                                                     animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt)),
+    //                                                     animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
+    //
+    //                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+    //                                                                                                 statRequirement: 3)),
     //
     //                                                     doubleStrikeRepetitions);
     #endregion
@@ -124,7 +138,10 @@ public static class WisdomCombatActions
     // new FistUpgradePassiveAbility(CombatActionSettings.build(improvedStrikesName,
     //                                                             DescriptionParams.build(name: improvedStrikesName,
     //                                                                                     icon: IconType.ImprovedFistIcon,
-    //                                                                                     useDescription: improvedStrikesUseDescription)));
+    //                                                                                     useDescription: improvedStrikesUseDescription),
+    //
+    //                                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+    //                                                                                                         statRequirement: 3)));
     #endregion
 
     #region Crushing Blow
@@ -148,6 +165,9 @@ public static class WisdomCombatActions
 
                                             AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
 
+                                            RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+                                                                    statRequirement: 4),
+
                                             TraitList.crushingBlow));
     #endregion
 
@@ -163,13 +183,17 @@ public static class WisdomCombatActions
     //                                                                                     icon: IconType.BattleMeditation,
     //                                                                                     useDescription: battleMeditationUseDescription),
     //
-    //                                                             DamageParams.build(damageFormula: battleMeditationDamageFormula),
+    //                                                             DamageParams.build(damageFormula: battleMeditationDamageFormula,
+    //                                                                                     critFormula: "0"),
     //
     //                                                             TargetParams.build(rangeTemplate: SelectorTemplate.BoxTwo,
     //                                                                                 selfTargeting: true),
     //
     //                                                             FrequencyParams.build(maximumSlots: 1,
-    //                                                                                     maximumCooldown: 9)));
+    //                                                                                     maximumCooldown: 9),
+    //
+    //                                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+    //                                                                                                         statRequirement: 4)));
     #endregion
 
 }

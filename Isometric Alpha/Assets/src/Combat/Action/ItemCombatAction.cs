@@ -40,7 +40,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 		_SourceItem = sourceItem.clone() as UsableItem;
         _SourceItem.equipTarget = actor;
 
-		if(_QueuingUnits[typeof(ChargeItemUse)].Count == 0)
+		if(_QueuingUnits.get<ChargeItemUse>().Count == 0)
 		{
 			_QueuingUnits.Add(new ChargeItemUse());
 		}

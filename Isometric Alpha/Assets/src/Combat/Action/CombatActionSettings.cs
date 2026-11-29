@@ -16,7 +16,10 @@ public class DescriptionParams
     }
 
     //the icon is required, rather than defaulting to the name, so every action states which icon it shows
-    public static DescriptionParams build(string name, IconType icon, string useDescription = "", string loreDescription = "")
+    public static DescriptionParams build(string name,
+                                         IconType icon, 
+                                         string useDescription = "", 
+                                         string loreDescription = "")
     {
         DescriptionParams parameters = new DescriptionParams();
 
@@ -31,37 +34,27 @@ public class DescriptionParams
 
 public class DamageParams
 {
-    private const bool dealsDamage = false;
-    private const bool dealsNoDamage = true;
-
     public string damageFormula;
     public string critFormula;
     public bool cannotDealDamage;
 
-    public static DamageParams build()
+    public CritLogic critLogic;
+
+    public static DamageParams build(string damageFormula = "0",
+                                    string critFormula = "",
+                                    bool cannotDealDamage = false,
+                                    CritLogic critLogic = null)
     {
-        return build("0", "" + DamageCalculator.critAutoFailureThreshold, dealsNoDamage);
-    }
+        critLogic ??= CritLogicList.rollAgainstCritFormula;
 
-    public static DamageParams build(string damageFormula)
-    {
-        return build(damageFormula, "" + DamageCalculator.critAutoFailureThreshold, dealsDamage);
-    }
+        DamageParams damageParams = new DamageParams();
 
-    public static DamageParams build(string damageFormula, string critFormula)
-    {
-        return build(damageFormula, critFormula, dealsDamage);
-    }
+        damageParams.damageFormula = damageFormula;
+        damageParams.critFormula = critFormula;
+        damageParams.cannotDealDamage = cannotDealDamage;
+        damageParams.critLogic = critLogic;
 
-    public static DamageParams build(string damageFormula, string critFormula, bool cannotDealDamage)
-    {
-        DamageParams parameters = new DamageParams();
-
-        parameters.damageFormula = damageFormula;
-        parameters.critFormula = critFormula;
-        parameters.cannotDealDamage = cannotDealDamage;
-
-        return parameters;
+        return damageParams;
     }
 }
 
@@ -179,6 +172,28 @@ public class CostParams
     }
 }
 
+public class RequirementParams
+{
+    //PrimaryStat.None means there is no stat to check, so the action is always usable
+    public PrimaryStat requiredStat;
+    public int statRequirement;
+
+    public static RequirementParams build(int statRequirement = 1)
+    {
+        return build(PrimaryStat.None, statRequirement);
+    }
+
+    public static RequirementParams build(PrimaryStat requiredStat, int statRequirement)
+    {
+        RequirementParams requirementParams = new RequirementParams();
+
+        requirementParams.requiredStat = requiredStat;
+        requirementParams.statRequirement = statRequirement;
+
+        return requirementParams;
+    }
+}
+
 public class AnimationParams
 {
     public EffectAnimationType effectAnimationType;
@@ -217,6 +232,7 @@ public class CombatActionSettings
     public FrequencyParams frequencyParams;
     public CostParams costParams;
     public AnimationParams animationParams;
+    public RequirementParams requirementParams;
 
     public Trait appliedTrait;
 
@@ -228,6 +244,7 @@ public class CombatActionSettings
                                                 FrequencyParams frequencyParams = null, 
                                                 CostParams costParams = null, 
                                                 AnimationParams animationParams = null, 
+                                                RequirementParams requirementParams = null,
                                                 Trait appliedTrait = null, 
                                                 Trait[] relatedTraits = null)
     {
@@ -238,6 +255,7 @@ public class CombatActionSettings
                         frequencyParams,
                         costParams,
                         animationParams,
+                        requirementParams,
                         appliedTrait,
                         relatedTraits);
     }
@@ -249,20 +267,20 @@ public class CombatActionSettings
                                                 FrequencyParams frequencyParams = null, 
                                                 CostParams costParams = null, 
                                                 AnimationParams animationParams = null, 
+                                                RequirementParams requirementParams = null,
                                                 Trait appliedTrait = null, 
                                                 Trait[] relatedTraits = null)
     {
-        if(descriptionParams == null) { descriptionParams = DescriptionParams.build(); }
 
-        if(damageParams == null) { damageParams = DamageParams.build(); }
-
-        if(targetParams == null) { targetParams = TargetParams.build(); }
-
-        if(frequencyParams == null) { frequencyParams = FrequencyParams.build(); }
-
-        if(costParams == null) { costParams = CostParams.build(); }
-
-        if(animationParams == null) { animationParams = AnimationParams.build(); }
+        descriptionParams ??= DescriptionParams.build();
+        //an action given no DamageParams deals no damage and can't crit
+        damageParams ??= DamageParams.build(critFormula: "" + DamageCalculator.critAutoFailureThreshold,
+                                            cannotDealDamage: true);
+        targetParams ??= TargetParams.build();
+        frequencyParams ??= FrequencyParams.build();
+        costParams ??= CostParams.build();
+        animationParams ??= AnimationParams.build();
+        requirementParams ??= RequirementParams.build();
 
         CombatActionSettings parameters = new CombatActionSettings();
 
@@ -274,6 +292,7 @@ public class CombatActionSettings
         parameters.frequencyParams = frequencyParams;
         parameters.costParams = costParams;
         parameters.animationParams = animationParams;
+        parameters.requirementParams = requirementParams;
 
         parameters.appliedTrait = appliedTrait;
         parameters.relatedTraits = relatedTraits;

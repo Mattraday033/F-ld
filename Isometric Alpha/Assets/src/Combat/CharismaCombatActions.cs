@@ -43,7 +43,10 @@ public static class CharismaCombatActions
     //                                                 DescriptionParams.build(name: exuberanceName,
     //                                                                         //was IconList.allExuberancesIconName, which has no IconType equivalent
     //                                                                         icon: IconType.NoIcon,
-    //                                                                         useDescription: exuberanceUseDescription)));
+    //                                                                         useDescription: exuberanceUseDescription),
+    //
+    //                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+    //                                                                                             statRequirement: 2)));
     #endregion
 
     #region Unflinching
@@ -57,7 +60,10 @@ public static class CharismaCombatActions
     // new ExuberanceEquippedPassive(CombatActionSettings.build(unflinchingName,
     //                                                             DescriptionParams.build(name: unflinchingName,
     //                                                                                     icon: IconType.RedKnife,
-    //                                                                                     useDescription: unflinchingUseDescription)),
+    //                                                                                     useDescription: unflinchingUseDescription),
+    //
+    //                                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+    //                                                                                                         statRequirement: 2)),
     //
     //                                                             MultiStackProcType.RedKnife,
     //                                                             unflinchingStackBonus);
@@ -74,7 +80,8 @@ public static class CharismaCombatActions
     //                                                                         icon: IconType.Rally,
     //                                                                         useDescription: rallyUseDescription),
     //
-    //                                                 DamageParams.build(damageFormula: rallyDamageFormula),
+    //                                                 DamageParams.build(damageFormula: rallyDamageFormula,
+    //                                                                     critFormula: "0"),
     //
     //                                                 TargetParams.build(rangeTemplate: SelectorTemplate.Single),
     //
@@ -82,6 +89,9 @@ public static class CharismaCombatActions
     //                                                                         maximumCooldown: 7),
     //
     //                                                 CostParams.build(ActionCostType.RedKnife, 3),
+    //
+    //                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+    //                                                                                             statRequirement: 2),
     //
     //                                                 appliedTrait: TraitList.rallied));
     #endregion
@@ -107,6 +117,9 @@ public static class CharismaCombatActions
                                             costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.BlueShield },
                                                                             new int[] { 2, 1 }),
 
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+                                                                                        statRequirement: 3),
+
                                             appliedTrait: TraitList.insecure));
     #endregion
 
@@ -121,7 +134,8 @@ public static class CharismaCombatActions
     //                                                                                 icon: IconType.GetBack,
     //                                                                                 useDescription: getBackUseDescription),
     //
-    //                                                         DamageParams.build(damageFormula: getBackDamageFormula),
+    //                                                         DamageParams.build(damageFormula: getBackDamageFormula,
+    //                                                                             critFormula: "0"),
     //
     //                                                         TargetParams.build(rangeTemplate: SelectorTemplate.Single),
     //
@@ -129,7 +143,10 @@ public static class CharismaCombatActions
     //                                                                                 maximumCooldown: 5),
     //
     //                                                         CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn },
-    //                                                                             new int[] { 1, 1 })),
+    //                                                                             new int[] { 1, 1 }),
+    //
+    //                                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+    //                                                                                                     statRequirement: 3)),
     //
     //                                                         requiresAction: false);
     #endregion
@@ -168,7 +185,10 @@ public static class CharismaCombatActions
     // new ExuberanceEquippedPassive(CombatActionSettings.build(versatileName,
     //                                                             DescriptionParams.build(name: versatileName,
     //                                                                                     icon: IconType.BlueShield,
-    //                                                                                     useDescription: versatileUseDescription)),
+    //                                                                                     useDescription: versatileUseDescription),
+    //
+    //                                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+    //                                                                                                         statRequirement: 3)),
     //
     //                                                             new MultiStackProcType[] {
     //                                                                                         MultiStackProcType.RedKnife,
@@ -199,6 +219,9 @@ public static class CharismaCombatActions
                                             costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn },
                                                                             new int[] { 2, 2 }),
 
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+                                                                                        statRequirement: 4),
+
                                             appliedTrait: TraitList.demoralized));
     #endregion
 
@@ -218,7 +241,10 @@ public static class CharismaCombatActions
     //                                                                                     maximumCooldown: 3),
     //
     //                                             costParams: CostParams.build(new ActionCostType[] { ActionCostType.BlueShield, ActionCostType.YellowThorn },
-    //                                                                             new int[] { 2, 2 })));
+    //                                                                             new int[] { 2, 2 }),
+    //
+    //                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+    //                                                                                         statRequirement: 4)));
     #endregion
 
     #region Barrage

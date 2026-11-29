@@ -12,7 +12,8 @@ public static class TargetingLogicList
     public readonly static TargetingLogic modifyHealth = (action, targets) =>
     {
         action.actionCatalog.Add(targets.Select(t => new ChangeHealth(t,
-                                                        CombatActionUtil.calculateDamage(action, t, DamageCalculator.rollCritChance(action)),
+                                                        CombatActionUtil.calculateDamage(action, t, out bool criticalDamage),
+                                                        criticalDamage,
                                                         action.healsTarget)).Cast<IActionUnit>().ToList());
         return action.actionCatalog;
     };
@@ -20,9 +21,10 @@ public static class TargetingLogicList
     public readonly static TargetingLogic damageFromPushback = (action, targets) =>
     {
 
-        action.actionCatalog.Add(action.actionCatalog[typeof(MoveCombatant)].Cast<MoveCombatant>().Select(m => new ChangeHealth(
+        action.actionCatalog.Add(action.actionCatalog.get<MoveCombatant>().Select(m => new ChangeHealth(
                                                                                                                 m.target,
-                                                                                                                (int) (CombatActionUtil.calculateDamage(action, m.target, DamageCalculator.rollCritChance(action)) * (1.0f + (m.rowDifference * Constants.thirtyPercentPerSquareMoved))),
+                                                                                                                (int) (CombatActionUtil.calculateDamage(action, m.target, out bool criticalDamage) * (1.0f + (m.rowDifference * Constants.thirtyPercentPerSquareMoved))),
+                                                                                                                criticalDamage,
                                                                                                                 action.healsTarget)).Cast<IActionUnit>().ToList());
 
         return action.actionCatalog;
@@ -30,7 +32,7 @@ public static class TargetingLogicList
 
     public readonly static TargetingLogic applyTraitToAllDamaged = (action, targets) =>
     {
-        action.actionCatalog.Add(action.actionCatalog[typeof(ChangeHealth)].Cast<ChangeHealth>().Select(m => new ApplyTrait( m.target,
+        action.actionCatalog.Add(action.actionCatalog.get<ChangeHealth>().Select(m => new ApplyTrait( m.target,
                                                                                                             action.appliedTrait)).Cast<IActionUnit>().ToList());
 
         return action.actionCatalog;
@@ -43,7 +45,10 @@ public static class TargetingLogicList
     {
         foreach(Stats target in targets)
         {
-            addHealthChange(action, target, computeHealthChange(action, target, false, true), true);
+            action.actionCatalog.Add(new ChangeHealth(target,
+                                                     CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
+                                                     criticalDamage,
+                                                     healing: true));
         }
 
         return action.actionCatalog;
@@ -164,7 +169,10 @@ public static class TargetingLogicList
                     action.actionCatalog.Add(new RemoveTraits(target, purgeType, count));
                 }
 
-                addHealthChange(action, target, computeHealthChange(action, target, hadCharge, false), false);
+                action.actionCatalog.Add(new ChangeHealth(target,
+                                                     CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
+                                                     criticalDamage,
+                                                     healing: false));
 
                 if(hadCharge && countered != null)
                 {
@@ -192,7 +200,10 @@ public static class TargetingLogicList
             {
                 int backlashDamage = (int) (DamageCalculator.calculateFormula(action.getDamageFormula(), actor) * multiplier);
 
-                addHealthChange(action, actor, backlashDamage, false);
+                action.actionCatalog.Add(new ChangeHealth(actor,
+                                                        CombatActionUtil.calculateDamage(action, actor, out bool criticalDamage),
+                                                        criticalDamage,
+                                                        healing: false));
             }
 
             return action.actionCatalog;
@@ -208,11 +219,14 @@ public static class TargetingLogicList
 
             if(actor != null)
             {
-                int selfDamage = computeHealthChange(action, actor, DamageCalculator.rollCritChance(action), false);
+                int selfDamage = CombatActionUtil.calculateDamage(action, actor, out bool criticalDamage);
 
                 if(selfDamage > 0)
-                {
-                    addHealthChange(action, actor, selfDamage * multiplier, false);
+                {                
+                    action.actionCatalog.Add(new ChangeHealth(actor,
+                                                                selfDamage,
+                                                                criticalDamage,
+                                                                healing: false));
                 }
             }
 
@@ -228,7 +242,7 @@ public static class TargetingLogicList
         {
             foreach(Stats target in targets.Where(t => t != null))
             {
-                int damage = computeHealthChange(action, target, DamageCalculator.rollCritChance(action), false);
+                int damage = CombatActionUtil.calculateDamage(action, target, out bool criticalDamage);
 
                 if(damage < 0)
                 {
@@ -245,7 +259,10 @@ public static class TargetingLogicList
                     damage *= eligibleTraits;
                 }
 
-                addHealthChange(action, target, damage, false);
+                action.actionCatalog.Add(new ChangeHealth(target,
+                                                            damage,
+                                                            criticalDamage,
+                                                            healing: false));
             }
 
             return action.actionCatalog;
@@ -259,17 +276,22 @@ public static class TargetingLogicList
         return (action, targets) =>
         {
             Stats actor = action.actorStats;
-            int baseAdjustment = 0;
+            // int baseAdjustment = 0;
 
-            if(actor != null && hasOrthogonalNeighbour(actor))
-            {
-                baseAdjustment = DamageCalculator.calculateFormula(overridingFormula, actor) -
-                                 DamageCalculator.calculateFormula(action.getDamageFormula(), actor);
-            }
+            // if(actor != null && hasOrthogonalNeighbour(actor))
+            // {
+            //     baseAdjustment = DamageCalculator.calculateFormula(overridingFormula, actor) -
+            //                      DamageCalculator.calculateFormula(action.getDamageFormula(), actor);
+            // }
 
-            foreach(Stats target in targets.Where(t => t != null))
+            targets = targets.Where(t => t != null).ToList();
+
+            foreach(Stats target in targets)
             {
-                addHealthChange(action, target, computeHealthChange(action, target, DamageCalculator.rollCritChance(action), false, baseAdjustment), false);
+                action.actionCatalog.Add(new ChangeHealth(target,
+                                                            CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
+                                                            criticalDamage,
+                                                            healing: false));
             }
 
             return action.actionCatalog;
@@ -294,7 +316,10 @@ public static class TargetingLogicList
 
             action.actionCatalog.Add(new ReviveCombatant(target));
 
-            addHealthChange(action, target, computeHealthChange(action, target, false, true), true);
+                action.actionCatalog.Add(new ChangeHealth(target,
+                                                            CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
+                                                            criticalDamage,
+                                                            healing: true));
         }
 
         return action.actionCatalog;
@@ -382,7 +407,10 @@ public static class TargetingLogicList
             action.actionCatalog.Add(new ApplyTrait(target, trait));
         }
 
-        addHealthChange(action, actor, computeHealthChange(action, actor, false, true), true);
+        action.actionCatalog.Add(new ChangeHealth(target,
+                                                    CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
+                                                    criticalDamage,
+                                                    healing: false));
 
         return action.actionCatalog;
     };
@@ -404,9 +432,10 @@ public static class TargetingLogicList
 
         foreach(Stats target in tertiarySelector.getAllTargets().Select(c => c.stats))
         {
-            int healthChange = CombatActionUtil.calculateDamage(action, target, DamageCalculator.rollCritChance(action));
-
-            addHealthChange(action, target, healthChange, action.healsTarget);
+            action.actionCatalog.Add(new ChangeHealth(target,
+                                                        CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
+                                                        criticalDamage,
+                                                        healing: false));
         }
 
         return action.actionCatalog;
@@ -432,7 +461,10 @@ public static class TargetingLogicList
     {
         foreach(Stats target in targets.Where(t => t != null && t.isAlive && (t.isSummon || t.isMinion)))
         {
-            addHealthChange(action, target, target.currentHealth * 3, false);
+            action.actionCatalog.Add(new ChangeHealth(target, 
+                                                        target.currentHealth * 3,
+                                                        crit: true,
+                                                        healing: false));
 
             //a spawn never runs in a preview, so there's no point picking a cell for one
             if(target.isLarge || action.inPreviewMode)
@@ -627,7 +659,10 @@ public static class TargetingLogicList
 
             Stats target = occupant.stats;
 
-            addHealthChange(action, target, computeHealthChange(action, target, DamageCalculator.rollCritChance(action), action.healsTarget), action.healsTarget);
+            action.actionCatalog.Add(new ChangeHealth(target, 
+                                                        CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
+                                                        crit: true,
+                                                        healing: false));
 
             foreach(Trait trait in volleyTraits)
             {
@@ -641,48 +676,6 @@ public static class TargetingLogicList
     #endregion
 
     #region Helpers
-
-    //the same steps as CombatActionUtil.calculateDamage, but healing is passed in rather than read from the action, and
-    //baseAdjustment is added to the action's damage before anything else. -1 means there's nothing to deal
-    private static int computeHealthChange(CombatAction action, Stats target, bool isCrit, bool healing, int baseAdjustment = 0)
-    {
-        Stats actor = action.actorStats;
-        int baseDamage = action.getDamageFormulaTotal() + baseAdjustment;
-
-        if(target == null || actor == null || baseDamage <= 0)
-        {
-            return -1;
-        }
-
-        if(isCrit)
-        {
-            baseDamage = (int) (baseDamage * actor.critDamageMultiplier);
-            baseDamage += (int) (target.totalHealth * actor.devastatingCriticalPercentage);
-        }
-
-        if(CombatStateManager.isPlayerSurpriseRound())
-        {
-            baseDamage = (int) (baseDamage * actor.surpriseDamageMultiplier);
-        }
-
-        if(healing)
-        {
-            return target.modifyIncomingHealing(baseDamage);
-        }
-
-        return target.modifyIncomingDamage(baseDamage, actor.armorPenetration);
-    }
-
-    //a negative amount means nothing to deal, and would heal on a damage ChangeHealth, so it's never queued
-    private static void addHealthChange(CombatAction action, Stats target, int amount, bool healing)
-    {
-        if(target == null || amount < 0)
-        {
-            return;
-        }
-
-        action.actionCatalog.Add(new ChangeHealth(target, amount, healing));
-    }
 
     //a copy of the trait credited to the actor, the same as CombatAction.appliedTrait does for the action's own trait
     private static Trait withApplier(Trait trait, Stats actor)
@@ -844,7 +837,15 @@ public class Catalog<T>
         return values;
     }
 
-    public List<T> this[Type type]
+//action.actionCatalog[typeof(ChangeHealth)].Cast<ChangeHealth>()
+
+    //a copy, so adding to or removing from it doesn't change the catalog
+    public List<TKey> get<TKey>() where TKey : T
+    {
+        return this[typeof(TKey)].Cast<TKey>().ToList();
+    }
+
+    private List<T> this[Type type]
     {
         get
         {

@@ -440,6 +440,72 @@ public static class DamageCalculator
         return formula.calculateBonusDamage();
 	}
 	
+	private static void queueCritCombatAction(string critKey)
+	{
+        switch (critKey)
+        {
+            case CombatActionList.crippleName:
+
+				CombatAction fear = CombatActionList.getCombatAction(currentStatSource, CombatActionList.fearName);
+
+				Selector targetSelector = TraitList.chaotic.findTargetLocation(SelectorFactory.buildByTemplate(fear.getRangeTemplate()), CombatGrid.getAllAliveEnemyCombatants());
+
+				if (currentStatSource.positions.Count > 0)
+				{
+					fear.actorStats = currentStatSource;
+				} else
+                {
+                    return;
+                }
+				fear.selector = targetSelector;
+				//fear.setTargetCoords(targetSelector.getCoords());
+
+				CombatActionManager.addCritCombatAction(fear);
+
+				return;
+        }
+    }
+	
+    public static string invertFormula(string f1)
+    {
+        //a null formula skips the lookup, as it does in getParsedFormula()
+        if(f1 != null && invertedFormulaCache.TryGetValue(f1, out string cachedFormula))
+        {
+            return cachedFormula;
+        }
+
+        Formula formula = getParsedFormula(f1);
+
+        string invertedFormula = formula.getFormulaInverted();
+
+        if(!formula.hadParseError)
+        {
+            invertedFormulaCache[f1] = invertedFormula;
+        }
+
+        return invertedFormula;
+    }
+
+    public static string multiplyFormula(string f1, int multiplier)
+    {
+        if(multipliedFormulaCache.TryGetValue((f1, multiplier), out string cachedFormula))
+        {
+            return cachedFormula;
+        }
+
+        Formula formula = new Formula(f1);
+
+        string multipliedFormula = formula.multiplyFormula(multiplier);
+
+        if(!formula.hadParseError)
+        {
+            multipliedFormulaCache[(f1, multiplier)] = multipliedFormula;
+        }
+
+        return multipliedFormula;
+    }
+
+	/* old crit logic
 	public static bool rollCritChance(CombatAction action)
 	{
         return isACrit(action.getCritFormula(), action.uniqueName);
@@ -508,108 +574,5 @@ public static class DamageCalculator
         return critStatus;
     }
 
-	private static void queueCritCombatAction(string critKey)
-	{
-        switch (critKey)
-        {
-            case CombatActionList.crippleName:
-
-				CombatAction fear = CombatActionList.getCombatAction(currentStatSource, CombatActionList.fearName);
-
-				Selector targetSelector = TraitList.chaotic.findTargetLocation(SelectorFactory.buildByTemplate(fear.getRangeTemplate()), CombatGrid.getAllAliveEnemyCombatants());
-
-				if (currentStatSource.positions.Count > 0)
-				{
-					fear.actorStats = currentStatSource;
-				} else
-                {
-                    return;
-                }
-				fear.selector = targetSelector;
-				//fear.setTargetCoords(targetSelector.getCoords());
-
-				CombatActionManager.addCritCombatAction(fear);
-
-				return;
-        }
-    }
-	
-    public static string invertFormula(string f1)
-    {
-        //a null formula skips the lookup, as it does in getParsedFormula()
-        if(f1 != null && invertedFormulaCache.TryGetValue(f1, out string cachedFormula))
-        {
-            return cachedFormula;
-        }
-
-        Formula formula = getParsedFormula(f1);
-
-        string invertedFormula = formula.getFormulaInverted();
-
-        if(!formula.hadParseError)
-        {
-            invertedFormulaCache[f1] = invertedFormula;
-        }
-
-        return invertedFormula;
-    }
-
-    public static string multiplyFormula(string f1, int multiplier)
-    {
-        if(multipliedFormulaCache.TryGetValue((f1, multiplier), out string cachedFormula))
-        {
-            return cachedFormula;
-        }
-
-        Formula formula = new Formula(f1);
-
-        string multipliedFormula = formula.multiplyFormula(multiplier);
-
-        if(!formula.hadParseError)
-        {
-            multipliedFormulaCache[(f1, multiplier)] = multipliedFormula;
-        }
-
-        return multipliedFormula;
-    }
-
-	/* idea for universal findFinalDamage, may not use
-    public static int findFinalDamage(Stats actor, Stats target, string damageFormula, bool isCrit)
-    {
-        if (actor == null)
-        {
-			throw new IOException("actor == null");
-        } else if(target == null)
-		{
-            throw new IOException("target == null");
-        }
-
-		int baseDamage = DamageCalculator.calculateFormula(damageFormula);
-		int damageAfterActorMods = actor.modifyOutgoingDamage(baseDamage);
-
-		int damageAfterCritCalc;
-
-        if (isCrit)
-        {
-            damageAfterCritCalc = (int)(damageAfterActorMods * actor.getCritDamageMultiplier());
-            damageAfterCritCalc += (int)((float)target.getTotalHealth() * actor.getDevastatingCriticalPercentage()); //will return 0f if not a devastatingCritical
-        } else
-		{
-			damageAfterCritCalc = damageAfterActorMods;
-        }
-
-		int damageAfterSurpriseModifier;
-
-		if (CombatStateManager.isPlayerSurpriseRound() && actor == currentStatSource)
-		{
-            damageAfterSurpriseModifier = (int)((float)damageAfterCritCalc * actor.getSurpriseDamageMultiplier());
-		} else
-		{
-			damageAfterSurpriseModifier = damageAfterCritCalc;
-        }
-
-		int finalDamage = target.modifyIncomingDamage(damageAfterSurpriseModifier);
-
-        return new int[] { finalDamage };
-    } */
+*/
 }

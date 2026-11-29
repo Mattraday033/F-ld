@@ -42,14 +42,18 @@ public static class DexterityCombatActions
                                                                     loreDescription: waylayLoreDescription),
 
                                             DamageParams.build(damageFormula: waylayDamageFormula,
-                                                                critFormula: waylayCritFormula),
+                                                                critFormula: waylayCritFormula,
+                                                                critLogic: CritLogicList.guaranteedCritInSurpriseRound),
 
                                             TargetParams.build(rangeTemplate: SelectorTemplate.VerticalThree),
 
                                             FrequencyParams.build(maximumSlots: 1,
                                                                     maximumCooldown: 10),
 
-                                            animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Pierce)),
+                                            animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Pierce),
+
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+                                                                                        statRequirement: 2)),
 
                                             targetingLogics: new List<TargetingLogic>() {
                                                                                             TargetingLogicList.modifyHealth
@@ -60,6 +64,9 @@ public static class DexterityCombatActions
     public const string devastatingCriticalsName = StatSourceNameList.devastatingCriticalsKey;
     public readonly static Ability devastatingCriticals =
     new EquippedPassive(CombatActionSettings.build(devastatingCriticalsName,
+                                                    requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+                                                                                                statRequirement: 2),
+
                                                     appliedTrait: TraitList.devastatingCriticals,
                                                     relatedTraits: new Trait[] { TraitList.afraid }));
     #endregion
@@ -81,6 +88,9 @@ public static class DexterityCombatActions
                                             frequencyParams: FrequencyParams.build(maximumSlots: 2,
                                                                                     maximumCooldown: 6),
 
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+                                                                                        statRequirement: 3),
+
                                             appliedTrait: TraitList.crippled));
     #endregion
 
@@ -99,11 +109,16 @@ public static class DexterityCombatActions
                                             frequencyParams: FrequencyParams.build(maximumSlots: 2,
                                                                                     maximumCooldown: 5),
 
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+                                                                                        statRequirement: 3),
+
                                             appliedTrait: TraitList.flensed));
     #endregion
 
     #region Exit Strategy
     //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
+    //old stat requirement: Dexterity 3 (Dexterity.exitStrategyLevel). PassiveAbility takes no CombatActionSettings, so add
+    //RequirementParams.build(requiredStat: PrimaryStat.Dexterity, statRequirement: 3) when this is ported
     // public const string exitStrategyName = StatSourceNameList.exitStrategyKey;
     // public readonly static Ability exitStrategy =
     // new PassiveAbility(exitStrategyName, TraitList.exitStrategy);
@@ -113,6 +128,9 @@ public static class DexterityCombatActions
     public const string predationName = StatSourceNameList.predationKey;
     public readonly static Ability predation =
     new EquippedPassive(CombatActionSettings.build(predationName,
+                                                    requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+                                                                                                statRequirement: 4),
+
                                                     appliedTrait: TraitList.predation));
     #endregion
 
@@ -136,7 +154,10 @@ public static class DexterityCombatActions
     //                                                     FrequencyParams.build(maximumSlots: 1,
     //                                                                             maximumCooldown: 5),
     //
-    //                                                     CostParams.build(ActionCostType.Predation, 3)),
+    //                                                     CostParams.build(ActionCostType.Predation, 3),
+    //
+    //                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+    //                                                                                                 statRequirement: 4)),
     //
     //                                                     SelectorTemplate.VerticalThree);
     #endregion

@@ -14,7 +14,10 @@ public class Ability: CombatAction, IJSONConvertable
 	public override int requiredStatLevel => _RequiredStatLevel;
 
 	public string statKey = "";
-	
+
+	//set from RequirementParams. statKey, when set by setStatRequirements, takes priority over this
+	private PrimaryStat requiredStat = PrimaryStat.None;
+
 	private string _Key;
 
 	private string name;
@@ -30,8 +33,6 @@ public class Ability: CombatAction, IJSONConvertable
 	private SelectorTemplate rangeTemplate;
 	
 	private int _MaximumSlots;
-	
-	private int maximumCooldown;
 
     public bool targetsOnlyAllies;
     
@@ -51,12 +52,33 @@ public class Ability: CombatAction, IJSONConvertable
     {
         get
         {
-            if (statKey.Length <= 0 || requiredStatLevel < 0)
+            if ((statKey.Length <= 0 && requiredStat == PrimaryStat.None) || requiredStatLevel < 0)
             {
                 return true;
             }
 
             int currentStat = 0;
+
+            if (statKey.Length <= 0)
+            {
+                switch(requiredStat)
+                {
+                    case PrimaryStat.Strength:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalStrength;
+                        break;
+                    case PrimaryStat.Dexterity:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalDexterity;
+                        break;
+                    case PrimaryStat.Wisdom:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalWisdom;
+                        break;
+                    case PrimaryStat.Charisma:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalCharisma;
+                        break;
+                }
+
+                return requiredStatLevel <= currentStat;
+            }
 
             char statKeyChar = statKey[0];
 
@@ -111,6 +133,7 @@ public class Ability: CombatAction, IJSONConvertable
 		damageFormula = settings.damageParams.damageFormula;
 		critFormula = settings.damageParams.critFormula;
 		cannotDealDamage = settings.damageParams.cannotDealDamage;
+        critLogic = settings.damageParams.critLogic;
 
         rangeTemplate = settings.targetParams.rangeTemplate;
 
@@ -118,7 +141,7 @@ public class Ability: CombatAction, IJSONConvertable
         targetsOnlyAllies = settings.targetParams.targetsOnlyAllies;
 
 		_MaximumSlots = settings.frequencyParams.maximumSlots;
-		maximumCooldown = settings.frequencyParams.maximumCooldown;
+		_MaximumCooldown = settings.frequencyParams.maximumCooldown;
 		_OnlyUsableDuringSurpriseRound = settings.frequencyParams.onlyUsableDuringSurpriseRound;
 
 		for (int index = 0; index < settings.costParams.costTypes.Length && index < settings.costParams.actionCosts.Length; index++)
@@ -128,6 +151,9 @@ public class Ability: CombatAction, IJSONConvertable
 
         _EffectAnimationType = settings.animationParams.effectAnimationType;
         _ActivationAnimationType = settings.animationParams.activationAnimationType;
+
+        requiredStat = settings.requirementParams.requiredStat;
+        _RequiredStatLevel = settings.requirementParams.statRequirement;
 
         _AppliedTrait = settings.appliedTrait;
 

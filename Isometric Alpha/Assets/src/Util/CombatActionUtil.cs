@@ -54,9 +54,10 @@ public static class CombatActionUtil
 
     #endregion
 
-    public static int calculateDamage(this CombatAction combatAction, Stats targetCombatant, bool isCrit)
+    public static int calculateDamage(this CombatAction combatAction, Stats targetCombatant, out bool criticalDamage)
     {
         int baseDamage = combatAction.getDamageFormulaTotal();
+        criticalDamage = false;
 
         if (targetCombatant == null || baseDamage == 0)
         {
@@ -64,8 +65,9 @@ public static class CombatActionUtil
         }
 
         Stats actor = combatAction.actorStats;
-
-        if (isCrit)
+        criticalDamage = combatAction.rollCrit;
+        
+        if (criticalDamage)
         {
             baseDamage = (int)(baseDamage * actor.critDamageMultiplier);
             baseDamage += (int)((float)targetCombatant.totalHealth * actor.devastatingCriticalPercentage); //will return 0f if not a devastatingCritical

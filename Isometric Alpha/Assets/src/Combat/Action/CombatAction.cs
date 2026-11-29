@@ -328,7 +328,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Cooldown
 
-    protected readonly int _MaximumCooldown;
+    protected int _MaximumCooldown;
     public virtual int maximumCooldown => _MaximumCooldown;
 
     public int cooldownRemaining { get; protected set; } = 0;
@@ -447,6 +447,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     #endregion
 
     #region Damage/Crit/Armor
+
+    protected CritLogic critLogic = CritLogicList.rollAgainstCritFormula;
+    public bool rollCrit => critLogic(getCritFormulaTotal(), actorStats);
 
     public override string getDamageTotalForDisplay()
     {
@@ -673,9 +676,25 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public virtual void applySettings(CombatActionSettings settings)
     {
         //an action with costs has to charge them when it's queued, unless it was given its own ChargeActionCost
-        if(_QueuingUnits[typeof(ChargeActionCost)].Count == 0 && hasActionCost)
+        if(_QueuingUnits.get<ChargeActionCost>().Count == 0 && hasActionCost)
         {
             _QueuingUnits.Add(new ChargeActionCost());
+        }
+
+        if(targetingLogics.Count <= 0)
+        {
+            string damageFormula = getDamageFormula();
+
+            if(!string.IsNullOrEmpty(damageFormula) && 
+                !damageFormula.Equals(Constants.zeroRating))
+            {
+                targetingLogics.Add(TargetingLogicList.modifyHealth);
+            }
+
+            if(appliedTrait != null)
+            {
+                targetingLogics.Add(TargetingLogicList.applyTraitToAllDamaged);
+            }
         }
     }
 

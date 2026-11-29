@@ -27,7 +27,7 @@ public class GeneratePlaceholder : IQueuingUnit
 {
     public void onQueue(CombatAction action)
     {
-        foreach(MoveCombatant move in action.actionCatalog[typeof(MoveCombatant)])
+        foreach(MoveCombatant move in action.actionCatalog.get<MoveCombatant>())
         {
             move.generatePlaceholder(action);
         }
@@ -42,7 +42,7 @@ public class GeneratePlaceholder : IQueuingUnit
     //Runs before PushBack.onUnqueue clears the catalog, so the moves are still there to find them by
     public void onUnqueue(CombatAction action)
     {
-        foreach(MoveCombatant move in action.actionCatalog[typeof(MoveCombatant)])
+        foreach(MoveCombatant move in action.actionCatalog.get<MoveCombatant>())
         {
             move.releasePlaceholder(action);
         }

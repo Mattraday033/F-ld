@@ -237,7 +237,7 @@ public static class CombatActionList
         #endregion
         //branded abilities
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(swapKey, new SwapAbility(CombatActionSettings.build(DescriptionParams.build(swapKey, icon: IconType.Swap, useDescription: "The creature swaps places with it's target. If successful, the creature heals itself."), DamageParams.build("25"), animationParams: AnimationParams.build(EffectAnimationType.SmokeBomb))));
+        // enemyAbilityDictionary.Add(swapKey, new SwapAbility(CombatActionSettings.build(DescriptionParams.build(swapKey, icon: IconType.Swap, useDescription: "The creature swaps places with it's target. If successful, the creature heals itself."), DamageParams.build("25", "0"), animationParams: AnimationParams.build(EffectAnimationType.SmokeBomb))));
         enemyAbilityDictionary.Add(gutKey, new Ability(CombatActionSettings.build(gutKey, DescriptionParams.build(gutKey, icon: IconType.Gut, loreDescription: "A knife in the stomach that leaves lasting damage."), DamageParams.build("45", "15"), TargetParams.build(SelectorTemplate.Single), animationParams: AnimationParams.build(EffectAnimationType.Pierce), appliedTrait: TraitList.wounded)));
         enemyAbilityDictionary.Add(rileKey, new Ability(CombatActionSettings.build(rileKey, DescriptionParams.build(rileKey, icon: IconType.Rile, loreDescription: "Agitate your allies, increasing their furiosity."), targetParams: TargetParams.build(SelectorTemplate.BoxThree), appliedTrait: TraitList.riled)));
         #region Branded Volley
@@ -313,9 +313,9 @@ public static class CombatActionList
         enemyAbilityDictionary.Add(wormExplosionKey, new Ability(CombatActionSettings.build(DescriptionParams.build(wormExplosionKey, icon: IconType.Volatile, loreDescription: "The worm explodes on death, spraying everything around it in burning guts."), DamageParams.build("10", "0"), TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting), animationParams: AnimationParams.build(EffectAnimationType.Acid, CharacterAnimationType.Attack_Special), appliedTrait: TraitList.acidVomit)));
         enemyAbilityDictionary.Add(wormBossExplosionKey, new Ability(CombatActionSettings.build(DescriptionParams.build(wormBossExplosionKey, icon: IconType.Volatile, loreDescription: "The worm explodes on death, spraying everything around it in burning guts."), DamageParams.build("35", "0"), TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting), animationParams: AnimationParams.build(EffectAnimationType.Acid, CharacterAnimationType.Attack_Special), appliedTrait: TraitList.acidVomit)));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(wormRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("50"), TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special))));
+        // enemyAbilityDictionary.Add(wormRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("50", "0"), TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(wormBossRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormBossRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("100"), TargetParams.build(SelectorTemplate.BoxTwo), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special))));
+        // enemyAbilityDictionary.Add(wormBossRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormBossRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("100", "0"), TargetParams.build(SelectorTemplate.BoxTwo), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(wormAcidBarrageKey, new GroundEffectAbility(CombatActionSettings.build(DescriptionParams.build(wormAcidBarrageKey, icon: IconType.DeathFumes, loreDescription: "The worm belches toxic acid that gnaws at the skin of prey."), animationParams: AnimationParams.build(EffectAnimationType.Acid)), wormFumesGroundEffect));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
@@ -407,7 +407,7 @@ public static class CombatActionList
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
-        enemyAbilityDictionary.Add(turnUpTheHeatKey, new Ability(CombatActionSettings.build(DescriptionParams.build(turnUpTheHeatKey, icon: IconType.Roasted, loreDescription: "Kende cooks his targets until they're seared on the outside but pink in the middle, making them delectable targets for his allies."), DamageParams.build("12"), TargetParams.build(SelectorTemplate.BoxThree), appliedTrait: TraitList.roasted)));
+        enemyAbilityDictionary.Add(turnUpTheHeatKey, new Ability(CombatActionSettings.build(DescriptionParams.build(turnUpTheHeatKey, icon: IconType.Roasted, loreDescription: "Kende cooks his targets until they're seared on the outside but pink in the middle, making them delectable targets for his allies."), DamageParams.build("12", "0"), TargetParams.build(SelectorTemplate.BoxThree), appliedTrait: TraitList.roasted)));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(shoreUpKey, new MissesArePunishedAbility(CombatActionSettings.build(DescriptionParams.build(shoreUpKey, icon: IconType.ShoreUp, useDescription: "The Captain bolsters the defenses of her subordinates. If she has a target, she will heal and protect them. If she has no target, she will hurt herself instead."), DamageParams.build("10", "15"),animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), appliedTrait: TraitList.shoredUp), missEffectType: EffectAnimationType.Pierce));
         #region Shatter
@@ -430,7 +430,7 @@ public static class CombatActionList
         #endregion
 		enemyAbilityDictionary.Add(stompKey, new Ability(CombatActionSettings.build(DescriptionParams.build(stompKey, icon: IconType.Stomp, loreDescription: "The creature stamps down on it's target, damaging and stunning it."), DamageParams.build("31", "5"), appliedTrait: TraitList.upsideTheHead)));
 		//uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-		// enemyAbilityDictionary.Add(feedKey, new HealingAbility(CombatActionSettings.build(DescriptionParams.build(feedKey, useDescription: "The combatant provides sustenance to their allies, healing them."), DamageParams.build("22"))));
+		// enemyAbilityDictionary.Add(feedKey, new HealingAbility(CombatActionSettings.build(DescriptionParams.build(feedKey, useDescription: "The combatant provides sustenance to their allies, healing them."), DamageParams.build("22", "0"))));
 
 		//Saint Abilities
         #region Boulder Roll
@@ -475,7 +475,6 @@ public static class CombatActionList
 	private static void instantiateStatAbilities()
 	{
 		statAbilityDictionary = new Dictionary<string,Ability>();  
-		// string currentKey;
 
         instantiateAllAbilities(StrengthCombatActions.allAbilities, statAbilityDictionary);
         instantiateAllAbilities(DexterityCombatActions.allAbilities, statAbilityDictionary);
@@ -483,6 +482,7 @@ public static class CombatActionList
         instantiateAllAbilities(CharismaCombatActions.allAbilities, statAbilityDictionary);
 
         return;
+		// string currentKey;
     /*
         //start of Dex Abilities
         #region Waylay
@@ -536,12 +536,12 @@ public static class CombatActionList
 
         currentKey = generateAbilityKey(wisdomKeyChar);
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new InterruptAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(throatJabName, useDescription: "Guaranteed to critically hit if used on an enemy with a '" + TraitType.Charge.ToString() + "' type trait. Removes 1 '" + TraitType.Charge.ToString() + "' type trait from the target. If a Trait is removed in this way, the target has the Countered Trait applied to them.", loreDescription: "A swift jab to the throat that interrupts the enemy's plans."), DamageParams.build("4W + 2S + 2D"), frequencyParams: FrequencyParams.build(oneSlotMax, sixRoundCooldown), animationParams: AnimationParams.build(EffectAnimationType.Blunt)), TraitType.Charge));
+        // statAbilityDictionary.Add(currentKey, new InterruptAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(throatJabName, useDescription: "Guaranteed to critically hit if used on an enemy with a '" + TraitType.Charge.ToString() + "' type trait. Removes 1 '" + TraitType.Charge.ToString() + "' type trait from the target. If a Trait is removed in this way, the target has the Countered Trait applied to them.", loreDescription: "A swift jab to the throat that interrupts the enemy's plans."), DamageParams.build("4W + 2S + 2D", "0"), frequencyParams: FrequencyParams.build(oneSlotMax, sixRoundCooldown), animationParams: AnimationParams.build(EffectAnimationType.Blunt)), TraitType.Charge));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
         currentKey = generateAbilityKey(wisdomKeyChar);
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new RepetitionAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(doubleStrikeName, useDescription: "The Caster Damages their opponent twice.", loreDescription: "Two quick taps to the gut, one right after the other."), DamageParams.build("3W"), frequencyParams: FrequencyParams.build(twoSlotMax, fourRoundCooldown), costParams: CostParams.build(ActionCostType.Stance, oneStackCastCost), animationParams: AnimationParams.build(EffectAnimationType.Blunt)), doubleStrikeRepetitions));
+        // statAbilityDictionary.Add(currentKey, new RepetitionAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(doubleStrikeName, useDescription: "The Caster Damages their opponent twice.", loreDescription: "Two quick taps to the gut, one right after the other."), DamageParams.build("3W", "0"), frequencyParams: FrequencyParams.build(twoSlotMax, fourRoundCooldown), costParams: CostParams.build(ActionCostType.Stance, oneStackCastCost), animationParams: AnimationParams.build(EffectAnimationType.Blunt)), doubleStrikeRepetitions));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
         currentKey = "w-3-3";
@@ -555,7 +555,7 @@ public static class CombatActionList
 
         currentKey = generateAbilityKey(wisdomKeyChar);
 		//uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-		// statAbilityDictionary.Add(currentKey, new StanceReapplicationAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(battleMeditationName, useDescription: "Heal yourself and your allies, and spread your Stance to everyone within range."), DamageParams.build("W"), TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting), FrequencyParams.build(oneSlotMax, eightRoundCooldown))));
+		// statAbilityDictionary.Add(currentKey, new StanceReapplicationAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(battleMeditationName, useDescription: "Heal yourself and your allies, and spread your Stance to everyone within range."), DamageParams.build("W", "0"), TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting), FrequencyParams.build(oneSlotMax, eightRoundCooldown))));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
         //start of Cha Abilities
@@ -572,7 +572,7 @@ public static class CombatActionList
 
         currentKey = "c-2-3";
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new HealingAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(rallyName, useDescription: "Encourage an ally to fight on, increasing their damage and healing them."), DamageParams.build("2C"), TargetParams.build(SelectorTemplate.Single), FrequencyParams.build(twoSlotMax, sixRoundCooldown), CostParams.build(ActionCostType.RedKnife, threeStackCastCost), appliedTrait: TraitList.rallied)));
+        // statAbilityDictionary.Add(currentKey, new HealingAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(rallyName, useDescription: "Encourage an ally to fight on, increasing their damage and healing them."), DamageParams.build("2C", "0"), TargetParams.build(SelectorTemplate.Single), FrequencyParams.build(twoSlotMax, sixRoundCooldown), CostParams.build(ActionCostType.RedKnife, threeStackCastCost), appliedTrait: TraitList.rallied)));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 		currentKey = generateAbilityKey(charismaKeyChar);
@@ -581,7 +581,7 @@ public static class CombatActionList
 
         currentKey = generateAbilityKey(charismaKeyChar);
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new RepositionAllyAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Get Back!", useDescription: "Order a Companion to reposition, healing them in the process."), DamageParams.build("5C"), TargetParams.build(SelectorTemplate.Single), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn }, new int[] { oneStackCastCost, oneStackCastCost })), requiresAction: false));
+        // statAbilityDictionary.Add(currentKey, new RepositionAllyAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Get Back!", useDescription: "Order a Companion to reposition, healing them in the process."), DamageParams.build("5C", "0"), TargetParams.build(SelectorTemplate.Single), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn }, new int[] { oneStackCastCost, oneStackCastCost })), requiresAction: false));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 		// currentKey = generateAbilityKey(charismaKeyChar);
@@ -629,7 +629,7 @@ public static class CombatActionList
 
         // listOfNandorAbilities.Add(new EquippedPassive(CombatActionSettings.build(NPCNameList.nandor, TraitList.persistentInfluence)));
 
-        // ReviveAbility nandorRevive = new ReviveAbility(CombatActionSettings.build(NPCNameList.nandor+1, DescriptionParams.build("On Your Feet!", "Cutting an inspiring figure, the companion brings some of the formation back from the brink of submission. Every companion in this ability's area that is downed is healed and put back on their feet.", "OnYourFeet"), DamageParams.build("50"), FrequencyParams.build(oneSlotMax, fiveRoundCooldown)));
+        // ReviveAbility nandorRevive = new ReviveAbility(CombatActionSettings.build(NPCNameList.nandor+1, DescriptionParams.build("On Your Feet!", "Cutting an inspiring figure, the companion brings some of the formation back from the brink of submission. Every companion in this ability's area that is downed is healed and put back on their feet.", "OnYourFeet"), DamageParams.build("50", "0"), FrequencyParams.build(oneSlotMax, fiveRoundCooldown)));
         // miscAbilityDictionary.Add(nandorRevive.key,nandorRevive);
         // listOfNandorAbilities.Add(nandorRevive);
 

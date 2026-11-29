@@ -252,15 +252,17 @@ public class ChangeHealth : IActionUnit
     private readonly Stats queuedTarget;
     //the combatant the placeholder stands for, or queuedTarget itself when it isn't in a reposition chain
     public Stats target => RepositionChainLookup.getOriginal(queuedTarget);
+    private bool crit;
     private bool healing;
     private int damage;
 
     private int originalHealth = -1;
 
-    public ChangeHealth(Stats target, int damage, bool healing)
+    public ChangeHealth(Stats target, int damage, bool crit, bool healing)
     {
         this.queuedTarget = target;
         this.damage = damage;
+        this.crit = crit;
         this.healing = healing;
     }
 
@@ -280,7 +282,7 @@ public class ChangeHealth : IActionUnit
         Combatant combatant = target.getCombatant();
 
         List<IAnimationUnit> output = new List<IAnimationUnit>()   {
-                                                    new CreateMessage(combatant, damage.ToString())
+                                                    new CreateMessage(combatant, damage.ToString(), crit, healing)
                                                 };
 
         if(target.isDead)

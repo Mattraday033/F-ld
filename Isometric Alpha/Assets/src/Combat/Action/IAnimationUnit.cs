@@ -29,7 +29,7 @@ public static class AnimationUnitUtil
 
     public static void AddToCatalog(this IAnimationUnit unit, Catalog<IAnimationUnit> catalog)
     {
-        catalog[unit.GetType()].Add(unit);
+        catalog.Add(unit);
     }
 }
 
@@ -61,21 +61,27 @@ public class CreateMessage : IAnimationUnit
 {
     public string message;
     public Combatant target;
+    public readonly bool crit;
+    public readonly bool healsTarget;
     private DamageNumberPopup messagePopUp;
 
-    public CreateMessage(Combatant target, string message)
+    public CreateMessage(Combatant target, string message, bool crit = false, bool healsTarget = false)
     {
         this.target = target;
         this.message = message;
+        this.crit = crit;
+        this.healsTarget = healsTarget;
 
         AnimationUnitUtil.haltAllAnimationUnits.AddListener(halt);
     }
 
     public void perform()
     {
-        DamageNumberPopup.create(target.stats.positions[0], message, CombatGrid.getAveragePositionAt(target.stats.positions), 
+        DamageNumberPopup.create(target.stats.positions[0],
+                                message, 
+                                CombatGrid.getAveragePositionAt(target.stats.positions), 
                                 DamageNumberPopup.getDirectionByTargetCoords(target.stats.positions[0]),
-            AnimationTracker.getInstance().damageNumberCanvas, false, false);
+                                AnimationTracker.getInstance().damageNumberCanvas, crit, healsTarget);
     }
 
     public void halt()
