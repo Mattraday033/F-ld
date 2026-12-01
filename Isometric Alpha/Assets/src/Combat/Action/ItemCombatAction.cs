@@ -27,15 +27,16 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 	}
 
 	public ItemCombatAction(Stats actor, 
-                            UsableItem sourceItem, 
+                            CombatItem sourceItem, 
                             Catalog<IQueuingUnit> queuingUnits = null, 
                             List<ActivationLogic> activationLogics = null, 
-                            List<TargetingLogic> targetingLogics = null):
+                            List<TargetingLogic> targetingLogics = null,
+                            CombatAction followUpAction = null):
     base(actor,
-            SelectorFactory.buildByTemplate(sourceItem.getRangeTemplate()), 
-            queuingUnits, 
-            activationLogics, 
-            targetingLogics)
+            queuingUnits,
+            activationLogics,
+            targetingLogics,
+            followUpAction)
 	{
 		_SourceItem = sourceItem.clone() as UsableItem;
         _SourceItem.equipTarget = actor;
@@ -46,16 +47,13 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 		}
 
         _ActivationAnimationType = CharacterAnimationType.Attack_Special;
+
+        selectorLogicModule = sourceItem.selectorLogicModule.clone(this);
 	}
 
 	public override string displayType => CombatActionList.itemActionTypeName;
 
 	public override string key => _SourceItem.getKey();
-
-	public override SelectorTemplate getRangeTemplate()
-	{
-		return _SourceItem.getRangeTemplate();
-	}
 
 	public override int quantity => sourceItem.quantity;
 

@@ -34,16 +34,16 @@ public class EnemyCombatActionManager : MonoBehaviour
 				continue; //if enemy failed to find a target, it shouldn't do anything
 			}
 			enemyCombatAction.actorStats = enemy;
-			Selector selector = enemyCombatAction.selector;
 			
-			if(selector == null)
+			if(enemyCombatAction.selector == null)
 			{
 				continue; //if enemy failed to find a target, it shouldn't do anything
 			}
 			
-			enemyCombatAction.selector = selector;
+			// enemyCombatAction.selector = selector;
 			
 			enemyCombatAction.performAllQueuingUnits();
+			enemyCombatAction.autoTargetFollowUps(performQueuingUnits: true);
 
 			if (enemyCombatAction.actorIsSlowed)
 			{

@@ -49,10 +49,11 @@ public class SummonsCombatActionManager : MonoBehaviour
 				continue;
 			}
 			
-			summonCombatAction.selector = selector;
+			// summonCombatAction.selector = selector;
 			//summonCombatAction.setTargetCoords(new GridCoords(selector.currentRow, selector.currentCol));
 			
 			summonCombatAction.performAllQueuingUnits();
+			summonCombatAction.autoTargetFollowUps(performQueuingUnits: true);
 			
 			if(alliedSide)
 			{

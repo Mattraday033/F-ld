@@ -98,8 +98,6 @@ public static class StrengthCombatActions
                                             DamageParams.build(damageFormula: makeItBleedDamageFormula,
                                                                 critFormula: makeItBleedCritFormula),
 
-                                            TargetParams.build(rangeTemplate: SelectorTemplate.BoxOne),
-
                                             FrequencyParams.build(maximumSlots: 2,
                                                                     maximumCooldown: 6),
 
@@ -107,6 +105,8 @@ public static class StrengthCombatActions
 
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
                                                                                         statRequirement: 3),
+
+                                            targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxOne),
 
                                             appliedTrait: TraitList.wounded));
     #endregion
@@ -135,8 +135,6 @@ public static class StrengthCombatActions
                                             DamageParams.build(damageFormula: powerSlamDamageFormula,
                                                                 critFormula: powerSlamCritFormula),
 
-                                            TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalFour),
-
                                             FrequencyParams.build(maximumSlots: 1,
                                                                     maximumCooldown: 7),
 
@@ -145,7 +143,9 @@ public static class StrengthCombatActions
                                             AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
 
                                             RequirementParams.build(requiredStat: PrimaryStat.Strength,
-                                                                    statRequirement: 4)),
+                                                                    statRequirement: 4),
+
+                                            TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalFour)),
 
                                             targetingLogics: new List<TargetingLogic>() {
                                                                                             TargetingLogicList.modifyHealth
@@ -167,8 +167,6 @@ public static class StrengthCombatActions
                                                 DamageParams.build(damageFormula: ripApartDamageFormula,
                                                                     critFormula: ripApartCritFormula),
 
-                                                TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-
                                                 FrequencyParams.build(maximumSlots: 1,
                                                                         maximumCooldown: 8),
 
@@ -178,6 +176,8 @@ public static class StrengthCombatActions
 
                                                 RequirementParams.build(requiredStat: PrimaryStat.Strength,
                                                                         statRequirement: 4),
+
+                                                TargetParams.build(rangeTemplate: SelectorTemplate.Single),
 
                                                 TraitList.aliveBarely));
         #endregion

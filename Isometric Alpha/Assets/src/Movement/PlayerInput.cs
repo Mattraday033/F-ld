@@ -2106,7 +2106,7 @@ public static class PlayerInputList
             return;
         }
 
-        SelectorManager.backOutOfAbilityMenu();
+        SelectorManager.backOutOfLocationSelection();
         KeyPressManager.handlingPrimaryKeyPress = true;
     }
 

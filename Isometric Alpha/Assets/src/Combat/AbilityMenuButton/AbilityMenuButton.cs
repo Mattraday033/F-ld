@@ -280,7 +280,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
                 Destroy(previewSelectorObject);
             }
 
-            Selector selectorClone = SelectorFactory.buildByTemplate(loadedCombatAction.getRangeTemplate());
+            Selector selectorClone = SelectorFactory.buildByTemplate(loadedCombatAction.rangeTemplate);
 
             // selectorClone.SetActive(true);
 
@@ -292,7 +292,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
             }
             else if (loadedCombatAction.targetsAllySection)
             {
-                selectorClone.setToLocation(Range.getRangeAllyStartingPosition(loadedCombatAction.getRangeTemplate()));
+                selectorClone.setToLocation(Range.getRangeAllyStartingPosition(loadedCombatAction.rangeTemplate));
             }
             else
             {
@@ -307,83 +307,13 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
     public void enableCombatActionSelector()
     {
-        loadedCombatAction.resetSelector();
-
-        SelectorManager.currentSelector = loadedCombatAction.selector;
-
-        loadedCombatAction = setCombatActionSelectorStartingPosition(loadedCombatAction);
-
+        //set first, since setting the actor clears the selector that beginTargeting makes
         if(CombatGrid.tryGetCombatantAt(SelectorFactory.playerCursor.getCoords(), out Combatant actor))
         {
             loadedCombatAction.actorStats = actor.stats;
         }
 
-        getDescriptionPanelSlot().revertToPrimaryDescribable();
-        getDescriptionPanelSlot().setPrimaryDescribable(loadedCombatAction);
-
-        SelectorManager.updateAllDamagePreviews();
-
-        SelectorManager.displayCurrentHoverUI();
-    }
-
-    private CombatAction setCombatActionSelectorStartingPosition(CombatAction action)
-    {
-
-        SelectorManager selectorManager = SelectorManager.getInstance();
-
-        if (loadedCombatAction.selfTargeting)
-        {
-            loadedCombatAction.selector.setToLocation(SelectorFactory.playerCursor.getCoords());
-            loadedCombatAction.selector.selfTargeting = true;
-            return action;
-        }
-
-        loadedCombatAction.selector.selfTargeting = false;
-
-        if (loadedCombatAction.targetsAllySection)
-        {
-            if (loadedCombatAction.getRangeTemplate() == SelectorTemplate.BoxThree)
-            {
-                loadedCombatAction.selector.setToLocation(Range.getRangeAllyStartingPosition(loadedCombatAction.getRangeTemplate()));
-            }
-            else
-            {
-                loadedCombatAction.selector.setToLocation(SelectorFactory.playerCursor.getCoords());
-            }
-
-            return action;
-        }
-        else if (!loadedCombatAction.targetsAllySection && loadedCombatAction.getRangeTemplate() == SelectorTemplate.BoxThree)
-        {
-            loadedCombatAction.selector.setToStartLocation();
-
-            return action;
-        }
-
-        //loadedCombatAction.selector.setToStartLocation();
-
-        if (CombatGrid.enemyHasMandatoryTarget(out Stats mandatoryTarget) &&
-            !loadedCombatAction.selector.hasAtLeastOneMandatoryTarget() && 
-            loadedCombatAction.selector.singleTile())
-        {
-            GridCoords mandatoryTargetCoords = mandatoryTarget.positions.Count > 0 ? mandatoryTarget.positions[0] : GridCoords.getDefaultCoords();
-
-            loadedCombatAction.selector.setToClosestLegalLocation(new GridCoords(mandatoryTargetCoords.row,
-                                                                    mandatoryTargetCoords.col));
-
-            return action;
-        }
-
-        List<Stats> allAliveEnemies = CombatGrid.getAllAliveEnemyCombatants();
-
-        Stats closestTarget = (Stats)allAliveEnemies[allAliveEnemies.Count - 1];
-
-        if (closestTarget.positions.Count > 0)
-        {
-            loadedCombatAction.selector.setToClosestLegalLocation(closestTarget.positions[0]);
-        }
-
-        return action;
+        SelectorManager.beginTargeting(loadedCombatAction);
     }
 
     public void greyOutAbility()

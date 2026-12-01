@@ -43,7 +43,7 @@ public class VolleyAbility : Ability
                 listOfTargets = CombatGrid.getAllAliveAllyCombatants();
             }
             
-            selector = volleyTargetingPriority.findTargetLocation(SelectorFactory.buildByTemplate(getRangeTemplate()), listOfTargets);
+            selector = volleyTargetingPriority.findTargetLocation(SelectorFactory.buildByTemplate(rangeTemplate), listOfTargets);
             
             return selector;
         }

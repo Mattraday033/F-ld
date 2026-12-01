@@ -271,19 +271,165 @@ public class SelectorManager : MonoBehaviour
 			return;
 		}
 
-		CombatAction loadedCombatAction = currentAbilityManager.getCurrentlySelectedAction();
+		CombatAction loadedCombatAction = getActionBeingTargeted();
 
-        if(loadedCombatAction.selectorIsValid(currentSelector))
+        if(!loadedCombatAction.selectorIsValid(currentSelector) || !queueTargetedAction(loadedCombatAction))
         {
-            PlayerCombatActionManager.queueCombatAction(SelectorFactory.playerCursor, currentSelector, loadedCombatAction);
-            AudioManager.playChooseActorAbilityLocationSFX();
-
-            PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
-			DamagePreviewManager.wipeAllDamagePreviews();
-
-			displayCurrentHoverUI();
+            return;
         }
+
+        AudioManager.playChooseActorAbilityLocationSFX();
+
+        //the activity is still ChoosingLocation, so it isn't set again. Doing that would disable and re-enable the input
+        //action that called this in the middle of its own callback
+        if(FollowUpTargeting.isActive)
+        {
+            beginTargeting(FollowUpTargeting.currentAction);
+            return;
+        }
+
+        if(CombatStateManager.shouldMoveToFinished())
+        {
+            PlayerStateManager.setCurrentActivity(CurrentActivity.Finished);
+        }
+
+        PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
+        DamagePreviewManager.wipeAllDamagePreviews();
+
+        displayCurrentHoverUI();
 	}
+
+    private static bool queueTargetedAction(CombatAction action)
+    {
+        if(FollowUpTargeting.isActive)
+        {
+            PlayerCombatActionManager.queueFollowUpAction(currentSelector, action);
+            return true;
+        }
+
+        return PlayerCombatActionManager.queueCombatAction(SelectorFactory.playerCursor, currentSelector, action);
+    }
+
+    //the follow up the player is choosing a location for, or the action selected in the ability menu when there isn't one
+    public static CombatAction getActionBeingTargeted()
+    {
+        if(FollowUpTargeting.isActive)
+        {
+            return FollowUpTargeting.currentAction;
+        }
+
+        AbilityMenuManager abilityMenuManager = currentAbilityManager != null ? currentAbilityManager : AbilityMenuManager.getInstance();
+
+        return abilityMenuManager != null ? abilityMenuManager.getCurrentlySelectedAction() : null;
+    }
+
+    //gives the action a new selector for the player to move, placed at coords or at the action's usual starting position.
+    //The action's actor has to be set first, since setting it clears the selector
+    public static void beginTargeting(CombatAction action, GridCoords? coords = null)
+    {
+        action.resetSelector();
+
+        currentSelector = action.selector;
+        currentSelector.selfTargeting = action.selfTargeting;
+
+        if(coords.HasValue)
+        {
+            currentSelector.setToLocation(coords.Value);
+        } else
+        {
+            setToStartingPosition(action);
+        }
+
+        AbilityMenuManager abilityMenuManager = AbilityMenuManager.getInstance();
+
+        if(abilityMenuManager != null && abilityMenuManager.descriptionPanelSlot != null)
+        {
+            abilityMenuManager.descriptionPanelSlot.revertToPrimaryDescribable();
+            abilityMenuManager.descriptionPanelSlot.setPrimaryDescribable(action);
+        }
+
+        updateAllDamagePreviews();
+
+        displayCurrentHoverUI();
+
+        declareSelectors();
+    }
+
+    private static void setToStartingPosition(CombatAction action)
+    {
+        Selector selector = action.selector;
+
+        if (action.selfTargeting)
+        {
+            selector.setToLocation(SelectorFactory.playerCursor.getCoords());
+            return;
+        }
+
+        if (action.targetsAllySection)
+        {
+            if (action.rangeTemplate == SelectorTemplate.BoxThree)
+            {
+                selector.setToLocation(Range.getRangeAllyStartingPosition(action.rangeTemplate));
+            }
+            else
+            {
+                selector.setToLocation(SelectorFactory.playerCursor.getCoords());
+            }
+
+            return;
+        }
+
+        if (action.rangeTemplate == SelectorTemplate.BoxThree)
+        {
+            selector.setToStartLocation();
+            return;
+        }
+
+        if (CombatGrid.enemyHasMandatoryTarget(out Stats mandatoryTarget) &&
+            !selector.hasAtLeastOneMandatoryTarget() &&
+            selector.singleTile())
+        {
+            GridCoords mandatoryTargetCoords = mandatoryTarget.positions.Count > 0 ? mandatoryTarget.positions[0] : GridCoords.getDefaultCoords();
+
+            selector.setToClosestLegalLocation(new GridCoords(mandatoryTargetCoords.row, mandatoryTargetCoords.col));
+            return;
+        }
+
+        List<Stats> allAliveEnemies = CombatGrid.getAllAliveEnemyCombatants();
+
+        Stats closestTarget = allAliveEnemies[allAliveEnemies.Count - 1];
+
+        if (closestTarget.positions.Count > 0)
+        {
+            selector.setToClosestLegalLocation(closestTarget.positions[0]);
+        }
+    }
+
+    //goes back to the previous location chosen for a chain of follow ups, or to the ability menu when there isn't one
+    public static void backOutOfLocationSelection()
+    {
+        if(!FollowUpTargeting.isActive)
+        {
+            backOutOfAbilityMenu();
+            return;
+        }
+
+        CombatAction previous = FollowUpTargeting.currentAction.previousAction;
+        GridCoords previousCoords = previous.selector.getCoords();
+
+        //the targeting is only moved back afterwards, as it's how the manager knows which follow ups were never queued
+        if(previous.previousAction == null)
+        {
+            PlayerCombatActionManager.removeLastCombatActionFromPlayerCombatActionQueue();
+        } else
+        {
+            PlayerCombatActionManager.unqueueFollowUpAction(previous);
+        }
+
+        FollowUpTargeting.moveToPrevious();
+
+        beginTargeting(previous, previousCoords);
+    }
 
 	public static void handleChoosingTertiary()
 	{
@@ -537,6 +683,14 @@ public class SelectorManager : MonoBehaviour
                         visibleSelectors.Add(abilitySelector);
                     }
                 }
+
+                foreach(CombatAction previousPick in FollowUpTargeting.previousPicks)
+                {
+                    Selector previousSelector = previousPick.selector.clone();
+                    previousSelector.alwaysRed = true;
+
+                    visibleSelectors.Add(previousSelector);
+                }
                 break;
             case CurrentActivity.ChoosingTertiary:
 
@@ -558,12 +712,7 @@ public class SelectorManager : MonoBehaviour
             visibleSelectors.Add(currentSelector);
         }
 
-        Selector hoverSelector = CombatHoverTileManager.getHoverSelector();
-
-        if(hoverSelector != null)
-        {
-            visibleSelectors.Add(hoverSelector);
-        }
+        visibleSelectors.AddRange(CombatHoverTileManager.getAllHoverSelectors());
 
         SelectorMoved.Invoke(visibleSelectors);
         updateAllDamagePreviews();
@@ -649,13 +798,13 @@ public class SelectorManager : MonoBehaviour
 
         if (PlayerStateManager.currentActivity == CurrentActivity.ChoosingLocation && AbilityMenuManager.getInstance() != null)
         {
-            DamagePreviewManager.UpdateDamagePreviews.Invoke(AbilityMenuManager.getInstance().getCurrentlySelectedAction());
+            DamagePreviewManager.UpdateDamagePreviews.Invoke(getActionBeingTargeted());
 
             Selector hoverSelector = CombatHoverTileManager.getHoverSelector();
 
             if(hoverSelector != null)
             {
-                CombatAction actionClone = AbilityMenuManager.getInstance().getCurrentlySelectedAction().clone();
+                CombatAction actionClone = getActionBeingTargeted().clone();
                 actionClone.selector = hoverSelector;
 
                 DamagePreviewManager.UpdateDamagePreviews.Invoke(actionClone);

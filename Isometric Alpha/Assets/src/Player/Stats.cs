@@ -682,7 +682,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
 
                     if (costTrait != null)
                     {
-                        costTrait.removeStacks(costType, action[costType]);
+                        costTrait.addStacks(costType, action[costType]);
                     }
                     break;
             }

@@ -7,32 +7,71 @@ using UnityEngine;
 
 public class Ability: CombatAction, IJSONConvertable
 {
-	//the save file key an ability's json is stored under. CombatAction.extractFromJson looks for it to tell abilities apart from item actions
-	public const string sourceAbilityElementName = "sourceAbility";
 
+    #region Constants
+	public const string sourceAbilityElementName = "sourceAbility";
+    #endregion
+
+    #region Stat Requirements
 	private int _RequiredStatLevel = 1;
 	public override int requiredStatLevel => _RequiredStatLevel;
 
 	public string statKey = "";
-
-	//set from RequirementParams. statKey, when set by setStatRequirements, takes priority over this
 	private PrimaryStat requiredStat = PrimaryStat.None;
 
-	private string _Key;
+    #endregion
 
+    #region Name/Key/Description
+	private string _Key;
+	public override string key => _Key;
 	private string name;
+	public override string displayName { get { return name; } }
+	public override string uniqueName { get { return _Key; } }
 
 	protected string _UseDescription;
+	public override string useDescription
+	{
+		get
+		{
+	        if(appliedTrait != null)
+	        {
+	            if(_UseDescription.Length <= 0)
+	            {
+	                return appliedTrait.getApplicationDescription();
+	            } else
+	            {
+	                return _UseDescription + " " + appliedTrait.getApplicationDescription();
+	            }
+	        } else
+	        {
+			    return _UseDescription;
+	        }
+		}
+	}
 
 	private string _LoreDescription;
 
+	public override string loreDescription
+	{
+		get
+		{
+			if(_LoreDescription.Length <= 0)
+			{
+				return "";
+			}
+
+			return "<i>" + _LoreDescription + "</i>";
+		}
+	}
+
+    #endregion
+
+    #region Damage/Crit
 	private string damageFormula;
-	
 	private string critFormula;
-	
-	private SelectorTemplate rangeTemplate;
-	
-	private int _MaximumSlots;
+	#endregion
+
+    #region Bools
 
     public bool targetsOnlyAllies;
     
@@ -105,107 +144,10 @@ public class Ability: CombatAction, IJSONConvertable
         }
     }
 
-    //abilities don't come from an item
-    public override Item sourceItem => null;
 
-    public Ability(CombatActionSettings settings, 
-                    Catalog<IQueuingUnit> queuingUnits = null, 
-                    List<ActivationLogic> activationLogics = null, 
-                    List<TargetingLogic> targetingLogics = null) :
-    base(null, 
-        SelectorFactory.buildByTemplate(settings.targetParams.rangeTemplate), 
-        queuingUnits, 
-        activationLogics, 
-        targetingLogics)
-    {
-        applySettings(settings);
-    }
+    #endregion
 
-	public override void applySettings(CombatActionSettings settings)
-	{
-		_Key = settings.key;
-
-		name = settings.descriptionParams.name;
-		_UseDescription = settings.descriptionParams.useDescription;
-		_LoreDescription = settings.descriptionParams.loreDescription;
-		icon = settings.descriptionParams.icon;
-
-		damageFormula = settings.damageParams.damageFormula;
-		critFormula = settings.damageParams.critFormula;
-		cannotDealDamage = settings.damageParams.cannotDealDamage;
-        critLogic = settings.damageParams.critLogic;
-
-        rangeTemplate = settings.targetParams.rangeTemplate;
-
-        _SelfTargeting = settings.targetParams.selfTargeting;
-        targetsOnlyAllies = settings.targetParams.targetsOnlyAllies;
-
-		_MaximumSlots = settings.frequencyParams.maximumSlots;
-		_MaximumCooldown = settings.frequencyParams.maximumCooldown;
-		_OnlyUsableDuringSurpriseRound = settings.frequencyParams.onlyUsableDuringSurpriseRound;
-
-		for (int index = 0; index < settings.costParams.costTypes.Length && index < settings.costParams.actionCosts.Length; index++)
-		{
-			this[settings.costParams.costTypes[index]] = settings.costParams.actionCosts[index];
-		}
-
-        _EffectAnimationType = settings.animationParams.effectAnimationType;
-        _ActivationAnimationType = settings.animationParams.activationAnimationType;
-
-        requiredStat = settings.requirementParams.requiredStat;
-        _RequiredStatLevel = settings.requirementParams.statRequirement;
-
-        _AppliedTrait = settings.appliedTrait;
-
-        base.applySettings(settings);
-    }
-
-
-	public override string displayName { get { return name; } }
-	public override string uniqueName { get { return _Key; } }
-
-	public override string key => _Key;
-
-	public override string useDescription
-	{
-		get
-		{
-	        if(appliedTrait != null)
-	        {
-	            if(_UseDescription.Length <= 0)
-	            {
-	                return appliedTrait.getApplicationDescription();
-	            } else
-	            {
-	                return _UseDescription + " " + appliedTrait.getApplicationDescription();
-	            }
-	        } else
-	        {
-			    return _UseDescription;
-	        }
-		}
-	}
-	
-	public override string loreDescription
-	{
-		get
-		{
-			if(_LoreDescription.Length <= 0)
-			{
-				return "";
-			}
-
-			return "<i>" + _LoreDescription + "</i>";
-		}
-	}
-
-	public override string rangeTitle => rangeTemplate.ToFriendlyString();
-
-    //convertToJson is for save files, you will never need to save an actions coords so actor/target coords are not saved
-    public override string convertToJson()
-    {
-        return "{\"" + sourceAbilityElementName + "\":\"" + key + "\"}";
-    }
+    #region Animations
 
     public override EffectAnimationType effectAnimationType
     {
@@ -233,6 +175,64 @@ public class Ability: CombatAction, IJSONConvertable
 
             return EffectAnimationType.Slash;
         }
+    }
+
+    #endregion
+
+	private int _MaximumSlots;
+
+    public Ability(CombatActionSettings settings, 
+                    Catalog<IQueuingUnit> queuingUnits = null, 
+                    List<ActivationLogic> activationLogics = null, 
+                    List<TargetingLogic> targetingLogics = null,
+                    CombatAction followUpAction = null) :
+    base(null,
+        queuingUnits,
+        activationLogics,
+        targetingLogics,
+        followUpAction)
+    {
+        applySettings(settings);
+    }
+
+	public override void applySettings(CombatActionSettings settings)
+	{
+		_Key = settings.key;
+
+		name = settings.descriptionParams.name;
+		_UseDescription = settings.descriptionParams.useDescription;
+		_LoreDescription = settings.descriptionParams.loreDescription;
+		icon = settings.descriptionParams.icon;
+
+		damageFormula = settings.damageParams.damageFormula;
+		critFormula = settings.damageParams.critFormula;
+		cannotDealDamage = settings.damageParams.cannotDealDamage;
+        critLogic = settings.damageParams.critLogic;
+
+		_MaximumSlots = settings.frequencyParams.maximumSlots;
+		_MaximumCooldown = settings.frequencyParams.maximumCooldown;
+		_OnlyUsableDuringSurpriseRound = settings.frequencyParams.onlyUsableDuringSurpriseRound;
+
+		for (int index = 0; index < settings.costParams.costTypes.Length && index < settings.costParams.actionCosts.Length; index++)
+		{
+			this[settings.costParams.costTypes[index]] = settings.costParams.actionCosts[index];
+		}
+
+        _EffectAnimationType = settings.animationParams.effectAnimationType;
+        _ActivationAnimationType = settings.animationParams.activationAnimationType;
+
+        requiredStat = settings.requirementParams.requiredStat;
+        _RequiredStatLevel = settings.requirementParams.statRequirement;
+
+        _AppliedTrait = settings.appliedTrait;
+
+        base.applySettings(settings);
+    }
+
+    //convertToJson is for save files, you will never need to save an actions coords so actor/target coords are not saved
+    public override string convertToJson()
+    {
+        return "{\"" + sourceAbilityElementName + "\":\"" + key + "\"}";
     }
 
 	public override string getDamageFormula()
@@ -279,11 +279,6 @@ public class Ability: CombatAction, IJSONConvertable
 		}
 
         return critFormula;
-	}
-	
-	public override SelectorTemplate getRangeTemplate()
-	{
-		return rangeTemplate;
 	}
 	
 	public override int maximumSlots => _MaximumSlots;

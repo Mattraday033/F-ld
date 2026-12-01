@@ -205,6 +205,8 @@ public static class ScreenOpenProbe
 
     private static void report()
     {
+        return;
+
         measuring = false;
 
         StringBuilder line = new StringBuilder();

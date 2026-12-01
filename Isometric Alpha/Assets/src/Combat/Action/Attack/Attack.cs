@@ -34,14 +34,16 @@ public class Attack : CombatAction, IJSONConvertable
         }
     }
 
-    public Attack(Stats actor, Weapon mainHandWeapon) :
-    base(actor, 
-            SelectorFactory.buildByTemplate(mainHandWeapon.getRangeTemplate()), 
-            targetingLogics: new List<TargetingLogic>() { TargetingLogicList.modifyHealth })
+    public Attack(Stats actor, Weapon mainHandWeapon, CombatAction followUpAction = null) :
+    base(actor,
+            targetingLogics: new List<TargetingLogic>() { TargetingLogicList.modifyHealth },
+            followUpAction: followUpAction)
     {
         this.mainHandWeapon = (Weapon) mainHandWeapon.clone();
         this.mainHandWeapon.setQuantity(1);
         this.mainHandWeapon.equipTarget = actor;
+
+        this.selectorLogicModule = mainHandWeapon.selectorLogicModule.clone(this);
     }
 
 	public override string key => getMainHandWeapon().getKey();
@@ -67,11 +69,6 @@ public class Attack : CombatAction, IJSONConvertable
 
 			return traitToApply;
 		}
-	}
-
-	public override SelectorTemplate getRangeTemplate()
-	{
-		return getMainHandWeapon().getRangeTemplate();
 	}
 
 	public override string rangeTitle => getMainHandWeapon().getRange();

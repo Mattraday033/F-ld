@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -55,8 +56,9 @@ public class CombatUI : CombatUIModule
 	
 	public static void populateCombatActionPanels()
 	{
-		List<CombatAction> actionOrder = CombatActionManager.getCombatActionOrder();
-		
+		//an action whose follow ups are still being targeted is queued, but isn't shown until the last of them is too
+		List<CombatAction> actionOrder = CombatActionManager.getCombatActionOrder().Where(a => !FollowUpTargeting.isTargetingChainOf(a)).ToList();
+
 		getInstance().actionOrderGrid.populatePanels(actionOrder);
 		
 		if(CombatStateManager.whoseTurn == WhoseTurn.Player)

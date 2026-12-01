@@ -13,8 +13,8 @@ public enum WeaponAppearanceType
     Knife,
     OneHandedSword,
     Pickaxe,
-    Shield_Axe,
-    Shield_Spear,
+    ShieldAxe,
+    ShieldSpear,
     Shovel,
     SignalTorch,
     SpearSimple,
@@ -100,8 +100,9 @@ public enum HairType
 public enum CloakType
 {
     None,
-    Long_Lovashi_Cloak,
-    Short_Lovashi_Cloak
+    Cloak_Lovashi_Long,
+    Cloak_Lovashi_Short,
+    Quiver_Javelin
 }
 
 public interface IAppearance

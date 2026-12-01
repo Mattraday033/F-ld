@@ -145,10 +145,12 @@ public static class SelectorAssessmentLogicList
     //the same action SelectorManager.handleChoosingLocation() loads
     private static CombatAction loadedCombatAction => CombatStateManager.findingEmptySpaceForReposition()
                                                         ? RepositionManager.currentSingleTargetRepositionCombatAction
-                                                        : SelectorManager.currentAbilityManager.getCurrentlySelectedAction();
+                                                        : SelectorManager.getActionBeingTargeted();
 
     private static bool logResult(string logicName, List<Combatant> targets, bool result)
-    {
+    {        
+        return result;
+
         string targetDescription = "empty space";
 
         if(targets.Count > 0)

@@ -448,7 +448,7 @@ public static class DamageCalculator
 
 				CombatAction fear = CombatActionList.getCombatAction(currentStatSource, CombatActionList.fearName);
 
-				Selector targetSelector = TraitList.chaotic.findTargetLocation(SelectorFactory.buildByTemplate(fear.getRangeTemplate()), CombatGrid.getAllAliveEnemyCombatants());
+				Selector targetSelector = TraitList.chaotic.findTargetLocation(SelectorFactory.buildByTemplate(fear.rangeTemplate), CombatGrid.getAllAliveEnemyCombatants());
 
 				if (currentStatSource.positions.Count > 0)
 				{

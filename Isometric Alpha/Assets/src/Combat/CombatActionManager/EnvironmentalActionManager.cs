@@ -44,15 +44,17 @@ public class EnvironmentalCombatActionManager : MonoBehaviour
 				listOfTargets = CombatGrid.getAllAliveAllyCombatants();
 			}
 			
-			Selector envCombatActionSelector = targetingTrait.findTargetLocation(SelectorFactory.buildByTemplate(envCombatAction.getRangeTemplate()), listOfTargets);
+			Selector envCombatActionSelector = targetingTrait.findTargetLocation(envCombatAction.selector, listOfTargets);
 			
 			if(envCombatActionSelector == null)
 			{
 				continue;
 			}
 			
-			envCombatAction.selector = envCombatActionSelector;
-			
+			// envCombatAction.selector = envCombatActionSelector;
+
+			envCombatAction.autoTargetFollowUps(f => targetingTrait.findTargetLocation(SelectorFactory.buildByTemplate(f.rangeTemplate), listOfTargets));
+
 			actionList.Add(envCombatAction);
 		}
 	

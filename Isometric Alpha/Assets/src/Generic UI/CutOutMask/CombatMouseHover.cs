@@ -64,7 +64,7 @@ public abstract class CombatMouseHover : MonoBehaviour
 
                     break;
                 case CurrentActivity.ChoosingLocation:
-                    if (canMoveToLocation(AbilityMenuManager.getInstance().getCurrentlySelectedAction()))
+                    if (canMoveToLocation(SelectorManager.getActionBeingTargeted()))
                     {
                         moveSelectorToTarget();
                         SelectorManager.handleChoosingLocation();

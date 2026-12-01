@@ -14,7 +14,7 @@ public static class WisdomCombatActions
     {
         wisdomAbilities = new List<Ability>()
         {
-            // halfHandStance,
+            halfHandStance,
             // rollingThrow,
             // throatJab,
             // doubleStrike,
@@ -27,16 +27,15 @@ public static class WisdomCombatActions
     }
 
     #region Half Hand Stance
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string halfHandStanceName = StatSourceNameList.halfHandStanceKey;
-    // public readonly static Ability halfHandStance =
-    // new Stance(CombatActionSettings.build(halfHandStanceName,
-    //                                         costParams: CostParams.build(ActionCostType.Stance),
-    //
-    //                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
-    //                                                                                     statRequirement: 2),
-    //
-    //                                         appliedTrait: TraitList.halfHandStance));
+    public const string halfHandStanceName = StatSourceNameList.halfHandStanceKey;
+    public readonly static Ability halfHandStance =
+    new EquippedPassive(CombatActionSettings.build(halfHandStanceName,
+                                            costParams: CostParams.build(ActionCostType.Stance),
+    
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+                                                                                        statRequirement: 2),
+    
+                                            appliedTrait: TraitList.halfHandStance));
     #endregion
 
     #region Rolling Throw
@@ -68,7 +67,6 @@ public static class WisdomCombatActions
     #endregion
 
     #region Throat Jab
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
     // public const string throatJabName = "Throat Jab";
     // public readonly static string throatJabUseDescription = "Guaranteed to critically hit if used on an enemy with a '" +
     //                                                         TraitType.Charge.ToString() + "' type trait. Removes 1 '" +
@@ -156,8 +154,6 @@ public static class WisdomCombatActions
                                             DamageParams.build(damageFormula: crushingBlowDamageFormula,
                                                                 critFormula: crushingBlowCritFormula),
 
-                                            TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalTwo),
-
                                             FrequencyParams.build(maximumSlots: 1,
                                                                     maximumCooldown: 8),
 
@@ -168,32 +164,33 @@ public static class WisdomCombatActions
                                             RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
                                                                     statRequirement: 4),
 
+                                            TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalTwo),
+
                                             TraitList.crushingBlow));
     #endregion
 
     #region Battle Meditation
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string battleMeditationName = "Battle Meditation";
-    // public const string battleMeditationUseDescription = "Heal yourself and your allies, and spread your " +
-    //                                                         "Stance to everyone within range.";
-    // public const string battleMeditationDamageFormula = "W";
-    // public readonly static Ability battleMeditation =
-    // new StanceReapplicationAbility(CombatActionSettings.build(battleMeditationName,
-    //                                                             DescriptionParams.build(name: battleMeditationName,
-    //                                                                                     icon: IconType.BattleMeditation,
-    //                                                                                     useDescription: battleMeditationUseDescription),
-    //
-    //                                                             DamageParams.build(damageFormula: battleMeditationDamageFormula,
-    //                                                                                     critFormula: "0"),
-    //
-    //                                                             TargetParams.build(rangeTemplate: SelectorTemplate.BoxTwo,
-    //                                                                                 selfTargeting: true),
-    //
-    //                                                             FrequencyParams.build(maximumSlots: 1,
-    //                                                                                     maximumCooldown: 9),
-    //
-    //                                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
-    //                                                                                                         statRequirement: 4)));
+    public const string battleMeditationName = "Battle Meditation";
+    public const string battleMeditationUseDescription = "Heal yourself and your allies, and spread your " +
+                                                            "Stance to everyone within range.";
+    public const string battleMeditationDamageFormula = "W";
+    public readonly static Ability battleMeditation =
+    new Ability(CombatActionSettings.build(battleMeditationName,
+                                                                DescriptionParams.build(name: battleMeditationName,
+                                                                                        icon: IconType.BattleMeditation,
+                                                                                        useDescription: battleMeditationUseDescription),
+    
+                                                                DamageParams.build(damageFormula: battleMeditationDamageFormula,
+                                                                                        critFormula: "0"),
+    
+                                                                FrequencyParams.build(maximumSlots: 1,
+                                                                                        maximumCooldown: 9),
+    
+                                                                requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
+                                                                                                            statRequirement: 4),
+    
+                                                                targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxTwo,
+                                                                                                  selfTargeting: true)));
     #endregion
 
 }

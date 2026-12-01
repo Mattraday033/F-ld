@@ -20,7 +20,7 @@ public static class DexterityCombatActions
             flense,
             exitStrategy,
             predation,
-            // twiceSlice
+            twiceSlice
         };
 
         dexterityAbilities.Sort(new LevelComparer());
@@ -45,15 +45,15 @@ public static class DexterityCombatActions
                                                                 critFormula: waylayCritFormula,
                                                                 critLogic: CritLogicList.guaranteedCritInSurpriseRound),
 
-                                            TargetParams.build(rangeTemplate: SelectorTemplate.VerticalThree),
-
                                             FrequencyParams.build(maximumSlots: 1,
                                                                     maximumCooldown: 10),
 
                                             animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Pierce),
 
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
-                                                                                        statRequirement: 2)),
+                                                                                        statRequirement: 2),
+
+                                            targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.VerticalThree)),
 
                                             targetingLogics: new List<TargetingLogic>() {
                                                                                             TargetingLogicList.modifyHealth
@@ -135,6 +135,19 @@ public static class DexterityCombatActions
     #endregion
 
     #region Twice Slice
+
+    public const string secondarySliceName = "Secondary Slice";
+    private readonly static Ability secondarySlice =
+    new Ability(CombatActionSettings.build(secondarySliceName,
+                                                        DescriptionParams.build(name: secondarySliceName,
+                                                                                icon: IconType.TwiceSlice,
+                                                                                useDescription: twiceSliceUseDescription),
+    
+                                                        DamageParams.build(damageFormula: twiceSliceDamageFormula,
+                                                                            critFormula: twiceSliceCritFormula),
+    
+                                                        targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.VerticalThree)));
+
     public const string twiceSliceName = "Twice Slice";
     public const string twiceSliceUseDescription = "You perform two attacks across a large area.";
     public const string twiceSliceDamageFormula = "4D + 2S";
@@ -148,17 +161,17 @@ public static class DexterityCombatActions
                                                         DamageParams.build(damageFormula: twiceSliceDamageFormula,
                                                                             critFormula: twiceSliceCritFormula),
     
-                                                        TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalThree),
-    
                                                         FrequencyParams.build(maximumSlots: 1,
                                                                                 maximumCooldown: 9),
     
-                                                        CostParams.build(ActionCostType.Predation, 1),
+                                                        // CostParams.build(ActionCostType.Predation, 1),
     
                                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
-                                                                                                    statRequirement: 4))/*,
+                                                                                                    statRequirement: 4),
     
-                                                        SelectorTemplate.VerticalThree*/);
+                                                        targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalThree)),
+                                                        followUpAction: secondarySlice);
+
     #endregion
 
 }

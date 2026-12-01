@@ -126,11 +126,6 @@ public abstract class UsableItem : Item, IJSONConvertable
         return useDescriptionAdditions[0] + useDescriptionAdditions[1] + useDescriptionAdditions[2];
     }
 
-    public override CombatAction getCombatAction(AllyStats stats)
-    {
-        return new ItemCombatAction(stats, this);
-    }
-
     public override void describeSelfFull(DescriptionPanel panel)
     {
         base.describeSelfFull(panel);

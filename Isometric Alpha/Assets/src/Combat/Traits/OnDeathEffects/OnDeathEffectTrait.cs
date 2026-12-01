@@ -26,7 +26,7 @@ public class OnDeathEffectTrait : Trait
 		CombatAction actionOnDeath = CombatActionList.enemyAbilityDictionary[abilityKey].clone();
 		actionOnDeath.actorStats = actor;
         actor.inOnDeathEffect = true;
-		Selector actionSelector = SelectorFactory.buildByTemplate(actionOnDeath.getRangeTemplate());
+		Selector actionSelector = SelectorFactory.buildByTemplate(actionOnDeath.rangeTemplate);
 		
 		List<Stats> listOfTargets;
 		
@@ -58,6 +58,8 @@ public class OnDeathEffectTrait : Trait
 			actionOnDeath.selector = targetSelector.clone();
 		}
 		
+		actionOnDeath.autoTargetFollowUps(f => targetPriority?.findTargetLocation(SelectorFactory.buildByTemplate(f.rangeTemplate), listOfTargets)?.clone());
+
 		CombatActionManager.addOnDeathCombatAction(actionOnDeath);
         usedEffect = true;
 	}

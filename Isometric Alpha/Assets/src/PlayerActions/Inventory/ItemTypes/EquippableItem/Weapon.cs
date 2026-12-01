@@ -15,9 +15,21 @@ public class Weapon : EquippableItem, IJSONConvertable
     private bool isTwoHanded;
     private EffectAnimationType effectAnimationType;
 
+    public readonly SelectorLogicModule selectorLogicModule;
+
     public Trait traitToApply;
 
-	public Weapon(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, IconType icon, SelectorTemplate rangeTemplate, int worth, bool isTwoHanded, EffectAnimationType effectAnimationType = EffectAnimationType.Slash, Trait traitToApply = null) :
+	public Weapon(ItemListID listId, 
+                    string key, 
+                    string loreDescription, 
+                    string damageFormula, 
+                    string critFormula, 
+                    IconType icon, 
+                    SelectorTemplate rangeTemplate, 
+                    int worth, 
+                    bool isTwoHanded, 
+                    EffectAnimationType effectAnimationType = EffectAnimationType.Slash,
+                    Trait traitToApply = null) :
     base(listId, key, loreDescription, damageFormula, critFormula, subtypeName, worth)
 	{
 		this.isTwoHanded = isTwoHanded;
@@ -25,6 +37,8 @@ public class Weapon : EquippableItem, IJSONConvertable
 		this.rangeTemplate = rangeTemplate;
         this.effectAnimationType = effectAnimationType;
         this.traitToApply = traitToApply;
+
+        this.selectorLogicModule = new SelectorLogicModule(rangeTemplate);
 	}
 
 	public override string convertToJson()

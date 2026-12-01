@@ -699,6 +699,9 @@ public class CombatStateManager : MonoBehaviour
 		CombatActionManager.onDeathCombatActionQueue = new List<CombatAction>();
 		CombatActionManager.critCombatActionQueue = new List<CombatAction>();
 
+		CombatActionManager.wipePendingFollowUp();
+		FollowUpTargeting.clear();
+
 		PlayerCombatActionManager.playerCombatActionQueue = new List<CombatAction>();
 		EnemyCombatActionManager.enemyCombatActionQueue = new List<CombatAction>();
 		EnemyCombatActionManager.slowedEnemyCombatActionQueue = new List<CombatAction>();

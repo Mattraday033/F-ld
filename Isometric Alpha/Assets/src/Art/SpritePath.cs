@@ -31,12 +31,12 @@ public enum SpritePath
     Hair_Short_Ruffled_Back, // Sprites/SpriteLayers/Hair/Short_Ruffled/Back
     Hair_Short_Ruffled_Front, // Sprites/SpriteLayers/Hair/Short_Ruffled/Front
     Head_Human, // Sprites/SpriteLayers/Head/Human
-    Weapon_SpearSimple_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon/SpearSimple/Attack_Normal_Back
-    Weapon_SpearSimple_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon/SpearSimple/Attack_Normal_Front
-    Weapon_SpearSimple_Death_Back, // Sprites/SpriteLayers/Weapon/SpearSimple/Death_Back
-    Weapon_SpearSimple_Death_Front, // Sprites/SpriteLayers/Weapon/SpearSimple/Death_Front
-    Weapon_SpearSimple_Idle_Back, // Sprites/SpriteLayers/Weapon/SpearSimple/Idle_Back
-    Weapon_SpearSimple_Idle_Front, // Sprites/SpriteLayers/Weapon/SpearSimple/Idle_Front
-    Weapon_SpearSimple_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon/SpearSimple/OOC_Idle_Back
-    Weapon_SpearSimple_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon/SpearSimple/OOC_Idle_Front
+    Weapon_Back_SpearSimple_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Attack_Normal_Back
+    Weapon_Back_SpearSimple_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Attack_Normal_Front
+    Weapon_Back_SpearSimple_Death_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Death_Back
+    Weapon_Back_SpearSimple_Death_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Death_Front
+    Weapon_Back_SpearSimple_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Idle_Back
+    Weapon_Back_SpearSimple_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Idle_Front
+    Weapon_Back_SpearSimple_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/OOC_Idle_Back
+    Weapon_Back_SpearSimple_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/OOC_Idle_Front
 }

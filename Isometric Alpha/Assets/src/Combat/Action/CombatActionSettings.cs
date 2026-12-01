@@ -60,33 +60,20 @@ public class DamageParams
 
 public class TargetParams
 {
-    private const bool notSelfTargeting = false;
+    public SelectorLogicModule selectorLogicModule;
 
-    public SelectorTemplate rangeTemplate;
-    public bool selfTargeting;
-    public bool targetsOnlyAllies;
+    public static TargetParams build(SelectorTemplate rangeTemplate = SelectorTemplate.Single)
+    {
 
-    public static TargetParams build(SelectorTemplate rangeTemplate = SelectorTemplate.Single, bool selfTargeting = false, bool targetsOnlyAllies = false)
+
+        return build(new SelectorLogicModule(rangeTemplate));
+    }
+
+    public static TargetParams build(SelectorLogicModule selectorLogicModule)
     {
         TargetParams parameters = new TargetParams();
 
-        parameters.rangeTemplate = rangeTemplate;
-        parameters.selfTargeting = selfTargeting;
-        parameters.targetsOnlyAllies = targetsOnlyAllies;
-
-        return parameters;
-    }
-}
-
-public class ExtraTargetParams
-{
-    public List<SelectorTemplate> rangeTemplates;
-
-    public static ExtraTargetParams build(List<SelectorTemplate> rangeTemplates)
-    {
-        ExtraTargetParams parameters = new ExtraTargetParams();
-
-        parameters.rangeTemplates = rangeTemplates;
+        parameters.selectorLogicModule = selectorLogicModule;
 
         return parameters;
     }
@@ -237,46 +224,47 @@ public class CombatActionSettings
 
     public DescriptionParams descriptionParams;
     public DamageParams damageParams;
-    public TargetParams targetParams;
     public FrequencyParams frequencyParams;
     public CostParams costParams;
     public AnimationParams animationParams;
     public RequirementParams requirementParams;
 
+    public SelectorLogicModule selectorLogicModule;
+
     public Trait appliedTrait;
 
     public Trait[] relatedTraits;
 
-    public static CombatActionSettings build(DescriptionParams descriptionParams, 
-                                                DamageParams damageParams = null, 
-                                                TargetParams targetParams = null, 
-                                                FrequencyParams frequencyParams = null, 
-                                                CostParams costParams = null, 
-                                                AnimationParams animationParams = null, 
+    public static CombatActionSettings build(DescriptionParams descriptionParams,
+                                                DamageParams damageParams = null,
+                                                FrequencyParams frequencyParams = null,
+                                                CostParams costParams = null,
+                                                AnimationParams animationParams = null,
                                                 RequirementParams requirementParams = null,
-                                                Trait appliedTrait = null, 
+                                                TargetParams targetParams = null,
+                                                Trait appliedTrait = null,
                                                 Trait[] relatedTraits = null)
     {
         return build(descriptionParams.name,
                         descriptionParams,
                         damageParams,
-                        targetParams,
                         frequencyParams,
                         costParams,
                         animationParams,
                         requirementParams,
+                        targetParams,
                         appliedTrait,
                         relatedTraits);
     }
 
     public static CombatActionSettings build(string key, 
-                                                DescriptionParams descriptionParams = null, 
-                                                DamageParams damageParams = null, 
-                                                TargetParams targetParams = null, 
-                                                FrequencyParams frequencyParams = null, 
-                                                CostParams costParams = null, 
-                                                AnimationParams animationParams = null, 
+                                                DescriptionParams descriptionParams = null,
+                                                DamageParams damageParams = null,
+                                                FrequencyParams frequencyParams = null,
+                                                CostParams costParams = null,
+                                                AnimationParams animationParams = null,
                                                 RequirementParams requirementParams = null,
+                                                TargetParams targetParams = null,
                                                 Trait appliedTrait = null, 
                                                 Trait[] relatedTraits = null)
     {
@@ -285,7 +273,6 @@ public class CombatActionSettings
         //an action given no DamageParams deals no damage and can't crit
         damageParams ??= DamageParams.build(critFormula: "" + DamageCalculator.critAutoFailureThreshold,
                                             cannotDealDamage: true);
-        targetParams ??= TargetParams.build();
         frequencyParams ??= FrequencyParams.build();
         costParams ??= CostParams.build();
         animationParams ??= AnimationParams.build();
@@ -297,7 +284,7 @@ public class CombatActionSettings
 
         parameters.descriptionParams = descriptionParams;
         parameters.damageParams = damageParams;
-        parameters.targetParams = targetParams;
+        parameters.selectorLogicModule = targetParams == null ? new SelectorLogicModule(SelectorTemplate.Single) : targetParams.selectorLogicModule;;
         parameters.frequencyParams = frequencyParams;
         parameters.costParams = costParams;
         parameters.animationParams = animationParams;

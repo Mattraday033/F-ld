@@ -6,7 +6,24 @@ using UnityEngine.EventSystems;
 
 public class SelectorContainer
 {
-    public Selector selector;
+    private Selector _Selector;
+    public Selector selector
+    {
+        get
+        {
+            return _Selector;
+        }
+        set
+        {
+            _Selector = value;
+
+            //these belong to the selector being replaced
+            followUpSelectors.Clear();
+        }
+    }
+
+    //shown along with selector. Add to it after setting selector, as that empties it
+    public readonly List<Selector> followUpSelectors = new List<Selector>();
 }
 
 public static class CombatHoverTileManager
@@ -52,16 +69,35 @@ public static class CombatHoverTileManager
 
     public static Selector getHoverSelector()
     {
-        if(CombatStateManager.whoseTurn != WhoseTurn.Player)
+        return getHoverSelectorContainer().selector;
+    }
+
+    //the hover selector and its follow up selectors. Empty when nothing is being hovered over
+    public static List<Selector> getAllHoverSelectors()
+    {
+        SelectorContainer container = getHoverSelectorContainer();
+        List<Selector> hoverSelectors = new List<Selector>();
+
+        if(container.selector != null)
         {
-            return null;
+            hoverSelectors.Add(container.selector);
         }
 
+        hoverSelectors.AddRange(container.followUpSelectors);
+
+        return hoverSelectors;
+    }
+
+    private static SelectorContainer getHoverSelectorContainer()
+    {
         SelectorContainer container = new SelectorContainer();
 
-        GetHoverSelector.Invoke(container);
+        if(CombatStateManager.whoseTurn == WhoseTurn.Player)
+        {
+            GetHoverSelector.Invoke(container);
+        }
 
-        return container.selector;
+        return container;
     }
 
     public static void resetHoverTileDict()

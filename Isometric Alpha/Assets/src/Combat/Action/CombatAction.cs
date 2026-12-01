@@ -7,6 +7,8 @@ using UnityEngine.Events;
 using System.Linq;
 using System.Text.RegularExpressions;
 
+
+
 public enum CombatActionState { NoAction, Calculation, Application, Animation }
 
 //a single thing that the player has selected themself or a party member to do during combat
@@ -131,8 +133,10 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
             if(_ActorStats?.usePlayerTargeting ?? false)
             {
-                _Selector = null;
+                selectorLogicModule?.resetSelector();
             }
+
+            giveActorToFollowUpAction();
         }
     }
 
@@ -179,55 +183,12 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Selector
 
-    protected bool _SelfTargeting;
-    public virtual bool selfTargeting => _SelfTargeting;
+    protected SelectorLogicModule selectorLogicModule;
+    public bool selfTargeting => selectorLogicModule.canMoveSelector;
+    public bool requiresTargeting => selectorLogicModule.requiresTargeting;
+    public Selector selector => selectorLogicModule.selector;
 
-    protected Selector _Selector;
-    public virtual Selector selector
-    {
-        get
-        {
-            if(_Selector != null)
-            {
-                return _Selector;
-            }
-
-            if (selfTargeting)
-            {
-                _Selector = SelectorFactory.buildByTemplate(getRangeTemplate());
-                _Selector.setToLocation(actorCoords);
-                return _Selector;
-            }
-
-            //the actorStats setter clears the selector for player-targeted actors, so build a fresh one on demand
-            if(actorStats?.usePlayerTargeting ?? false)
-            {
-                return _Selector ??= SelectorFactory.buildByTemplate(getRangeTemplate());
-            } else if(_Selector != null)
-            {
-                return _Selector;
-            }
-
-            List<Stats> listOfTargets;
-
-            if (actorStats?.shouldTargetEnemy ?? false)
-            {
-                listOfTargets = CombatGrid.getAllAliveEnemyCombatants();
-            }
-            else
-            {
-                listOfTargets = CombatGrid.getAllAliveAllyCombatants();
-            }
-
-            return actorStats?.traitContainer.findTargetLocation(SelectorFactory.buildByTemplate(getRangeTemplate()), listOfTargets);
-        }
-        set
-        {
-            _Selector = value;
-        }
-    }
-
-    public void resetSelector() { selector = SelectorFactory.buildByTemplate(getRangeTemplate()); }
+    public void resetSelector() { selectorLogicModule.resetSelector(); }
 
     public void addPreviousTarget(GridCoords coords)
     {
@@ -263,12 +224,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         throw new IOException("The base class version of setTertiaryCoords() was called extraneously");
     }
 
-    public virtual SelectorTemplate getRangeTemplate()
-    {
-        return SelectorTemplate.Single;
-    }
+    public SelectorTemplate rangeTemplate => selectorLogicModule.rangeTemplate;
 
-	public virtual string rangeTitle => getRangeTemplate().ToFriendlyString();
+	public virtual string rangeTitle => rangeTemplate.ToFriendlyString();
 
     public virtual GridCoords getTargetCoords()
     {
@@ -445,19 +403,27 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Constructors
 
-    public CombatAction(Stats actor, 
-                        Selector selector, 
-                        Catalog<IQueuingUnit> queuingUnits = null, 
-                        List<ActivationLogic> activationLogics = null, 
-                        List<TargetingLogic> targetingLogics = null)
+    //a static action given as followUpAction has to be declared above the action it follows, or it's still null here and
+    //the action is left with no follow up
+    public CombatAction(Stats actor,
+                        Catalog<IQueuingUnit> queuingUnits = null,
+                        List<ActivationLogic> activationLogics = null,
+                        List<TargetingLogic> targetingLogics = null,
+                        CombatAction followUpAction = null)
     {
         _ActorStats = actor;
-        _Selector = selector;
         _ActivationLogics = activationLogics ?? new List<ActivationLogic>();
         _TargetingLogics = targetingLogics ?? new List<TargetingLogic>();
 
         //copied, so adding a ChargeActionCost in applySettings can't change a catalog the caller also gave to other actions
         _QueuingUnits = queuingUnits != null ? new Catalog<IQueuingUnit>(queuingUnits.Values) : new Catalog<IQueuingUnit>();
+
+        setFollowUpAction(followUpAction);
+
+        if(_ActorStats != null)
+        {
+            giveActorToFollowUpAction();
+        }
     }
 
     //overrides call this after their own settings, so the costs it checks are already set
@@ -490,6 +456,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
             }
         }
 
+        selectorLogicModule = settings.selectorLogicModule;
+
         selectorAssessmentLogics.Add(targetsOnlyEmptySpace ? SelectorAssessmentLogicList.spaceEmpty :
                                                              SelectorAssessmentLogicList.placeHolder);
 
@@ -509,6 +477,91 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     protected Catalog<IQueuingUnit> _QueuingUnits;
     public IEnumerable<IQueuingUnit> queuingUnits => _QueuingUnits.Values;
+
+    #endregion
+
+    #region Follow Up Actions
+
+    //actions are the nodes of a doubly linked list. Each node is targeted right after the one before it is queued, and
+    //resolves right after the one before it does. Only the first is ever put in an action queue, so the others don't show in
+    //the action order or use up party actions
+    public CombatAction followUpAction { get; private set; }
+    public CombatAction previousAction { get; private set; }
+
+    //this action and everything after it in the list
+    public IEnumerable<CombatAction> actionChain
+    {
+        get
+        {
+            for(CombatAction action = this; action != null; action = action.followUpAction)
+            {
+                yield return action;
+            }
+        }
+    }
+
+    public CombatAction firstAction
+    {
+        get
+        {
+            CombatAction action = this;
+
+            while(action.previousAction != null)
+            {
+                action = action.previousAction;
+            }
+
+            return action;
+        }
+    }
+
+    public CombatAction lastAction
+    {
+        get
+        {
+            CombatAction action = this;
+
+            while(action.followUpAction != null)
+            {
+                action = action.followUpAction;
+            }
+
+            return action;
+        }
+    }
+
+    //copied, so the same action can be used on its own, or as the follow up of several others.
+    //The only place the two links are made, so they always agree
+    private void setFollowUpAction(CombatAction followUp)
+    {
+        if(followUp == null)
+        {
+            followUpAction = null;
+            return;
+        }
+
+        if(followUp.hasActionCost)
+        {
+            Debug.LogError("Follow up action " + followUp.key + " has an action cost. Only the first action's cost is checked, so the cost belongs there.");
+        }
+
+        followUpAction = copyFollowUpAction(followUp);
+        followUpAction.previousAction = this;
+    }
+
+    private void giveActorToFollowUpAction()
+    {
+        if(followUpAction != null)
+        {
+            followUpAction.actorStats = _ActorStats;
+        }
+    }
+
+    //virtual, so a subclass that overrides clone() is copied its own way
+    private static CombatAction copyFollowUpAction(CombatAction followUp)
+    {
+        return followUp.clone();
+    }
 
     #endregion
 
@@ -841,8 +894,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         {
             case Weapon weapon:
                 return new Attack(statsSource, weapon);
-            case UsableItem usableItem:
-                return new ItemCombatAction(statsSource, usableItem);
+            case CombatItem combatItem:
+                return new ItemCombatAction(statsSource, combatItem);
             default:
                 return null;
         }
@@ -883,6 +936,13 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         clone._TargetingLogics = new List<TargetingLogic>(_TargetingLogics);
         clone._QueuingUnits = new Catalog<IQueuingUnit>(_QueuingUnits.Values);
 
+        //clone() gives the clone a module and follow ups of its own. Until then it has none, so setting its actor can't reset
+        //the original's selector or change the actor of the original's follow ups. Nothing comes before it, as the action
+        //before the original still leads to the original
+        clone.selectorLogicModule = null;
+        clone.previousAction = null;
+        clone.followUpAction = null;
+
         return clone;
     }
 
@@ -892,10 +952,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
         clone.actorStats = actorStats;
 
-        if (selector != null)
-        {
-            clone.selector = selector.clone();
-        }
+        //after the actor, since setting that resets the selector
+        clone.selectorLogicModule = selectorLogicModule?.clone(clone);
 
         if (previousTargets != null)
         {
@@ -906,6 +964,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
                 clone.previousTargets.Add(previousTarget.clone());
             }
         }
+
+        //after the actor too, as setting it resets the selectors of the follow ups
+        clone.setFollowUpAction(followUpAction);
 
         return clone;
     }

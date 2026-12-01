@@ -83,8 +83,6 @@ public static class CharismaCombatActions
     //                                                 DamageParams.build(damageFormula: rallyDamageFormula,
     //                                                                     critFormula: "0"),
     //
-    //                                                 TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-    //
     //                                                 FrequencyParams.build(maximumSlots: 2,
     //                                                                         maximumCooldown: 7),
     //
@@ -92,6 +90,8 @@ public static class CharismaCombatActions
     //
     //                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
     //                                                                                             statRequirement: 2),
+    //
+    //                                                 targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
     //
     //                                                 appliedTrait: TraitList.rallied));
     #endregion
@@ -109,8 +109,6 @@ public static class CharismaCombatActions
                                                                     useDescription: victimizeUseDescription,
                                                                     loreDescription: victimizeLoreDescription),
 
-                                            targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxOne),
-
                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
                                                                                     maximumCooldown: 4),
 
@@ -119,6 +117,8 @@ public static class CharismaCombatActions
 
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                         statRequirement: 3),
+
+                                            targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxOne),
 
                                             appliedTrait: TraitList.insecure));
     #endregion
@@ -137,8 +137,6 @@ public static class CharismaCombatActions
     //                                                         DamageParams.build(damageFormula: getBackDamageFormula,
     //                                                                             critFormula: "0"),
     //
-    //                                                         TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-    //
     //                                                         FrequencyParams.build(maximumSlots: 1,
     //                                                                                 maximumCooldown: 5),
     //
@@ -146,7 +144,9 @@ public static class CharismaCombatActions
     //                                                                             new int[] { 1, 1 }),
     //
     //                                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
-    //                                                                                                     statRequirement: 3)),
+    //                                                                                                     statRequirement: 3),
+    //
+    //                                                         targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single)),
     //
     //                                                         requiresAction: false);
     #endregion
@@ -163,13 +163,13 @@ public static class CharismaCombatActions
     //                                                                 icon: IconType.Isolate,
     //                                                                 useDescription: isolateUseDescription),
     //
-    //                                         targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-    //
     //                                         frequencyParams: FrequencyParams.build(maximumSlots: 1,
     //                                                                                 maximumCooldown: 5),
     //
     //                                         costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.GreenLeaf },
     //                                                                         new int[] { 1, 1 }),
+    //
+    //                                         targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
     //
     //                                         appliedTrait: TraitList.isolated));
     #endregion
@@ -211,8 +211,6 @@ public static class CharismaCombatActions
                                                                     icon: IconType.Demoralize,
                                                                     useDescription: demoralizeUseDescription),
 
-                                            targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxThree),
-
                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
                                                                                     maximumCooldown: 7),
 
@@ -221,6 +219,8 @@ public static class CharismaCombatActions
 
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                         statRequirement: 4),
+
+                                            targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxThree),
 
                                             appliedTrait: TraitList.demoralized));
     #endregion
@@ -235,8 +235,6 @@ public static class CharismaCombatActions
     //                                                                     icon: IconType.LayBare,
     //                                                                     useDescription: layBareUseDescription),
     //
-    //                                             targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-    //
     //                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
     //                                                                                     maximumCooldown: 3),
     //
@@ -244,7 +242,9 @@ public static class CharismaCombatActions
     //                                                                             new int[] { 2, 2 }),
     //
     //                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
-    //                                                                                         statRequirement: 4)));
+    //                                                                                         statRequirement: 4),
+    //
+    //                                             targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single)));
     #endregion
 
     #region Barrage
@@ -263,8 +263,6 @@ public static class CharismaCombatActions
     //                                                                 DamageParams.build(damageFormula: barrageDamageFormula,
     //                                                                                     critFormula: barrageCritFormula),
     //
-    //                                                                 TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-    //
     //                                                                 FrequencyParams.build(maximumSlots: 1,
     //                                                                                         maximumCooldown: 5),
     //
@@ -274,7 +272,9 @@ public static class CharismaCombatActions
     //                                                                                                         ActionCostType.YellowThorn,
     //                                                                                                         ActionCostType.GreenLeaf
     //                                                                                                     },
-    //                                                                                     new int[] { 6, 1, 2, 1 })));
+    //                                                                                     new int[] { 6, 1, 2, 1 }),
+    //
+    //                                                                 targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single)));
     #endregion
 
 }

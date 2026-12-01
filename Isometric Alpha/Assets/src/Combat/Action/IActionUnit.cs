@@ -94,7 +94,8 @@ public static class ActionUnitUtil
             return;
         }
 
-        placeholder.placeholderActions.Remove(action);
+        //by reference, since CombatAction.Equals matches any action with the same name and actor, such as a follow up
+        placeholder.placeholderActions.RemoveAll(a => ReferenceEquals(a, action));
 
         if(placeholder.placeholderActions.Count > 0)
         {

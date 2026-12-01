@@ -30,7 +30,10 @@ public class CombatActionManager : MonoBehaviour
     public static List<CombatAction> critCombatActionQueue = new List<CombatAction>();
     public static List<CombatAction> onDeathCombatActionQueue = new List<CombatAction>();
 	public static List<CombatAction> lockedInCombatActionQueue = new List<CombatAction>();
-	
+
+    //the follow up of the action that just resolved. It goes before anything in the queues
+    private static CombatAction pendingFollowUp;
+
 	public static Coroutine currentWait;
 
 	public static Stats currentActor;
@@ -180,8 +183,17 @@ public class CombatActionManager : MonoBehaviour
 
 	public void resolveACombatAction()
 	{
+        if(pendingFollowUp != null)
+        {
+            CombatAction followUp = pendingFollowUp;
+            pendingFollowUp = followUp.followUpAction;
+
+            resolveFollowUp(followUp);
+            return;
+        }
+
 		CombatAction actionBeingResolved = determineNextCombatAction();
-		
+
 		if(actionBeingResolved == null)
 		{
 			CombatStateManager.getInstance().endResolvingPhase();
@@ -193,16 +205,52 @@ public class CombatActionManager : MonoBehaviour
 			runCombatAction(actionBeingResolved);
 			actionBeingResolved.setCooldownToMax();
 
-            if (actor != null && 
-				Helpers.hasQuality<Trait>(actor.traitContainer, t => t.deleteIfDead()))
-			{
-				CombatGrid.deleteDeadOnDeathEffectActors();
-			}
+            pendingFollowUp = actionBeingResolved.followUpAction;
+
+            deleteActorIfDead(actor);
 		}
-		
+
 		currentWait = StartCoroutine(waitOnCombatAction());
 	}
-	
+
+    //once its parent has run nothing stops a follow up, even its actor being stunned or killed. The cooldown is its parent's
+    private void resolveFollowUp(CombatAction followUp)
+    {
+        followUp.hasAssignedActor(out currentActor);
+
+        //kept, as a follow up that couldn't find a target earlier looks for one each time its selector is read
+        Selector selector = followUp.selector;
+
+        if(selector != null)
+        {
+            followUp.selector = selector;
+            runCombatAction(followUp);
+        }
+
+        deleteActorIfDead(currentActor);
+
+        currentWait = StartCoroutine(waitOnCombatAction());
+    }
+
+    //left until the actor's last follow up has run, since they need the actor too
+    private static void deleteActorIfDead(Stats actor)
+    {
+        if(pendingFollowUp != null || actor == null)
+        {
+            return;
+        }
+
+        if(Helpers.hasQuality<Trait>(actor.traitContainer, t => t.deleteIfDead()))
+        {
+            CombatGrid.deleteDeadOnDeathEffectActors();
+        }
+    }
+
+    public static void wipePendingFollowUp()
+    {
+        pendingFollowUp = null;
+    }
+
 	public IEnumerator waitOnCombatAction()
 	{
         do{
@@ -449,6 +497,8 @@ public class CombatActionManager : MonoBehaviour
 	public static void wipeLockedInCombatActionQueue()
 	{
 		lockedInCombatActionQueue = new List<CombatAction>();
+
+        wipePendingFollowUp();
 	}
 	
 	private static int getNumberOfCurrentPartyCombatActions()

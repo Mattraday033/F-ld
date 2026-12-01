@@ -166,6 +166,21 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
         hoverSelector.alwaysRed = true;
 
         container.selector = hoverSelector;
+
+        foreach(CombatAction followUp in combatAction.actionChain.Skip(1))
+        {
+            //reading the selector of a follow up that found no target would make it look for one again
+            if(!followUp.hasOwnSelector)
+            {
+                continue;
+            }
+
+            Selector followUpSelector = followUp.selector.clone();
+
+            followUpSelector.alwaysRed = true;
+
+            container.followUpSelectors.Add(followUpSelector);
+        }
     }
 
 	public void removeHoverDataFromScreen()
