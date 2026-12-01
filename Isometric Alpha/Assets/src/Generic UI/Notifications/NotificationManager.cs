@@ -208,10 +208,7 @@ public class Notification : ISortable
 	public string displayName { get { return _NPCName; } }
 	public string uniqueName { get { return notificationName; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
 	public GameObject getRowType(RowType rowType)
 	{

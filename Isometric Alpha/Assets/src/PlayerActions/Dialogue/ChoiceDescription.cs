@@ -34,10 +34,7 @@ public class ChoiceDescription : IDescribable
 		}
 	}
 
-	public bool ineligible()
-	{
-		return ChoiceManager.hasBeenChosenBefore(choiceKey);
-	}
+	public bool ineligible => ChoiceManager.hasBeenChosenBefore(choiceKey);
 
 	public GameObject getRowType(RowType rowType)
 	{

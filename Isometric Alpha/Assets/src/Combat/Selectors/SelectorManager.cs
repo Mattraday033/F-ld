@@ -271,140 +271,18 @@ public class SelectorManager : MonoBehaviour
 			return;
 		}
 
-		CombatAction loadedCombatAction;
+		CombatAction loadedCombatAction = currentAbilityManager.getCurrentlySelectedAction();
 
-		if (CombatStateManager.findingEmptySpaceForReposition())
-		{
-			loadedCombatAction = RepositionManager.currentSingleTargetRepositionCombatAction;
-		}
-		else
-		{
-			loadedCombatAction = currentAbilityManager.getCurrentlySelectedAction();
-		}
+        if(loadedCombatAction.selectorIsValid(currentSelector))
+        {
+            PlayerCombatActionManager.queueCombatAction(SelectorFactory.playerCursor, currentSelector, loadedCombatAction);
+            AudioManager.playChooseActorAbilityLocationSFX();
 
-		if (loadedCombatAction.movesTarget && currentSelector.targetsImmobileTarget())
-		{
-            AudioManager.playCannotChooseActorAbilityLocationSFX();
-			return;
-		}
-
-		if (loadedCombatAction.targetsOnlyEmptySpace)
-		{
-			if (!currentSelector.hasAtLeastOneTarget(allyAndEnemyTagCriteria))
-			{
-				instance.finishChoosingLocation(loadedCombatAction);
-			} else
-            {
-                AudioManager.playCannotChooseActorAbilityLocationSFX();
-                return;
-            }
-		}
-		else
-		{
-			if (loadedCombatAction.targetMustBeDead)
-			{
-				if (currentSelector.hasAtLeastOneTarget(enemyTagCriteria))
-				{
-					if (CombatGrid.enemyHasMandatoryTarget(out Stats mandatoryTarget) &&
-                        !currentSelector.hasAtLeastOneMandatoryTarget() &&
-                        !loadedCombatAction.selfTargeting)
-					{
-                        AudioManager.playCannotChooseActorAbilityLocationSFX();
-                        CombatantHover.HighlightAllMandatoryTargets.Invoke();
-						return;
-					}
-
-					instance.finishChoosingLocation(loadedCombatAction);
-				} else
-                {
-                    AudioManager.playCannotChooseActorAbilityLocationSFX();
-                    return;
-                }
-			}
-			else
-			{
-				if (loadedCombatAction.targetsAllySection)
-				{
-					if (currentSelector.hasAtLeastOneLivingTarget(allyTagCriteria))
-                    //  && !(currentSelector.getAllSelectorCoords().Contains(loadedCombatAction.actorCoords) && !loadedCombatAction.repositionsCaster))
-					{
-						instance.finishChoosingLocation(loadedCombatAction);
-					}
-				}
-				else
-				{
-					if (currentSelector.hasAtLeastOneLivingTarget(enemyTagCriteria))
-					{
-						if (CombatGrid.enemyHasMandatoryTarget(out Stats mandatoryTarget) &&
-                            !currentSelector.hasAtLeastOneMandatoryTarget() && 
-                            !loadedCombatAction.selfTargeting)
-						{
-                            AudioManager.playCannotChooseActorAbilityLocationSFX();
-                            CombatantHover.HighlightAllMandatoryTargets.Invoke();
-							return;
-						}
-
-						instance.finishChoosingLocation(loadedCombatAction);
-					} else
-                    {
-                        AudioManager.playCannotChooseActorAbilityLocationSFX();
-                        return;
-                    }
-				}
-			}
-		}
-	}
-
-	public void finishChoosingLocation(CombatAction loadedCombatAction)
-	{
-		//loadedCombatAction.setTargetCoords(new GridCoords(currentSelector.currentRow, currentSelector.currentCol));
-
-		if (!loadedCombatAction.requiresTertiaryCoords)
-		{
-			if (loadedCombatAction.requiresAnAction)
-			{
-				playerCombatActionManager.queueCombatAction(SelectorFactory.playerCursor, currentSelector, loadedCombatAction);
-                AudioManager.playChooseActorAbilityLocationSFX();
-			}
-			else
-			{
-				CombatActionManager.runCombatAction(loadedCombatAction);
-			}
-
-			if (loadedCombatAction.hasAssignedActor(out Stats loadedActorStats) && 
-                loadedActorStats.positions.Count > 0)
-			{
-				SelectorFactory.playerCursor.setToLocation(loadedActorStats.positions[0]);
-			}
-
-			PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
+            PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
 			DamagePreviewManager.wipeAllDamagePreviews();
 
 			displayCurrentHoverUI();
-		}
-		else
-		{
-			loadedCombatAction.setSecondaryCoords(loadedCombatAction.getTargetCoords());
-
-			Selector tertiarySelector = loadedCombatAction.getTertiarySelector();
-
-			if (loadedCombatAction.resetCoordsWhenChoosingTertiary)
-			{
-				tertiarySelector.setToStartLocation();
-			}
-			else
-			{
-				tertiarySelector.setToLocation(currentSelector.getCoords());
-			}
-
-            AudioManager.playChooseActorAbilityLocationSFX();
-
-			setCurrentSelector(tertiarySelector);
-
-			currentSelector.setToColor();
-
-			PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingTertiary);
-		}
+        }
 	}
 
 	public static void handleChoosingTertiary()

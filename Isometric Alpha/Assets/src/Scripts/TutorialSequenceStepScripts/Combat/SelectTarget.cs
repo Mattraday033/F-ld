@@ -20,7 +20,7 @@ public class SelectTarget : TutorialSequenceStepScript
             loadedCombatAction = currentAbilityManager.getCurrentlySelectedAction();
         }
 
-        SelectorManager.getInstance().finishChoosingLocation(loadedCombatAction);
+        // SelectorManager.getInstance().finishChoosingLocation(loadedCombatAction);
 
         currentAbilityManager.disableAbilityButtonCanvas();
 

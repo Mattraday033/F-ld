@@ -24,10 +24,7 @@ public class CategoryType : IJournalCategory, IDescribable
 
     #region IDescribable
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {

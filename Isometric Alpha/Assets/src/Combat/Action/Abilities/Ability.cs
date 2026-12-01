@@ -22,7 +22,7 @@ public class Ability: CombatAction, IJSONConvertable
 
 	private string name;
 
-	private string _UseDescription;
+	protected string _UseDescription;
 
 	private string _LoreDescription;
 
@@ -316,23 +316,26 @@ public class Ability: CombatAction, IJSONConvertable
         addSlotsTextToRow(panel);
 	}
 	
-	public override bool ineligible()
+	public override bool ineligible
 	{
-		//Debug.LogError("Checking if " + uniqueName + " is ineligible");
+		get
+		{
+			//Debug.LogError("Checking if " + uniqueName + " is ineligible");
 
-		if (CombatStateManager.inCombat)
-		{
-			if(actorStats.isStunned)
+			if (CombatStateManager.inCombat)
 			{
-                return true;
-            } else
+				if(actorStats.isStunned)
+				{
+	                return true;
+	            } else
+				{
+	                return false;
+	            }
+			}
+			else
 			{
-                return false;
-            }
-		}
-		else
-		{
-            return !meetsStatRequirement;
+	            return !meetsStatRequirement;
+			}
 		}
 	}
 

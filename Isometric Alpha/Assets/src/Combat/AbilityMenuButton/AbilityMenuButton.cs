@@ -11,6 +11,9 @@ using UnityEngine.EventSystems;
 public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler, 
     IPointerExitHandler, IHoverIconSource
 {
+    //the same gap the prefab leaves between the button's right edge and its costs
+    private const float costParentGapAboveButton = 5.625f;
+
     public SlotIconHover parentHover;
 
     public int index;
@@ -45,6 +48,57 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         }
 
         InspectNode.OnInspect.AddListener(preventParentHoverOnInspect);
+
+        positionCostParent();
+    }
+
+    //the prefab places the costs to the right of the button, which is where the east side buttons keep them
+    private void positionCostParent()
+    {
+        RectTransform costRect = costParent as RectTransform;
+
+        if(costRect == null)
+        {
+            return;
+        }
+
+        switch(index)
+        {
+            case AbilityMenuManager.NorthCircleIndex:
+            case AbilityMenuManager.SouthCircleIndex:
+                moveCostsAboveButton(costRect);
+                break;
+            case AbilityMenuManager.SouthWestCircleIndex:
+            case AbilityMenuManager.WestCircleIndex:
+            case AbilityMenuManager.NorthWestCircleIndex:
+                moveCostsToLeftOfButton(costRect);
+                break;
+        }
+    }
+
+    //centered over the button, with the first cost closest to it and each later cost above the last
+    private void moveCostsAboveButton(RectTransform costRect)
+    {
+        costRect.anchorMin = new Vector2(.5f, 1f);
+        costRect.anchorMax = new Vector2(.5f, 1f);
+        costRect.pivot = new Vector2(.5f, 0f);
+        costRect.anchoredPosition = new Vector2(0f, costParentGapAboveButton);
+
+        VerticalLayoutGroup costLayout = costRect.GetComponent<VerticalLayoutGroup>();
+
+        if(costLayout != null)
+        {
+            costLayout.reverseArrangement = true;
+        }
+    }
+
+    //mirrors the prefab's placement across the button, leaving the order of the costs alone
+    private void moveCostsToLeftOfButton(RectTransform costRect)
+    {
+        costRect.anchorMin = new Vector2(1f - costRect.anchorMin.x, costRect.anchorMin.y);
+        costRect.anchorMax = new Vector2(1f - costRect.anchorMax.x, costRect.anchorMax.y);
+        costRect.pivot = new Vector2(1f - costRect.pivot.x, costRect.pivot.y);
+        costRect.anchoredPosition = new Vector2(-costRect.anchoredPosition.x, costRect.anchoredPosition.y);
     }
 
     private void OnDestroy()
@@ -253,7 +307,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
     public void enableCombatActionSelector()
     {
-        loadedCombatAction.selector = SelectorFactory.buildByTemplate(loadedCombatAction.getRangeTemplate());
+        loadedCombatAction.resetSelector();
 
         SelectorManager.currentSelector = loadedCombatAction.selector;
 

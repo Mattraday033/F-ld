@@ -113,7 +113,7 @@ public class Selector : ICloneable
 
 		return allSelectorCoords.ToArray();
 	}
-	
+
 	public override bool Equals(object obj)
 	{
 		Selector other = (Selector) obj;
@@ -331,6 +331,26 @@ public class Selector : ICloneable
         }
 
 		return allActionTargets;
+    }
+
+    //one entry per Combatant, no matter how many of the selector's cells it covers
+    public List<Combatant> getAllUniqueTargets()
+    {
+        //the value is how many of the selector's cells the Combatant covers
+        Dictionary<Combatant, int> uniqueTargets = new Dictionary<Combatant, int>();
+
+        foreach (GridCoords coord in getAllSelectorCoords())
+        {
+            if(!CombatGrid.tryGetCombatantAt(coord, out Combatant target))
+            {
+                continue;
+            }
+
+            uniqueTargets.TryGetValue(target, out int cellsCovered);
+            uniqueTargets[target] = cellsCovered + 1;
+        }
+
+        return uniqueTargets.Keys.ToList();
     }
 
     public List<Stats> getAllPreviewTargetClones()

@@ -26,10 +26,7 @@ public class TutorialMessage : IDescribable
     public string displayName { get { return name; } }
     public string uniqueName { get { return name; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {

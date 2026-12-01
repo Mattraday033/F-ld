@@ -69,10 +69,7 @@ public class WinCondition : IDescribable
     public virtual string displayName { get { return "Win Con: " + winConName; } }
     public virtual string uniqueName { get { return "Win Con: " + winConName; } }
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 
 	public GameObject getRowType(RowType rowType)
     {

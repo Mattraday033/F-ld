@@ -65,10 +65,7 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     public string displayName { get { return name; } }
     public string uniqueName { get { return name; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public virtual GameObject getRowType(RowType rowType)
     {

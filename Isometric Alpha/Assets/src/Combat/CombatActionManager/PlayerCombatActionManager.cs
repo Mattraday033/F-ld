@@ -43,7 +43,7 @@ public class PlayerCombatActionManager : MonoBehaviour
 		instance = this;
     }
 
-	public void queueCombatAction(Selector actorSelector, Selector targetSelector, CombatAction action)
+	public static void queueCombatAction(Selector actorSelector, Selector targetSelector, CombatAction action)
 	{
         if(!CombatGrid.tryGetCombatantAt(actorSelector.getCoords(), out Combatant actor))
         {
@@ -51,7 +51,6 @@ public class PlayerCombatActionManager : MonoBehaviour
         }
 
 		action.actorStats = actor.stats;
-		
 		action.selector = targetSelector.clone();
 		
         if(action.actorIsSlowed)
@@ -70,7 +69,7 @@ public class PlayerCombatActionManager : MonoBehaviour
 		
 		CombatUI.checkAndSetResolveTurnButtonInteractability();
 		
-		if(combatStateManager.shouldMoveToFinished())
+		if(CombatStateManager.shouldMoveToFinished())
 		{
 			PlayerStateManager.setCurrentActivity(CurrentActivity.Finished);
 		}

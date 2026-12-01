@@ -18,7 +18,7 @@ public static class DexterityCombatActions
             devastatingCriticals,
             cripple,
             flense,
-            // exitStrategy,
+            exitStrategy,
             predation,
             // twiceSlice
         };
@@ -116,12 +116,12 @@ public static class DexterityCombatActions
     #endregion
 
     #region Exit Strategy
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    //old stat requirement: Dexterity 3 (Dexterity.exitStrategyLevel). PassiveAbility takes no CombatActionSettings, so add
-    //RequirementParams.build(requiredStat: PrimaryStat.Dexterity, statRequirement: 3) when this is ported
-    // public const string exitStrategyName = StatSourceNameList.exitStrategyKey;
-    // public readonly static Ability exitStrategy =
-    // new PassiveAbility(exitStrategyName, TraitList.exitStrategy);
+    public const string exitStrategyName = StatSourceNameList.exitStrategyKey;
+    public readonly static Ability exitStrategy =
+    new PassiveAbility(exitStrategyName,
+                        TraitList.exitStrategy,
+                        RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+                                                statRequirement: 3));
     #endregion
 
     #region Predation
@@ -135,31 +135,30 @@ public static class DexterityCombatActions
     #endregion
 
     #region Twice Slice
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string twiceSliceName = "Twice Slice";
-    // public const string twiceSliceUseDescription = "You perform two attacks across a large area.";
-    // public const string twiceSliceDamageFormula = "4D + 2S";
-    // public const string twiceSliceCritFormula = "3D";
-    // public readonly static Ability twiceSlice =
-    // new DoubleStrikeAbility(CombatActionSettings.build(twiceSliceName,
-    //                                                     DescriptionParams.build(name: twiceSliceName,
-    //                                                                             icon: IconType.TwiceSlice,
-    //                                                                             useDescription: twiceSliceUseDescription),
-    //
-    //                                                     DamageParams.build(damageFormula: twiceSliceDamageFormula,
-    //                                                                         critFormula: twiceSliceCritFormula),
-    //
-    //                                                     TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalThree),
-    //
-    //                                                     FrequencyParams.build(maximumSlots: 1,
-    //                                                                             maximumCooldown: 5),
-    //
-    //                                                     CostParams.build(ActionCostType.Predation, 3),
-    //
-    //                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
-    //                                                                                                 statRequirement: 4)),
-    //
-    //                                                     SelectorTemplate.VerticalThree);
+    public const string twiceSliceName = "Twice Slice";
+    public const string twiceSliceUseDescription = "You perform two attacks across a large area.";
+    public const string twiceSliceDamageFormula = "4D + 2S";
+    public const string twiceSliceCritFormula = "3D";
+    public readonly static Ability twiceSlice =
+    new Ability(CombatActionSettings.build(twiceSliceName,
+                                                        DescriptionParams.build(name: twiceSliceName,
+                                                                                icon: IconType.TwiceSlice,
+                                                                                useDescription: twiceSliceUseDescription),
+    
+                                                        DamageParams.build(damageFormula: twiceSliceDamageFormula,
+                                                                            critFormula: twiceSliceCritFormula),
+    
+                                                        TargetParams.build(rangeTemplate: SelectorTemplate.HorizontalThree),
+    
+                                                        FrequencyParams.build(maximumSlots: 1,
+                                                                                maximumCooldown: 9),
+    
+                                                        CostParams.build(ActionCostType.Predation, 1),
+    
+                                                        requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
+                                                                                                    statRequirement: 4))/*,
+    
+                                                        SelectorTemplate.VerticalThree*/);
     #endregion
 
 }

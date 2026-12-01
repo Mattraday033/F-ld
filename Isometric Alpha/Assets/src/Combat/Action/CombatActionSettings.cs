@@ -66,18 +66,27 @@ public class TargetParams
     public bool selfTargeting;
     public bool targetsOnlyAllies;
 
-    public static TargetParams build()
-    {
-        return build(SelectorTemplate.Single, notSelfTargeting);
-    }
-
-    public static TargetParams build(SelectorTemplate rangeTemplate, bool selfTargeting = false, bool targetsOnlyAllies = false)
+    public static TargetParams build(SelectorTemplate rangeTemplate = SelectorTemplate.Single, bool selfTargeting = false, bool targetsOnlyAllies = false)
     {
         TargetParams parameters = new TargetParams();
 
         parameters.rangeTemplate = rangeTemplate;
         parameters.selfTargeting = selfTargeting;
         parameters.targetsOnlyAllies = targetsOnlyAllies;
+
+        return parameters;
+    }
+}
+
+public class ExtraTargetParams
+{
+    public List<SelectorTemplate> rangeTemplates;
+
+    public static ExtraTargetParams build(List<SelectorTemplate> rangeTemplates)
+    {
+        ExtraTargetParams parameters = new ExtraTargetParams();
+
+        parameters.rangeTemplates = rangeTemplates;
 
         return parameters;
     }

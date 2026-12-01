@@ -143,10 +143,7 @@ public class Quest: IDescribable, IJournalCategory
 	public string displayName { get { return title; } }
 	public string uniqueName { get { return title; } }
 
-	public bool ineligible()
-	{
-		return finished;
-	}		
+	public bool ineligible => finished;		
 
 	public GameObject getRowType(RowType rowType)
 	{

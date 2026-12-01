@@ -64,10 +64,7 @@ public class QuestStep : IJournalSubcategory, IDescribableInBlocks, ISortable, I
 	public string displayName { get { return _NPCName; } }
 	public string uniqueName { get { return stepName; } }
 
-	public bool ineligible()
-	{
-		return activationIndex < parentQuest.activeQuestStepsDict.Count-1;
-	}
+	public bool ineligible => activationIndex < parentQuest.activeQuestStepsDict.Count-1;
 
 	public GameObject getRowType(RowType rowType)
 	{

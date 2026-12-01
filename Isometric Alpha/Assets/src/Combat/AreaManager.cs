@@ -245,10 +245,7 @@ public class AreaDescription : IDescribable
         return null;
     }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
     public void setUpDecisionPanel(IDecisionPanel descisionPanel)
     {
         //empty on purpose

@@ -16,10 +16,7 @@ public class GlossaryEntry : IJournalSubcategory
 	public string displayName { get { return title; } }
 	public string uniqueName { get { return title; } }
 
-	public bool ineligible()
-	{
-		return false;
-	}
+	public bool ineligible => false;
 
 	public GameObject getRowType(RowType rowType)
 	{

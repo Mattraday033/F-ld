@@ -23,10 +23,10 @@ public static class TestScript
 
         // PartyManager.getPlayerStats().setLevel(1);
         // PartyManager.getPlayerStats().currentHealth = 1;
-        // PartyManager.getPlayerStats().strength = 2;
-        // PartyManager.getPlayerStats().dexterity = 2;
-        // PartyManager.getPlayerStats().wisdom = 2;
-        // PartyManager.getPlayerStats().charisma = 3;
+        PartyManager.getPlayerStats().strength = 4;
+        PartyManager.getPlayerStats().dexterity = 4;
+        PartyManager.getPlayerStats().wisdom = 4;
+        PartyManager.getPlayerStats().charisma = 4;
 
         // PartyManager.addXP(1050);
 

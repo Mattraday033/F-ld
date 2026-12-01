@@ -249,10 +249,7 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, IAppearanceSou
     public override string displayName { get { return owner.displayName + "'s Equipped Items"; } }
     public override string uniqueName { get { return owner.uniqueName + "'s Equipped Items"; } }
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 
 	public GameObject getRowType(RowType rowType)
     {

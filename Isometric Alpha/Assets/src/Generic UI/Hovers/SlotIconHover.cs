@@ -191,10 +191,7 @@ public class SlotIconHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     //IDescribable methods
     public string displayName { get { return hoverMessageKey; } }
     public string uniqueName { get { return hoverMessageKey; } }
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {

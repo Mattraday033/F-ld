@@ -128,11 +128,14 @@ public class PartyMember : IDescribable, IDescribableInBlocks
     }
 
     //IDescribable Methods
-    public bool ineligible()
+    public bool ineligible
     {
-        // return !canJoinParty;
-        return false;
-	}
+        get
+        {
+            // return !canJoinParty;
+            return false;
+        }
+    }
 
 	public GameObject getRowType(RowType rowType)
 	{
@@ -253,15 +256,18 @@ public class CompanionCombatActionDescriptionWrapper : IDescribable, IDescribabl
 		this.companionCombatAction = companionCombatAction;
 	}
 
-	public bool ineligible()
+	public bool ineligible
 	{
-		if (partyMember.stats.level >= requiredLevel)
+		get
 		{
-			return false;
-		}
-		else
-		{
-			return true;
+			if (partyMember.stats.level >= requiredLevel)
+			{
+				return false;
+			}
+			else
+			{
+				return true;
+			}
 		}
 	}
 

@@ -321,10 +321,7 @@ public struct TutorialSequenceStep : IDescribable
     public string displayName { get { return tutorialMessageKey; } }
     public string uniqueName { get { return tutorialMessageKey; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {

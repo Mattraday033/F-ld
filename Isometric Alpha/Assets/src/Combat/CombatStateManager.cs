@@ -317,7 +317,7 @@ public class CombatStateManager : MonoBehaviour
 		*/
 	}
 
-	public bool shouldMoveToFinished()
+	public static bool shouldMoveToFinished()
 	{
 		if (CombatActionManager.finishedChoosingPartyMemberCombatActions() &&
             PlayerStateManager.currentActivity != CurrentActivity.Waiting &&

@@ -60,10 +60,7 @@ public class DialogueLine : IDescribable
         }
     }
 
-	public bool ineligible()
-	{
-		return false;
-	}
+	public bool ineligible => false;
 
 	public GameObject getRowType(RowType rowType)
 	{

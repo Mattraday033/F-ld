@@ -993,10 +993,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
     public virtual string displayName { get { return _NPCName; } }
     public virtual string uniqueName { get { return _CharacterName; } }
 
-    public virtual bool ineligible()
-    {
-        return false;
-    }
+    public virtual bool ineligible => false;
 
     public virtual GameObject getRowType(RowType rowType)
     {

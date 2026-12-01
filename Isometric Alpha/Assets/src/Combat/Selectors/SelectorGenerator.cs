@@ -78,7 +78,7 @@ public static class SelectorGenerator
                 coordsClone.row -= CombatGrid.allyRowUpperBounds;
             }
 
-            spaces[coordsClone.col, coordsClone.row] = true;
+            spaces[coordsClone.row, coordsClone.col] = true;
         }
 
 		return spaces;

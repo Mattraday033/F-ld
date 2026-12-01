@@ -227,6 +227,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         }
     }
 
+    public void resetSelector() { selector = SelectorFactory.buildByTemplate(getRangeTemplate()); }
+
     public void addPreviousTarget(GridCoords coords)
     {
         previousTargets.Add(coords);
@@ -290,6 +292,27 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         //}
  
         return tertiarySelector;
+    }
+
+    #endregion
+
+    #region Selector Assessment Logic 
+
+    private List<SelectorAssessmentLogic> selectorAssessmentLogics = new List<SelectorAssessmentLogic>();
+
+    public bool selectorIsValid(Selector unverifiedSelector)
+    {
+        List<Combatant> targets = unverifiedSelector.getAllUniqueTargets();
+
+        foreach(SelectorAssessmentLogic assessment in selectorAssessmentLogics)
+        {
+            if(!assessment(targets))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     #endregion
@@ -435,6 +458,49 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
         //copied, so adding a ChargeActionCost in applySettings can't change a catalog the caller also gave to other actions
         _QueuingUnits = queuingUnits != null ? new Catalog<IQueuingUnit>(queuingUnits.Values) : new Catalog<IQueuingUnit>();
+    }
+
+    //overrides call this after their own settings, so the costs it checks are already set
+    public virtual void applySettings(CombatActionSettings settings)
+    {
+        if(!canBePlacedInActionSlot)
+        {
+            return;
+        }
+
+        //an action with costs has to charge them when it's queued, unless it was given its own ChargeActionCost
+        if(_QueuingUnits.get<ChargeActionCost>().Count == 0 && hasActionCost)
+        {
+            _QueuingUnits.Add(new ChargeActionCost());
+        }
+
+        if(targetingLogics.Count <= 0)
+        {
+            string damageFormula = getDamageFormula();
+
+            if(!string.IsNullOrEmpty(damageFormula) && 
+                !damageFormula.Equals(Constants.zeroRating))
+            {
+                targetingLogics.Add(TargetingLogicList.modifyHealth);
+            }
+
+            if(appliedTrait != null)
+            {
+                targetingLogics.Add(TargetingLogicList.applyTraitToAllDamaged);
+            }
+        }
+
+        selectorAssessmentLogics.Add(targetsOnlyEmptySpace ? SelectorAssessmentLogicList.spaceEmpty :
+                                                             SelectorAssessmentLogicList.placeHolder);
+
+        selectorAssessmentLogics.Add(healsTarget ? SelectorAssessmentLogicList.isAlly :
+                                                    SelectorAssessmentLogicList.isEnemy);
+
+        selectorAssessmentLogics.Add(targetMustBeDead ? SelectorAssessmentLogicList.isDead :
+                                                        SelectorAssessmentLogicList.isAlive);
+
+        selectorAssessmentLogics.Add(movesTarget ? SelectorAssessmentLogicList.canBeMoved :
+                                                    SelectorAssessmentLogicList.spaceFull);
     }
 
     #endregion
@@ -672,32 +738,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public virtual SFXType unequipSFX => SFXType.ActionUnequip;
 
 
-    //overrides call this after their own settings, so the costs it checks are already set
-    public virtual void applySettings(CombatActionSettings settings)
-    {
-        //an action with costs has to charge them when it's queued, unless it was given its own ChargeActionCost
-        if(_QueuingUnits.get<ChargeActionCost>().Count == 0 && hasActionCost)
-        {
-            _QueuingUnits.Add(new ChargeActionCost());
-        }
-
-        if(targetingLogics.Count <= 0)
-        {
-            string damageFormula = getDamageFormula();
-
-            if(!string.IsNullOrEmpty(damageFormula) && 
-                !damageFormula.Equals(Constants.zeroRating))
-            {
-                targetingLogics.Add(TargetingLogicList.modifyHealth);
-            }
-
-            if(appliedTrait != null)
-            {
-                targetingLogics.Add(TargetingLogicList.applyTraitToAllDamaged);
-            }
-        }
-    }
-
 	public override bool Equals(object obj)
 	{
         CombatAction action = obj as CombatAction;
@@ -737,7 +777,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     {
         CombatActionArray combatActionArray = OverallUIManager.getCurrentActionArray();
 
-        if(!ineligible() && maximumSlots > 0 && combatActionArray != null)
+        if(!ineligible && maximumSlots > 0 && combatActionArray != null)
         {
             DescriptionPanel.setText(panel.slotsUsedText, combatActionArray.getSlotsUsedOnAction(this) + "/" + maximumSlots);
         }
@@ -1020,15 +1060,18 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     }
 
-    public virtual bool ineligible()
+    public virtual bool ineligible
     {
-        if (CombatStateManager.inCombat && actorStats.isStunned)
+        get
         {
-            return true;
-        }
-        else
-        {
-            return false;
+            if (CombatStateManager.inCombat && actorStats.isStunned)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
     }
 

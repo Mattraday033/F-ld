@@ -154,10 +154,10 @@ public class EligibilityComparer : IComparer<IDescribable> //EligibilityComparer
 {
     public int Compare(IDescribable x, IDescribable y)
     {
-        if (!x.ineligible() && y.ineligible())
+        if (!x.ineligible && y.ineligible)
         {
             return 1;
-        } else if(x.ineligible() && !y.ineligible())
+        } else if(x.ineligible && !y.ineligible)
         {
             return -1;
         }

@@ -177,10 +177,7 @@ public class CombatResults : IDescribable, IDescribableInBlocks
     public string displayName { get { return "Combat Results"; } }
     public string uniqueName { get { return "Combat Results"; } }
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 	public GameObject getRowType(RowType rowType)
     {
         return null;

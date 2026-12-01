@@ -509,10 +509,7 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
 		return false;
 	}
 
-	public bool ineligible()
-	{
-		return false;
-	}
+	public bool ineligible => false;
 
 	public List<IDescribable> getRelatedDescribables()
 	{

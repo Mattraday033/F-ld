@@ -493,10 +493,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
     public override string displayName { get { return traitName; } }
     public override string uniqueName { get { return traitName; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public virtual GameObject getRowType(RowType rowType)
     {

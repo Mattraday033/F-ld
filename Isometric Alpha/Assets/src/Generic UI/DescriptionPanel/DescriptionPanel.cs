@@ -10,7 +10,7 @@ using UnityEngine;
 public interface IDescribable: INameSource
 {
 	//used to show if it's a valid option, like in the grid for abilities by stats if you have enough 
-	public bool ineligible();   //of that stat this would return false, if you didn't have enough of that stat it would return true. 
+	public bool ineligible { get; }   //of that stat this would return false, if you didn't have enough of that stat it would return true. 
 								//Probably need a better name for it than just ineligible
 	public GameObject getRowType(RowType rowType);
 

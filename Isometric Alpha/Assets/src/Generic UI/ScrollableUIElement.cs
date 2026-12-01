@@ -358,7 +358,7 @@ public class ScrollableUIElement : MonoBehaviour
 
 		gridRow.gameObject.SetActive(true);
 
-		if (describable != null && !(describable is null) && describable.ineligible())
+		if (describable != null && !(describable is null) && describable.ineligible)
 		{
 			gridRow.setToIneligible();
 		}
@@ -580,7 +580,7 @@ public class ScrollableUIElement : MonoBehaviour
 		int rowIndex = 0;
 		foreach (IDescribable describable in listOfDescribables)
 		{
-			bool reusable = describable != null && !(describable is null) && !useBlockDescriptionsInRows && !describable.ineligible();
+			bool reusable = describable != null && !(describable is null) && !useBlockDescriptionsInRows && !describable.ineligible;
 
 			GameObject rowPrefab = reusable ? describable.getRowType(rowType) : null;
 
@@ -596,7 +596,7 @@ public class ScrollableUIElement : MonoBehaviour
 				}
 			}
 
-			if (describable != null && !(describable is null) && describable.ineligible())
+			if (describable != null && !(describable is null) && describable.ineligible)
 			{
 				ineligibleRows.Add(row);
 			}

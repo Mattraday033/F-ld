@@ -475,10 +475,8 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
 	public string displayName { get { return saveName; } }
 	public string uniqueName { get { return saveName; } }
 
-	public bool ineligible()
-	{
-		return false;
-	}
+	[JsonIgnore]
+	public bool ineligible => false;
 
 	//loaded once and shared, since the save screen asks for it once per save row
 	private static GameObject saveRowPrefab;

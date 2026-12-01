@@ -56,10 +56,7 @@ public class AllyStatsUpgradeDifference: IDescribable, IDescribableInBlocks
 
     #region IDescribable Methods
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {

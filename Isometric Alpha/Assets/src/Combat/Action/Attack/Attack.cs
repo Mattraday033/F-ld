@@ -35,7 +35,8 @@ public class Attack : CombatAction, IJSONConvertable
     }
 
     public Attack(Stats actor, Weapon mainHandWeapon) :
-    base(actor, SelectorFactory.buildByTemplate(mainHandWeapon.getRangeTemplate()), 
+    base(actor, 
+            SelectorFactory.buildByTemplate(mainHandWeapon.getRangeTemplate()), 
             targetingLogics: new List<TargetingLogic>() { TargetingLogicList.modifyHealth })
     {
         this.mainHandWeapon = (Weapon) mainHandWeapon.clone();
