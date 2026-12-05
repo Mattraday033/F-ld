@@ -101,15 +101,19 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public virtual bool canBePlacedInActionSlot => true;
 
     public virtual bool autoApply => false;
-    public virtual bool healsTarget => false;
+
+    //set from DamageParams in applySettings
+    protected bool _HealsTarget = false;
+    public virtual bool healsTarget => _HealsTarget;
     public virtual bool targetMustBeDead => false;
     public virtual bool repositionsCaster => false;
     public virtual bool killsCaster => false;
     public virtual bool canBePlacedInPassiveSlot => false;
     public virtual bool needsItemQuantityPanel => false;
-    public virtual bool movesTarget => false;
     public virtual bool multiActorAction => false;
     public virtual bool meetsStatRequirement => true;
+    
+    public bool movesTarget => _QueuingUnits.contains<PushBack>() || (followUpAction != null && followUpAction._QueuingUnits.contains<Reposition>());
 
     #endregion
 
@@ -131,10 +135,10 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         {
             _ActorStats = value;
 
-            if(_ActorStats?.usePlayerTargeting ?? false)
-            {
-                selectorLogicModule?.resetSelector();
-            }
+            // if(_ActorStats?.usePlayerTargeting ?? false)
+            // {
+            //     selectorLogicModule?.resetSelector();
+            // }
 
             giveActorToFollowUpAction();
         }
@@ -184,9 +188,29 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     #region Selector
 
     protected SelectorLogicModule selectorLogicModule;
-    public bool selfTargeting => selectorLogicModule.canMoveSelector;
+    public bool selfTargeting => !selectorLogicModule.canMoveSelector;
     public bool requiresTargeting => selectorLogicModule.requiresTargeting;
-    public Selector selector => selectorLogicModule.selector;
+    public Selector selector
+    {
+        get
+        {
+            return selectorLogicModule.selector;
+        } set
+        {
+            selectorLogicModule.selector = value;
+        }
+    }
+    public Selector previewSelector
+    {
+        get
+        {
+            Selector preview = selector.clone();
+
+            preview.setToLocation(selectorLogicModule.selectorStartingCoords);
+
+            return preview;
+        }
+    }
 
     public void resetSelector() { selectorLogicModule.resetSelector(); }
 
@@ -204,73 +228,17 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         return previousTarget;
     }
 
-    public virtual GridCoords getSecondaryCoords()
-    {
-        throw new IOException("Base version of getSecondaryCoords() was called erroneously");
-    }
-
-    public virtual void setSecondaryCoords(GridCoords coords)
-    {
-        throw new IOException("Base version of setSecondaryCoords() was called erroneously");
-    }
-
-    public virtual bool tertiaryCoordsRequiresEmptySpace()
-    {
-        throw new IOException("The base class version of tertiaryCoordsRequiresEmptySpace() was called extraneously");
-    }
-
-    public virtual void setTertiaryCoords(GridCoords coords)
-    {
-        throw new IOException("The base class version of setTertiaryCoords() was called extraneously");
-    }
-
     public SelectorTemplate rangeTemplate => selectorLogicModule.rangeTemplate;
 
 	public virtual string rangeTitle => rangeTemplate.ToFriendlyString();
-
-    public virtual GridCoords getTargetCoords()
-    {
-        if (selector != null)
-        {
-            return selector.getCoords();
-        }
-        else
-        {
-            return GridCoords.getDefaultCoords();
-        }
-    }
-
-    public virtual Selector getTertiarySelector()
-    {
-        Selector tertiarySelector = SelectorFactory.buildByTemplate(SelectorTemplate.Single);
-
-        //if (!tertiaryCoords.Equals(GridCoords.getDefaultCoords()))
-        //{
-        //    tertiarySelector.setToLocation(tertiaryCoords); 
-        //}
- 
-        return tertiarySelector;
-    }
 
     #endregion
 
     #region Selector Assessment Logic 
 
-    private List<SelectorAssessmentLogic> selectorAssessmentLogics = new List<SelectorAssessmentLogic>();
-
-    public bool selectorIsValid(Selector unverifiedSelector)
+    public bool selectorIsValid()
     {
-        List<Combatant> targets = unverifiedSelector.getAllUniqueTargets();
-
-        foreach(SelectorAssessmentLogic assessment in selectorAssessmentLogics)
-        {
-            if(!assessment(targets))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return selectorLogicModule.hasValidSelector();
     }
 
     #endregion
@@ -429,10 +397,14 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     //overrides call this after their own settings, so the costs it checks are already set
     public virtual void applySettings(CombatActionSettings settings)
     {
+        _HealsTarget = settings.damageParams.healsTarget;
+
         if(!canBePlacedInActionSlot)
         {
             return;
         }
+        
+        traitLogic = settings.traitParams.traitLogic;
 
         //an action with costs has to charge them when it's queued, unless it was given its own ChargeActionCost
         if(_QueuingUnits.get<ChargeActionCost>().Count == 0 && hasActionCost)
@@ -448,27 +420,20 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
                 !damageFormula.Equals(Constants.zeroRating))
             {
                 targetingLogics.Add(TargetingLogicList.modifyHealth);
+                
+                if(appliedTrait != null)
+                {
+                    targetingLogics.Add(TargetingLogicList.applyTraitToAllDamaged);
+                }
+            } else if(appliedTrait != null)
+            {
+                targetingLogics.Add(TargetingLogicList.applyTraitToAllTargets);
             }
 
-            if(appliedTrait != null)
-            {
-                targetingLogics.Add(TargetingLogicList.applyTraitToAllDamaged);
-            }
         }
 
         selectorLogicModule = settings.selectorLogicModule;
 
-        selectorAssessmentLogics.Add(targetsOnlyEmptySpace ? SelectorAssessmentLogicList.spaceEmpty :
-                                                             SelectorAssessmentLogicList.placeHolder);
-
-        selectorAssessmentLogics.Add(healsTarget ? SelectorAssessmentLogicList.isAlly :
-                                                    SelectorAssessmentLogicList.isEnemy);
-
-        selectorAssessmentLogics.Add(targetMustBeDead ? SelectorAssessmentLogicList.isDead :
-                                                        SelectorAssessmentLogicList.isAlive);
-
-        selectorAssessmentLogics.Add(movesTarget ? SelectorAssessmentLogicList.canBeMoved :
-                                                    SelectorAssessmentLogicList.spaceFull);
     }
 
     #endregion
@@ -532,7 +497,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     //copied, so the same action can be used on its own, or as the follow up of several others.
     //The only place the two links are made, so they always agree
-    private void setFollowUpAction(CombatAction followUp)
+    protected void setFollowUpAction(CombatAction followUp)
     {
         if(followUp == null)
         {
@@ -557,7 +522,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         }
     }
 
-    //virtual, so a subclass that overrides clone() is copied its own way
     private static CombatAction copyFollowUpAction(CombatAction followUp)
     {
         return followUp.clone();
@@ -568,7 +532,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     #region Damage/Crit/Armor
 
     protected CritLogic critLogic = CritLogicList.rollAgainstCritFormula;
-    public bool rollCrit => critLogic(getCritFormulaTotal(), actorStats);
+    public bool rollCrit(Stats target) => critLogic(getCritFormulaTotal(), target);
 
     public override string getDamageTotalForDisplay()
     {
@@ -696,21 +660,23 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Traits
 
+    protected TraitLogic traitLogic;
     protected Trait _AppliedTrait;
 
     public virtual Trait appliedTrait
     {
         get
         {
-            if (_AppliedTrait == null)
+            Trait appliedTraitClone = traitLogic != null ? traitLogic(this)?.clone() : _AppliedTrait?.clone();
+
+            if(appliedTraitClone != null)
+            {
+                appliedTraitClone.traitApplier = actorStats;
+                return appliedTraitClone;
+            } else
             {
                 return null;
             }
-
-            Trait appliedTraitClone = _AppliedTrait.clone();
-            appliedTraitClone.traitApplier = actorStats;
-
-            return appliedTraitClone;
         }
     }
 
@@ -767,6 +733,12 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public IEnumerable<ActionCostType> actionCostTypes => actionCosts.Keys;
 
     public bool hasActionCost => actionCosts.Count > 0;
+
+    //makes the action free, such as for a copy used as a follow up, where only the first action's cost is charged
+    protected void clearActionCosts()
+    {
+        actionCosts.Clear();
+    }
 
     #endregion
 
@@ -976,6 +948,15 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         CombatAction actionClone = clone();
 
         actionClone.actorStats = statsSource;
+
+        return actionClone;
+    }
+
+    public CombatAction clone(Selector newSelector)
+    {
+        CombatAction actionClone = clone();
+
+        actionClone.selectorLogicModule = selectorLogicModule.clone(actionClone, newSelector);
 
         return actionClone;
     }

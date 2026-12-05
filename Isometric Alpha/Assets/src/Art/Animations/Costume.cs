@@ -332,7 +332,7 @@ public class Costume: IAppearance
         {
             case SpriteLayer.Body:
                 return getSpritePath(layer, bodyType, animationType, getWeaponPose(animationType));
-            case SpriteLayer.Weapon:
+            case SpriteLayer.Weapon_Back:
                 return getSpritePath(layer, weaponAppearanceType, animationType);
             case SpriteLayer.Face:
                 return getSpritePath(layer, facialFeatureType, animationType, getWeaponPose(animationType));
@@ -515,9 +515,9 @@ public class Costume: IAppearance
         Dictionary<SpriteLayer, Sprite[]> spriteInfo = new Dictionary<SpriteLayer, Sprite[]>()
                                     {
                                         [SpriteLayer.Shield_Back] = getSprites(SpriteLayer.Shield_Back, animationType),
-                                        [SpriteLayer.Weapon] = getSprites(SpriteLayer.Weapon, animationType),
+                                        [SpriteLayer.Weapon_Back] = getSprites(SpriteLayer.Weapon_Back, animationType),
                                         [SpriteLayer.Body] = getSprites(SpriteLayer.Body, animationType),
-                                        [SpriteLayer.Cloak] = getSprites(SpriteLayer.Cloak, animationType),
+                                        [SpriteLayer.Cloak_Front] = getSprites(SpriteLayer.Cloak_Front, animationType),
                                         [SpriteLayer.Face] = getSprites(SpriteLayer.Face, animationType),
                                         [SpriteLayer.Hair] = getSprites(SpriteLayer.Hair, animationType),
                                         [SpriteLayer.Shield_Front] = getSprites(SpriteLayer.Shield_Front, animationType)

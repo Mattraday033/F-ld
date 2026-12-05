@@ -256,7 +256,6 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
                 frontSpriteRenderer.color = currentColor;
 
                 if(CombatStateManager.inCombat && 
-                    PlayerStateManager.currentActivity == CurrentActivity.ChoosingTertiary && 
                     (currentColor.Equals(Color.yellow) || currentColor.a < 1f))
                 {
                     arrowSpriteRenderer.color = currentColor;
@@ -381,7 +380,6 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
         {
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
             case CurrentActivity.InTutorialSequence:
                 waitingOnMouseUp = true;
                 return;
@@ -399,7 +397,6 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
         {
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
             case CurrentActivity.InTutorialSequence:
                 ReleaseAllMouseUpWaits.Invoke();
                 return;

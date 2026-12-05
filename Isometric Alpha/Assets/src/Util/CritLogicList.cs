@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public delegate bool CritLogic(int critChance, Stats statsSource);
+public delegate bool CritLogic(int critChance, Stats target);
 
 public static class CritLogicList
 {
-    public readonly static CritLogic rollAgainstCritFormula = (critChance, stats) =>
+    public readonly static CritLogic rollAgainstCritFormula = (critChance, target) =>
     {
         if (critChance >= DamageCalculator.critAutoSuccessThreshold)
         {
@@ -25,8 +25,8 @@ public static class CritLogicList
         return critRoll <= critChance;
     };
 
-    public readonly static CritLogic guaranteedCritInSurpriseRound = (critChance, stats) =>
-    {
-        return CombatStateManager.isPlayerSurpriseRound() ? true : rollAgainstCritFormula(critChance, stats);
-    };
+    public readonly static CritLogic critInSurpriseRound = (critChance, target) => CombatStateManager.isPlayerSurpriseRound() ? true : rollAgainstCritFormula(critChance, target);
+
+    public readonly static CritLogic critIfTargetHasCharge = (critChance, target) => target.hasTraitOfType(TraitType.Charge) ? true : rollAgainstCritFormula(critChance, target);
+
 }

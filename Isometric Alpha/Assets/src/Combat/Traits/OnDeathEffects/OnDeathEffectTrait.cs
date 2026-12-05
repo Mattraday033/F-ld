@@ -40,7 +40,6 @@ public class OnDeathEffectTrait : Trait
 		
 		if(actionOnDeath.selfTargeting)
 		{
-			actionOnDeath.selector = actionOnDeath.selector;
 			if (actor.positions.Count > 0)
 			{
 				actionOnDeath.selector.setToLocation(GridCoords.sum(actor.positions[0], GridCoords.getDefaultCoords()));
@@ -55,11 +54,9 @@ public class OnDeathEffectTrait : Trait
                 return;
             }
 
-			actionOnDeath.selector = targetSelector.clone();
+			// actionOnDeath.selector = targetSelector.clone();
 		}
 		
-		actionOnDeath.autoTargetFollowUps(f => targetPriority?.findTargetLocation(SelectorFactory.buildByTemplate(f.rangeTemplate), listOfTargets)?.clone());
-
 		CombatActionManager.addOnDeathCombatAction(actionOnDeath);
         usedEffect = true;
 	}

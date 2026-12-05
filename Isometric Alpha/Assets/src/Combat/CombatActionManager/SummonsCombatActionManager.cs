@@ -53,7 +53,6 @@ public class SummonsCombatActionManager : MonoBehaviour
 			//summonCombatAction.setTargetCoords(new GridCoords(selector.currentRow, selector.currentCol));
 			
 			summonCombatAction.performAllQueuingUnits();
-			summonCombatAction.autoTargetFollowUps(performQueuingUnits: true);
 			
 			if(alliedSide)
 			{

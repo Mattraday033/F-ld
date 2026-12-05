@@ -41,16 +41,15 @@ public class EquippedPassive : Ability
 
 	public override void applySettings(CombatActionSettings settings)
 	{
-		if (settings.appliedTrait != null)
+		Trait appliedTrait = settings.traitParams.appliedTrait;
+
+		if (appliedTrait != null)
 		{
-			settings.descriptionParams = DescriptionParams.build(settings.appliedTrait.displayName, settings.appliedTrait.getIcon(), useDescription: settings.appliedTrait.getDescription());
+			settings.descriptionParams = DescriptionParams.build(appliedTrait.displayName, appliedTrait.getIcon(), useDescription: appliedTrait.getDescription());
 			settings.frequencyParams = FrequencyParams.build(mustBeUnique, noCooldown);
 		}
 
-		if (settings.relatedTraits != null)
-		{
-			relatedTraits.AddRange(settings.relatedTraits);
-		}
+		relatedTraits.AddRange(settings.traitParams.relatedTraits);
 
 		base.applySettings(settings);
 	}

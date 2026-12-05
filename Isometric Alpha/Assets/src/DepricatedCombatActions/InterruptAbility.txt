@@ -25,7 +25,7 @@ public class InterruptAbility : Ability
     {
         settings.targetParams.rangeTemplate = SelectorTemplate.Single;
 
-        settings.appliedTrait = TraitList.countered;
+        settings.traitParams.appliedTrait = TraitList.countered;
 
         base.applySettings(settings);
     }

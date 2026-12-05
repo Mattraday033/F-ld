@@ -69,8 +69,8 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
             [SpriteLayer.Body] = bodyRenderer,
 
             [SpriteLayer.Shield_Back] = orBody(shieldBackRenderer),
-            [SpriteLayer.Weapon] = orBody(weaponRenderer),
-            [SpriteLayer.Cloak] = orBody(cloakRenderer),
+            [SpriteLayer.Weapon_Back] = orBody(weaponRenderer),
+            [SpriteLayer.Cloak_Front] = orBody(cloakRenderer),
             [SpriteLayer.Face] = orBody(faceRenderer),
             [SpriteLayer.Hair] = orBody(hairRenderer),
             [SpriteLayer.Shield_Front] = orBody(shieldFrontRenderer),

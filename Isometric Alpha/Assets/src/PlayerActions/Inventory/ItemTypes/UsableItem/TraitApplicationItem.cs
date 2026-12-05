@@ -9,17 +9,37 @@ public class TraitApplicationItem : CombatItem, IJSONConvertable
 	private const string subtypeName = "TraitApplication";
 	private Trait traitToApply;
 
-	public TraitApplicationItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, SelectorTemplate rangeTemplate, Trait traitToApply, bool useRequiresAnAction, bool targetsEnemySection = false, bool healsTarget = false) :
-    base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, rangeTemplate, useRequiresAnAction, targetsEnemySection, healsTarget)
+	public TraitApplicationItem(ItemListID listId, 
+                                string key, 
+                                string loreDescription, 
+                                string useDescription, 
+                                IconType icon, 
+                                int worth, 
+                                SelectorTemplate rangeTemplate,
+                                Trait traitToApply, 
+                                bool useRequiresAnAction, 
+                                bool targetsEnemySection = false, 
+                                bool healsTarget = false) :
+    base(listId, 
+            key, 
+            loreDescription, 
+            useDescription, 
+            subtypeName, 
+            icon, 
+            worth, 
+            rangeTemplate, 
+            useRequiresAnAction, 
+            targetsEnemySection: targetsEnemySection, 
+            healsTarget: healsTarget)
 	{
 		this.traitToApply = traitToApply;
 	}
 
-	public TraitApplicationItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, SelectorTemplate rangeTemplate, Trait traitToApply, bool useRequiresAnAction, int quantity, bool targetsEnemySection = false, bool healsTarget = false) :
-    base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, rangeTemplate, useRequiresAnAction, quantity, targetsEnemySection, healsTarget)
-	{
-		this.traitToApply = traitToApply;
-	}
+	// public TraitApplicationItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, SelectorTemplate rangeTemplate, Trait traitToApply, bool useRequiresAnAction, int quantity, bool targetsEnemySection = false, bool healsTarget = false) :
+    // base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, rangeTemplate, useRequiresAnAction, quantity, targetsEnemySection, healsTarget)
+	// {
+	// 	this.traitToApply = traitToApply;
+	// }
 
 	public override void use(Stats target)
 	{

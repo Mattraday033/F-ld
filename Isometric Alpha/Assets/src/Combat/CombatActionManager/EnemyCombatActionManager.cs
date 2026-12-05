@@ -43,7 +43,6 @@ public class EnemyCombatActionManager : MonoBehaviour
 			// enemyCombatAction.selector = selector;
 			
 			enemyCombatAction.performAllQueuingUnits();
-			enemyCombatAction.autoTargetFollowUps(performQueuingUnits: true);
 
 			if (enemyCombatAction.actorIsSlowed)
 			{

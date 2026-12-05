@@ -110,7 +110,7 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
@@ -118,7 +118,7 @@ TextureImporter:
       spriteID: 905ccf5118f1041a0800000000000000
       internalID: -6827422395813542647
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []

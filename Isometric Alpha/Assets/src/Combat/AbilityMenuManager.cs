@@ -243,7 +243,7 @@ public class AbilityMenuManager : MonoBehaviour, IHandlesAbilityWheelSelectionIn
         {
             getCurrentlySelectedAbilityMenuButton().enableCombatActionSelectorPreview();
             CurrentActionHoverPanelManager.addPrimaryDescriptionPanel(getCurrentlySelectedAction());
-            getCurrentlySelectedAction().selector.setToStartLocation();
+            // getCurrentlySelectedAction().selector.setToStartLocation();
             SelectorManager.declareSelectors();
         }
     }
@@ -316,8 +316,7 @@ public class AbilityMenuManager : MonoBehaviour, IHandlesAbilityWheelSelectionIn
             }
 
             if (PlayerStateManager.currentActivity != CurrentActivity.ChoosingAbility &&
-                PlayerStateManager.currentActivity != CurrentActivity.ChoosingLocation &&
-                PlayerStateManager.currentActivity != CurrentActivity.ChoosingTertiary)
+                PlayerStateManager.currentActivity != CurrentActivity.ChoosingLocation)
             {
                 CurrentActionHoverPanelManager.removeCurrentPrimaryDescribable();
             }

@@ -40,35 +40,6 @@ public static class CombatActionUtil
 
     #endregion
 
-    #region Follow Up Actions
-
-    //chooses locations for the follow ups of an action the player doesn't target. With no findSelector each one is targeted
-    //by its actor's traits. One that finds no target is left without a selector, and looks again when it resolves
-    public static void autoTargetFollowUps(this CombatAction parent, Func<CombatAction, Selector> findSelector = null, bool performQueuingUnits = false)
-    {
-        foreach(CombatAction followUp in parent.actionChain.Skip(1))
-        {
-            //an action starts out with a selector that hasn't been aimed at anything, which would be used as it is
-            followUp.clearSelector();
-
-            Selector selector = findSelector == null || followUp.selfTargeting ? followUp.selector : findSelector(followUp);
-
-            if(selector == null)
-            {
-                continue;
-            }
-
-            followUp.selector = selector;
-
-            if(performQueuingUnits)
-            {
-                followUp.performAllQueuingUnits();
-            }
-        }
-    }
-
-    #endregion
-
     #region SFX
 
     public static void playEquipSFX(this CombatAction combatAction)
@@ -83,23 +54,23 @@ public static class CombatActionUtil
 
     #endregion
 
-    public static int calculateDamage(this CombatAction combatAction, Stats targetCombatant, out bool criticalDamage)
+    public static int calculateDamage(this CombatAction combatAction, Stats target, out bool criticalDamage)
     {
         int baseDamage = combatAction.getDamageFormulaTotal();
         criticalDamage = false;
 
-        if (targetCombatant == null || baseDamage == 0)
+        if (target == null || baseDamage == 0)
         {
             return -1;
         }
 
         Stats actor = combatAction.actorStats;
-        criticalDamage = combatAction.rollCrit;
+        criticalDamage = combatAction.rollCrit(target);
         
         if (criticalDamage)
         {
             baseDamage = (int)(baseDamage * actor.critDamageMultiplier);
-            baseDamage += (int)((float)targetCombatant.totalHealth * actor.devastatingCriticalPercentage); //will return 0f if not a devastatingCritical
+            baseDamage += (int)((float)target.totalHealth * actor.devastatingCriticalPercentage); //will return 0f if not a devastatingCritical
         }
 
         if (CombatStateManager.isPlayerSurpriseRound())
@@ -109,10 +80,10 @@ public static class CombatActionUtil
 
         if(combatAction.healsTarget)
         {
-            return targetCombatant.modifyIncomingHealing(baseDamage);
+            return target.modifyIncomingHealing(baseDamage);
         } else
         {
-            return targetCombatant.modifyIncomingDamage(baseDamage, actor.armorPenetration);
+            return target.modifyIncomingDamage(baseDamage, actor.armorPenetration);
         }
     }
 

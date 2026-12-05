@@ -147,28 +147,6 @@ public class SelectorManager : MonoBehaviour
         displayCurrentHoverUI();
     }
 
-    public static void backOutOfTertiaryLocationSelection()
-    {
-        currentSelector.setToColor();
-
-        CombatAction loadedCombatAction = currentAbilityManager.getCurrentlySelectedAction();
-
-        currentSelector = loadedCombatAction.selector;
-
-        if (loadedCombatAction.resetCoordsOnBackOutOfTertiary)
-        {
-            currentSelector.setToStartLocation();
-        }
-        else
-        {
-            currentSelector.setToLocation(loadedCombatAction.getTargetCoords());
-        }
-        
-        PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingLocation);
-
-        displayCurrentHoverUI();
-    }
-
 	public static void deselectAlly()
 	{
 		currentAbilityManager.disableAbilityButtonCanvas();
@@ -273,7 +251,7 @@ public class SelectorManager : MonoBehaviour
 
 		CombatAction loadedCombatAction = getActionBeingTargeted();
 
-        if(!loadedCombatAction.selectorIsValid(currentSelector) || !queueTargetedAction(loadedCombatAction))
+        if(!loadedCombatAction.selectorIsValid() || !queueTargetedAction(loadedCombatAction))
         {
             return;
         }
@@ -335,10 +313,7 @@ public class SelectorManager : MonoBehaviour
         if(coords.HasValue)
         {
             currentSelector.setToLocation(coords.Value);
-        } else
-        {
-            setToStartingPosition(action);
-        }
+        } 
 
         AbilityMenuManager abilityMenuManager = AbilityMenuManager.getInstance();
 
@@ -353,56 +328,6 @@ public class SelectorManager : MonoBehaviour
         displayCurrentHoverUI();
 
         declareSelectors();
-    }
-
-    private static void setToStartingPosition(CombatAction action)
-    {
-        Selector selector = action.selector;
-
-        if (action.selfTargeting)
-        {
-            selector.setToLocation(SelectorFactory.playerCursor.getCoords());
-            return;
-        }
-
-        if (action.targetsAllySection)
-        {
-            if (action.rangeTemplate == SelectorTemplate.BoxThree)
-            {
-                selector.setToLocation(Range.getRangeAllyStartingPosition(action.rangeTemplate));
-            }
-            else
-            {
-                selector.setToLocation(SelectorFactory.playerCursor.getCoords());
-            }
-
-            return;
-        }
-
-        if (action.rangeTemplate == SelectorTemplate.BoxThree)
-        {
-            selector.setToStartLocation();
-            return;
-        }
-
-        if (CombatGrid.enemyHasMandatoryTarget(out Stats mandatoryTarget) &&
-            !selector.hasAtLeastOneMandatoryTarget() &&
-            selector.singleTile())
-        {
-            GridCoords mandatoryTargetCoords = mandatoryTarget.positions.Count > 0 ? mandatoryTarget.positions[0] : GridCoords.getDefaultCoords();
-
-            selector.setToClosestLegalLocation(new GridCoords(mandatoryTargetCoords.row, mandatoryTargetCoords.col));
-            return;
-        }
-
-        List<Stats> allAliveEnemies = CombatGrid.getAllAliveEnemyCombatants();
-
-        Stats closestTarget = allAliveEnemies[allAliveEnemies.Count - 1];
-
-        if (closestTarget.positions.Count > 0)
-        {
-            selector.setToClosestLegalLocation(closestTarget.positions[0]);
-        }
     }
 
     //goes back to the previous location chosen for a chain of follow ups, or to the ability menu when there isn't one
@@ -430,66 +355,6 @@ public class SelectorManager : MonoBehaviour
 
         beginTargeting(previous, previousCoords);
     }
-
-	public static void handleChoosingTertiary()
-	{
-		if (instance == null || isMoving)
-		{
-			return;
-		}
-
-		CombatAction loadedCombatAction = currentAbilityManager.getCurrentlySelectedAction();
-
-		if (loadedCombatAction.tertiaryCoordsRequiresEmptySpace() && 
-            CombatGrid.combatantExistsAtCoords(currentSelector.getCoords()))
-		{
-            AudioManager.playCannotChooseActorAbilityLocationSFX();
-			return;
-		}
-
-		loadedCombatAction.setTertiaryCoords(currentSelector.getCoords());
-
-		if (loadedCombatAction.tertiaryCoordsRequiresEmptySpace())
-		{
-			if (!currentSelector.hasAtLeastOneTarget(allyAndEnemyTagCriteria))
-			{
-				currentSelector.setToColor();
-
-				instance.finishChoosingTertiary(loadedCombatAction);
-			}
-		}
-		else
-		{
-			if (currentSelector.hasAtLeastOneTarget(enemyTagCriteria))
-			{
-				currentSelector.setToColor();
-
-				instance.finishChoosingTertiary(loadedCombatAction);
-			}
-		}
-
-		PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
-	}
-
-	public void finishChoosingTertiary(CombatAction loadedCombatAction)
-	{
-        if (loadedCombatAction.requiresAnAction)
-        {
-            playerCombatActionManager.queueCombatActionWithTertiary(SelectorFactory.playerCursor, currentSelector, loadedCombatAction);
-
-            currentSelector.setToLocation(loadedCombatAction.actorCoords);
-        }
-        else
-        {
-            CombatActionManager.runCombatAction(loadedCombatAction);
-        }
-
-        AudioManager.playChooseActorAbilityLocationSFX();
-
-		PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
-
-		DamagePreviewManager.wipeAllDamagePreviews();
-	}
 
 	public static void handleAllySelection()
 	{
@@ -532,7 +397,6 @@ public class SelectorManager : MonoBehaviour
                 break;
             case CurrentActivity.ChoosingActor:
 			case CurrentActivity.ChoosingLocation:
-			case CurrentActivity.ChoosingTertiary:
                 break;
             default:
                 return;
@@ -560,9 +424,7 @@ public class SelectorManager : MonoBehaviour
         heartBeatCount = 0;
         isMoving = true;
 
-		if (InputReader.isHeld(KeyBindingList.jumpMoveKey) &&
-			// currentSelector.singleTile() &&
-			CombatStateManager.snappingToTargetDuringReposition())
+		if (InputReader.isHeld(KeyBindingList.jumpMoveKey))
 		{
 			moveCurrentSelectorToNextSingleTileTarget();
 
@@ -692,17 +554,6 @@ public class SelectorManager : MonoBehaviour
                     visibleSelectors.Add(previousSelector);
                 }
                 break;
-            case CurrentActivity.ChoosingTertiary:
-
-                CombatAction currentAction = AbilityMenuManager.getInstance().getCurrentlySelectedAction();
-
-                Selector oldSelector = currentAction.selector.clone();
-
-                oldSelector.setToLocation(currentAction.getSecondaryCoords(), declareSelectors: false);
-                oldSelector.alwaysRed = true;
-
-                visibleSelectors.Add(oldSelector);
-                break;
             default:
                 break;
         }
@@ -796,7 +647,8 @@ public class SelectorManager : MonoBehaviour
     {
         DamagePreviewManager.wipeAllDamagePreviews();
 
-        if (PlayerStateManager.currentActivity == CurrentActivity.ChoosingLocation && AbilityMenuManager.getInstance() != null)
+        if (PlayerStateManager.currentActivity == CurrentActivity.ChoosingLocation && 
+            AbilityMenuManager.getInstance() != null)
         {
             DamagePreviewManager.UpdateDamagePreviews.Invoke(getActionBeingTargeted());
 
@@ -804,10 +656,7 @@ public class SelectorManager : MonoBehaviour
 
             if(hoverSelector != null)
             {
-                CombatAction actionClone = getActionBeingTargeted().clone();
-                actionClone.selector = hoverSelector;
-
-                DamagePreviewManager.UpdateDamagePreviews.Invoke(actionClone);
+                DamagePreviewManager.UpdateDamagePreviews.Invoke(getActionBeingTargeted().clone(hoverSelector));
             }
         } 
     }

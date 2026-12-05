@@ -22,6 +22,8 @@ public enum SelectorTemplate
     BoxTwo,
     BoxThree,
 
+    Ring,
+
     HookOne,
     ReverseHookOne,
 
@@ -170,6 +172,18 @@ public static class SelectorFactory
             { true, true, true, true },
         });
 
+    private static readonly Selector _Ring = new Selector(
+        template: SelectorTemplate.Ring,
+        width: 3,
+        height: 3,
+        startingCoords: new GridCoords(1, 1),
+        spaces: new bool[3, 3]
+        {
+            { true, true, true },
+            { true, false, true },
+            { true, true, true },
+        });
+
     private static readonly Selector _HookOne = new Selector(
         template: SelectorTemplate.HookOne,
         width: 2,
@@ -279,6 +293,7 @@ public static class SelectorFactory
         selectorDict[SelectorTemplate.BoxOne]           = _BoxOne;
         selectorDict[SelectorTemplate.BoxTwo]           = _BoxTwo;
         selectorDict[SelectorTemplate.BoxThree]         = _BoxThree;
+        selectorDict[SelectorTemplate.Ring]             = _Ring;
         selectorDict[SelectorTemplate.HookOne]          = _HookOne;
         selectorDict[SelectorTemplate.ReverseHookOne]   = _ReverseHookOne;
         selectorDict[SelectorTemplate.L_One]            = _L_One;

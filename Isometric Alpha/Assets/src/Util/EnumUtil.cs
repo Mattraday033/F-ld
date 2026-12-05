@@ -390,7 +390,7 @@ public static class EnumUtil
 
                 switch(layer)
                 {
-                    case SpriteLayer.Weapon:
+                    case SpriteLayer.Weapon_Back:
                         return CharacterAnimationType.None;
                         
                     default:
@@ -401,7 +401,7 @@ public static class EnumUtil
 
                 switch(layer)
                 {
-                    case SpriteLayer.Weapon:
+                    case SpriteLayer.Weapon_Back:
                         return CharacterAnimationType.None;
 
                     default:

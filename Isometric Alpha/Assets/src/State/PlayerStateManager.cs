@@ -35,12 +35,11 @@ public enum CurrentActivity {
                             ChoosingActor = 25,
                             ChoosingAbility = 26,
                             ChoosingLocation = 27,
-                            ChoosingTertiary = 28,
-                            Repositioning = 29,
-                            Retreating = 30,
-                            InEscapeMenu = 31,
-                            Finished = 32,
-                            ResolveActionWarning = 33
+                            Repositioning = 28,
+                            Retreating = 29,
+                            InEscapeMenu = 30,
+                            Finished = 31,
+                            ResolveActionWarning = 32
                         };
 
 //Screens that take input above the activity; see PlayerStateManager.addInputOverlay.
@@ -65,7 +64,6 @@ public static class CurrentActivityExtensions
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingAbility:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
             case CurrentActivity.Repositioning:
             case CurrentActivity.Retreating:
             case CurrentActivity.InEscapeMenu:
@@ -489,9 +487,6 @@ public static class PlayerStateManager
                 break;
             case CurrentActivity.ChoosingLocation:
                 PlayerInputList.enableChoosingLocationInputActions();
-                break;
-            case CurrentActivity.ChoosingTertiary:
-                PlayerInputList.enableChoosingTertiaryInputActions();
                 break;
             case CurrentActivity.Repositioning:
                 PlayerInputList.enableRepositioningInputActions();

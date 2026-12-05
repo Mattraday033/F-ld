@@ -185,7 +185,8 @@ public class Ability: CombatAction, IJSONConvertable
                     Catalog<IQueuingUnit> queuingUnits = null, 
                     List<ActivationLogic> activationLogics = null, 
                     List<TargetingLogic> targetingLogics = null,
-                    CombatAction followUpAction = null) :
+                    CombatAction followUpAction = null,
+                    int repetitions = 0) :
     base(null,
         queuingUnits,
         activationLogics,
@@ -193,6 +194,34 @@ public class Ability: CombatAction, IJSONConvertable
         followUpAction)
     {
         applySettings(settings);
+
+        addRepetitions(repetitions);
+    }
+
+    public Ability addRepetitions(int reps)
+    {
+        if(reps <= 0)
+        {
+            return this;
+        }
+
+        setFollowUpAction(null);
+
+        //copied before the chain is built, so it has no follow ups of its own
+        Ability repetition = (Ability) clone();
+        repetition.clearActionCosts();
+        repetition.selectorLogicModule = new UseFirstCombatActionSelectorLogicModule(rangeTemplate);
+
+        Ability current = this;
+
+        for(int i = 0; i < reps; i++)
+        {
+            //setFollowUpAction copies what it's given, so each link is a separate copy
+            current.setFollowUpAction(repetition);
+            current = (Ability) current.followUpAction;
+        }
+
+        return this;
     }
 
 	public override void applySettings(CombatActionSettings settings)
@@ -224,7 +253,7 @@ public class Ability: CombatAction, IJSONConvertable
         requiredStat = settings.requirementParams.requiredStat;
         _RequiredStatLevel = settings.requirementParams.statRequirement;
 
-        _AppliedTrait = settings.appliedTrait;
+        _AppliedTrait = settings.traitParams.appliedTrait;
 
         base.applySettings(settings);
     }

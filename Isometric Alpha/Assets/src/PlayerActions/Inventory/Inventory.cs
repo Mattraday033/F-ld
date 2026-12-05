@@ -405,28 +405,6 @@ public static class Inventory
         return allItemsExceptOfTypes;
     }
 
-    public static List<CombatAction> getAllUsableItemCombatActionsInPocket(Dictionary<string, Item> pocket)
-    {
-        List<CombatAction> allUsableItemCombatActions = new List<CombatAction>();
-
-        foreach (KeyValuePair<string, Item> kvp in pocket)
-        {
-            Item item = kvp.Value;
-
-            if (item.type.Equals(UsableItem.typeName) && item.usableInCombat())
-            {
-                allUsableItemCombatActions.Add(new ItemCombatAction(OverallUIManager.getCurrentPartyMember(), (UsableItem)item));
-            }
-        }
-
-        return allUsableItemCombatActions;
-    }
-
-    public static List<Item> convertPocketToList<Item>(Dictionary<string, Item> pocket)
-    {
-        return new List<Item>(pocket.Select(x => x.Value).ToList());
-    }
-
     public static List<Item> getAllItemsOfSubtypeInPocket(Dictionary<string, Item> pocket, string subtype)
     {
         List<Item> allItemsOfSubtype = new List<Item>();
@@ -514,17 +492,11 @@ public static class Inventory
 
     public static List<CombatAction> getAllItemsUsableInCombat()
     {
-        List<Item> allUsableItems = getAllItemsOfTypeInPocket(State.inventory, UsableItem.typeName );
-
-        List<CombatAction> allCombatUsableItems = new List<CombatAction>();
-
-        foreach (UsableItem item in allUsableItems)
-        {
-            if (item.usableInCombat())
-            {
-                allCombatUsableItems.Add(new ItemCombatAction(OverallUIManager.getCurrentPartyMember(), item));
-            }
-        }
+        List<CombatAction> allCombatUsableItems = getAllItemsOfTypeInPocket(State.inventory, UsableItem.typeName)
+            .Cast<UsableItem>()
+            .Where(item => item.usableInCombat())
+            .Select(item => new ItemCombatAction(OverallUIManager.getCurrentPartyMember(), item as CombatItem))
+            .ToList<CombatAction>();
 
         allCombatUsableItems.Sort(new NameComparer());
 

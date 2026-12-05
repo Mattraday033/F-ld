@@ -12,8 +12,8 @@ public interface IQueuingUnit
     public readonly static Type[] executionOrder =  {
                                                         typeof(ChargeActionCost),
                                                         typeof(ChargeItemUse),
+                                                        typeof(Reposition),
                                                         typeof(PushBack),
-                                                        typeof(MoveToChosenCell),
                                                         typeof(GeneratePlaceholder)
                                                     };
 
@@ -52,8 +52,6 @@ public class GeneratePlaceholder : IQueuingUnit
 
 }
 
-//works out, when the action is queued, where each target under its selector will be pushed, and adds those moves to the
-//action's catalog so later units can read them. Immobile targets get a move to the spot they're already on
 public class PushBack : IQueuingUnit
 {
     public void onQueue(CombatAction action)
@@ -77,78 +75,29 @@ public class PushBack : IQueuingUnit
     }
 }
 
-public enum MoverSource { Actor, SecondaryCoords }
-public enum DestinationSource { PrimarySelector, TertiarySelector }
-
-//works out, when the action is queued, the move to a cell the player picked, and adds it to the action's catalog so
-//GeneratePlaceholder can show it. An immobile mover gets a move to the spot it's already on.
-//Reads the action's secondary coords and tertiary selector, so the action has to store what the player chose for them
-public class MoveToChosenCell : IQueuingUnit
+public class Reposition : IQueuingUnit
 {
-    private readonly MoverSource moverSource;
-    private readonly DestinationSource destinationSource;
-
-    public MoveToChosenCell(MoverSource moverSource, DestinationSource destinationSource)
-    {
-        this.moverSource = moverSource;
-        this.destinationSource = destinationSource;
-    }
-
     public void onQueue(CombatAction action)
     {
-        Stats mover = getMover(action);
+        GridCoords[] startCoords = action.firstAction.selector.getAllSelectorCoords();
+        GridCoords[] endCoords = action.selector.getAllSelectorCoords();
 
-        if(mover == null)
+        for(int i = 0; i < startCoords.Length && i < endCoords.Length; i++)
         {
-            return;
+            if(CombatGrid.tryGetCombatantAt(startCoords[i], out Combatant target))
+            {
+                if(!target.stats.isImmobile)
+                {
+                    action.actionCatalog.Add(new MoveCombatant(target.stats, new List<GridCoords>() { endCoords[i] } ));
+                }
+            }
         }
-
-        if(mover.isImmobile)
-        {
-            action.actionCatalog.Add(new MoveCombatant(mover, mover.positions));
-            return;
-        }
-
-        GridCoords destination = getDestination(action);
-
-        if(destination.Equals(GridCoords.getDefaultCoords()))
-        {
-            return;
-        }
-
-        action.actionCatalog.Add(new MoveCombatant(mover, new List<GridCoords>() { destination }));
     }
 
-    //the move only held while the action was queued, so unqueuing throws it away
+    //the moves only held while the action was queued, so unqueuing throws them away
     public void onUnqueue(CombatAction action)
     {
         action.actionCatalog.clear();
-    }
-
-    private Stats getMover(CombatAction action)
-    {
-        switch(moverSource)
-        {
-            case MoverSource.Actor:
-                return action.actorStats;
-            case MoverSource.SecondaryCoords:
-                return CombatGrid.tryGetCombatantAt(action.getSecondaryCoords(), out Combatant combatant) ? combatant.stats : null;
-            default:
-                return null;
-        }
-    }
-
-    private GridCoords getDestination(CombatAction action)
-    {
-        switch(destinationSource)
-        {
-            case DestinationSource.PrimarySelector:
-                return action.selector?.getCoords() ?? GridCoords.getDefaultCoords();
-            case DestinationSource.TertiarySelector:
-                return action.getTertiarySelector()?.getCoords() ?? GridCoords.getDefaultCoords();
-            default:
-                return GridCoords.getDefaultCoords();
-        }
     }
 }
 

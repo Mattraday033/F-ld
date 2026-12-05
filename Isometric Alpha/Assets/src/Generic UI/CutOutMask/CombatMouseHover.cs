@@ -70,14 +70,6 @@ public abstract class CombatMouseHover : MonoBehaviour
                         SelectorManager.handleChoosingLocation();
                     }
                     break;
-                case CurrentActivity.ChoosingTertiary:
-
-                    if (canMoveToLocation(AbilityMenuManager.getInstance().getCurrentlySelectedAction()))
-                    {
-                        moveSelectorToTarget();
-                        SelectorManager.handleChoosingTertiary();
-                    }
-                    break;
                 case CurrentActivity.InTutorialSequence:
 
                     if (handleTutorialClick())

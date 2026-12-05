@@ -106,11 +106,6 @@ public static class SelectorAssessmentLogicList
         return logResult(nameof(actionResetsCoordsWhenChoosingTertiary), targets, loadedCombatAction.resetCoordsWhenChoosingTertiary);
     };
 
-    public readonly static SelectorAssessmentLogic actionTertiaryCoordsRequiresEmptySpace = (targets) =>
-    {
-        return logResult(nameof(actionTertiaryCoordsRequiresEmptySpace), targets, loadedCombatAction.tertiaryCoordsRequiresEmptySpace());
-    };
-
     #endregion
 
     #region Combat state conditionals (ignore targets)
@@ -149,7 +144,7 @@ public static class SelectorAssessmentLogicList
 
     private static bool logResult(string logicName, List<Combatant> targets, bool result)
     {        
-        return result;
+        // return result;
 
         string targetDescription = "empty space";
 

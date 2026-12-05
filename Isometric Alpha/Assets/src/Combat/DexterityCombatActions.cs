@@ -43,7 +43,7 @@ public static class DexterityCombatActions
 
                                             DamageParams.build(damageFormula: waylayDamageFormula,
                                                                 critFormula: waylayCritFormula,
-                                                                critLogic: CritLogicList.guaranteedCritInSurpriseRound),
+                                                                critLogic: CritLogicList.critInSurpriseRound),
 
                                             FrequencyParams.build(maximumSlots: 1,
                                                                     maximumCooldown: 10),
@@ -67,8 +67,7 @@ public static class DexterityCombatActions
                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
                                                                                                 statRequirement: 2),
 
-                                                    appliedTrait: TraitList.devastatingCriticals,
-                                                    relatedTraits: new Trait[] { TraitList.afraid }));
+                                                    traitParams: TraitParams.build(TraitList.devastatingCriticals, relatedTraits: new List<Trait> { TraitList.afraid })));
     #endregion
 
     #region Cripple
@@ -91,7 +90,7 @@ public static class DexterityCombatActions
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
                                                                                         statRequirement: 3),
 
-                                            appliedTrait: TraitList.crippled));
+                                            traitParams: TraitParams.build(TraitList.crippled)));
     #endregion
 
     #region Flense
@@ -112,7 +111,7 @@ public static class DexterityCombatActions
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
                                                                                         statRequirement: 3),
 
-                                            appliedTrait: TraitList.flensed));
+                                            traitParams: TraitParams.build(TraitList.flensed)));
     #endregion
 
     #region Exit Strategy
@@ -131,7 +130,7 @@ public static class DexterityCombatActions
                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
                                                                                                 statRequirement: 4),
 
-                                                    appliedTrait: TraitList.predation));
+                                                    traitParams: TraitParams.build(TraitList.predation)));
     #endregion
 
     #region Twice Slice

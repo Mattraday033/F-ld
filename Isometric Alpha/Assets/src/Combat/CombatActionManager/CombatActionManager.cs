@@ -142,6 +142,7 @@ public class CombatActionManager : MonoBehaviour
         {
             action.actionCatalog.clear();
             action.animationCatalog.clear();
+            action.resetSelector();
         }
     }
 
@@ -218,15 +219,7 @@ public class CombatActionManager : MonoBehaviour
     {
         followUp.hasAssignedActor(out currentActor);
 
-        //kept, as a follow up that couldn't find a target earlier looks for one each time its selector is read
-        Selector selector = followUp.selector;
-
-        if(selector != null)
-        {
-            followUp.selector = selector;
-            runCombatAction(followUp);
-        }
-
+        runCombatAction(followUp);
         deleteActorIfDead(currentActor);
 
         currentWait = StartCoroutine(waitOnCombatAction());
@@ -374,7 +367,7 @@ public class CombatActionManager : MonoBehaviour
 		}
 
 		// EnemyStats enemyActor = (EnemyStats)CombatGrid.combatantExistsAtCoords(action.actorCoords);
-		action.addPreviousTarget(action.getTargetCoords());
+		// action.addPreviousTarget(action.getTargetCoords());
 		//action.setTargetCoords(action.getTargetSelector().getCoords());
 		action.selector.setToLocation(action.selector.getCoords());
 	}

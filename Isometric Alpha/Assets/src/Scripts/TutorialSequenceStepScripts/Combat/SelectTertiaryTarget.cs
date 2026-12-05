@@ -11,11 +11,11 @@ public class SelectTertiaryTarget : TutorialSequenceStepScript
         CombatAction loadedCombatAction = AbilityMenuManager.getInstance().getCurrentlySelectedAction();
 
 
-        loadedCombatAction.setTertiaryCoords(currentSelector.getCoords());
+        // loadedCombatAction.setTertiaryCoords(currentSelector.getCoords());
 
         currentSelector.setToColor();
 
-        SelectorManager.getInstance().finishChoosingTertiary(loadedCombatAction);
+        // SelectorManager.getInstance().finishChoosingTertiary(loadedCombatAction);
 
         PlayerStateManager.setCurrentActivity(CurrentActivity.InTutorialSequence);
     }

@@ -34,6 +34,12 @@ public static class FollowUpTargeting
     public static void moveToNext(CombatAction queuedAction)
     {
         currentAction = queuedAction.followUpAction;
+
+        if(currentAction != null && 
+            !currentAction.requiresTargeting)
+        {
+            moveToNext(currentAction);
+        }
     }
 
     //ends the targeting when that leads back to the first action, which is targeted through the ability menu

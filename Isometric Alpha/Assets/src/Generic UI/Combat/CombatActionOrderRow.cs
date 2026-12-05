@@ -170,7 +170,7 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
         foreach(CombatAction followUp in combatAction.actionChain.Skip(1))
         {
             //reading the selector of a follow up that found no target would make it look for one again
-            if(!followUp.hasOwnSelector)
+            if(!followUp.requiresTargeting)
             {
                 continue;
             }

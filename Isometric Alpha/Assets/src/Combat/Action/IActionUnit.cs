@@ -350,7 +350,6 @@ public class MoveCombatant : IActionUnit
     }
 }
 
-//takes traits off the target: every trait of a type, the first few of a type, or one specific trait
 public class RemoveTraits : IActionUnit
 {
     public const int removeAll = -1;

@@ -506,29 +506,29 @@ public struct TutorialSequenceStep : IDescribable
                 return false;
             case TutorialMessageList.repositionStepKey:
 
-                currentSelector = SelectorManager.currentSelector;
-                loadedCombatAction = AbilityMenuManager.getInstance().getCurrentlySelectedAction();
+                // currentSelector = SelectorManager.currentSelector;
+                // loadedCombatAction = AbilityMenuManager.getInstance().getCurrentlySelectedAction();
 
-                if (loadedCombatAction.tertiaryCoordsRequiresEmptySpace() && 
-                    CombatGrid.combatantExistsAtCoords(currentSelector.getCoords()))
-                {
-                    return false;
-                }
+                // if (loadedCombatAction.tertiaryCoordsRequiresEmptySpace() && 
+                //     CombatGrid.combatantExistsAtCoords(currentSelector.getCoords()))
+                // {
+                //     return false;
+                // }
 
-                if (loadedCombatAction.tertiaryCoordsRequiresEmptySpace())
-                {
-                    if (!currentSelector.hasAtLeastOneTarget(SelectorManager.allyAndEnemyTagCriteria))
-                    {
-                        return true;
-                    }
-                }
-                else
-                {
-                    if (currentSelector.hasAtLeastOneTarget(SelectorManager.allyAndEnemyTagCriteria))
-                    {
-                        return true;
-                    }
-                }
+                // if (loadedCombatAction.tertiaryCoordsRequiresEmptySpace())
+                // {
+                //     if (!currentSelector.hasAtLeastOneTarget(SelectorManager.allyAndEnemyTagCriteria))
+                //     {
+                //         return true;
+                //     }
+                // }
+                // else
+                // {
+                //     if (currentSelector.hasAtLeastOneTarget(SelectorManager.allyAndEnemyTagCriteria))
+                //     {
+                //         return true;
+                //     }
+                // }
 
                 return false;
         }

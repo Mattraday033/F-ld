@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TraitContainer : StatBoostSourceCombiner, ICloneable
@@ -114,6 +115,13 @@ public class TraitContainer : StatBoostSourceCombiner, ICloneable
             //     trait.setIdleAnimationOnRemoval(owner.animationManager);
             // }
         }
+    }
+
+    public Trait findFirstTraitOfType(TraitType type)
+    {
+        List<Trait> traitsOfType = traits.Where((t) => t.traitType == type).ToList();
+
+        return traitsOfType.Count >= 1 ? traitsOfType[0] : null;
     }
 
     public Selector findTargetLocation(Selector selector, List<Stats> listOfTargets)

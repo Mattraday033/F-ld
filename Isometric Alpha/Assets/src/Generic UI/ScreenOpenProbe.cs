@@ -9,6 +9,9 @@ public static class ScreenOpenProbe
     private const string editor = "UNITY_EDITOR";
     private const string developmentBuild = "DEVELOPMENT_BUILD";
 
+    //off for now; set to true to measure screen openings again. readonly rather than const so the code behind it isn't flagged as unreachable
+    private static readonly bool enabled = false;
+
     //the frame the screen was opened in and the one after it, which is where the work a screen puts off until the end of the frame lands
     private const int framesMeasured = 2;
 
@@ -45,6 +48,12 @@ public static class ScreenOpenProbe
     [Conditional(editor), Conditional(developmentBuild)]
     public static void begin(string label)
     {
+        //nothing is measured, nothing listens to the canvas, and nothing is written while this is off, because every other call needs begin to have started a measurement
+        if (!enabled)
+        {
+            return;
+        }
+
         //opened again before the last one was written out, so that one is written with what it has
         if (measuring)
         {
@@ -205,8 +214,6 @@ public static class ScreenOpenProbe
 
     private static void report()
     {
-        return;
-
         measuring = false;
 
         StringBuilder line = new StringBuilder();
@@ -245,6 +252,8 @@ public static class ScreenOpenProbe
         line.Append(", sprite loads ").Append(spriteLoads);
 
         UnityEngine.Debug.Log(line.ToString());
+        return;
+
     }
 
     private static string inMilliseconds(double milliseconds)

@@ -93,7 +93,7 @@ public static class CharismaCombatActions
     //
     //                                                 targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
     //
-    //                                                 appliedTrait: TraitList.rallied));
+    //                                                 traitParams: TraitParams.build(TraitList.rallied)));
     #endregion
 
     #region Victimize
@@ -120,7 +120,7 @@ public static class CharismaCombatActions
 
                                             targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxOne),
 
-                                            appliedTrait: TraitList.insecure));
+                                            traitParams: TraitParams.build(TraitList.insecure)));
     #endregion
 
     #region Get Back!
@@ -171,7 +171,7 @@ public static class CharismaCombatActions
     //
     //                                         targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
     //
-    //                                         appliedTrait: TraitList.isolated));
+    //                                         traitParams: TraitParams.build(TraitList.isolated)));
     #endregion
 
     #region Versatile
@@ -222,7 +222,7 @@ public static class CharismaCombatActions
 
                                             targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxThree),
 
-                                            appliedTrait: TraitList.demoralized));
+                                            traitParams: TraitParams.build(TraitList.demoralized)));
     #endregion
 
     #region Lay Bare

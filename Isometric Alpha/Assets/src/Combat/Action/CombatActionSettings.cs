@@ -17,7 +17,7 @@ public class DescriptionParams
 
     //the icon is required, rather than defaulting to the name, so every action states which icon it shows
     public static DescriptionParams build(string name,
-                                         IconType icon, 
+                                         IconType icon = IconType.NoIcon, 
                                          string useDescription = "", 
                                          string loreDescription = "")
     {
@@ -37,13 +37,16 @@ public class DamageParams
     public string damageFormula;
     public string critFormula;
     public bool cannotDealDamage;
+    //the damage formula is healed instead of dealt, and armour doesn't reduce it
+    public bool healsTarget;
 
     public CritLogic critLogic;
 
     public static DamageParams build(string damageFormula = "0",
                                     string critFormula = "",
                                     bool cannotDealDamage = false,
-                                    CritLogic critLogic = null)
+                                    CritLogic critLogic = null,
+                                    bool healsTarget = false)
     {
         critLogic ??= CritLogicList.rollAgainstCritFormula;
 
@@ -53,6 +56,7 @@ public class DamageParams
         damageParams.critFormula = critFormula;
         damageParams.cannotDealDamage = cannotDealDamage;
         damageParams.critLogic = critLogic;
+        damageParams.healsTarget = healsTarget;
 
         return damageParams;
     }
@@ -218,6 +222,31 @@ public class AnimationParams
     }
 }
 
+public class TraitParams
+{
+    public Trait appliedTrait;
+
+    public List<Trait> relatedTraits;
+
+    public TraitLogic traitLogic;
+
+    public static TraitParams build(Trait appliedTrait = null,
+                                    List<Trait> relatedTraits = null,
+                                    TraitLogic traitLogic = null)
+    {
+        relatedTraits ??= new List<Trait>();
+
+        TraitParams traitParams = new TraitParams();
+
+        traitParams.appliedTrait = appliedTrait;
+        traitParams.relatedTraits = relatedTraits;
+        traitParams.traitLogic = traitLogic;
+
+        return traitParams;
+    }
+}
+
+
 public class CombatActionSettings
 {
     public string key;
@@ -231,9 +260,7 @@ public class CombatActionSettings
 
     public SelectorLogicModule selectorLogicModule;
 
-    public Trait appliedTrait;
-
-    public Trait[] relatedTraits;
+    public TraitParams traitParams;
 
     public static CombatActionSettings build(DescriptionParams descriptionParams,
                                                 DamageParams damageParams = null,
@@ -242,8 +269,7 @@ public class CombatActionSettings
                                                 AnimationParams animationParams = null,
                                                 RequirementParams requirementParams = null,
                                                 TargetParams targetParams = null,
-                                                Trait appliedTrait = null,
-                                                Trait[] relatedTraits = null)
+                                                TraitParams traitParams = null)
     {
         return build(descriptionParams.name,
                         descriptionParams,
@@ -253,8 +279,7 @@ public class CombatActionSettings
                         animationParams,
                         requirementParams,
                         targetParams,
-                        appliedTrait,
-                        relatedTraits);
+                        traitParams);
     }
 
     public static CombatActionSettings build(string key, 
@@ -265,8 +290,7 @@ public class CombatActionSettings
                                                 AnimationParams animationParams = null,
                                                 RequirementParams requirementParams = null,
                                                 TargetParams targetParams = null,
-                                                Trait appliedTrait = null, 
-                                                Trait[] relatedTraits = null)
+                                                TraitParams traitParams = null)
     {
 
         descriptionParams ??= DescriptionParams.build();
@@ -277,6 +301,7 @@ public class CombatActionSettings
         costParams ??= CostParams.build();
         animationParams ??= AnimationParams.build();
         requirementParams ??= RequirementParams.build();
+        traitParams ??= TraitParams.build();
 
         CombatActionSettings parameters = new CombatActionSettings();
 
@@ -290,8 +315,7 @@ public class CombatActionSettings
         parameters.animationParams = animationParams;
         parameters.requirementParams = requirementParams;
 
-        parameters.appliedTrait = appliedTrait;
-        parameters.relatedTraits = relatedTraits;
+        parameters.traitParams = traitParams;
 
         return parameters;
     }

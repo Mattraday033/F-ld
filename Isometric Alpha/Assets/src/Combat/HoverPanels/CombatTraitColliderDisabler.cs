@@ -16,7 +16,6 @@ public class CombatTraitColliderDisabler : MonoBehaviour, IPointerEnterHandler, 
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingAbility:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
             case CurrentActivity.Finished:
                 OnCombatTraitHoverEnter.Invoke();
                 break;
@@ -32,7 +31,6 @@ public class CombatTraitColliderDisabler : MonoBehaviour, IPointerEnterHandler, 
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingAbility:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
             case CurrentActivity.Finished:
                 OnCombatTraitHoverExit.Invoke();
                 break;

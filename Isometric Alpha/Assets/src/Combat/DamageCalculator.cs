@@ -440,32 +440,6 @@ public static class DamageCalculator
         return formula.calculateBonusDamage();
 	}
 	
-	private static void queueCritCombatAction(string critKey)
-	{
-        switch (critKey)
-        {
-            case CombatActionList.crippleName:
-
-				CombatAction fear = CombatActionList.getCombatAction(currentStatSource, CombatActionList.fearName);
-
-				Selector targetSelector = TraitList.chaotic.findTargetLocation(SelectorFactory.buildByTemplate(fear.rangeTemplate), CombatGrid.getAllAliveEnemyCombatants());
-
-				if (currentStatSource.positions.Count > 0)
-				{
-					fear.actorStats = currentStatSource;
-				} else
-                {
-                    return;
-                }
-				fear.selector = targetSelector;
-				//fear.setTargetCoords(targetSelector.getCoords());
-
-				CombatActionManager.addCritCombatAction(fear);
-
-				return;
-        }
-    }
-	
     public static string invertFormula(string f1)
     {
         //a null formula skips the lookup, as it does in getParsedFormula()

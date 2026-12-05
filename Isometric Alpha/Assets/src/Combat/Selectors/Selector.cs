@@ -4,6 +4,13 @@ using System.Linq;
 using UnityEngine;
 using System;
 
+public enum CombatGridSection
+{
+    Both,
+    EnemySide,
+    AllySide
+}
+
 [System.Serializable]
 public class Selector : ICloneable
 {
@@ -25,6 +32,8 @@ public class Selector : ICloneable
             return _Visible;
         }
     }
+
+    public CombatGridSection visibleSection = CombatGridSection.Both;
 
 	public bool selfTargeting = false;
 	
@@ -89,7 +98,7 @@ public class Selector : ICloneable
 		return new GridCoords(rect.y, rect.x);
 	}
 	
-	public GridCoords[] getAllSelectorCoords(bool includeIllegalCoords = false)
+	public GridCoords[] getAllSelectorCoords()
 	{
 		List<GridCoords> allSelectorCoords = new List<GridCoords>();
 		
@@ -99,19 +108,20 @@ public class Selector : ICloneable
             {
                 if(spaces[row,col])
                 {
-                    GridCoords currentGridCoord = new GridCoords(rect.y + row, rect.x + col);
-                
-                    if(includeIllegalCoords || 
-                        !((getCoords().isWithinEnemySection() && !currentGridCoord.isWithinEnemySection()) || 
-                        (getCoords().isWithinAllySection() && !currentGridCoord.isWithinAllySection())))
-                    {
-                        allSelectorCoords.Add(currentGridCoord);
-                    }
+                    allSelectorCoords.Add(new GridCoords(rect.y + row, rect.x + col));
                 }
             }
 		}
 
-		return allSelectorCoords.ToArray();
+        switch(visibleSection)
+        {
+            case CombatGridSection.EnemySide:
+                return allSelectorCoords.Where(c => CombatGrid.positionIsOnEnemySide(c)).ToArray();
+            case CombatGridSection.AllySide:
+                return allSelectorCoords.Where(c => CombatGrid.positionIsOnAlliedSide(c)).ToArray();
+            default:
+		        return allSelectorCoords.ToArray();
+        }
 	}
 
 	public override bool Equals(object obj)
@@ -414,9 +424,6 @@ public class Selector : ICloneable
                     case CurrentActivity.ChoosingAbility:
                     case CurrentActivity.ChoosingLocation:
                         color = ColorList.intimidateIndicatorOrange;
-                        break;
-                    case CurrentActivity.ChoosingTertiary:
-                        color = Color.yellow;
                         break;
                 }
             }

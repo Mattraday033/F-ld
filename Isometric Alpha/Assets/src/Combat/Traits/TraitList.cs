@@ -119,6 +119,8 @@ public static class TraitList
 	public readonly static Trait spawner = new Trait(StatSourceNameList.spawnerKey, TraitType.Interaction, "This creature creates minions.", icon: IconType.Egg);
 	public readonly static Trait fodder = new Trait(StatSourceNameList.fodderKey, TraitType.Interaction, "This creature dies after it attacks", icon: IconType.Fodder);
 
+    public readonly static HiddenTrait placeholderTrait = new HiddenTrait(StatSourceNameList.placeholderKey, untargetable: false);
+
     public readonly static HiddenTrait cannotSummon = new HiddenTrait(StatSourceNameList.cannotSummonKey, untargetable: false);
 
 	public readonly static Trait charged = new Trait(StatSourceNameList.chargedKey, TraitType.Charge, "This creature is capable of delivering a devastating attack.", icon: IconType.Charged, roundsLeft: Constants.oneRoundDuration, permanent: false);

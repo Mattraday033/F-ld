@@ -101,6 +101,10 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
     public bool isSlowed => Helpers.hasQuality<Trait>(traitContainer, t => t.slowsTraitHolder());
     public bool isImmobile => isLarge || isMultiTile;
 
+    public bool isAlly => positions.Count > 0 && 
+                            CombatGrid.positionIsOnAlliedSide(positions[0]);
+    public bool isEnemy => positions.Count > 0 && 
+                            CombatGrid.positionIsOnEnemySide(positions[0]);
 
     public bool isStunned
     {

@@ -83,17 +83,19 @@ public class PlayerCombatActionManager : MonoBehaviour
         //moved on first, since the action order leaves out an action whose follow ups are still being targeted
         FollowUpTargeting.moveToNext(action);
 
-        updateActionOrderIfLast(action);
+        updateActionOrderIfLast();
 
         action.performAllQueuingUnits();
 
         CombatUI.checkAndSetResolveTurnButtonInteractability();
     }
 
-    //only the last action of a linked list updates the action order when it's queued
-    private static void updateActionOrderIfLast(CombatAction action)
+    //only the last action of a linked list that needs a location updates the action order when it's queued. Follow ups that
+    //need no targeting are skipped by FollowUpTargeting.moveToNext and never queued themselves, so the targeting having
+    //ended is what marks the list as done, not the action having no follow up
+    private static void updateActionOrderIfLast()
     {
-        if(action.followUpAction == null)
+        if(!FollowUpTargeting.isActive)
         {
             CombatUI.populateCombatActionPanels();
         }
@@ -169,38 +171,6 @@ public class PlayerCombatActionManager : MonoBehaviour
 
         CombatUI.populateCombatActionPanels();
     }
-
-	public void queueCombatActionWithTertiary(Selector actorSelector, Selector tertiarySelector, CombatAction action)
-	{
-        if(!CombatGrid.tryGetCombatantAt(actorSelector.getCoords(), out Combatant actor))
-        {
-            return;
-        }
-
-		action.actorStats = actor.stats;
-
-		Selector targetSelector = action.selector.clone();
-		
-		targetSelector.setToLocation(action.getTargetCoords(), declareSelectors: false);
-		
-		// action.selector = (Selector) targetSelector.Clone();
-		
-        if(action.actorIsSlowed)
-        {
-            slowedPlayerCombatActionQueue.Add(action);
-        } else
-        {
-            playerCombatActionQueue.Add(action);
-        }
-		
-        orderOfActorsAddedToQueue.Add(action.actorStats);
-		
-		updateActionOrderIfLast(action);
-
-		action.performAllQueuingUnits();
-		
-		CombatUI.checkAndSetResolveTurnButtonInteractability();
-	}
 
 	public static void removeAllPlayerActions()
 	{

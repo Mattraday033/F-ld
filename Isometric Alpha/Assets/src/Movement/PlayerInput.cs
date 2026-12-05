@@ -2115,41 +2115,6 @@ public static class PlayerInputList
 
     #endregion
 
-    #region Choosing Tertiary
-
-    public static readonly CustomInputAction choosingTertiarySelect = new CustomInputAction(KeyBindingList.combatSelectKey,
-                                                                                    onStarted: onChoosingTertiarySelectKeyPress);
-
-    private static void onChoosingTertiarySelectKeyPress(InputAction.CallbackContext context)
-    {
-        if (!combatAcceptsKeyPress())
-        {
-            return;
-        }
-
-        SelectorManager.handleChoosingTertiary();
-        KeyPressManager.handlingPrimaryKeyPress = true;
-    }
-
-    public static readonly CustomInputAction choosingTertiaryDeselect = new CustomInputAction(KeyBindingList.combatDeselectKey,
-                                                                                    onStarted: onChoosingTertiaryDeselectKeyPress);
-
-    private static void onChoosingTertiaryDeselectKeyPress(InputAction.CallbackContext context)
-    {
-        if (!combatAcceptsKeyPress())
-        {
-            return;
-        }
-
-        SelectorManager.backOutOfTertiaryLocationSelection();
-        KeyPressManager.handlingPrimaryKeyPress = true;
-    }
-
-    public static readonly CustomInputAction choosingTertiaryOpenSettings = new CustomInputAction(KeyBindingList.combatSettingsScreenKey,
-                                                                                    onStarted: context => openCombatEscapeMenu());
-
-    #endregion
-
     #region In Escape Menu
 
     //the two disjuncts of settingsScreenOrBackKeyPressed
@@ -2554,16 +2519,6 @@ public static class PlayerInputList
         choosingLocationSelect.enabled = true;
         choosingLocationDeselect.enabled = true;
         choosingLocationOpenSettings.enabled = true;
-    }
-
-    public static void enableChoosingTertiaryInputActions()
-    {
-        showFormula.enabled = true;
-        toggleKeyBindingsList.enabled = true;
-
-        choosingTertiarySelect.enabled = true;
-        choosingTertiaryDeselect.enabled = true;
-        choosingTertiaryOpenSettings.enabled = true;
     }
 
     public static void enableRepositioningInputActions()

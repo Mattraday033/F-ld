@@ -63,7 +63,12 @@ public static class CombatHoverTileManager
 
         foreach(GridCoords coords in allCoordsToColor)
         {
-            hoverTileDict[coords].setColor(color);
+            hoverTileDict.TryGetValue(coords, out CombatHoverTile tile);
+
+            if(tile != null)
+            {
+                tile.setColor(color);
+            }
         }
     }
 

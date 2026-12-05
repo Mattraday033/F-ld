@@ -421,7 +421,6 @@ public class KeyBindingDisplay : MonoBehaviour
                 addSpace();
                 break;
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
                 displayText.text += movementKeyBinding;
                 addSpace();
                 displayText.text += selectKeyBinding;

@@ -67,7 +67,7 @@ public static class StrengthCombatActions
                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
                                                                                                 statRequirement: 2),
 
-                                                    appliedTrait: TraitList.intimidatingPressence));
+                                                    traitParams: TraitParams.build(TraitList.intimidatingPressence)));
     #endregion
 
     #region Protect the Weak
@@ -77,7 +77,7 @@ public static class StrengthCombatActions
                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
                                                                                                 statRequirement: 2),
 
-                                                    appliedTrait: TraitList.protectTheWeak));
+                                                    traitParams: TraitParams.build(TraitList.protectTheWeak)));
     #endregion
 
     #region Make It Bleed
@@ -108,7 +108,7 @@ public static class StrengthCombatActions
 
                                             targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.BoxOne),
 
-                                            appliedTrait: TraitList.wounded));
+                                            traitParams: TraitParams.build(TraitList.wounded)));
     #endregion
 
     #region Bloodlust
@@ -118,7 +118,7 @@ public static class StrengthCombatActions
                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Strength,
                                                                                                 statRequirement: 3),
 
-                                                    appliedTrait: TraitList.bloodlust));
+                                                    traitParams: TraitParams.build(TraitList.bloodlust)));
     #endregion
 
     #region Power Slam
@@ -179,7 +179,7 @@ public static class StrengthCombatActions
 
                                                 TargetParams.build(rangeTemplate: SelectorTemplate.Single),
 
-                                                TraitList.aliveBarely));
+                                                TraitParams.build(TraitList.aliveBarely)));
         #endregion
 
 

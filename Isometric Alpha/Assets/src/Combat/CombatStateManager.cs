@@ -550,9 +550,6 @@ public class CombatStateManager : MonoBehaviour
             case CurrentActivity.ChoosingLocation:
                 OnActivityChangeFromChoosingLocation.Invoke(newActivity);
                 break;
-            case CurrentActivity.ChoosingTertiary:
-                OnActivityChangeFromChoosingTertiary.Invoke(newActivity);
-                break;
             case CurrentActivity.InTutorialSequence:
                 OnActivityChangeFromTutorial.Invoke();
                 break;
@@ -588,9 +585,6 @@ public class CombatStateManager : MonoBehaviour
                 break;
             case CurrentActivity.ChoosingLocation:
                 OnActivityChangeToChoosingLocation.Invoke();
-                break;
-            case CurrentActivity.ChoosingTertiary:
-                OnActivityChangeToChoosingTertiary.Invoke();
                 break;
             case CurrentActivity.InTutorialSequence:
                 OnActivityChangeToTutorial.Invoke();
@@ -863,18 +857,6 @@ public class CombatStateManager : MonoBehaviour
 		CombatActionManager.getInstance().resolveACombatAction();
 	}
 
-	public static bool snappingToTargetDuringReposition()
-	{
-		return (PlayerStateManager.currentActivity != CurrentActivity.Repositioning && PlayerStateManager.currentActivity != CurrentActivity.ChoosingTertiary) ||
-               (PlayerStateManager.currentActivity == CurrentActivity.Repositioning && RepositionManager.currentRepositionActivity == CurrentRepositionActivity.ChoosingRepositionTarget);
-	}
-
-	public static bool choosingRepositionTarget()
-	{
-		return PlayerStateManager.currentActivity == CurrentActivity.Repositioning && 
-                RepositionManager.currentRepositionActivity == CurrentRepositionActivity.ChoosingRepositionTarget;
-	}
-
 	public static bool findingEmptySpaceForReposition()
 	{
 		return PlayerStateManager.currentActivity == CurrentActivity.Repositioning && 
@@ -912,7 +894,7 @@ public class CombatStateManager : MonoBehaviour
 
     public static bool stateAllowsDamagePreviews()
     {
-        return PlayerStateManager.currentActivity == CurrentActivity.ChoosingLocation || PlayerStateManager.currentActivity == CurrentActivity.ChoosingTertiary;
+        return PlayerStateManager.currentActivity == CurrentActivity.ChoosingLocation;
     }
 
     public static Transform getCreatureParent()

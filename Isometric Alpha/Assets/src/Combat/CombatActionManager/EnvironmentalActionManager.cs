@@ -51,10 +51,6 @@ public class EnvironmentalCombatActionManager : MonoBehaviour
 				continue;
 			}
 			
-			// envCombatAction.selector = envCombatActionSelector;
-
-			envCombatAction.autoTargetFollowUps(f => targetingTrait.findTargetLocation(SelectorFactory.buildByTemplate(f.rangeTemplate), listOfTargets));
-
 			actionList.Add(envCombatAction);
 		}
 	

@@ -29,7 +29,7 @@ public class ChargeUpAbility : Ability
 																	FrequencyParams.build(actionWhenCharged.getMaximumSlots(), actionWhenCharged.maximumCooldown),
 																	costParams: CostParams.build(actionWhenCharged),
 																	targetParams: TargetParams.build(SelectorTemplate.Single, actionWhenCharged.selfTargeting),
-																	appliedTrait: actionWhenCharged.appliedTrait) //Left off relatedTraits
+																	traitParams: TraitParams.build(actionWhenCharged.appliedTrait)) //Left off relatedTraits
 			, targetingLogics)
 	{
 		this.chargeUpTrait = chargeUpTrait.clone();
