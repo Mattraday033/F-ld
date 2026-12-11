@@ -7,7 +7,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 {
 	private UsableItem _SourceItem;
 
-	public override bool targetsAllySection => _SourceItem.targetsAllySection();
+	public override bool targetsOnlyAllySection => _SourceItem.targetsOnlyAllySection();
 	public override bool requiresAnAction => _SourceItem.useRequiresAnAction();
 	public override bool healsTarget => _SourceItem.getAmountToHeal() > 0;
 	public override bool usableWithoutItemsInInventory => false;

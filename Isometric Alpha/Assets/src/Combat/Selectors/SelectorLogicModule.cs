@@ -30,6 +30,8 @@ public class SelectorLogicModule
     public readonly bool targetsOnlyEmptySpace;
     public readonly bool targetMustBeDead;
 
+    public readonly bool targetsOnlyAlliedSection;
+
     protected readonly SelectorTemplate _RangeTemplate;
     public virtual SelectorTemplate rangeTemplate
     {
@@ -45,13 +47,15 @@ public class SelectorLogicModule
     public SelectorLogicModule(SelectorTemplate rangeTemplate,
                                     bool canMoveSelector = true,
                                     bool requiresTargeting = true,
-                                    bool targetsOnlyEmptySpace = false)
+                                    bool targetsOnlyEmptySpace = false,
+                                    bool targetsOnlyAlliedSection = false)
     {
         this._RangeTemplate = rangeTemplate;
 
         this.canMoveSelector = canMoveSelector;
         this.requiresTargeting = requiresTargeting;
         this.targetsOnlyEmptySpace = targetsOnlyEmptySpace;
+        this.targetsOnlyAlliedSection = targetsOnlyAlliedSection;
         
     }
 
@@ -139,13 +143,14 @@ public class EmptySpaceSelectorLogicModule : SelectorLogicModule
 
 public class AllyTargetingSelectorLogicModule : SelectorLogicModule
 {
-    public AllyTargetingSelectorLogicModule(SelectorTemplate rangeTemplate,
+    public AllyTargetingSelectorLogicModule(SelectorTemplate rangeTemplate = SelectorTemplate.Single,
                                             bool canMoveSelector = true,
                                             bool requiresTargeting = true
                                             ):
     base(rangeTemplate,
         canMoveSelector: canMoveSelector,
-        requiresTargeting: requiresTargeting)
+        requiresTargeting: requiresTargeting,
+        targetsOnlyAlliedSection: true)
     {
     }
 

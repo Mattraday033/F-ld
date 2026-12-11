@@ -2,31 +2,47 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Events;
 
-public class ZoneOfInfluenceManager: MonoBehaviour
+public static class ZoneOfInfluenceManager
 {
-	private static ZoneOfInfluenceManager instance;
-	
-	
-	public static ZoneOfInfluenceManager getInstance()
-	{
-		return instance;
-	}
-	
-	private void Awake()
-	{
-        instance = this;
-	}
-	
-    // Start is called before the first frame update
-    void Start()
-    {
-		applyAllZOITraits();
+    public readonly static UnityEvent FullZOITraitRewrite = new UnityEvent();
 
-        SelectorManager.displayCurrentHoverUI();
+    private static bool applyAllZOITraitsQueued = false;
+
+    // The rewrite is batched to the end of the frame. A single state change can invoke
+    // FullZOITraitRewrite many times over, so only the first call queues the coroutine; the rest fall out here.
+    private static void queueApplyAllZOITraits()
+    {
+        if(applyAllZOITraitsQueued)
+        {
+            return;
+        }
+
+        applyAllZOITraitsQueued = true;
+
+        if(!CoroutineManager.tryStartCoroutine(applyAllZOITraitsAtEndOfFrame()))
+        {
+            applyAllZOITraitsQueued = false;
+            applyAllZOITraits();
+        }
     }
 
-	public void applyAllZOITraits()
+    private static IEnumerator applyAllZOITraitsAtEndOfFrame()
+    {
+        yield return new WaitForEndOfFrame();
+
+        try
+        {
+            applyAllZOITraits();
+        }
+        finally
+        {
+            applyAllZOITraitsQueued = false;
+        }
+    }
+
+	private static void applyAllZOITraits()
 	{
 		List<Stats> listOfAllies = CombatGrid.getAllAliveAllyCombatants();
 		
@@ -45,14 +61,14 @@ public class ZoneOfInfluenceManager: MonoBehaviour
 	}
 
 	
-	private Trait[] getAllZOITraitsAtCoords(GridCoords coords)
+	private static Trait[] getAllZOITraitsAtCoords(GridCoords coords)
 	{
 		List<Stats> ZOITargets = CombatGrid.getAllZOITargets(coords); //used to get all creatures both within someone's ZOI
 		List<Trait> traits = new List<Trait>();								//and also can be used to get all creatures providing ZOI
 																	//benefits back to the target
 		foreach(Stats target in ZOITargets)
 		{
-			if(target.zoneOfInfluenceTrait != null && !(target.zoneOfInfluenceTrait is null))
+			if(target.zoneOfInfluenceTrait != null && !(target.zoneOfInfluenceTrait is null) && target.isAlive)
 			{
 				traits.Add(target.zoneOfInfluenceTrait);
 			}
@@ -61,5 +77,11 @@ public class ZoneOfInfluenceManager: MonoBehaviour
 		return traits.ToArray();
 	}
 
+    [RuntimeInitializeOnLoadMethod]
+    private static void init()
+    {
+        applyAllZOITraitsQueued = false;
+        FullZOITraitRewrite.AddListener(queueApplyAllZOITraits);
+    }
 
 }

@@ -14,7 +14,7 @@ public class EquippedPassive : Ability
 	public override Trait appliedTraitForDescription => null;
 
 	public override bool unactivatable => true;
-	public override bool autoApply => true;
+	public override bool autoApply => appliedTrait != null;
 	public override bool canBePlacedInPassiveSlot => true;
 
 	public override string type => "Equipped Passive";
@@ -24,6 +24,11 @@ public class EquippedPassive : Ability
     {
         get
         {
+            if(base.useDescription != null)
+            {
+                return base.useDescription;
+            }
+
             if(appliedTrait == null)
             {
                 Debug.LogError("Null applied Trait in Equipped Passive: " + uniqueName);

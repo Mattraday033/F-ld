@@ -76,9 +76,9 @@ public static class SelectorAssessmentLogicList
         return logResult(nameof(actionTargetMustBeDead), targets, loadedCombatAction.targetMustBeDead);
     };
 
-    public readonly static SelectorAssessmentLogic actionTargetsAllySection = (targets) =>
+    public readonly static SelectorAssessmentLogic actiontargetsOnlyAllySection = (targets) =>
     {
-        return logResult(nameof(actionTargetsAllySection), targets, loadedCombatAction.targetsAllySection);
+        return logResult(nameof(actiontargetsOnlyAllySection), targets, loadedCombatAction.targetsOnlyAllySection);
     };
 
     public readonly static SelectorAssessmentLogic actionIsSelfTargeting = (targets) =>
@@ -109,11 +109,6 @@ public static class SelectorAssessmentLogicList
     #endregion
 
     #region Combat state conditionals (ignore targets)
-
-    public readonly static SelectorAssessmentLogic selectorManagerIsMissing = (targets) =>
-    {
-        return logResult(nameof(selectorManagerIsMissing), targets, SelectorManager.getInstance() == null);
-    };
 
     public readonly static SelectorAssessmentLogic selectorIsMoving = (targets) =>
     {

@@ -72,8 +72,6 @@ public class Ability: CombatAction, IJSONConvertable
 	#endregion
 
     #region Bools
-
-    public bool targetsOnlyAllies;
     
     private bool _OnlyUsableDuringSurpriseRound; 
     public override bool onlyUsableDuringSurpriseRound
@@ -84,8 +82,6 @@ public class Ability: CombatAction, IJSONConvertable
             _OnlyUsableDuringSurpriseRound = value;
         }
     }
-
-    public override bool targetsAllySection => targetsOnlyAllies;
 
     public override bool meetsStatRequirement
     {

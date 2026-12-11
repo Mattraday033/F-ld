@@ -78,7 +78,7 @@ public class RepositionAbility : Ability, IJSONConvertable
             placeHolderObject = null;
         }
 
-        if (targetsAllySection)
+        if (targetsOnlyAllySection)
         {
             CombatActionManager.getInstance().promptLaterCombatActionsToFindNewTarget();
         }

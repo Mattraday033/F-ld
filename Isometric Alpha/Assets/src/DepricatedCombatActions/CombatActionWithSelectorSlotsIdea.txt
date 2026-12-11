@@ -98,7 +98,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public virtual bool requiresTertiaryCoords => false;
     public virtual bool resetCoordsWhenChoosingTertiary => false; // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position
     public virtual bool resetCoordsOnBackOutOfTertiary => false; // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position
-    public virtual bool targetsAllySection => false;
+    public virtual bool targetsOnlyAllySection => false;
     public virtual bool targetsOnlyEmptySpace => false;
     public virtual bool usableWithoutItemsInInventory => true;
 

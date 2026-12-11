@@ -290,7 +290,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
             {
                 selectorClone.setToLocation(SelectorFactory.playerCursor.getCoords());
             }
-            else if (loadedCombatAction.targetsAllySection)
+            else if (loadedCombatAction.targetsOnlyAllySection)
             {
                 selectorClone.setToLocation(Range.getRangeAllyStartingPosition(loadedCombatAction.rangeTemplate));
             }

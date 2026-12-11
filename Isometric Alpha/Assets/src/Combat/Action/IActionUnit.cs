@@ -553,12 +553,7 @@ public class ReviveCombatant : IActionUnit
         target.bringBackFromDeath();
         revived = true;
 
-        ZoneOfInfluenceManager zoneOfInfluenceManager = ZoneOfInfluenceManager.getInstance();
-
-        if(zoneOfInfluenceManager != null)
-        {
-            zoneOfInfluenceManager.applyAllZOITraits();
-        }
+        ZoneOfInfluenceManager.FullZOITraitRewrite.Invoke();
 
         return new List<IAnimationUnit>();
     }

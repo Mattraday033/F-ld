@@ -21,6 +21,9 @@ public class DeadCombatantManager : MonoBehaviour
 		getInstance().removeDeadCombatantCombatActions(EnemyCombatActionManager.enemyCombatActionQueue);
         getInstance().removeDeadCombatantCombatActions(EnemyCombatActionManager.slowedEnemyCombatActionQueue);
         getInstance().removeDeadCombatantCombatActions(CombatActionManager.lockedInCombatActionQueue);
+
+        
+		ZoneOfInfluenceManager.FullZOITraitRewrite.Invoke();
 	}
 	
 	public void cleanUpAllDeadCombatants()

@@ -9,7 +9,7 @@ public class RepositionAllyAbility : RepositionAbility, IJSONConvertable
 
 	public override bool repositionsCaster => false;
 	// public override bool targetsOnlyEmptySpace => true;
-	public override bool targetsAllySection => true;
+	public override bool targetsOnlyAllySection => true;
 	public override bool requiresAnAction => requiresAction;
 	public override bool healsTarget => true;
 

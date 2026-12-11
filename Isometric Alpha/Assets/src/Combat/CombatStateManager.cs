@@ -48,8 +48,6 @@ public class CombatStateManager : MonoBehaviour
 	//which turn it is, or N+1 where N is the amount of WhoseTurn.Resolving the combat has passed through
 	public static int turnNumber = 1;
 
-	public SelectorManager selectorManager;
-
     #region UnityEvents
 
 	public readonly static UnityEvent OnNewTurn = new UnityEvent();

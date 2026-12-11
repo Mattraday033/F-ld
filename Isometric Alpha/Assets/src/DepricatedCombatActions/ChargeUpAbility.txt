@@ -28,7 +28,7 @@ public class ChargeUpAbility : Ability
 																	DamageParams.build(actionWhenCharged.getDamageFormula(), actionWhenCharged.getCritFormula()),
 																	FrequencyParams.build(actionWhenCharged.getMaximumSlots(), actionWhenCharged.maximumCooldown),
 																	costParams: CostParams.build(actionWhenCharged),
-																	targetParams: TargetParams.build(SelectorTemplate.Single, actionWhenCharged.selfTargeting),
+																	targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single, actionWhenCharged.selfTargeting),
 																	traitParams: TraitParams.build(actionWhenCharged.appliedTrait)) //Left off relatedTraits
 			, targetingLogics)
 	{

@@ -46,15 +46,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public bool cannotDealDamage;
 
-    #region Stacks At Start
-
-    public virtual int redStacksAtStart => 0;
-    public virtual int blueStacksAtStart => 0;
-    public virtual int yellowStacksAtStart => 0;
-    public virtual int greenStacksAtStart => 0;
-
-    #endregion
-
     #endregion
 
     #region Boolean Properties
@@ -64,8 +55,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public virtual bool requiresTertiaryCoords => false;
     public virtual bool resetCoordsWhenChoosingTertiary => false; // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position
     public virtual bool resetCoordsOnBackOutOfTertiary => false; // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position
-    public virtual bool targetsAllySection => false;
-    public virtual bool targetsOnlyEmptySpace => false;
     public virtual bool usableWithoutItemsInInventory => true;
 
     public bool actorIsPriorityAttacker
@@ -189,7 +178,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     protected SelectorLogicModule selectorLogicModule;
     public bool selfTargeting => !selectorLogicModule.canMoveSelector;
-    public bool requiresTargeting => selectorLogicModule.requiresTargeting;
+    public bool requiresTargeting => selectorLogicModule.requiresTargeting;    
+    public virtual bool targetsOnlyAllySection => selectorLogicModule.targetsOnlyAlliedSection;
+    public virtual bool targetsOnlyEmptySpace => selectorLogicModule.targetsOnlyEmptySpace;
     public Selector selector
     {
         get

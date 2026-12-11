@@ -430,6 +430,68 @@ public abstract class StatBoostSource : INameSource
 
     #endregion
 
+    #region Stacks At Start
+
+    public virtual int redStacksAtStart
+    {
+        get
+        {
+            switch (uniqueName)
+            {
+                case CharismaCombatActions.unflinchingName:
+                    return CharismaCombatActions.unflinchingStackBonus;
+                case CharismaCombatActions.versatileName:
+                    return CharismaCombatActions.versatileStackBonus;
+                default:
+                    return Constants.zeroStacksAtStart;
+            }
+        }
+    }
+
+    public virtual int blueStacksAtStart
+    {
+        get
+        {
+            switch (uniqueName)
+            {
+                case CharismaCombatActions.versatileName:
+                    return CharismaCombatActions.versatileStackBonus;
+                default:
+                    return Constants.zeroStacksAtStart;
+            }
+        }
+    }
+
+    public virtual int yellowStacksAtStart
+    {
+        get
+        {
+            switch (uniqueName)
+            {
+                case CharismaCombatActions.versatileName:
+                    return CharismaCombatActions.versatileStackBonus;
+                default:
+                    return Constants.zeroStacksAtStart;
+            }
+        }
+    }
+
+    public virtual int greenStacksAtStart
+    {
+        get
+        {
+            switch (uniqueName)
+            {
+                case CharismaCombatActions.versatileName:
+                    return CharismaCombatActions.versatileStackBonus;
+                default:
+                    return Constants.zeroStacksAtStart;
+            }
+        }
+    }
+
+    #endregion
+
     #region Party Stats
 
     public virtual string getBonusRegenFormula()

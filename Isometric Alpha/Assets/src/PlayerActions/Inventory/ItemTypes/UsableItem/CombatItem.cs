@@ -47,7 +47,7 @@ public class CombatItem : UsableItem, IJSONConvertable
 		return selectorLogicModule.rangeTemplate;
 	}
 
-    public override bool targetsAllySection()
+    public override bool targetsOnlyAllySection()
     {
         return !targetsEnemySection;
     }

@@ -389,7 +389,7 @@ public abstract class Item : StatBoostSource, ICloneable, IJSONConvertable, IDes
         return null;
     }
 
-    public virtual bool targetsAllySection()
+    public virtual bool targetsOnlyAllySection()
     {
         return false;
     }

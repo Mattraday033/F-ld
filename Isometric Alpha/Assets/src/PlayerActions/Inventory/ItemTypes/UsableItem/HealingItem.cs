@@ -4,23 +4,23 @@ using System.IO;
 using UnityEngine;
 
 [System.Serializable]
-public class HealingItem: UsableItem, IJSONConvertable
+public class HealingItem: CombatItem, IJSONConvertable
 {
 	public const string subtypeName = "Healing";
 	public const bool treatAmountAsHealing = true;
 	private int amountToHeal;
-	
-	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtypeName, icon, worth, OOCOnUseSFX) 
-	{
 
-		this.amountToHeal = amountToHeal;
-	}
-	
-	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, int quantity, PlaySFXLogic OOCOnUseSFX = null): 
-    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtypeName, icon, worth, quantity, OOCOnUseSFX) 
+	//single target, costs an action, ally section only: what a HealingItem did before it was a CombatItem
+	private const SelectorTemplate healingRangeTemplate = SelectorTemplate.Single;
+
+	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, PlaySFXLogic OOCOnUseSFX = null):
+    this(listId, key, loreDescription, icon, worth, amountToHeal, 1, OOCOnUseSFX)
 	{
-		
+	}
+
+	public HealingItem(ItemListID listId, string key, string loreDescription, IconType icon, int worth, int amountToHeal, int quantity, PlaySFXLogic OOCOnUseSFX = null):
+    base(listId, key, loreDescription, generateUseDescription(amountToHeal), subtypeName, icon, worth, healingRangeTemplate, useDoesRequireAnAction, quantity, healsTarget: true, OOCOnUseSFX: OOCOnUseSFX)
+	{
 		this.amountToHeal = amountToHeal;
 	}
 	
@@ -47,20 +47,11 @@ public class HealingItem: UsableItem, IJSONConvertable
 		return EffectAnimationType.Healing;
 	}
 
+	//CombatItem is combat-only; food can also be eaten outside of combat
 	public override bool usableOutOfCombat()
 	{
 		return true;
 	}
-
-	public override bool usableInCombat()
-	{
-		return true;
-	}
-
-    public override bool targetsAllySection()
-    {
-        return true;
-    }
 
     public override bool fitsUseCriteria(Stats target)
     {

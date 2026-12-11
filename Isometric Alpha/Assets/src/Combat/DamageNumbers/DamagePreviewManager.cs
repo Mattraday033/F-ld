@@ -77,8 +77,8 @@ public static class DamagePreviewManager
 
 	private static bool improperTargetForAction(Stats actualTarget, CombatAction actionToPreview)
 	{
-		if ((actionToPreview.targetsAllySection && actualTarget.positions.Any(p => CombatGrid.positionIsOnEnemySide(p))) ||
-            (!actionToPreview.targetsAllySection && actualTarget.positions.Any(p => CombatGrid.positionIsOnAlliedSide(p))) ||
+		if ((actionToPreview.targetsOnlyAllySection && actualTarget.positions.Any(p => CombatGrid.positionIsOnEnemySide(p))) ||
+            (!actionToPreview.targetsOnlyAllySection && actualTarget.positions.Any(p => CombatGrid.positionIsOnAlliedSide(p))) ||
                 RepositionChainLookup.isQueuedToMove(actualTarget))
 		{
 			return true;

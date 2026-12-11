@@ -284,7 +284,7 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 		repositionDetailsList = new List<RepositionDetails>();
 		currentSetOfCombatantsToReposition = new List<Stats>();
 		
-		ZoneOfInfluenceManager.getInstance().applyAllZOITraits();
+		ZoneOfInfluenceManager.FullZOITraitRewrite.Invoke();
 		
 		CombatActionManager.getInstance().decideAndShowEnemyCombatActions(dontPopulateCombatActionPanels);
 		CombatActionManager.getInstance().decideAndShowSummonedCombatActions();

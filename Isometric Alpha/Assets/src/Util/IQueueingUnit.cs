@@ -32,7 +32,7 @@ public class GeneratePlaceholder : IQueuingUnit
             move.generatePlaceholder(action);
         }
 
-        if(action.targetsAllySection)
+        if(action.targetsOnlyAllySection)
         {
             CombatActionManager.getInstance().promptLaterCombatActionsToFindNewTarget();
         }

@@ -6,7 +6,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class SelectorManager : MonoBehaviour 
+public static class SelectorManager
 {
     public readonly static string[] selectableAllyTagCriteria = new string[]{ LayerAndTagManager.playerTag };
 	public readonly static string[] allyTagCriteria = new string[]{LayerAndTagManager.playerTag,
@@ -23,11 +23,7 @@ public class SelectorManager : MonoBehaviour
 
     public readonly static UnityEvent<List<Selector>> SelectorMoved = new UnityEvent<List<Selector>>();
 
-	private GameObject pressEPrompt;
-
-	public Transform selectorParent;
-
-	public PlayerCombatActionManager playerCombatActionManager;
+	private static GameObject pressEPrompt;
 
     private const int heartBeatsToWait = 6;
 	public static int heartBeatCount = 0;
@@ -37,81 +33,18 @@ public class SelectorManager : MonoBehaviour
 	public static Selector currentSelector;
 	public static AbilityMenuManager currentAbilityManager;
 
-	public HoverPanelPopUpButton hoverPanelPopUpButton;
+	//one per combat, matching the lifetime it had when it lived on the old SelectorManager GameObject
+	private static HoverPanelPopUpButton hoverPanelPopUpButton;
 
-	private static SelectorManager instance;
-
-	private void Awake()
-	{
-        instantiateSelectorManager();
-
-		instance = this;
-		hoverPanelPopUpButton = new HoverPanelPopUpButton();
-	}
-
-    private void OnEnable()
-    {
-        CombatStateManager.OnTurnChangeToResolving.AddListener(setFirstSelectorVisibility);
-        CombatStateManager.OnTurnChangeToPlayer.AddListener(setFirstSelectorVisibility);
-
-        CombatStateManager.OnActivityChangeToChoosingActor.AddListener(declareSelectors);
-        CombatStateManager.OnActivityChangeToChoosingAbility.AddListener(declareSelectors);
-        CombatStateManager.OnActivityChangeToChoosingLocation.AddListener(declareSelectors);
-        CombatStateManager.OnActivityChangeToChoosingTertiary.AddListener(declareSelectors);
-
-        CombatStateManager.OnActivityChangeToFinished.AddListener(declareSelectors);
-
-        CombatStateManager.OnTurnChangeToWon.AddListener(declareSelectors);
-        CombatStateManager.OnTurnChangeToWon.AddListener(destroyPressEPrompt);
-
-        HeartBeatManager.FastHeartBeat.AddListener(moveCurrentSelector);
-
-        CombatUIModule.OnHideCombatUI.AddListener(hideCurrentHoverUI);
-
-        CombatStateManager.AfterCombatantsSpawn.AddListener(movePlayerCursorToPlayerCharacter);
-
-        CombatActionOrderRow.OnPointerEnterCombatActionOrderRow.AddListener(hidePressEPrompt);
-        CombatActionOrderRow.OnPointerExitCombatActionOrderRow.AddListener(showPressEPrompt);
-
-        CombatStateManager.OnActivityChangeToChoosingActor.AddListener(resetCurrentSelector);
-    }
-
-    private void OnDestroy()
-    {
-        CombatStateManager.OnTurnChangeToResolving.RemoveListener(setFirstSelectorVisibility);
-        CombatStateManager.OnTurnChangeToPlayer.RemoveListener(setFirstSelectorVisibility);
-
-        CombatStateManager.OnActivityChangeToChoosingActor.RemoveListener(declareSelectors);
-        CombatStateManager.OnActivityChangeToChoosingAbility.RemoveListener(declareSelectors);
-        CombatStateManager.OnActivityChangeToChoosingLocation.RemoveListener(declareSelectors);
-        CombatStateManager.OnActivityChangeToChoosingTertiary.RemoveListener(declareSelectors);
-
-        CombatStateManager.OnActivityChangeToFinished.RemoveListener(declareSelectors);
-
-        CombatStateManager.OnTurnChangeToWon.RemoveListener(declareSelectors);
-        CombatStateManager.OnTurnChangeToWon.RemoveListener(destroyPressEPrompt);
-
-        HeartBeatManager.FastHeartBeat.RemoveListener(moveCurrentSelector);
-
-        CombatUIModule.OnHideCombatUI.RemoveListener(hideCurrentHoverUI);
-
-        CombatStateManager.AfterCombatantsSpawn.RemoveListener(movePlayerCursorToPlayerCharacter);
-
-        CombatActionOrderRow.OnPointerEnterCombatActionOrderRow.RemoveListener(hidePressEPrompt);
-        CombatActionOrderRow.OnPointerExitCombatActionOrderRow.RemoveListener(showPressEPrompt);
-
-        CombatStateManager.OnActivityChangeToChoosingActor.RemoveListener(resetCurrentSelector);
-    }
-
-    private void setFirstSelectorVisibility()
+    private static void setFirstSelectorVisibility()
     {
         // SelectorFactory.playerCursor.getSelectorObject().SetActive(CombatStateManager.whoseTurn == WhoseTurn.Player);
     }
 
-	public static SelectorManager getInstance()
-	{
-		return instance;
-	}
+    private static void createHoverPanelPopUpButton()
+    {
+        hoverPanelPopUpButton = new HoverPanelPopUpButton();
+    }
 
     public static bool hasCurrentAbilityManager()
     {
@@ -166,26 +99,26 @@ public class SelectorManager : MonoBehaviour
 			(!TutorialFlags.getFlag(TutorialSequenceList.combatTutorialSeenFlag) &&
 			PlayerStateManager.currentActivity != CurrentActivity.InTutorialSequence))
 		{
-			instance.hoverPanelPopUpButton.destroyPopUp();
+			hoverPanelPopUpButton.destroyPopUp();
 			return;
 		}
 
-        instance.hoverPanelPopUpButton.spawnPopUp();
+        hoverPanelPopUpButton.spawnPopUp();
 	}
 
     public static void hideCurrentHoverUI()
     {
-        instance.hoverPanelPopUpButton.destroyPopUp();
+        hoverPanelPopUpButton.destroyPopUp();
     }
 
     public static void prewarmHoverUI()
     {
-        if(instance == null)
+        if(hoverPanelPopUpButton == null)
         {
             return;
         }
 
-        instance.hoverPanelPopUpButton.prewarm();
+        hoverPanelPopUpButton.prewarm();
     }
 
 	public static void createPressEPrompt()
@@ -206,7 +139,7 @@ public class SelectorManager : MonoBehaviour
 		{
 			if (PlayerStateManager.currentActivity == CurrentActivity.ChoosingActor)
 			{
-				instance.pressEPrompt = Instantiate(Resources.Load<GameObject>(PrefabNames.combatSelectPrompt), primary.promptParent);
+				pressEPrompt = UnityEngine.Object.Instantiate(Resources.Load<GameObject>(PrefabNames.combatSelectPrompt), primary.promptParent);
 			}
 		}
 
@@ -214,37 +147,37 @@ public class SelectorManager : MonoBehaviour
 
 	public static void destroyPressEPrompt()
 	{
-		if (instance != null && instance.pressEPrompt != null)
+		if (pressEPrompt != null)
 		{
-			Destroy(instance.pressEPrompt);
-			instance.pressEPrompt = null;
+			UnityEngine.Object.Destroy(pressEPrompt);
+			pressEPrompt = null;
 		}
 	}
 
     private static void hidePressEPrompt()
     {
-		if (instance != null && instance.pressEPrompt != null)
+		if (pressEPrompt != null)
 		{
-			instance.pressEPrompt.SetActive(false);
+			pressEPrompt.SetActive(false);
 		}
     }
 
     private static void showPressEPrompt()
     {
-		if (instance != null && instance.pressEPrompt != null)
+		if (pressEPrompt != null)
 		{
-			instance.pressEPrompt.SetActive(true);
+			pressEPrompt.SetActive(true);
 		}
     }
 
 	public static void deactivateCombatantInfoUIHoverPanel()
 	{
-		instance.hoverPanelPopUpButton.destroyPopUp();
+		hoverPanelPopUpButton.destroyPopUp();
 	}
 
 	public static void handleChoosingLocation()
 	{
-		if (instance == null || isMoving)
+		if (!CombatStateManager.inCombat || isMoving)
 		{
 			return;
 		}
@@ -384,6 +317,11 @@ public class SelectorManager : MonoBehaviour
 
 	public static void moveCurrentSelector(int heartBeatRow)
 	{
+        //the heartbeat also runs outside combat, where there is no selector to move
+        if(!CombatStateManager.inCombat || currentSelector == null)
+        {
+            return;
+        }
 
         switch(PlayerStateManager.currentActivity)
         {
@@ -494,14 +432,13 @@ public class SelectorManager : MonoBehaviour
             return;
         }
 
-        if(instance == null || !instance.isActiveAndEnabled)
-        {
-            declareSelectorsNow();
-            return;
-        }
-
         declareSelectorsQueued = true;
-        instance.StartCoroutine(declareSelectorsAtEndOfFrame());
+
+        if(!CoroutineManager.tryStartCoroutine(declareSelectorsAtEndOfFrame()))
+        {
+            declareSelectorsQueued = false;
+            declareSelectorsNow();
+        }
     }
 
     private static IEnumerator declareSelectorsAtEndOfFrame()
@@ -510,7 +447,11 @@ public class SelectorManager : MonoBehaviour
 
         try
         {
-            declareSelectorsNow();
+            //CoroutineManager outlives the combat scene, so a declaration queued as combat ended is dropped here
+            if(CombatStateManager.inCombat)
+            {
+                declareSelectorsNow();
+            }
         }
         finally
         {
@@ -777,10 +718,38 @@ public class SelectorManager : MonoBehaviour
     {
         currentAbilityManager = null;
         currentSelector = null;
-        instance = null;
+        pressEPrompt = null;
         isMoving = false;
         heartBeatCount = 0;
         declareSelectorsQueued = false;
+
+        createHoverPanelPopUpButton();
+
+        CombatStateManager.OnCombatStart.AddListener(createHoverPanelPopUpButton);
+
+        CombatStateManager.OnTurnChangeToResolving.AddListener(setFirstSelectorVisibility);
+        CombatStateManager.OnTurnChangeToPlayer.AddListener(setFirstSelectorVisibility);
+
+        CombatStateManager.OnActivityChangeToChoosingActor.AddListener(declareSelectors);
+        CombatStateManager.OnActivityChangeToChoosingAbility.AddListener(declareSelectors);
+        CombatStateManager.OnActivityChangeToChoosingLocation.AddListener(declareSelectors);
+        CombatStateManager.OnActivityChangeToChoosingTertiary.AddListener(declareSelectors);
+
+        CombatStateManager.OnActivityChangeToFinished.AddListener(declareSelectors);
+
+        CombatStateManager.OnTurnChangeToWon.AddListener(declareSelectors);
+        CombatStateManager.OnTurnChangeToWon.AddListener(destroyPressEPrompt);
+
+        HeartBeatManager.FastHeartBeat.AddListener(moveCurrentSelector);
+
+        CombatUIModule.OnHideCombatUI.AddListener(hideCurrentHoverUI);
+
+        CombatStateManager.AfterCombatantsSpawn.AddListener(movePlayerCursorToPlayerCharacter);
+
+        CombatActionOrderRow.OnPointerEnterCombatActionOrderRow.AddListener(hidePressEPrompt);
+        CombatActionOrderRow.OnPointerExitCombatActionOrderRow.AddListener(showPressEPrompt);
+
+        CombatStateManager.OnActivityChangeToChoosingActor.AddListener(resetCurrentSelector);
     }
 }
 

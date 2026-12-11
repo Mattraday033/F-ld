@@ -14,11 +14,11 @@ public static class CharismaCombatActions
     {
         charismaAbilities = new List<Ability>()
         {
-            // exuberance,
-            // unflinching,
-            // rally,
+            exuberance,
+            unflinching,
+            rally,
             victimize,
-            // getBack,
+            getBack,
             // isolate,
             // versatile,
             demoralize,
@@ -30,84 +30,74 @@ public static class CharismaCombatActions
     }
 
     #region Exuberance
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string exuberanceName = "Exuberance";
-    // public const string exuberanceUseDescription = "Use the energies accumulated by yourself and your allies to " +
-    //                                                 "activate abilities in Combat:" +
-    //                                                 "\n\nRed Knife: " + CombatActionList.redKnifeAcquisitionMethodExplanation +
-    //                                                 "\n\nBlue Shield: " + CombatActionList.blueShieldAcquisitionMethodExplanation +
-    //                                                 "\n\nYellow Thorn: " + CombatActionList.yellowThornAcquisitionMethodExplanation +
-    //                                                 "\n\nGreen Leaf: " + CombatActionList.greenLeafAcquisitionMethodExplanation;
-    // public readonly static Ability exuberance =
-    // new PassiveAbility(CombatActionSettings.build(exuberanceName,
-    //                                                 DescriptionParams.build(name: exuberanceName,
-    //                                                                         //was IconList.allExuberancesIconName, which has no IconType equivalent
-    //                                                                         icon: IconType.NoIcon,
-    //                                                                         useDescription: exuberanceUseDescription),
-    //
-    //                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
-    //                                                                                             statRequirement: 2)));
+    public const string exuberanceName = "Exuberance"; 
+    public const string exuberanceUseDescription = "Use the energies accumulated by yourself and your allies to " +
+                                                    "activate abilities in Combat:" +
+                                                    "\n\nRed Knife: " + CombatActionList.redKnifeAcquisitionMethodExplanation +
+                                                    "\n\nBlue Shield: " + CombatActionList.blueShieldAcquisitionMethodExplanation +
+                                                    "\n\nYellow Thorn: " + CombatActionList.yellowThornAcquisitionMethodExplanation +
+                                                    "\n\nGreen Leaf: " + CombatActionList.greenLeafAcquisitionMethodExplanation;
+    public readonly static Ability exuberance =
+    new PassiveAbility(CombatActionSettings.build(exuberanceName,
+                                                    DescriptionParams.build(name: exuberanceName,
+                                                                            icon: IconType.StartingExuberances,
+                                                                            useDescription: exuberanceUseDescription),
+    
+                                                    requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+                                                                                                statRequirement: 2)));
     #endregion
 
     #region Unflinching
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string unflinchingName = "Unflinching";
-    // public const int unflinchingStackBonus = 4;
-    // public readonly static string unflinchingUseDescription = "You are fearless in battle, and your companions know it. " +
-    //                                                             "Gain " + unflinchingStackBonus + " stacks of the Red Knife " +
-    //                                                             "Exuberance at the start of every Combat.";
-    // public readonly static Ability unflinching =
-    // new ExuberanceEquippedPassive(CombatActionSettings.build(unflinchingName,
-    //                                                             DescriptionParams.build(name: unflinchingName,
-    //                                                                                     icon: IconType.RedKnife,
-    //                                                                                     useDescription: unflinchingUseDescription),
-    //
-    //                                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
-    //                                                                                                         statRequirement: 2)),
-    //
-    //                                                             MultiStackProcType.RedKnife,
-    //                                                             unflinchingStackBonus);
+    public const string unflinchingName = "Unflinching";
+    public const int unflinchingStackBonus = 4;
+    public readonly static string unflinchingUseDescription = "Gain " + unflinchingStackBonus + " stacks of the Red Knife " +
+                                                                "Exuberance at the start of every Combat.";
+    public readonly static Ability unflinching =
+    new EquippedPassive(CombatActionSettings.build(unflinchingName,
+                                                                DescriptionParams.build(name: unflinchingName,
+                                                                                        icon: IconType.RedKnife,
+                                                                                        useDescription: unflinchingUseDescription),
+    
+                                                                requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+                                                                                                            statRequirement: 2)));
     #endregion
 
     #region Rally
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string rallyName = "Rally";
-    // public const string rallyUseDescription = "Encourage an ally to fight on, increasing their damage and healing them.";
-    // public const string rallyDamageFormula = "2C";
-    // public readonly static Ability rally =
-    // new HealingAbility(CombatActionSettings.build(rallyName,
-    //                                                 DescriptionParams.build(name: rallyName,
-    //                                                                         icon: IconType.Rally,
-    //                                                                         useDescription: rallyUseDescription),
-    //
-    //                                                 DamageParams.build(damageFormula: rallyDamageFormula,
-    //                                                                     critFormula: "0"),
-    //
-    //                                                 FrequencyParams.build(maximumSlots: 2,
-    //                                                                         maximumCooldown: 7),
-    //
-    //                                                 CostParams.build(ActionCostType.RedKnife, 3),
-    //
-    //                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
-    //                                                                                             statRequirement: 2),
-    //
-    //                                                 targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-    //
-    //                                                 traitParams: TraitParams.build(TraitList.rallied)));
+    public const string rallyName = "Rally";
+    public const string rallyUseDescription = "Encourage an ally to fight on, increasing their damage and healing them.";
+    public const string rallyDamageFormula = "2C";
+    public readonly static Ability rally =
+    new Ability(CombatActionSettings.build(rallyName,
+                                                    DescriptionParams.build(name: rallyName,
+                                                                            icon: IconType.Rally,
+                                                                            useDescription: rallyUseDescription),
+    
+                                                    DamageParams.build(damageFormula: rallyDamageFormula,
+                                                                        critFormula: "0",
+                                                                        healsTarget: true),
+    
+                                                    FrequencyParams.build(maximumSlots: 2,
+                                                                            maximumCooldown: 7),
+    
+                                                    CostParams.build(ActionCostType.RedKnife, 3),
+    
+                                                    requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+                                                                                                statRequirement: 2),
+    
+                                                    targetParams: TargetParams.build(new AllyTargetingSelectorLogicModule()),
+    
+                                                    traitParams: TraitParams.build(TraitList.rallied)));
     #endregion
 
     #region Victimize
     public const string victimizeName = "Victimize";
-    public const string victimizeUseDescription = "Affected targets will take more damage from allied attacks. " +
-                                                    "Costs 2 Red Knife stack and 1 Blue Shield stack.";
-    public const string victimizeLoreDescription = "Your words ring out over the din of Combat, alerting your " +
-                                                    "allies to exploitable weaknesses.";
+    // public const string victimizeUseDescription = "Targets take increased damage. ";
+    // public const string victimizeLoreDescription = "Your words ring out over the din of Combat, alerting your " +
+    //                                                 "allies to exploitable weaknesses.";
     public readonly static Ability victimize =
     new Ability(CombatActionSettings.build(victimizeName,
                                             DescriptionParams.build(name: victimizeName,
-                                                                    icon: IconType.Victimize,
-                                                                    useDescription: victimizeUseDescription,
-                                                                    loreDescription: victimizeLoreDescription),
+                                                                    icon: IconType.Victimize),
 
                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
                                                                                     maximumCooldown: 4),
@@ -124,31 +114,33 @@ public static class CharismaCombatActions
     #endregion
 
     #region Get Back!
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string getBackName = "Get Back!";
-    // public const string getBackUseDescription = "Order a Companion to reposition, healing them in the process.";
-    // public const string getBackDamageFormula = "5C";
-    // public readonly static Ability getBack =
-    // new RepositionAllyAbility(CombatActionSettings.build(getBackName,
-    //                                                         DescriptionParams.build(name: getBackName,
-    //                                                                                 icon: IconType.GetBack,
-    //                                                                                 useDescription: getBackUseDescription),
-    //
-    //                                                         DamageParams.build(damageFormula: getBackDamageFormula,
-    //                                                                             critFormula: "0"),
-    //
-    //                                                         FrequencyParams.build(maximumSlots: 1,
-    //                                                                                 maximumCooldown: 5),
-    //
-    //                                                         CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn },
-    //                                                                             new int[] { 1, 1 }),
-    //
-    //                                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
-    //                                                                                                     statRequirement: 3),
-    //
-    //                                                         targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single)),
-    //
-    //                                                         requiresAction: false);
+    public const string getBackName = "Get Back!";
+    public const string getBackUseDescription = "Heal and Reposition an Ally.";
+    public const string getBackHealingFormula = "5C";
+    public readonly static Ability getBack =
+    new Ability(CombatActionSettings.build(getBackName,
+                                            DescriptionParams.build(name: getBackName,
+                                                                    icon: IconType.GetBack,
+                                                                    useDescription: getBackUseDescription),
+
+                                            DamageParams.build(damageFormula: getBackHealingFormula,
+                                                                critFormula: "0",
+                                                                healsTarget: true),
+
+                                            frequencyParams: FrequencyParams.build(maximumSlots: 1,
+                                                                                    maximumCooldown: 5),
+
+                                            costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn },
+                                                                            new int[] { 1, 1 }),
+
+                                            requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+                                                                                        statRequirement: 3),
+
+                                            targetParams: TargetParams.build(new AllyTargetingSelectorLogicModule(SelectorTemplate.Single))),
+
+                                        targetingLogics: new List<TargetingLogic>() { TargetingLogicList.modifyHealth },
+                                        
+                                        followUpAction: GenericCombatActions.place);
     #endregion
 
     #region Isolate
@@ -176,8 +168,9 @@ public static class CharismaCombatActions
 
     #region Versatile
     //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-    // public const string versatileName = "Versatile";
-    // public const int versatileStackBonus = 1;
+    //the name and stack bonus stay live for StatBoostSource's StacksAtStart properties
+    public const string versatileName = "Versatile";
+    public const int versatileStackBonus = 1;
     // public readonly static string versatileUseDescription = "Your companions have come to rely on you in a variety of " +
     //                                                         "situations. Gain " + versatileStackBonus + " stack of each " +
     //                                                         "Exuberance type at the start of every Combat.";
@@ -226,7 +219,6 @@ public static class CharismaCombatActions
     #endregion
 
     #region Lay Bare
-    //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
     // public const string layBareName = "Lay Bare";
     // public const string layBareUseDescription = "Nullify a single Protection Trait.";
     // public readonly static Ability layBare =

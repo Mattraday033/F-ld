@@ -12,8 +12,6 @@ public class PlayerCombatActionManager : MonoBehaviour
 	public static List<Stats> orderOfActorsAddedToQueue = new List<Stats>();
 
 	public CombatStateManager combatStateManager;
-	
-	public SelectorManager selectorManager;
 
 	public bool activated = false;
 

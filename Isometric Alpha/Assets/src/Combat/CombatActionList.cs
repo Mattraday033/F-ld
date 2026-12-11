@@ -179,7 +179,8 @@ public static class CombatActionList
 	
 	public const string summonsWhipAttackKey = "Whip Attack";
 
-	public const string redKnifeAcquisitionMethodExplanation = "You will collect the Red Knife Exuberance whenever a Party Member attacks with any Weapon.";
+	// public const string redKnifeAcquisitionMethodExplanation = "You will collect the Red Knife Exuberance whenever a Party Member attacks with any Weapon.";
+	public const string redKnifeAcquisitionMethodExplanation = "You will collect <sprite=\"Exuberance Icons\" name=\"RedKnife\"> whenever a Party Member attacks with any Weapon.";
 	public const string blueShieldAcquisitionMethodExplanation = "You will collect the Blue Shield Exuberance whenever a Party Member applies a beneficial Trait, as well as whenever a Party Member repositions an Ally or an Enemy.";
 	public const string yellowThornAcquisitionMethodExplanation = "You will collect the Yellow Thorn Exuberance whenever a Party Member applies a harmful Trait to a target, as well as whenever a Party Member performs a Critical Hit.";
 	public const string greenLeafAcquisitionMethodExplanation = "You will collect the Green Leaf Exuberance whenever a Party Member heals or revives another Party Member.";
@@ -238,10 +239,10 @@ public static class CombatActionList
         //branded abilities
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(swapKey, new SwapAbility(CombatActionSettings.build(DescriptionParams.build(swapKey, icon: IconType.Swap, useDescription: "The creature swaps places with it's target. If successful, the creature heals itself."), DamageParams.build("25", "0"), animationParams: AnimationParams.build(EffectAnimationType.SmokeBomb))));
-        enemyAbilityDictionary.Add(gutKey, new Ability(CombatActionSettings.build(gutKey, DescriptionParams.build(gutKey, icon: IconType.Gut, loreDescription: "A knife in the stomach that leaves lasting damage."), DamageParams.build("45", "15"), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.wounded))));
-        enemyAbilityDictionary.Add(rileKey, new Ability(CombatActionSettings.build(rileKey, DescriptionParams.build(rileKey, icon: IconType.Rile, loreDescription: "Agitate your allies, increasing their furiosity."), targetParams: TargetParams.build(SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.riled))));
+        enemyAbilityDictionary.Add(gutKey, new Ability(CombatActionSettings.build(gutKey, DescriptionParams.build(gutKey, icon: IconType.Gut, loreDescription: "A knife in the stomach that leaves lasting damage."), DamageParams.build("45", "15"), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.wounded))));
+        enemyAbilityDictionary.Add(rileKey, new Ability(CombatActionSettings.build(rileKey, DescriptionParams.build(rileKey, icon: IconType.Rile, loreDescription: "Agitate your allies, increasing their furiosity."), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.riled))));
         #region Branded Volley
-        enemyAbilityDictionary.Add(brandedVolleyKey, new Ability(CombatActionSettings.build(DescriptionParams.build(brandedVolleyKey, icon: IconType.NoIcon, loreDescription: "The thrown projectiles of an angry mob."), DamageParams.build("25", "20"), targetParams: TargetParams.build(SelectorTemplate.VerticalOne)),
+        enemyAbilityDictionary.Add(brandedVolleyKey, new Ability(CombatActionSettings.build(DescriptionParams.build(brandedVolleyKey, icon: IconType.NoIcon, loreDescription: "The thrown projectiles of an angry mob."), DamageParams.build("25", "20"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalOne)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
@@ -254,12 +255,12 @@ public static class CombatActionList
         
 		//bat abilities
         #region Flurry
-		enemyAbilityDictionary.Add(flurryKey, new Ability(CombatActionSettings.build(DescriptionParams.build(flurryKey, icon: IconType.Flurry, loreDescription: "A devastating surge of claws and jaws."), DamageParams.build("18", "12"), animationParams: AnimationParams.build(EffectAnimationType.BatSwarm), targetParams: TargetParams.build(SelectorTemplate.BoxOne)),
+		enemyAbilityDictionary.Add(flurryKey, new Ability(CombatActionSettings.build(DescriptionParams.build(flurryKey, icon: IconType.Flurry, loreDescription: "A devastating surge of claws and jaws."), DamageParams.build("18", "12"), animationParams: AnimationParams.build(EffectAnimationType.BatSwarm), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
-        enemyAbilityDictionary.Add(screechKey, new Ability(CombatActionSettings.build(DescriptionParams.build(screechKey, icon: IconType.CaveMadness, loreDescription: "A howl so loud it draws blood."), DamageParams.build("15", "8"), targetParams: TargetParams.build(SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.caveMadness))));
+        enemyAbilityDictionary.Add(screechKey, new Ability(CombatActionSettings.build(DescriptionParams.build(screechKey, icon: IconType.CaveMadness, loreDescription: "A howl so loud it draws blood."), DamageParams.build("15", "8"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.caveMadness))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(spawnPupsKey, new SummonAbility(CombatActionSettings.build(DescriptionParams.build(spawnPupsKey, loreDescription: "The bat calls forth its pups to fight for it.")), MonsterNameList.batSwarm));
         #region Swarm Rush
@@ -281,7 +282,7 @@ public static class CombatActionList
                                                                                                     }));
         #endregion
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(diveBombKey, new SuicideAbility(CombatActionSettings.build(DescriptionParams.build(diveBombKey, icon: IconType.DiveBomb, loreDescription: "The bat dives straight for an enemy at lightning speed and collides with it, spraying everyone close by with viscera and guano."), DamageParams.build("5", "1"), targetParams: TargetParams.build(SelectorTemplate.BoxOne))));
+        // enemyAbilityDictionary.Add(diveBombKey, new SuicideAbility(CombatActionSettings.build(DescriptionParams.build(diveBombKey, icon: IconType.DiveBomb, loreDescription: "The bat dives straight for an enemy at lightning speed and collides with it, spraying everyone close by with viscera and guano."), DamageParams.build("5", "1"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(rouseColonyKey, new SummonAbility(CombatActionSettings.build(DescriptionParams.build(rouseColonyKey, useDescription: "The Cave Matron summons a random grouping of bats to fight for it, and then protects itself. Killing the Matron's children will make it vulnerable again.", loreDescription: "The Matron calls her children to war."), animationParams: AnimationParams.build(EffectAnimationType.Positive)), 
                                                                                                 // new string[][]
@@ -303,19 +304,19 @@ public static class CombatActionList
                                                                                                     }));
         #endregion
         #region Trample
-        enemyAbilityDictionary.Add(trampleKey, new Ability(CombatActionSettings.build(DescriptionParams.build(trampleKey, icon: IconType.Trample, loreDescription: "The creature crashes into the target, using the size and weight of it's body to crush it's prey."), DamageParams.build("22", "10"), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+        enemyAbilityDictionary.Add(trampleKey, new Ability(CombatActionSettings.build(DescriptionParams.build(trampleKey, icon: IconType.Trample, loreDescription: "The creature crashes into the target, using the size and weight of it's body to crush it's prey."), DamageParams.build("22", "10"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
-        enemyAbilityDictionary.Add(slamKey, new Ability(CombatActionSettings.build(DescriptionParams.build(slamKey, icon: IconType.Slam, loreDescription: "The creature crashes into the target, using the size and weight of it's body to crush it's prey."), DamageParams.build("27", "15"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.wounded))));
+        enemyAbilityDictionary.Add(slamKey, new Ability(CombatActionSettings.build(DescriptionParams.build(slamKey, icon: IconType.Slam, loreDescription: "The creature crashes into the target, using the size and weight of it's body to crush it's prey."), DamageParams.build("27", "15"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.wounded))));
         enemyAbilityDictionary.Add(acidVomitKey, new Ability(CombatActionSettings.build(DescriptionParams.build(acidVomitKey, icon: IconType.AcidVomit, loreDescription: "The worm spits acidic bile at it's enemy, making them more vulnerable to attacks."), DamageParams.build("14", "0"), animationParams: AnimationParams.build(EffectAnimationType.Acid), traitParams: TraitParams.build(TraitList.acidVomit))));
         enemyAbilityDictionary.Add(wormExplosionKey, new Ability(CombatActionSettings.build(DescriptionParams.build(wormExplosionKey, icon: IconType.Volatile, loreDescription: "The worm explodes on death, spraying everything around it in burning guts."), DamageParams.build("10", "0"), animationParams: AnimationParams.build(EffectAnimationType.Acid, CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(new SelfTargetingSelectorLogicModule(SelectorTemplate.BoxTwo)), traitParams: TraitParams.build(TraitList.acidVomit))));
         enemyAbilityDictionary.Add(wormBossExplosionKey, new Ability(CombatActionSettings.build(DescriptionParams.build(wormBossExplosionKey, icon: IconType.Volatile, loreDescription: "The worm explodes on death, spraying everything around it in burning guts."), DamageParams.build("35", "0"), animationParams: AnimationParams.build(EffectAnimationType.Acid, CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(new SelfTargetingSelectorLogicModule(SelectorTemplate.BoxTwo)), traitParams: TraitParams.build(TraitList.acidVomit))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(wormRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("50", "0"), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting))));
+        // enemyAbilityDictionary.Add(wormRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("50", "0"), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxTwo, isSelfTargeting))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(wormBossRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormBossRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("100", "0"), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(SelectorTemplate.BoxTwo))));
+        // enemyAbilityDictionary.Add(wormBossRestorativeKey, new ReviveAbility(CombatActionSettings.build(DescriptionParams.build(wormBossRestorativeKey, icon: IconType.Restorative, loreDescription: "The worm disolves into many smaller worms on death, which leave it's carcass in search of new corpses to inhabit."), DamageParams.build("100", "0"), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxTwo))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(wormAcidBarrageKey, new GroundEffectAbility(CombatActionSettings.build(DescriptionParams.build(wormAcidBarrageKey, icon: IconType.DeathFumes, loreDescription: "The worm belches toxic acid that gnaws at the skin of prey."), animationParams: AnimationParams.build(EffectAnimationType.Acid)), wormFumesGroundEffect));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
@@ -326,7 +327,7 @@ public static class CombatActionList
         // enemyAbilityDictionary.Add(splitSpawnWormsKey, new SummonAbility(CombatActionSettings.build(DescriptionParams.build(splitSpawnWormsKey, useDescription: "The worm splits into two smaller worms."), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special)), pairOfBroodlings));
         // enemyAbilityDictionary.Add(spawnBroodlingKey, new SummonAbility(CombatActionSettings.build(DescriptionParams.build(spawnBroodlingKey, useDescription:"The Herald summons broodlings to fight its battles.")), pairOfBroodlings));
         // string[] twoArmoredWorms = new string[]{MonsterNameList.armoredWorm, MonsterNameList.armoredWorm};
-        // enemyAbilityDictionary.Add(splitBossSpawnWormsKey, new SummonAbility(CombatActionSettings.build(DescriptionParams.build(splitBossSpawnWormsKey, useDescription: "The worm splits to spawn two smaller worms."), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(SelectorTemplate.HorizontalOne)), twoArmoredWorms, activatesAfterDeath: true));
+        // enemyAbilityDictionary.Add(splitBossSpawnWormsKey, new SummonAbility(CombatActionSettings.build(DescriptionParams.build(splitBossSpawnWormsKey, useDescription: "The worm splits to spawn two smaller worms."), animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.HorizontalOne)), twoArmoredWorms, activatesAfterDeath: true));
 
         //guard abilities
         #region Slash
@@ -336,19 +337,19 @@ public static class CombatActionList
                                                                                                     }));
         #endregion
         #region Blade Blitz
-        enemyAbilityDictionary.Add(bladeBlitzKey, new Ability(CombatActionSettings.build(DescriptionParams.build(bladeBlitzKey, icon: IconType.Execute, loreDescription: "Two axe strikes, lightning fast."), DamageParams.build("25", "15"), targetParams: TargetParams.build(SelectorTemplate.HorizontalTwo)),
+        enemyAbilityDictionary.Add(bladeBlitzKey, new Ability(CombatActionSettings.build(DescriptionParams.build(bladeBlitzKey, icon: IconType.Execute, loreDescription: "Two axe strikes, lightning fast."), DamageParams.build("25", "15"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.HorizontalTwo)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
         #region Spear Thrust
-        enemyAbilityDictionary.Add(guardSpearKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardSpearKey, icon: IconType.SpearThrust, loreDescription: "A piercing blow capable of skewering multiple targets."), DamageParams.build("25", "15"), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(SelectorTemplate.VerticalOne)),
+        enemyAbilityDictionary.Add(guardSpearKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardSpearKey, icon: IconType.SpearThrust, loreDescription: "A piercing blow capable of skewering multiple targets."), DamageParams.build("25", "15"), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalOne)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
         #region Axe Swing
-        enemyAbilityDictionary.Add(guardAxeKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardAxeKey, icon: IconType.AxeSwing, loreDescription: "A wide sweep from a sharp axe."), DamageParams.build("23", "10"), targetParams: TargetParams.build(SelectorTemplate.HorizontalTwo)),
+        enemyAbilityDictionary.Add(guardAxeKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardAxeKey, icon: IconType.AxeSwing, loreDescription: "A wide sweep from a sharp axe."), DamageParams.build("23", "10"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.HorizontalTwo)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
@@ -360,24 +361,24 @@ public static class CombatActionList
                                                                                                     }));
         #endregion
         #region Javelin Throw
-        enemyAbilityDictionary.Add(guardJavelinKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardJavelinKey, icon: IconType.JavelinThrow, loreDescription: "A missile aimed right at your heart."), DamageParams.build("17", "5"), targetParams: TargetParams.build(SelectorTemplate.VerticalOne)),
+        enemyAbilityDictionary.Add(guardJavelinKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardJavelinKey, icon: IconType.JavelinThrow, loreDescription: "A missile aimed right at your heart."), DamageParams.build("17", "5"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalOne)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
         #region Lash
-        enemyAbilityDictionary.Add(guardLashKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardLashKey, icon: IconType.Lashings, loreDescription: "The bane of slaves everywhere."), DamageParams.build("21", "40"), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+        enemyAbilityDictionary.Add(guardLashKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardLashKey, icon: IconType.Lashings, loreDescription: "The bane of slaves everywhere."), DamageParams.build("21", "40"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
         #region Tabor's Whip
-        enemyAbilityDictionary.Add(taborsWhipKey, new Ability(CombatActionSettings.build(DescriptionParams.build(taborsWhipKey, icon: IconType.Lashings), DamageParams.build("11", "15"), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+        enemyAbilityDictionary.Add(taborsWhipKey, new Ability(CombatActionSettings.build(DescriptionParams.build(taborsWhipKey, icon: IconType.Lashings), DamageParams.build("11", "15"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
-        enemyAbilityDictionary.Add(guardCoordinateKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardCoordinateKey, icon: IconType.Cohesion, loreDescription: "A leader takes charge and directs their troops in battle, increasing their damage."), targetParams: TargetParams.build(SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.cohesion))));
+        enemyAbilityDictionary.Add(guardCoordinateKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardCoordinateKey, icon: IconType.Cohesion, loreDescription: "A leader takes charge and directs their troops in battle, increasing their damage."), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.cohesion))));
         #region Bullet
         enemyAbilityDictionary.Add(guardSlingAttackKey, new Ability(CombatActionSettings.build(DescriptionParams.build(guardSlingAttackKey, icon: IconType.Bullet, loreDescription:"The slinger whips a bullet towards it's target."), DamageParams.build("6", "4")),
                                                         targetingLogics: new List<TargetingLogic>() { 
@@ -391,39 +392,39 @@ public static class CombatActionList
 
         //Honorguard abilities
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(eviscerateKey, new BacklashAbility(CombatActionSettings.build(DescriptionParams.build(eviscerateKey, icon: IconType.MakeItBleed, useDescription: "This attack hurts the attacker as well as the target.", loreDescription: "A devastating cut capable of unseaming an enemy."), DamageParams.build("30", "5"), targetParams: TargetParams.build(SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.wounded)), oneHundredPercentBacklash));
-        enemyAbilityDictionary.Add(skullBashKey, new Ability(CombatActionSettings.build(DescriptionParams.build(skullBashKey, icon: IconType.UpsideTheHead, loreDescription: "A blow to the temple that disorients the target."), DamageParams.build("24", "10"), targetParams: TargetParams.build(SelectorTemplate.VerticalOne), traitParams: TraitParams.build(TraitList.upsideTheHead))));
+        // enemyAbilityDictionary.Add(eviscerateKey, new BacklashAbility(CombatActionSettings.build(DescriptionParams.build(eviscerateKey, icon: IconType.MakeItBleed, useDescription: "This attack hurts the attacker as well as the target.", loreDescription: "A devastating cut capable of unseaming an enemy."), DamageParams.build("30", "5"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.wounded)), oneHundredPercentBacklash));
+        enemyAbilityDictionary.Add(skullBashKey, new Ability(CombatActionSettings.build(DescriptionParams.build(skullBashKey, icon: IconType.UpsideTheHead, loreDescription: "A blow to the temple that disorients the target."), DamageParams.build("24", "10"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalOne), traitParams: TraitParams.build(TraitList.upsideTheHead))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(squadStrikeKey, new SquadAbility(CombatActionSettings.build(DescriptionParams.build(squadStrikeKey, icon: IconType.SquadStrike, useDescription: "Deals more damage if the attacker is adjacent to one or more allies."), DamageParams.build("10", "5"), targetParams: TargetParams.build(SelectorTemplate.BoxOne)), "31"));
+        // enemyAbilityDictionary.Add(squadStrikeKey, new SquadAbility(CombatActionSettings.build(DescriptionParams.build(squadStrikeKey, icon: IconType.SquadStrike, useDescription: "Deals more damage if the attacker is adjacent to one or more allies."), DamageParams.build("10", "5"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne)), "31"));
         #region Skewer
-        enemyAbilityDictionary.Add(skewerKey, new Ability(CombatActionSettings.build(DescriptionParams.build(skewerKey, icon: IconType.Skewer, loreDescription: "The lancer pierces multiple targets in a row."), DamageParams.build("37", "10"), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+        enemyAbilityDictionary.Add(skewerKey, new Ability(CombatActionSettings.build(DescriptionParams.build(skewerKey, icon: IconType.Skewer, loreDescription: "The lancer pierces multiple targets in a row."), DamageParams.build("37", "10"), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
         #region Execute
-        enemyAbilityDictionary.Add(executeKey, new Ability(CombatActionSettings.build(DescriptionParams.build(executeKey, icon: IconType.Execute, loreDescription: "A decapitating strike."), DamageParams.build("28", "50"), targetParams: TargetParams.build(SelectorTemplate.HorizontalThree)),
+        enemyAbilityDictionary.Add(executeKey, new Ability(CombatActionSettings.build(DescriptionParams.build(executeKey, icon: IconType.Execute, loreDescription: "A decapitating strike."), DamageParams.build("28", "50"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.HorizontalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
-        enemyAbilityDictionary.Add(turnUpTheHeatKey, new Ability(CombatActionSettings.build(DescriptionParams.build(turnUpTheHeatKey, icon: IconType.Roasted, loreDescription: "Kende cooks his targets until they're seared on the outside but pink in the middle, making them delectable targets for his allies."), DamageParams.build("12", "0"), targetParams: TargetParams.build(SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.roasted))));
+        enemyAbilityDictionary.Add(turnUpTheHeatKey, new Ability(CombatActionSettings.build(DescriptionParams.build(turnUpTheHeatKey, icon: IconType.Roasted, loreDescription: "Kende cooks his targets until they're seared on the outside but pink in the middle, making them delectable targets for his allies."), DamageParams.build("12", "0"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.roasted))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(shoreUpKey, new MissesArePunishedAbility(CombatActionSettings.build(DescriptionParams.build(shoreUpKey, icon: IconType.ShoreUp, useDescription: "The Captain bolsters the defenses of her subordinates. If she has a target, she will heal and protect them. If she has no target, she will hurt herself instead."), DamageParams.build("10", "15"),animationParams: AnimationParams.build(CharacterAnimationType.Attack_Special), traitParams: TraitParams.build(TraitList.shoredUp)), missEffectType: EffectAnimationType.Pierce));
         #region Shatter
-        enemyAbilityDictionary.Add(shatterKey, new Ability(CombatActionSettings.build(DescriptionParams.build(shatterKey, icon: IconType.NoIcon, loreDescription: "A destructive strike with an enormous area."), DamageParams.build("38", "5"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(SelectorTemplate.BoxTwo)),
+        enemyAbilityDictionary.Add(shatterKey, new Ability(CombatActionSettings.build(DescriptionParams.build(shatterKey, icon: IconType.NoIcon, loreDescription: "A destructive strike with an enormous area."), DamageParams.build("38", "5"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxTwo)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
-        enemyAbilityDictionary.Add(frontHandKey, new Ability(CombatActionSettings.build(DescriptionParams.build(frontHandKey, icon: IconType.Lashings, loreDescription: "A torrent of blows that prevents its targets from attacking."), DamageParams.build("35", "10"), targetParams: TargetParams.build(SelectorTemplate.VerticalThree), traitParams: TraitParams.build(TraitList.whiplash))));
-        enemyAbilityDictionary.Add(backHandKey, new Ability(CombatActionSettings.build(DescriptionParams.build(backHandKey, icon: IconType.Lashings, loreDescription: "A painful flurry of lashes."), DamageParams.build("25", "50"), targetParams: TargetParams.build(SelectorTemplate.HorizontalThree), traitParams: TraitParams.build(TraitList.wounded))));
+        enemyAbilityDictionary.Add(frontHandKey, new Ability(CombatActionSettings.build(DescriptionParams.build(frontHandKey, icon: IconType.Lashings, loreDescription: "A torrent of blows that prevents its targets from attacking."), DamageParams.build("35", "10"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree), traitParams: TraitParams.build(TraitList.whiplash))));
+        enemyAbilityDictionary.Add(backHandKey, new Ability(CombatActionSettings.build(DescriptionParams.build(backHandKey, icon: IconType.Lashings, loreDescription: "A painful flurry of lashes."), DamageParams.build("25", "50"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.HorizontalThree), traitParams: TraitParams.build(TraitList.wounded))));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(takeHostageKey, new TakeHostageAbility(CombatActionSettings.build(DescriptionParams.build(takeHostageKey, icon: IconType.Lashings, useDescription: "This Ability targets a single Minion Creature and kills it outright. The Attacker then summons a Hostage Minion to their side of the field which forces it's enemies to attack it instead of it's master."), DamageParams.build("60", "50"))));
 
 		//Horse Abilities
         #region Charge
-		enemyAbilityDictionary.Add(chargeKey, new Ability(CombatActionSettings.build(DescriptionParams.build(chargeKey, icon: IconType.Charge, loreDescription: "The creature rushes headlong at it's foe, crushing them underfoot."), DamageParams.build("26", "20"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+		enemyAbilityDictionary.Add(chargeKey, new Ability(CombatActionSettings.build(DescriptionParams.build(chargeKey, icon: IconType.Charge, loreDescription: "The creature rushes headlong at it's foe, crushing them underfoot."), DamageParams.build("26", "20"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
@@ -434,19 +435,19 @@ public static class CombatActionList
 
 		//Saint Abilities
         #region Boulder Roll
-		enemyAbilityDictionary.Add(boulderRollKey, new Ability(CombatActionSettings.build(DescriptionParams.build(boulderRollKey, icon: IconType.BoulderRoll, loreDescription: "A massive rock tumbling quickly towards you."), DamageParams.build("31", "10"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+		enemyAbilityDictionary.Add(boulderRollKey, new Ability(CombatActionSettings.build(DescriptionParams.build(boulderRollKey, icon: IconType.BoulderRoll, loreDescription: "A massive rock tumbling quickly towards you."), DamageParams.build("31", "10"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
         #region Lesser Boulder Roll
-        enemyAbilityDictionary.Add(lesserBoulderRollKey, new Ability(CombatActionSettings.build(lesserBoulderRollKey, boulderRollDescription, DamageParams.build("25", "10"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+        enemyAbilityDictionary.Add(lesserBoulderRollKey, new Ability(CombatActionSettings.build(lesserBoulderRollKey, boulderRollDescription, DamageParams.build("25", "10"), animationParams: AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
         #endregion
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // enemyAbilityDictionary.Add(evolveKey, new EvolveAbility(CombatActionSettings.build(DescriptionParams.build(evolveKey, useDescription: "Evolves targets into more powerful versions of themselves."), targetParams: TargetParams.build(SelectorTemplate.BoxThree)), enemyAbilityDictionary[boulderRollKey]));
+        // enemyAbilityDictionary.Add(evolveKey, new EvolveAbility(CombatActionSettings.build(DescriptionParams.build(evolveKey, useDescription: "Evolves targets into more powerful versions of themselves."), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxThree)), enemyAbilityDictionary[boulderRollKey]));
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
         // enemyAbilityDictionary.Add(stoneSaintMaterialsSummonKey, new SummonAbility(CombatActionSettings.build(DescriptionParams.build(stoneSaintMaterialsSummonKey, useDescription: "The Saint summons rock Minions which do not attack but can be Evolved into more Stone Saints.")), 
                                                                                     // new string[]{MonsterNameList.smallRock, MonsterNameList.smallRock}));
@@ -487,7 +488,7 @@ public static class CombatActionList
         //start of Dex Abilities
         #region Waylay
         currentKey = generateAbilityKey(dexterityKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build(waylayName, icon: IconType.Waylay, useDescription: "Guaranteed to Crit in the Surprise Round. Waylay has a long Cooldown.", loreDescription: "You strike at the perfect moment, bypassing your opponent's unlevied defenses."), DamageParams.build("5D + S", "2D+5"), FrequencyParams.build(oneSlotMax, nineRoundCooldown), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build(waylayName, icon: IconType.Waylay, useDescription: "Guaranteed to Crit in the Surprise Round. Waylay has a long Cooldown.", loreDescription: "You strike at the perfect moment, bypassing your opponent's unlevied defenses."), DamageParams.build("5D + S", "2D+5"), FrequencyParams.build(oneSlotMax, nineRoundCooldown), animationParams: AnimationParams.build(EffectAnimationType.Pierce), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
@@ -519,7 +520,7 @@ public static class CombatActionList
 
         currentKey = generateAbilityKey(dexterityKeyChar);
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new DoubleStrikeAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Twice Slice", useDescription: "You perform two attacks across a large area."), DamageParams.build("4D + 2S", "3D"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(ActionCostType.Predation, threeStackCastCost), targetParams: TargetParams.build(SelectorTemplate.HorizontalThree)), SelectorTemplate.VerticalThree));
+        // statAbilityDictionary.Add(currentKey, new DoubleStrikeAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Twice Slice", useDescription: "You perform two attacks across a large area."), DamageParams.build("4D + 2S", "3D"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(ActionCostType.Predation, threeStackCastCost), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.HorizontalThree)), SelectorTemplate.VerticalThree));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
         //start of Wis Abilities
@@ -550,12 +551,12 @@ public static class CombatActionList
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 		currentKey = generateAbilityKey(wisdomKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build(crushingBlowName, icon: IconType.CrushingBlow), DamageParams.build("4W + 2S", "W + D"), FrequencyParams.build(oneSlotMax, sevenRoundCooldown), CostParams.build(ActionCostType.Stance, fiveStackCastCost), AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(SelectorTemplate.HorizontalTwo), traitParams: TraitParams.build(TraitList.crushingBlow))));
+        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build(crushingBlowName, icon: IconType.CrushingBlow), DamageParams.build("4W + 2S", "W + D"), FrequencyParams.build(oneSlotMax, sevenRoundCooldown), CostParams.build(ActionCostType.Stance, fiveStackCastCost), AnimationParams.build(EffectAnimationType.Blunt), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.HorizontalTwo), traitParams: TraitParams.build(TraitList.crushingBlow))));
         statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
         currentKey = generateAbilityKey(wisdomKeyChar);
 		//uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-		// statAbilityDictionary.Add(currentKey, new StanceReapplicationAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(battleMeditationName, useDescription: "Heal yourself and your allies, and spread your Stance to everyone within range."), DamageParams.build("W", "0"), FrequencyParams.build(oneSlotMax, eightRoundCooldown), targetParams: TargetParams.build(SelectorTemplate.BoxTwo, isSelfTargeting))));
+		// statAbilityDictionary.Add(currentKey, new StanceReapplicationAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(battleMeditationName, useDescription: "Heal yourself and your allies, and spread your Stance to everyone within range."), DamageParams.build("W", "0"), FrequencyParams.build(oneSlotMax, eightRoundCooldown), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxTwo, isSelfTargeting))));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
         //start of Cha Abilities
@@ -572,20 +573,20 @@ public static class CombatActionList
 
         currentKey = "c-2-3";
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new HealingAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(rallyName, useDescription: "Encourage an ally to fight on, increasing their damage and healing them."), DamageParams.build("2C", "0"), FrequencyParams.build(twoSlotMax, sixRoundCooldown), CostParams.build(ActionCostType.RedKnife, threeStackCastCost), targetParams: TargetParams.build(SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.rallied))));
+        // statAbilityDictionary.Add(currentKey, new HealingAbility(CombatActionSettings.build(currentKey, DescriptionParams.build(rallyName, useDescription: "Encourage an ally to fight on, increasing their damage and healing them."), DamageParams.build("2C", "0"), FrequencyParams.build(twoSlotMax, sixRoundCooldown), CostParams.build(ActionCostType.RedKnife, threeStackCastCost), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.rallied))));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 		currentKey = generateAbilityKey(charismaKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Victimize", icon: IconType.Victimize, useDescription: "Affected targets will take more damage from allied attacks. Costs 2 Red Knife stack and 1 Blue Shield stack.", loreDescription: "Your words ring out over the din of Combat, alerting your allies to exploitable weaknesses."), frequencyParams: FrequencyParams.build(oneSlotMax, threeRoundCooldown), costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife , ActionCostType.BlueShield }, new int[] { twoStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.insecure))));
+        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Victimize", icon: IconType.Victimize, useDescription: "Affected targets will take more damage from allied attacks. Costs 2 Red Knife stack and 1 Blue Shield stack.", loreDescription: "Your words ring out over the din of Combat, alerting your allies to exploitable weaknesses."), frequencyParams: FrequencyParams.build(oneSlotMax, threeRoundCooldown), costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife , ActionCostType.BlueShield }, new int[] { twoStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.insecure))));
         statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
         currentKey = generateAbilityKey(charismaKeyChar);
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new RepositionAllyAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Get Back!", useDescription: "Order a Companion to reposition, healing them in the process."), DamageParams.build("5C", "0"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn }, new int[] { oneStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(SelectorTemplate.Single)), requiresAction: false));
+        // statAbilityDictionary.Add(currentKey, new RepositionAllyAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Get Back!", useDescription: "Order a Companion to reposition, healing them in the process."), DamageParams.build("5C", "0"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn }, new int[] { oneStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single)), requiresAction: false));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 		// currentKey = generateAbilityKey(charismaKeyChar);
-        // statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Isolate", "Direct the flow of battle to sideline a single enemy. This enemy cannot act until it returns to the fray. Taking damage will remove this effect. Only one enemy can be isolated at a time. Costs 1 Red Knife stack and 1 Green Leaf stack."), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.GreenLeaf }, new int[] { oneStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.isolated))));
+        // statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Isolate", "Direct the flow of battle to sideline a single enemy. This enemy cannot act until it returns to the fray. Taking damage will remove this effect. Only one enemy can be isolated at a time. Costs 1 Red Knife stack and 1 Green Leaf stack."), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.GreenLeaf }, new int[] { oneStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.isolated))));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 		currentKey = "c-3-3";
@@ -594,18 +595,18 @@ public static class CombatActionList
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 		currentKey = generateAbilityKey(charismaKeyChar);
-        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Demoralize", icon: IconType.Demoralize, useDescription: "Break the enemy's will to fight. All enemies take " + TraitList.demoralizeExtraDamage + " extra damage and act last in the action order."), frequencyParams: FrequencyParams.build(oneSlotMax, sixRoundCooldown), costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn }, new int[] { twoStackCastCost, twoStackCastCost }), targetParams: TargetParams.build(SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.demoralized))));
+        statAbilityDictionary.Add(currentKey, new Ability(CombatActionSettings.build(currentKey, DescriptionParams.build("Demoralize", icon: IconType.Demoralize, useDescription: "Break the enemy's will to fight. All enemies take " + TraitList.demoralizeExtraDamage + " extra damage and act last in the action order."), frequencyParams: FrequencyParams.build(oneSlotMax, sixRoundCooldown), costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn }, new int[] { twoStackCastCost, twoStackCastCost }), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxThree), traitParams: TraitParams.build(TraitList.demoralized))));
         statAbilityDictionary[currentKey].setStatRequirements(currentKey);
 
 // PurgeAbility 
 
         currentKey = generateAbilityKey(charismaKeyChar);
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // statAbilityDictionary.Add(currentKey, new PurgeAbility(CombatActionSettings.build(currentKey, descriptionParams: DescriptionParams.build("Lay Bare", useDescription: "Nullify a single Protection Trait."), frequencyParams: FrequencyParams.build(oneSlotMax, twoRoundCooldown), costParams: CostParams.build(new ActionCostType[] { ActionCostType.BlueShield, ActionCostType.YellowThorn }, new int[] { twoStackCastCost, twoStackCastCost }), targetParams: TargetParams.build(SelectorTemplate.Single))));
+        // statAbilityDictionary.Add(currentKey, new PurgeAbility(CombatActionSettings.build(currentKey, descriptionParams: DescriptionParams.build("Lay Bare", useDescription: "Nullify a single Protection Trait."), frequencyParams: FrequencyParams.build(oneSlotMax, twoRoundCooldown), costParams: CostParams.build(new ActionCostType[] { ActionCostType.BlueShield, ActionCostType.YellowThorn }, new int[] { twoStackCastCost, twoStackCastCost }), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single))));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey); 
 
         // currentKey = generateAbilityKey(charismaKeyChar);
-        // statAbilityDictionary.Add(currentKey, new RepetitionPerCompanionAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Barrage", useDescription: "Order all companions to rain missiles on a single foe. Delivers an extra attack per Companion on the battlefield."), DamageParams.build("4C", "2C + D"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.BlueShield, ActionCostType.YellowThorn, ActionCostType.GreenLeaf }, new int[] { sixStackCastCost, oneStackCastCost, twoStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(SelectorTemplate.Single))));
+        // statAbilityDictionary.Add(currentKey, new RepetitionPerCompanionAbility(CombatActionSettings.build(currentKey, DescriptionParams.build("Barrage", useDescription: "Order all companions to rain missiles on a single foe. Delivers an extra attack per Companion on the battlefield."), DamageParams.build("4C", "2C + D"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.BlueShield, ActionCostType.YellowThorn, ActionCostType.GreenLeaf }, new int[] { sixStackCastCost, oneStackCastCost, twoStackCastCost, oneStackCastCost }), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single))));
         // statAbilityDictionary[currentKey].setStatRequirements(currentKey); 
         */
     }
@@ -646,9 +647,9 @@ public static class CombatActionList
 		
 		// listOfThatchAbilities.Add(new CompanionAttack(NPCNameList.thatch,"Backhanded Swing","TwoHandedPickReversed",SelectorTemplate.ReverseHookOne, "A swing of Thatch's pick in the opposite direction."));
 
-		// listOfThatchAbilities.Add(new RepositionAllyAbility(CombatActionSettings.build(NPCNameList.thatch, DescriptionParams.build("Step Between", "Thatch shields an ally from harm, giving them time to reposition. Both Thatch and the target will take 75% less damage for two turns.", "Get Back!"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), targetParams: TargetParams.build(SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.stonewall))));
+		// listOfThatchAbilities.Add(new RepositionAllyAbility(CombatActionSettings.build(NPCNameList.thatch, DescriptionParams.build("Step Between", "Thatch shields an ally from harm, giving them time to reposition. Both Thatch and the target will take 75% less damage for two turns.", "Get Back!"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single), traitParams: TraitParams.build(TraitList.stonewall))));
 
-		//listOfThatchAbilities.Add(new Ability(CombatActionSettings.build(NPCNameList.thatch, DescriptionParams.build("Stonewall", "The caster and every ally within the caster's Zone of Influence take 75% less damage until the next turn. Best used early in the turn order. Has a long cooldown."), FrequencyParams.build(oneSlotMax, sevenRoundCooldown), targetParams: TargetParams.build(SelectorTemplate.Cross, isSelfTargeting), traitParams: TraitParams.build(TraitList.stonewall))));
+		//listOfThatchAbilities.Add(new Ability(CombatActionSettings.build(NPCNameList.thatch, DescriptionParams.build("Stonewall", "The caster and every ally within the caster's Zone of Influence take 75% less damage until the next turn. Best used early in the turn order. Has a long cooldown."), FrequencyParams.build(oneSlotMax, sevenRoundCooldown), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Cross, isSelfTargeting), traitParams: TraitParams.build(TraitList.stonewall))));
 
 		// listOfThatchAbilities.Add(new EquippedPassive(CombatActionSettings.build(NPCNameList.thatch, TraitList.stalwartInfluence)));
 
@@ -673,7 +674,7 @@ public static class CombatActionList
 		
 		List<CombatAction> listOfCarterAbilities = new List<CombatAction>();
 
-        // Ability carterBomb = new Ability(CombatActionSettings.build(NPCNameList.carter+1, DescriptionParams.build("Bristle Bomb", "The caster throws a bomb, damaging the targets and leaving them bristling with needles."), DamageParams.build("2 + 2C", "4 + C"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), targetParams: TargetParams.build(SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.bristled)));
+        // Ability carterBomb = new Ability(CombatActionSettings.build(NPCNameList.carter+1, DescriptionParams.build("Bristle Bomb", "The caster throws a bomb, damaging the targets and leaving them bristling with needles."), DamageParams.build("2 + 2C", "4 + C"), FrequencyParams.build(oneSlotMax, fourRoundCooldown), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxOne), traitParams: TraitParams.build(TraitList.bristled)));
         // miscAbilityDictionary.Add(carterBomb.key,carterBomb);
         // listOfCarterAbilities.Add(carterBomb);
 
@@ -682,7 +683,7 @@ public static class CombatActionList
         // listOfCarterAbilities.Add(new EquippedPassive(CombatActionSettings.build(NPCNameList.carter, TraitList.cleverInfluence))); 
 
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // TraitBasedDamageAbility bouncingBlade = new TraitBasedDamageAbility(CombatActionSettings.build("Bouncing Blade", DescriptionParams.build("Bouncing Blade", useDescription: "The caster throws their blade, striking multiple targets in a line and dealing extra damage per additional trait applied to the target.", icon: IconType.BouncingBlade), DamageParams.build("6D+W+C", "4D"), FrequencyParams.build(oneSlotMax, fiveRoundCooldown), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)), 0.25);
+        // TraitBasedDamageAbility bouncingBlade = new TraitBasedDamageAbility(CombatActionSettings.build("Bouncing Blade", DescriptionParams.build("Bouncing Blade", useDescription: "The caster throws their blade, striking multiple targets in a line and dealing extra damage per additional trait applied to the target.", icon: IconType.BouncingBlade), DamageParams.build("6D+W+C", "4D"), FrequencyParams.build(oneSlotMax, fiveRoundCooldown), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)), 0.25);
         // bouncingBlade.setStatRequirements(levelKeyChar + "-3");
         // listOfCarterAbilities.Add(bouncingBlade);
         // miscAbilityDictionary.Add(bouncingBlade.key,bouncingBlade);
@@ -693,7 +694,7 @@ public static class CombatActionList
 		List<CombatAction> listOfWeftAbilities = new List<CombatAction>();
 
         //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
-        // HealingAbility avertBlame = new HealingAbility(CombatActionSettings.build(avertBlameName, DescriptionParams.build(avertBlameName, useDescription: "The caster uses an ally as a shield, healing the ally and causing all Chaotic enemies to consider that ally a Mandatory Target."), DamageParams.build("C", "0"), FrequencyParams.build(oneSlotMax, fiveRoundCooldown), targetParams: TargetParams.build(SelectorTemplate.Single)));
+        // HealingAbility avertBlame = new HealingAbility(CombatActionSettings.build(avertBlameName, DescriptionParams.build(avertBlameName, useDescription: "The caster uses an ally as a shield, healing the ally and causing all Chaotic enemies to consider that ally a Mandatory Target."), DamageParams.build("C", "0"), FrequencyParams.build(oneSlotMax, fiveRoundCooldown), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.Single)));
         // avertBlame.setStatRequirements(levelKeyChar + "-3");
         // listOfWeftAbilities.Add(avertBlame);
         // miscAbilityDictionary.Add(avertBlame.key,avertBlame);
@@ -717,7 +718,7 @@ public static class CombatActionList
 		summonAbilityDictionary = new Dictionary<string,Ability>();
 
         #region Whip Attack
-        summonAbilityDictionary.Add(summonsWhipAttackKey, new Ability(CombatActionSettings.build(summonsWhipAttackKey, DescriptionParams.build("Punishment", useDescription: "A brutal show of whipwork, displayed by someone who has extensive experience with the tool.", icon: IconType.Lashings), DamageParams.build("2+6C", "12C"), targetParams: TargetParams.build(SelectorTemplate.VerticalThree)),
+        summonAbilityDictionary.Add(summonsWhipAttackKey, new Ability(CombatActionSettings.build(summonsWhipAttackKey, DescriptionParams.build("Punishment", useDescription: "A brutal show of whipwork, displayed by someone who has extensive experience with the tool.", icon: IconType.Lashings), DamageParams.build("2+6C", "12C"), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.VerticalThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));
@@ -729,7 +730,7 @@ public static class CombatActionList
 		miscAbilityDictionary = new Dictionary<string,Ability>();
 
         #region God Spell
-        miscAbilityDictionary.Add(godSpellAbilityKey, new Ability(CombatActionSettings.build(godSpellAbilityKey, DescriptionParams.build("God Spell", useDescription: "Kills everything on the enemy side of the board.", icon: IconType.Explosion), DamageParams.build("99S + 99D + 99W + 99C + 1000", "100"), animationParams: AnimationParams.build(), targetParams: TargetParams.build(SelectorTemplate.BoxThree)),
+        miscAbilityDictionary.Add(godSpellAbilityKey, new Ability(CombatActionSettings.build(godSpellAbilityKey, DescriptionParams.build("God Spell", useDescription: "Kills everything on the enemy side of the board.", icon: IconType.Explosion), DamageParams.build("99S + 99D + 99W + 99C + 1000", "100"), animationParams: AnimationParams.build(), targetParams: TargetParams.build(rangeTemplate:SelectorTemplate.BoxThree)),
                                                         targetingLogics: new List<TargetingLogic>() { 
                                                                                                         TargetingLogicList.modifyHealth
                                                                                                     }));

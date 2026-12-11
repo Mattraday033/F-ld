@@ -65,19 +65,11 @@ public class DamageParams
 public class TargetParams
 {
     public SelectorLogicModule selectorLogicModule;
-
-    public static TargetParams build(SelectorTemplate rangeTemplate = SelectorTemplate.Single)
-    {
-
-
-        return build(new SelectorLogicModule(rangeTemplate));
-    }
-
-    public static TargetParams build(SelectorLogicModule selectorLogicModule)
+    public static TargetParams build(SelectorLogicModule selectorLogicModule = null, SelectorTemplate rangeTemplate = SelectorTemplate.Single)
     {
         TargetParams parameters = new TargetParams();
 
-        parameters.selectorLogicModule = selectorLogicModule;
+        parameters.selectorLogicModule = selectorLogicModule == null ? new SelectorLogicModule(rangeTemplate) : selectorLogicModule;
 
         return parameters;
     }
@@ -246,6 +238,10 @@ public class TraitParams
     }
 }
 
+public class ExuberanceParams
+{
+    
+}
 
 public class CombatActionSettings
 {

@@ -61,6 +61,11 @@ public static class CombatGrid
         combatantsDict[coords] = combatant;
 
         removeNullCombatants();
+
+        if(positionIsOnAlliedSide(coords))
+        {
+		    ZoneOfInfluenceManager.FullZOITraitRewrite.Invoke();
+        }
 	}
 
     //the player's cells are never cleared, so the player stays on the grid. The player's placeholder carries the
