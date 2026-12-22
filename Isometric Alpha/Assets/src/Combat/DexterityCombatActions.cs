@@ -28,8 +28,6 @@ public static class DexterityCombatActions
 
     #region Waylay
     public const string waylayName = "Waylay";
-    public const string waylayUseDescription = "Guaranteed to Crit in the Surprise Round. " +
-                                                "Waylay has a long Cooldown.";
     public const string waylayLoreDescription = "You strike at the perfect moment, bypassing " +
                                                 "your opponent's unlevied defenses.";
     public const string waylayDamageFormula = "5D + S";
@@ -38,7 +36,6 @@ public static class DexterityCombatActions
     new Ability(CombatActionSettings.build(waylayName,
                                             DescriptionParams.build(name: waylayName,
                                                                     icon: IconType.Waylay,
-                                                                    useDescription: waylayUseDescription,
                                                                     loreDescription: waylayLoreDescription),
 
                                             DamageParams.build(damageFormula: waylayDamageFormula,
@@ -139,8 +136,7 @@ public static class DexterityCombatActions
     private readonly static Ability secondarySlice =
     new Ability(CombatActionSettings.build(secondarySliceName,
                                                         DescriptionParams.build(name: secondarySliceName,
-                                                                                icon: IconType.TwiceSlice,
-                                                                                useDescription: twiceSliceUseDescription),
+                                                                                icon: IconType.TwiceSlice),
     
                                                         DamageParams.build(damageFormula: twiceSliceDamageFormula,
                                                                             critFormula: twiceSliceCritFormula),
@@ -155,7 +151,7 @@ public static class DexterityCombatActions
     new Ability(CombatActionSettings.build(twiceSliceName,
                                                         DescriptionParams.build(name: twiceSliceName,
                                                                                 icon: IconType.TwiceSlice,
-                                                                                useDescription: twiceSliceUseDescription),
+                                                                                useDescriptionLogicModule: new SpecificUseDescription(twiceSliceUseDescription)),
     
                                                         DamageParams.build(damageFormula: twiceSliceDamageFormula,
                                                                             critFormula: twiceSliceCritFormula),
@@ -163,7 +159,7 @@ public static class DexterityCombatActions
                                                         FrequencyParams.build(maximumSlots: 1,
                                                                                 maximumCooldown: 9),
     
-                                                        // CostParams.build(ActionCostType.Predation, 1),
+                                                        // CostParams.build(new(ActionCostType.Predation, 1)),
     
                                                         requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Dexterity,
                                                                                                     statRequirement: 4),

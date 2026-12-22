@@ -13,6 +13,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 {
     //the same gap the prefab leaves between the button's right edge and its costs
     private const float costParentGapAboveButton = 5.625f;
+    private const int maxCostsPerRow = 2;
 
     public SlotIconHover parentHover;
 
@@ -27,6 +28,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
     public TextMeshProUGUI cooldownCostText;
 
     public Transform costParent;
+    public CostIconArea costIconArea;
 
     public Button abilityMenuButton;
     public Image lockedIcon;
@@ -76,7 +78,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         }
     }
 
-    //centered over the button, with the first cost closest to it and each later cost above the last
+    //centered over the button, with the first row of costs closest to it and each later row above the last
     private void moveCostsAboveButton(RectTransform costRect)
     {
         costRect.anchorMin = new Vector2(.5f, 1f);
@@ -84,21 +86,28 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         costRect.pivot = new Vector2(.5f, 0f);
         costRect.anchoredPosition = new Vector2(0f, costParentGapAboveButton);
 
-        VerticalLayoutGroup costLayout = costRect.GetComponent<VerticalLayoutGroup>();
-
-        if(costLayout != null)
-        {
-            costLayout.reverseArrangement = true;
-        }
+        setCostGridStartCorner(costRect, GridLayoutGroup.Corner.LowerLeft);
     }
 
-    //mirrors the prefab's placement across the button, leaving the order of the costs alone
+    //mirrors the prefab's placement across the button, so the first cost of each row is still the one next to the button
     private void moveCostsToLeftOfButton(RectTransform costRect)
     {
         costRect.anchorMin = new Vector2(1f - costRect.anchorMin.x, costRect.anchorMin.y);
         costRect.anchorMax = new Vector2(1f - costRect.anchorMax.x, costRect.anchorMax.y);
         costRect.pivot = new Vector2(1f - costRect.pivot.x, costRect.pivot.y);
         costRect.anchoredPosition = new Vector2(-costRect.anchoredPosition.x, costRect.anchoredPosition.y);
+
+        setCostGridStartCorner(costRect, GridLayoutGroup.Corner.UpperRight);
+    }
+
+    private void setCostGridStartCorner(RectTransform costRect, GridLayoutGroup.Corner corner)
+    {
+        GridLayoutGroup costGrid = costRect.GetComponent<GridLayoutGroup>();
+
+        if(costGrid != null)
+        {
+            costGrid.startCorner = corner;
+        }
     }
 
     private void OnDestroy()
@@ -397,40 +406,24 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
     {
         destroyAllCostIcons();
 
-        foreach (ActionCostType costType in action.actionCostTypes)
-        {
-            setActionCostText(costType, action[costType]);
-        }
-    }
+        List<CombatActionCost> costs = action.costs;
 
-    private void setActionCostText(ActionCostType costType, int actionCost)
-    {
+        if(costs.Count == 0 || costIconArea == null)
+        {
+            return;
+        }
+
         costParent.gameObject.SetActive(true);
 
-        CostIcon costIcon = Instantiate(Resources.Load<GameObject>(PrefabNames.costIcon), costParent).GetComponent<CostIcon>();
+        //two to a row, but a lone cost gets a one-wide grid so it isn't left in half of an empty row
+        GridLayoutGroup costGrid = costParent.GetComponent<GridLayoutGroup>();
 
-        costIcon.setCostType(costType);
-        costIcon.setCostText(actionCost.ToString());
+        if(costGrid != null)
+        {
+            costGrid.constraintCount = Mathf.Clamp(costs.Count, 1, maxCostsPerRow);
+        }
 
-        // switch (costType)
-        // {
-        //     case ActionCostType.RedKnife:
-        //         redKnifeCostText.text = "" + actionCost;
-        //         break;
-        //     case ActionCostType.BlueShield:
-        //         blueShieldCostText.text = "" + actionCost;
-        //         break;
-        //     case ActionCostType.YellowThorn:
-        //         yellowThornCostText.text = "" + actionCost;
-        //         break;
-        //     case ActionCostType.GreenLeaf:
-        //         greenLeafCostText.text = "" + actionCost;
-        //         break;
-
-        //     default:
-        //         cooldownCostText.text = "" + actionCost;
-        //         return;
-        // }
+        costIconArea.createCostIcons(costs);
     }
 
     public void setToLockedStatus()
@@ -482,10 +475,10 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         {
             getDescriptionPanelSlot().setTempDescribable(loadedCombatAction);
 
-            if (loadedCombatAction.hasActionCost && !loadedCombatAction.unactivatable)
-            {
-                setAllActionCosts(loadedCombatAction);
-            }
+            // if (loadedCombatAction.hasActionCost && !loadedCombatAction.unactivatable)
+            // {
+            //     setAllActionCosts(loadedCombatAction);
+            // }
 
             CombatHoverTileManager.GetHoverSelector.RemoveAllListeners();
             SelectorManager.declareSelectors();
@@ -509,7 +502,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         if (CombatStateManager.inCombat)
         {
             getDescriptionPanelSlot().revertToPrimaryDescribable();
-            destroyAllCostIcons();
+            // destroyAllCostIcons();
             SelectorManager.declareSelectors();
         }
         else

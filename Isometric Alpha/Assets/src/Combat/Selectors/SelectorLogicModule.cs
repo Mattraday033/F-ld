@@ -119,7 +119,7 @@ public class SelectorLogicModule
 
         if(newSelector != null)
         {
-            _Selector = newSelector;
+            logicModule._Selector = newSelector;
         } else if(_Selector != null)
         {
             logicModule._Selector = _Selector.clone();

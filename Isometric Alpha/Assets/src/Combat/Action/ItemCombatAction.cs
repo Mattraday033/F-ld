@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class ItemCombatAction : CombatAction, IJSONConvertable
 {
-	private UsableItem _SourceItem;
+	private CombatItem _SourceItem;
 
 	public override bool targetsOnlyAllySection => _SourceItem.targetsOnlyAllySection();
 	public override bool requiresAnAction => _SourceItem.useRequiresAnAction();
@@ -22,7 +22,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 		}
 		set
 		{
-			_SourceItem = (UsableItem)value;
+			_SourceItem = value as CombatItem;
 		}
 	}
 
@@ -38,7 +38,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
             targetingLogics,
             followUpAction)
 	{
-		_SourceItem = sourceItem.clone() as UsableItem;
+		_SourceItem = sourceItem.clone() as CombatItem;
         _SourceItem.equipTarget = actor;
 
 		if(_QueuingUnits.get<ChargeItemUse>().Count == 0)
@@ -49,6 +49,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
         _ActivationAnimationType = CharacterAnimationType.Attack_Special;
 
         selectorLogicModule = sourceItem.selectorLogicModule.clone(this);
+        useDescriptionLogicModule = new ItemUseDescription(this);
 	}
 
 	public override string displayType => CombatActionList.itemActionTypeName;
@@ -56,8 +57,6 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 	public override string key => _SourceItem.getKey();
 
 	public override int quantity => sourceItem.quantity;
-
-	public override string useDescription => _SourceItem.getUseDescription();
 
 	public override string loreDescription => _SourceItem.getLoreDescription();
 

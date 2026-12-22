@@ -14,7 +14,7 @@ public enum CombatActionState { NoAction, Calculation, Application, Animation }
 //a single thing that the player has selected themself or a party member to do during combat
 //Or a single thing the enemy has elected to do during their turn, typically based on logic explained in their trait descriptions
 [System.Serializable]
-public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertable, IDescribable, ISortable, IDescribableInBlocks
+public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertable, IDescribable, ISortable, IDescribableInBlocks, ICostSource
 {
 
     #region Constants
@@ -85,7 +85,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public virtual bool hasRepetitionsRemaining => false;
     public virtual bool takesAWeaponSlot => false;
-    public virtual bool requiresAnAction => true;
+    protected bool _RequiresAnAction = true;
+    public virtual bool requiresAnAction => _RequiresAnAction;
     public virtual bool unactivatable => false;
     public virtual bool canBePlacedInActionSlot => true;
 
@@ -95,7 +96,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     protected bool _HealsTarget = false;
     public virtual bool healsTarget => _HealsTarget;
     public virtual bool targetMustBeDead => false;
-    public virtual bool repositionsCaster => false;
     public virtual bool killsCaster => false;
     public virtual bool canBePlacedInPassiveSlot => false;
     public virtual bool needsItemQuantityPanel => false;
@@ -103,6 +103,22 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     public virtual bool meetsStatRequirement => true;
     
     public bool movesTarget => _QueuingUnits.contains<PushBack>() || (followUpAction != null && followUpAction._QueuingUnits.contains<Reposition>());
+
+    //each trait-removing TargetingLogic used by this action or any action that follows it
+    public List<TargetingLogic> traitRemovingLogics
+    {
+        get
+        {
+            List<TargetingLogic> found = new List<TargetingLogic>();
+
+            for(CombatAction action = this; action != null; action = action.followUpAction)
+            {
+                found.AddRange(action.targetingLogics.Where(l => l.removesTraits));
+            }
+
+            return found;
+        }
+    }
 
     #endregion
 
@@ -329,7 +345,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public abstract string key { get; }
 
-    public abstract string useDescription { get; }
+    protected UseDescriptionLogicModule useDescriptionLogicModule;
+    public string useDescription => useDescriptionLogicModule.useDescription;
 
     //flavour text shown in italics on the action's description panel; empty for an action with none
     public virtual string loreDescription => "";
@@ -522,8 +539,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Damage/Crit/Armor
 
-    protected CritLogic critLogic = CritLogicList.rollAgainstCritFormula;
-    public bool rollCrit(Stats target) => critLogic(getCritFormulaTotal(), target);
+    public CritLogic critLogic { get; protected set; } = CritLogicList.rollAgainstCritFormula;
+    public bool rollCrit(Stats target) => critLogic.Invoke(getCritFormulaTotal(), target);
 
     public override string getDamageTotalForDisplay()
     {
@@ -701,29 +718,26 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     //what the action costs to use, by cost type. An action with no entries is free.
     //A cost of 0 is still a cost: the actor must have that cost type's trait, and the cost shows on the action's button
-    private Dictionary<ActionCostType, int> actionCosts = new Dictionary<ActionCostType, int>();
+    private Dictionary<ActionCostType, CombatActionCost> actionCosts = new Dictionary<ActionCostType, CombatActionCost>();
 
-    //0 for a cost type the action doesn't charge. Writing ActionCostType.None does nothing, as it isn't a cost
-    public int this[ActionCostType costType]
-    {
-        get
-        {
-            return actionCosts.TryGetValue(costType, out int actionCost) ? actionCost : 0;
-        }
-        set
-        {
-            if (costType == ActionCostType.None)
-            {
-                return;
-            }
-
-            actionCosts[costType] = value;
-        }
-    }
-
-    public IEnumerable<ActionCostType> actionCostTypes => actionCosts.Keys;
+    //a new list each time, in the order the costs were set, so adding to or removing from it doesn't change the action
+    public List<CombatActionCost> costs => actionCosts.Values.ToList();
 
     public bool hasActionCost => actionCosts.Count > 0;
+
+    //stores a copy of each cost. ActionCostType.None is skipped, as it isn't a cost, and a repeated cost type replaces the earlier one
+    protected void setCosts(IEnumerable<CombatActionCost> newCosts)
+    {
+        foreach (CombatActionCost cost in newCosts)
+        {
+            if (cost == null || cost.costType == ActionCostType.None)
+            {
+                continue;
+            }
+
+            actionCosts[cost.costType] = cost.clone();
+        }
+    }
 
     //makes the action free, such as for a copy used as a follow up, where only the first action's cost is charged
     protected void clearActionCosts()
@@ -888,8 +902,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     {
         CombatAction clone = (CombatAction)MemberwiseClone();
 
-        //costs can be written through the indexer, so a clone gets its own copy rather than sharing the original's
-        clone.actionCosts = new Dictionary<ActionCostType, int>(actionCosts);
+        //costs are mutable, so a clone gets its own copies rather than sharing the original's
+        clone.actionCosts = actionCosts.ToDictionary(pair => pair.Key, pair => pair.Value.clone());
 
         //units belong to the run that made them, so a clone starts with empty catalogs rather than sharing the original's
         clone.actionCatalog = new Catalog<IActionUnit>();

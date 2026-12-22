@@ -7,9 +7,6 @@ public class PassiveAbility : EquippedPassive //passives are (currently) mostly 
 
     public override bool canBePlacedInActionSlot => false;
 
-    //EquippedPassive describes its applied trait, which a passive doesn't have
-    public override string useDescription => _UseDescription;
-
     public override int maximumSlots => CombatActionList.zeroSlotMax;
 
     public PassiveAbility(CombatActionSettings settings) :
@@ -22,15 +19,14 @@ public class PassiveAbility : EquippedPassive //passives are (currently) mostly 
     public PassiveAbility(string key, Trait trait, RequirementParams requirementParams = null) :
     base(CombatActionSettings.build(key,
                                     DescriptionParams.build(name: trait.displayName,
-                                                            icon: trait.getIcon(),
-                                                            useDescription: trait.getDescription()),
+                                                            icon: trait.getIcon()),
 
                                     frequencyParams: FrequencyParams.build(maximumSlots: CombatActionList.zeroSlotMax,
                                                                             maximumCooldown: CombatActionList.noCooldown),
 
                                     requirementParams: requirementParams))
     {
-
+        useDescriptionLogicModule = new SpecificUseDescription(trait.getDescription());
     }
 
     #region IDescribable

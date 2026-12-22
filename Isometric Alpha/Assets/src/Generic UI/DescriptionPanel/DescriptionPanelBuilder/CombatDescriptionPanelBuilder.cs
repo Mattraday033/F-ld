@@ -21,6 +21,8 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
     public Transform levelParent;
     public Transform descriptionParent;
 
+    public CostIconArea costIconArea;
+
     public Image backgroundImage;
     public Image interiorImage;
 
@@ -63,6 +65,13 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
             backgroundImage.color = ColorList.grey25Transparent;
             interiorImage.enabled = false;
         }
+    }
+
+    public override void buildDescriptionPanel(IDescribableInBlocks blockOrigin, BlockFormat format, List<DescriptionPanelBuildingBlock> buildingBlocks)
+    {
+        base.buildDescriptionPanel(blockOrigin, format, buildingBlocks);
+
+        createCostIcons(blockOrigin);
     }
 
     public override Transform getParent(DescriptionPanelBuildingBlock block)
@@ -164,6 +173,17 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         {
             inspectNode.SetActive(false);
         }
+    }
+
+    private void createCostIcons(IDescribableInBlocks blockOrigin)
+    {
+        ICostSource costSource = blockOrigin as ICostSource;
+        
+        if(costSource == null || costSource.costs.Count <= 0 || 
+            costIconArea == null) return;
+        
+        costIconArea.gameObject.SetActive(true);
+        costIconArea.createCostIcons(costSource.costs);
     }
     
 }

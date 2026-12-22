@@ -238,6 +238,35 @@ public static class EnumUtil
         }
     }
 
+    //finds the icon that shares the cost type's name, or NoIcon when there isn't one
+    public static IconType getCostIcon(this ActionCostType costType)
+    {
+        if(Enum.TryParse(costType.ToString(), out IconType iconType))
+        {
+            return iconType;
+        }
+
+        return IconType.NoIcon;
+    }
+
+    //the colours of the stack numbers on the combat UI's exuberance icons
+    public static Color getCostFontColor(this ActionCostType costType)
+    {
+        switch(costType)
+        {
+            case ActionCostType.RedKnife:
+                return Color.red;
+            case ActionCostType.BlueShield:
+                return ColorList.blueShieldTextColor;
+            case ActionCostType.YellowThorn:
+                return Color.yellow;
+            case ActionCostType.GreenLeaf:
+                return ColorList.greenLeafTextColor;
+            default:
+                return ColorList.grey225;
+        }
+    }
+
     public static string getPrimaryStatCharGenCombatDescription(this PrimaryStat stat)
     {
         switch(stat)

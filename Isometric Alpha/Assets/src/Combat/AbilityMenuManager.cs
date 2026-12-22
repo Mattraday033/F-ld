@@ -161,14 +161,14 @@ public class AbilityMenuManager : MonoBehaviour, IHandlesAbilityWheelSelectionIn
 
     private void checkForPaymentTutorial()
     {
-        IEnumerable<ActionCostType> costTypes = abilityButtons[currentlySelectedAbilityIndex].loadedCombatAction.actionCostTypes;
+        List<CombatActionCost> costs = abilityButtons[currentlySelectedAbilityIndex].loadedCombatAction.costs;
 
         bool playExuberanceTutorial = false;
         bool playTraitCostTutorial = false;
 
-        foreach(ActionCostType type in costTypes)
+        foreach(CombatActionCost cost in costs)
         {
-            switch(type)
+            switch(cost.costType)
             {
                 case ActionCostType.RedKnife:
                 case ActionCostType.BlueShield:

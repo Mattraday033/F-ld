@@ -37,7 +37,7 @@ public static class StrengthCombatActions
     new Ability(CombatActionSettings.build(sendFlyingName, 
                                             DescriptionParams.build(name: sendFlyingName,
                                                                     icon: IconType.SendFlying,
-                                                                    useDescription: sendFlyingUseDescription,
+                                                                    useDescriptionLogicModule: new SpecificUseDescription(sendFlyingUseDescription),
                                                                     loreDescription: sendFlyingLoreDescription),
 
                                             DamageParams.build(damageFormula: sendFlyingDamageFormula, 
@@ -82,8 +82,6 @@ public static class StrengthCombatActions
 
     #region Make It Bleed
     public const string makeItBleedName = "Make It Bleed";
-    public const string makeItBleedUseDescription = "The enemy takes initial damage and every hit the enemy " +
-                                                    "takes for the rest of Combat deals additional damage.";
     public const string makeItBleedLoreDescription = "You impale, bludgeon, or slash your enemy to the point " +
                                                         "of massive hemorrhaging.";
     public const string makeItBleedDamageFormula = "3S + D";
@@ -92,7 +90,6 @@ public static class StrengthCombatActions
     new Ability(CombatActionSettings.build(makeItBleedName,
                                             DescriptionParams.build(name: makeItBleedName,
                                                                     icon: IconType.MakeItBleed,
-                                                                    useDescription: makeItBleedUseDescription,
                                                                     loreDescription: makeItBleedLoreDescription),
 
                                             DamageParams.build(damageFormula: makeItBleedDamageFormula,
@@ -138,7 +135,7 @@ public static class StrengthCombatActions
                                             FrequencyParams.build(maximumSlots: 1,
                                                                     maximumCooldown: 7),
 
-                                            CostParams.build(ActionCostType.Bloodlust, 4),
+                                            CostParams.build(new CombatActionCost(ActionCostType.Bloodlust, 4)),
 
                                             AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
 
@@ -154,15 +151,12 @@ public static class StrengthCombatActions
 
     #region Rip Apart
         public const string ripApartName = "Rip Apart";
-        public const string ripApartUseDescription = "Deals massive damage. If the target survives, " +
-                                                        "they cannot act until the next turn.";
         public const string ripApartDamageFormula = "9S+D+W";
         public const string ripApartCritFormula = "10S";
         public readonly static Ability ripApart =
         new Ability(CombatActionSettings.build(ripApartName,
                                                 DescriptionParams.build(name: ripApartName,
-                                                                        icon: IconType.RipApart,
-                                                                        useDescription: ripApartUseDescription),
+                                                                        icon: IconType.RipApart),
 
                                                 DamageParams.build(damageFormula: ripApartDamageFormula,
                                                                     critFormula: ripApartCritFormula),
@@ -170,7 +164,7 @@ public static class StrengthCombatActions
                                                 FrequencyParams.build(maximumSlots: 1,
                                                                         maximumCooldown: 8),
 
-                                                CostParams.build(ActionCostType.Bloodlust, 5),
+                                                CostParams.build(new CombatActionCost(ActionCostType.Bloodlust, 5)),
 
                                                 AnimationParams.build(effectAnimationType: EffectAnimationType.Slash),
 

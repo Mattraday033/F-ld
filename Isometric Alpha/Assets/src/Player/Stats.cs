@@ -566,9 +566,10 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
         List<bool> costsPayable = new List<bool>();
         List<ActionCostType> actionCostTypesUnpayable = new List<ActionCostType>();
 
-        foreach (ActionCostType costType in action.actionCostTypes)
+        foreach (CombatActionCost cost in action.costs)
         {
-            int actionCost = action[costType];
+            ActionCostType costType = cost.costType;
+            int actionCost = cost.costAmount;
             bool costPayable = false;
 
             if (costType == ActionCostType.RedKnife ||
@@ -647,22 +648,23 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
 
     public void payActionCost(CombatAction action)
     {
-        foreach (ActionCostType costType in action.actionCostTypes)
+        foreach (CombatActionCost cost in action.costs)
         {
+            ActionCostType costType = cost.costType;
             switch(costType)
             {
                 case ActionCostType.RedKnife:
                 case ActionCostType.BlueShield:
                 case ActionCostType.YellowThorn:
                 case ActionCostType.GreenLeaf:
-                    Exuberances.payCost(costType, action[costType]);
+                    Exuberances.payCost(costType, cost.costAmount);
                     continue;
                 default:
                     Trait costTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.hasActionCostType(costType));
 
                     if (costTrait != null)
                     {
-                        costTrait.removeStacks(costType, action[costType]);
+                        costTrait.removeStacks(costType, cost.costAmount);
                     }
                     break;
             }
@@ -671,22 +673,23 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
 
     public void refundActionCost(CombatAction action)
     {
-        foreach (ActionCostType costType in action.actionCostTypes)
+        foreach (CombatActionCost cost in action.costs)
         {
+            ActionCostType costType = cost.costType;
             switch(costType)
             {
                 case ActionCostType.RedKnife:
                 case ActionCostType.BlueShield:
                 case ActionCostType.YellowThorn:
                 case ActionCostType.GreenLeaf:
-                    Exuberances.addExuberance(costType, action[costType]);
+                    Exuberances.addExuberance(costType, cost.costAmount);
                     continue;
                 default:
                     Trait costTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.hasActionCostType(costType));
 
                     if (costTrait != null)
                     {
-                        costTrait.addStacks(costType, action[costType]);
+                        costTrait.addStacks(costType, cost.costAmount);
                     }
                     break;
             }

@@ -211,6 +211,15 @@ public static class Constants
     public const float trueFloatToBool = 1f;
 
     #endregion
+
+    #region Exuberance Text Embeds
+
+    public const string redKnifeTextEmbed = "<sprite=\"Exuberance Icons\" name=\"RedKnife\">";
+    public const string blueShieldTextEmbed = "<sprite=\"Exuberance Icons\" name=\"BlueShield\">";
+    public const string yellowThornTextEmbed = "<sprite=\"Exuberance Icons\" name=\"YellowThorn\">";
+    public const string greenLeafTextEmbed = "<sprite=\"Exuberance Icons\" name=\"GreenLeaf\">";
+
+    #endregion
 }
 
 public static class StatDifficultyList

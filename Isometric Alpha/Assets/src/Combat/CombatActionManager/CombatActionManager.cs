@@ -70,7 +70,7 @@ public class CombatActionManager : MonoBehaviour
 
             foreach(TargetingLogic logic in action.targetingLogics)
             {
-                logic(action, targets);
+                logic.Invoke(action, targets);
             }
 
             actionState = CombatActionState.Application;
@@ -225,6 +225,41 @@ public class CombatActionManager : MonoBehaviour
         currentWait = StartCoroutine(waitOnCombatAction());
     }
 
+    //runs an action and its follow ups during the player's turn, without them ever being in a queue.
+    //onFinished is given the actor once the last of their animations has ended
+    public void performImmediately(CombatAction firstAction, Action<Stats> onFinished)
+    {
+        StartCoroutine(performChain(firstAction, onFinished));
+    }
+
+    private IEnumerator performChain(CombatAction firstAction, Action<Stats> onFinished)
+    {
+        firstAction.hasAssignedActor(out Stats actor);
+
+        //the cooldown belongs to the first action, as it does when a chain is resolved from the queue
+        firstAction.setCooldownToMax();
+
+        foreach(CombatAction action in firstAction.actionChain)
+        {
+            runCombatAction(action);
+
+            do{
+                yield return null;
+            }while(AnimationTracker.getInstance().hasOngoingAnimations());
+
+            if(action.followUpAction != null)
+            {
+                yield return new WaitForSeconds(getWaitBetweenCombatActions());
+            }
+        }
+
+        deleteActorIfDead(actor);
+
+        CombatUI.populateCombatActionPanels();
+
+        onFinished?.Invoke(actor);
+    }
+
     //left until the actor's last follow up has run, since they need the actor too
     private static void deleteActorIfDead(Stats actor)
     {
@@ -348,7 +383,8 @@ public class CombatActionManager : MonoBehaviour
 			return;
 		}
 
-		for (int index = PlayerCombatActionManager.playerCombatActionQueue.Count - 1; index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
+		//the player's queue can be empty here, as actions that don't require an action are never added to it
+		for (int index = Math.Max(0, PlayerCombatActionManager.playerCombatActionQueue.Count - 1); index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
 		{
 			findNewTarget(EnemyCombatActionManager.enemyCombatActionQueue[index]);
 		}
@@ -374,7 +410,7 @@ public class CombatActionManager : MonoBehaviour
 	
 	public void promptLaterCombatActionsToReturnToPreviousTarget()
 	{
-		for (int index = PlayerCombatActionManager.playerCombatActionQueue.Count - 1; index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
+		for (int index = Math.Max(0, PlayerCombatActionManager.playerCombatActionQueue.Count - 1); index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
 		{
 			setActionToPreviousTarget(EnemyCombatActionManager.enemyCombatActionQueue[index]);
 		}

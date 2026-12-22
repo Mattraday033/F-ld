@@ -432,6 +432,11 @@ public abstract class StatBoostSource : INameSource
 
     #region Stacks At Start
 
+    public bool givesExuberancesAtStart =>  redStacksAtStart    > 0 || 
+                                            blueStacksAtStart   > 0 ||
+                                            yellowStacksAtStart > 0 ||
+                                            greenStacksAtStart  > 0;
+
     public virtual int redStacksAtStart
     {
         get

@@ -6,7 +6,7 @@ using UnityEngine;
 public class DescriptionParams
 {
     public string name;
-    public string useDescription;
+    public UseDescriptionLogicModule useDescriptionLogicModule;
     public string loreDescription;
     public IconType icon;
 
@@ -18,13 +18,13 @@ public class DescriptionParams
     //the icon is required, rather than defaulting to the name, so every action states which icon it shows
     public static DescriptionParams build(string name,
                                          IconType icon = IconType.NoIcon, 
-                                         string useDescription = "", 
+                                         UseDescriptionLogicModule useDescriptionLogicModule = null, 
                                          string loreDescription = "")
     {
         DescriptionParams parameters = new DescriptionParams();
 
         parameters.name = name;
-        parameters.useDescription = useDescription;
+        parameters.useDescriptionLogicModule = useDescriptionLogicModule;
         parameters.loreDescription = loreDescription;
         parameters.icon = icon;
 
@@ -107,60 +107,35 @@ public class FrequencyParams
 
 public class CostParams
 {
-    public int[] actionCosts;
-    public ActionCostType[] costTypes;
+    public List<CombatActionCost> costs;
 
-    public static CostParams build()
+    public bool requiresAnAction = true;
+
+    //a free action
+    public static CostParams build(bool requiresAnAction = true)
     {
-        return build(ActionCostType.None, 0);
+        return build(new List<CombatActionCost>(), requiresAnAction);
     }
 
-    public static CostParams build(ActionCostType costType)
+    public static CostParams build(CombatActionCost cost, bool requiresAnAction = true)
     {
-        return build(new ActionCostType[] { costType }, new int[] { 0 });
+        return build(new List<CombatActionCost> { cost }, requiresAnAction);
     }
 
-    public static CostParams build(int actionCost, ActionCostType costType)
+    public static CostParams build(List<CombatActionCost> costs, bool requiresAnAction = true)
     {
         CostParams parameters = new CostParams();
 
-        parameters.costTypes = new ActionCostType[] { costType };
-        parameters.actionCosts = new int[] { actionCost };
+        parameters.costs = costs ?? new List<CombatActionCost>();
+        parameters.requiresAnAction = requiresAnAction;
 
         return parameters;
     }
 
-    public static CostParams build(ActionCostType costType, int actionCost)
+    //copies another cost source's costs
+    public static CostParams build(ICostSource source, bool requiresAnAction = true)
     {
-         return build(actionCost, costType);
-    }
-
-    public static CostParams build(int[] actionCosts, ActionCostType[] costTypes)
-    {
-        return build(costTypes, actionCosts);
-    }
-
-    public static CostParams build(ActionCostType[] costTypes, int[] actionCosts)
-    {
-        CostParams parameters = new CostParams();
-
-        parameters.costTypes = costTypes;
-        parameters.actionCosts = actionCosts;
-
-        return parameters;
-    }
-
-    //copies another action's costs
-    public static CostParams build(CombatAction action)
-    {
-        ActionCostType[] costTypes = action.actionCostTypes.ToArray();
-
-        if (costTypes.Length == 0)
-        {
-            return build();
-        }
-
-        return build(costTypes, costTypes.Select(costType => action[costType]).ToArray());
+        return build(source.costs.Select(cost => cost.clone()).ToList(), requiresAnAction);
     }
 }
 
@@ -236,11 +211,6 @@ public class TraitParams
 
         return traitParams;
     }
-}
-
-public class ExuberanceParams
-{
-    
 }
 
 public class CombatActionSettings

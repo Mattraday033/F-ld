@@ -100,6 +100,7 @@ public static class PrefabNames
     public const string playerSideStatsDescriptionPanelBuilder = "Player Side Stats Description Panel Builder";
 
     public const string combatEscapeMenu = "Combat Escape Menu";
+    public const string exuberanceIcon = "Exuberance Icon";
 
     public const string descriptionPanelBuildingBlockName = "Name Building Block";
     public const string descriptionPanelBuildingBlockIcon = "Icon Building Block";
@@ -193,7 +194,6 @@ public static class PrefabNames
     public const string campLoadingScreenArt = loadingScreenFolder + "Camp";
 
     public const string UIComponentsFolder = UIFolder + "Components/";
-    public const string costIcon = UIComponentsFolder + "Cost Icon";
 
     #region Opening Monologue
 

@@ -94,7 +94,7 @@ public class HoverIconDescriptionPanel : TutorialSequenceStepWindow
             layout = horiLayout;
         } else
         {
-            if(CostIcon.forceVerticalLayoutDescriptionPanels)
+            if(ExuberanceIcon.forceVerticalLayoutDescriptionPanels)
             {
                 layout = descPanelWindow.gameObject.AddComponent<VerticalLayoutGroup>();
             } else

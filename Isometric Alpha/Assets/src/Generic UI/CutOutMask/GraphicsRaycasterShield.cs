@@ -12,6 +12,10 @@ public class GraphicRaycasterShield : MonoBehaviour,
     IPointerExitHandler,
     IPointerMoveHandler
 {
+    //Off on hover panels: InputSystemUIInputModule sends pointer-move to everything already hovered before it sends
+    //pointer-enter, using the same event data, so a shield on a panel's root would mark every enter inside the panel
+    //as used and stop nested hovers (such as a SlotIconHover in an inspected panel) from reacting
+    public bool blockHoverEvents = true;
 
     public void OnPointerClick(PointerEventData eventData)
     {
@@ -30,16 +34,25 @@ public class GraphicRaycasterShield : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        eventData.Use();
+        if (blockHoverEvents)
+        {
+            eventData.Use();
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        eventData.Use();
+        if (blockHoverEvents)
+        {
+            eventData.Use();
+        }
     }
 
     public void OnPointerMove(PointerEventData eventData)
     {
-        eventData.Use();
+        if (blockHoverEvents)
+        {
+            eventData.Use();
+        }
     }
 }

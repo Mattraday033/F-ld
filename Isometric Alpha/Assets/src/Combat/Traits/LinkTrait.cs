@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class LinkTrait : Trait
 {
-    private Ability linkAction = new Ability(CombatActionSettings.build(DescriptionParams.build("Link Trait", IconType.NoIcon, useDescription: "Link Damage")));
+    private Ability linkAction = new Ability(CombatActionSettings.build(DescriptionParams.build("Link Trait", IconType.NoIcon, loreDescription: "Link Damage")));
 
     private List<Stats> linkedTargets;
 

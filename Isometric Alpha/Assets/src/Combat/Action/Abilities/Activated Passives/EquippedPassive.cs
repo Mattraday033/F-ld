@@ -20,28 +20,10 @@ public class EquippedPassive : Ability
 	public override string type => "Equipped Passive";
 	public override string displayType => CombatActionList.equippedPassiveActionTypeName;
 	public override string rangeTitle => personalRangeTitle;
-    public override string useDescription
-    {
-        get
-        {
-            if(base.useDescription != null)
-            {
-                return base.useDescription;
-            }
-
-            if(appliedTrait == null)
-            {
-                Debug.LogError("Null applied Trait in Equipped Passive: " + uniqueName);
-            }
-
-            return "Applies the " + appliedTrait.displayName + " Trait at the start of Combat to whoever equips this Ability to their Action Wheel.";
-        }
-    }
-
 	public EquippedPassive(CombatActionSettings settings) :
 	base(settings)
 	{
-
+        if(givesExuberancesAtStart) useDescriptionLogicModule = new StartingExuberanceUseDescription(this);
 	}
 
 	public override void applySettings(CombatActionSettings settings)
@@ -50,7 +32,7 @@ public class EquippedPassive : Ability
 
 		if (appliedTrait != null)
 		{
-			settings.descriptionParams = DescriptionParams.build(appliedTrait.displayName, appliedTrait.getIcon(), useDescription: appliedTrait.getDescription());
+			settings.descriptionParams = DescriptionParams.build(appliedTrait.displayName, appliedTrait.getIcon(), useDescriptionLogicModule: new EquippedPassiveUseDescription(this));
 			settings.frequencyParams = FrequencyParams.build(mustBeUnique, noCooldown);
 		}
 

@@ -30,7 +30,7 @@ public static class WisdomCombatActions
     public const string halfHandStanceName = StatSourceNameList.halfHandStanceKey;
     public readonly static Ability halfHandStance =
     new EquippedPassive(CombatActionSettings.build(halfHandStanceName,
-                                            costParams: CostParams.build(ActionCostType.Stance),
+                                            costParams: CostParams.build(new CombatActionCost(ActionCostType.Stance, 0)),
     
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
                                                                                         statRequirement: 2),
@@ -40,14 +40,12 @@ public static class WisdomCombatActions
 
     #region Rolling Throw
     public const string rollingThrowName = "Rolling Throw";
-    public const string rollingThrowUseDescription = "Throw an Enemy to a location of your choice.";
     public const string rollingThrowDamageFormula = "W + D";
     public const string rollingThrowCritFormula = "2W + 2D";
     public readonly static Ability rollingThrow =
     new Ability(CombatActionSettings.build(rollingThrowName,
                                                 DescriptionParams.build(name: rollingThrowName,
-                                                                        icon: IconType.Trip,
-                                                                        useDescription: rollingThrowUseDescription),
+                                                                        icon: IconType.Trip),
 
                                                 DamageParams.build(damageFormula: rollingThrowDamageFormula,
                                                                     critFormula: rollingThrowCritFormula),
@@ -55,7 +53,7 @@ public static class WisdomCombatActions
                                                 frequencyParams: FrequencyParams.build(maximumSlots: 2,
                                                                                         maximumCooldown: 4),
 
-                                                costParams: CostParams.build(ActionCostType.Stance, 2),
+                                                costParams: CostParams.build(new CombatActionCost(ActionCostType.Stance, 2)),
 
                                                 animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
 
@@ -73,18 +71,18 @@ public static class WisdomCombatActions
 
     #region Throat Jab
     public const string throatJabName = "Throat Jab";
-    public readonly static string throatJabUseDescription = "Guaranteed to critically hit if used on an enemy with a '" +
-                                                            TraitType.Charge.ToString() + "' type trait. Removes 1 '" +
-                                                            TraitType.Charge.ToString() + "' type trait from the target. " +
-                                                            "If a Trait is removed in this way, the target has the " +
-                                                            "Countered Trait applied to them.";
-    public const string throatJabLoreDescription = "A swift jab to the throat that interrupts the enemy's plans.";
+    // public readonly static string throatJabUseDescription = "Guaranteed to critically hit if used on an enemy with a '" +
+    //                                                         TraitType.Charge.ToString() + "' type trait. Removes 1 '" +
+    //                                                         TraitType.Charge.ToString() + "' type trait from the target. " +
+    //                                                         "If a Trait is removed in this way, the target has the " +
+    //                                                         "Countered Trait applied to them.";
+    public const string throatJabLoreDescription = "A swift strike in the neck that interrupts the enemy's plans.";
     public const string throatJabDamageFormula = "4W + 2S + 2D";
     public readonly static Ability throatJab =
     new Ability(CombatActionSettings.build(throatJabName,
                                                     DescriptionParams.build(name: throatJabName,
                                                                             icon: IconType.ThroatJab,
-                                                                            useDescription: throatJabUseDescription,
+                                                                            // useDescription: throatJabUseDescription,
                                                                             loreDescription: throatJabLoreDescription),
     
                                                     DamageParams.build(damageFormula: throatJabDamageFormula,
@@ -106,7 +104,6 @@ public static class WisdomCombatActions
     #region Double Strike
     //uses deprecated combat actions, see Assets/src/DepricatedCombatActions
     public const string doubleStrikeName = "Double Strike";
-    public const string doubleStrikeUseDescription = "The Caster Damages their opponent twice.";
     public const string doubleStrikeLoreDescription = "Two quick taps to the gut, one right after the other.";
     public const string doubleStrikeDamageFormula = "3W";
     public const int doubleStrikeRepetitions = 1;
@@ -114,7 +111,6 @@ public static class WisdomCombatActions
     new Ability(CombatActionSettings.build(doubleStrikeName,
                                                         DescriptionParams.build(name: doubleStrikeName,
                                                                                 icon: IconType.DoubleStrike,
-                                                                                useDescription: doubleStrikeUseDescription,
                                                                                 loreDescription: doubleStrikeLoreDescription),
     
                                                         DamageParams.build(damageFormula: doubleStrikeDamageFormula,
@@ -123,7 +119,7 @@ public static class WisdomCombatActions
                                                         frequencyParams: FrequencyParams.build(maximumSlots: 2,
                                                                                                 maximumCooldown: 5),
     
-                                                        costParams: CostParams.build(ActionCostType.Stance, 1),
+                                                        costParams: CostParams.build(new CombatActionCost(ActionCostType.Stance, 1)),
     
                                                         animationParams: AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
     
@@ -141,7 +137,7 @@ public static class WisdomCombatActions
     new FistUpgradePassiveAbility(CombatActionSettings.build(improvedStrikesName,
                                                                 DescriptionParams.build(name: improvedStrikesName,
                                                                                         icon: IconType.ImprovedFistIcon,
-                                                                                        useDescription: improvedStrikesUseDescription),
+                                                                                        useDescriptionLogicModule: new SpecificUseDescription(improvedStrikesUseDescription)),
     
                                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Wisdom,
                                                                                                             statRequirement: 3)));
@@ -162,7 +158,7 @@ public static class WisdomCombatActions
                                             FrequencyParams.build(maximumSlots: 1,
                                                                     maximumCooldown: 8),
 
-                                            CostParams.build(ActionCostType.Stance, 5),
+                                            CostParams.build(new CombatActionCost(ActionCostType.Stance, 5)),
 
                                             AnimationParams.build(effectAnimationType: EffectAnimationType.Blunt),
 
@@ -184,8 +180,7 @@ public static class WisdomCombatActions
     public readonly static Ability applyStanceInRing =
     new Ability(CombatActionSettings.build(battleMeditationName,
                                             DescriptionParams.build(name: applyStanceName,
-                                                                    icon: IconType.BattleMeditation,
-                                                                    useDescription: battleMeditationUseDescription),
+                                                                    icon: IconType.BattleMeditation),
 
                                             DamageParams.build(cannotDealDamage: true),
 
@@ -199,7 +194,7 @@ public static class WisdomCombatActions
     new Ability(CombatActionSettings.build(battleMeditationName,
                                             DescriptionParams.build(name: battleMeditationName,
                                                                     icon: IconType.BattleMeditation,
-                                                                    useDescription: battleMeditationUseDescription),
+                                                                    useDescriptionLogicModule: new SpecificUseDescription(battleMeditationUseDescription)),
 
                                             DamageParams.build(damageFormula: battleMeditationHealingFormula,
                                                                     critFormula: "0",

@@ -184,7 +184,7 @@ public static class SelectorManager
 
 		CombatAction loadedCombatAction = getActionBeingTargeted();
 
-        if(!loadedCombatAction.selectorIsValid() || !queueTargetedAction(loadedCombatAction))
+        if(!loadedCombatAction.selectorIsValid() || !commitTargetedAction(loadedCombatAction))
         {
             return;
         }
@@ -199,6 +199,14 @@ public static class SelectorManager
             return;
         }
 
+        //every location in the chain has been chosen by now, so an action that skips the queue can run
+        if(!loadedCombatAction.firstAction.requiresAnAction)
+        {
+            performImmediately(loadedCombatAction.firstAction);
+            AbilityMenuManager.getInstance()?.descriptionPanelSlot.clearAllDescribables();
+            return;
+        }
+
         if(CombatStateManager.shouldMoveToFinished())
         {
             PlayerStateManager.setCurrentActivity(CurrentActivity.Finished);
@@ -210,7 +218,8 @@ public static class SelectorManager
         displayCurrentHoverUI();
 	}
 
-    private static bool queueTargetedAction(CombatAction action)
+    //false if there was nobody at the player's cursor to perform the action
+    private static bool commitTargetedAction(CombatAction action)
     {
         if(FollowUpTargeting.isActive)
         {
@@ -218,7 +227,40 @@ public static class SelectorManager
             return true;
         }
 
+        if(!action.requiresAnAction)
+        {
+            return PlayerCombatActionManager.prepareImmediateAction(SelectorFactory.playerCursor, action);
+        }
+
         return PlayerCombatActionManager.queueCombatAction(SelectorFactory.playerCursor, currentSelector, action);
+    }
+
+    //the Waiting activity keeps the player from acting until the action and its follow ups have finished
+    private static void performImmediately(CombatAction firstAction)
+    {
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Waiting);
+        resetCurrentSelector();
+
+        CombatActionManager.getInstance().performImmediately(firstAction, returnToChoosingActor);
+    }
+
+    private static void returnToChoosingActor(Stats actor)
+    {
+        //the action may have ended the combat
+        if(CombatStateManager.whoseTurn != WhoseTurn.Player || PlayerStateManager.currentActivity != CurrentActivity.Waiting)
+        {
+            return;
+        }
+
+        //the action may have moved its own actor
+        if(actor != null && actor.positions.Count > 0)
+        {
+            SelectorFactory.playerCursor.setToLocation(actor.positions[0]);
+        }
+
+        PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
+
+        displayCurrentHoverUI();
     }
 
     //the follow up the player is choosing a location for, or the action selected in the ability menu when there isn't one
@@ -253,7 +295,7 @@ public static class SelectorManager
         if(abilityMenuManager != null && abilityMenuManager.descriptionPanelSlot != null)
         {
             abilityMenuManager.descriptionPanelSlot.revertToPrimaryDescribable();
-            abilityMenuManager.descriptionPanelSlot.setPrimaryDescribable(action);
+            abilityMenuManager.descriptionPanelSlot.setPrimaryDescribable(action.firstAction);
         }
 
         updateAllDamagePreviews();
@@ -275,8 +317,9 @@ public static class SelectorManager
         CombatAction previous = FollowUpTargeting.currentAction.previousAction;
         GridCoords previousCoords = previous.selector.getCoords();
 
-        //the targeting is only moved back afterwards, as it's how the manager knows which follow ups were never queued
-        if(previous.previousAction == null)
+        //the targeting is only moved back afterwards, as it's how the manager knows which follow ups were never queued.
+        //A first action that doesn't require an action isn't in the queue, so it's undone the way a follow up is
+        if(previous.previousAction == null && previous.requiresAnAction)
         {
             PlayerCombatActionManager.removeLastCombatActionFromPlayerCombatActionQueue();
         } else

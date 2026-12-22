@@ -154,4 +154,13 @@ public static class CombatActionUtil
     }
 
     #endregion
+
+    #region Repetitions
+
+    public static int countRepetitions(CombatAction combatAction)
+    {
+        return combatAction.actionChain.Count(a => a.uniqueName.Equals(combatAction.uniqueName));
+    }
+
+    #endregion
 }

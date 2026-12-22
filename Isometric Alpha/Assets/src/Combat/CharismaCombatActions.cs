@@ -19,10 +19,10 @@ public static class CharismaCombatActions
             rally,
             victimize,
             getBack,
-            // isolate,
+            isolate,
             // versatile,
             demoralize,
-            // layBare,
+            layBare,
             // barrage
         };
 
@@ -41,7 +41,7 @@ public static class CharismaCombatActions
     new PassiveAbility(CombatActionSettings.build(exuberanceName,
                                                     DescriptionParams.build(name: exuberanceName,
                                                                             icon: IconType.StartingExuberances,
-                                                                            useDescription: exuberanceUseDescription),
+                                                                            useDescriptionLogicModule: new SpecificUseDescription(exuberanceUseDescription)),
     
                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                                 statRequirement: 2)));
@@ -50,13 +50,10 @@ public static class CharismaCombatActions
     #region Unflinching
     public const string unflinchingName = "Unflinching";
     public const int unflinchingStackBonus = 4;
-    public readonly static string unflinchingUseDescription = "Gain " + unflinchingStackBonus + " stacks of the Red Knife " +
-                                                                "Exuberance at the start of every Combat.";
     public readonly static Ability unflinching =
     new EquippedPassive(CombatActionSettings.build(unflinchingName,
                                                                 DescriptionParams.build(name: unflinchingName,
-                                                                                        icon: IconType.RedKnife,
-                                                                                        useDescription: unflinchingUseDescription),
+                                                                                        icon: IconType.RedKnife),
     
                                                                 requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                                             statRequirement: 2)));
@@ -69,8 +66,7 @@ public static class CharismaCombatActions
     public readonly static Ability rally =
     new Ability(CombatActionSettings.build(rallyName,
                                                     DescriptionParams.build(name: rallyName,
-                                                                            icon: IconType.Rally,
-                                                                            useDescription: rallyUseDescription),
+                                                                            icon: IconType.Rally),
     
                                                     DamageParams.build(damageFormula: rallyDamageFormula,
                                                                         critFormula: "0",
@@ -79,7 +75,7 @@ public static class CharismaCombatActions
                                                     FrequencyParams.build(maximumSlots: 2,
                                                                             maximumCooldown: 7),
     
-                                                    CostParams.build(ActionCostType.RedKnife, 3),
+                                                    CostParams.build(new CombatActionCost(ActionCostType.RedKnife, 3)),
     
                                                     requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                                 statRequirement: 2),
@@ -102,8 +98,8 @@ public static class CharismaCombatActions
                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
                                                                                     maximumCooldown: 4),
 
-                                            costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.BlueShield },
-                                                                            new int[] { 2, 1 }),
+                                            costParams: CostParams.build(new List<CombatActionCost> { new(ActionCostType.RedKnife, 2),
+                                                                                                         new(ActionCostType.BlueShield, 1) }),
 
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                         statRequirement: 3),
@@ -115,13 +111,11 @@ public static class CharismaCombatActions
 
     #region Get Back!
     public const string getBackName = "Get Back!";
-    public const string getBackUseDescription = "Heal and Reposition an Ally.";
     public const string getBackHealingFormula = "5C";
     public readonly static Ability getBack =
     new Ability(CombatActionSettings.build(getBackName,
                                             DescriptionParams.build(name: getBackName,
-                                                                    icon: IconType.GetBack,
-                                                                    useDescription: getBackUseDescription),
+                                                                    icon: IconType.GetBack),
 
                                             DamageParams.build(damageFormula: getBackHealingFormula,
                                                                 critFormula: "0",
@@ -130,8 +124,9 @@ public static class CharismaCombatActions
                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
                                                                                     maximumCooldown: 5),
 
-                                            costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn },
-                                                                            new int[] { 1, 1 }),
+                                            costParams: CostParams.build(new List<CombatActionCost> { new(ActionCostType.RedKnife, 1),
+                                                                                                         new(ActionCostType.YellowThorn, 1) },
+                                                                            requiresAnAction: false),
 
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                         statRequirement: 3),
@@ -144,26 +139,25 @@ public static class CharismaCombatActions
     #endregion
 
     #region Isolate
-    // public const string isolateName = "Isolate";
-    // public const string isolateUseDescription = "Direct the flow of battle to sideline a single enemy. This enemy " +
-    //                                             "cannot act until it returns to the fray. Taking damage will remove " +
-    //                                             "this effect. Only one enemy can be isolated at a time. Costs 1 Red " +
-    //                                             "Knife stack and 1 Green Leaf stack.";
-    // public readonly static Ability isolate =
-    // new Ability(CombatActionSettings.build(isolateName,
-    //                                         DescriptionParams.build(name: isolateName,
-    //                                                                 icon: IconType.Isolate,
-    //                                                                 useDescription: isolateUseDescription),
-    //
-    //                                         frequencyParams: FrequencyParams.build(maximumSlots: 1,
-    //                                                                                 maximumCooldown: 5),
-    //
-    //                                         costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.GreenLeaf },
-    //                                                                         new int[] { 1, 1 }),
-    //
-    //                                         targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
-    //
-    //                                         traitParams: TraitParams.build(TraitList.isolated)));
+    public const string isolateName = "Isolate";
+    public const string isolateUseDescription = "Reposition a single enemy.";
+    public readonly static Ability isolate =
+    new Ability(CombatActionSettings.build(isolateName,
+                                            DescriptionParams.build(name: isolateName,
+                                                                    icon: IconType.Isolate),
+    
+                                            frequencyParams: FrequencyParams.build(maximumSlots: 1,
+                                                                                    maximumCooldown: 9),
+    
+                                            costParams: CostParams.build(new List<CombatActionCost> { new(ActionCostType.RedKnife, 1),
+                                                                                                         new(ActionCostType.GreenLeaf, 1) },
+                                                                            requiresAnAction: false),
+    
+                                            targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single),
+    
+                                            traitParams: TraitParams.build(TraitList.isolated)),
+                                        
+                                        followUpAction: GenericCombatActions.place);
     #endregion
 
     #region Versatile
@@ -201,14 +195,13 @@ public static class CharismaCombatActions
     public readonly static Ability demoralize =
     new Ability(CombatActionSettings.build(demoralizeName,
                                             DescriptionParams.build(name: demoralizeName,
-                                                                    icon: IconType.Demoralize,
-                                                                    useDescription: demoralizeUseDescription),
+                                                                    icon: IconType.Demoralize),
 
                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
                                                                                     maximumCooldown: 7),
 
-                                            costParams: CostParams.build(new ActionCostType[] { ActionCostType.RedKnife, ActionCostType.YellowThorn },
-                                                                            new int[] { 2, 2 }),
+                                            costParams: CostParams.build(new List<CombatActionCost> { new(ActionCostType.RedKnife, 2),
+                                                                                                         new(ActionCostType.YellowThorn, 2) }),
 
                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
                                                                                         statRequirement: 4),
@@ -219,24 +212,24 @@ public static class CharismaCombatActions
     #endregion
 
     #region Lay Bare
-    // public const string layBareName = "Lay Bare";
-    // public const string layBareUseDescription = "Nullify a single Protection Trait.";
-    // public readonly static Ability layBare =
-    // new PurgeAbility(CombatActionSettings.build(layBareName,
-    //                                             DescriptionParams.build(name: layBareName,
-    //                                                                     icon: IconType.LayBare,
-    //                                                                     useDescription: layBareUseDescription),
-    //
-    //                                             frequencyParams: FrequencyParams.build(maximumSlots: 1,
-    //                                                                                     maximumCooldown: 3),
-    //
-    //                                             costParams: CostParams.build(new ActionCostType[] { ActionCostType.BlueShield, ActionCostType.YellowThorn },
-    //                                                                             new int[] { 2, 2 }),
-    //
-    //                                             requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
-    //                                                                                         statRequirement: 4),
-    //
-    //                                             targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single)));
+    public const string layBareName = "Lay Bare";
+    public readonly static Ability layBare =
+    new Ability(CombatActionSettings.build(layBareName,
+                                                DescriptionParams.build(name: layBareName,
+                                                                        icon: IconType.LayBare),
+    
+                                                frequencyParams: FrequencyParams.build(maximumSlots: 1,
+                                                                                        maximumCooldown: 3),
+    
+                                                costParams: CostParams.build(new List<CombatActionCost> { new(ActionCostType.BlueShield, 2),
+                                                                                                             new(ActionCostType.YellowThorn, 2) }),
+    
+                                                requirementParams: RequirementParams.build(requiredStat: PrimaryStat.Charisma,
+                                                                                            statRequirement: 4),
+    
+                                                targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single)),
+
+                                            targetingLogics: new List<TargetingLogic>() { TargetingLogicList.removeAllProtectionTraits });
     #endregion
 
     #region Barrage
@@ -258,13 +251,12 @@ public static class CharismaCombatActions
     //                                                                 FrequencyParams.build(maximumSlots: 1,
     //                                                                                         maximumCooldown: 5),
     //
-    //                                                                 CostParams.build(new ActionCostType[] {
-    //                                                                                                         ActionCostType.RedKnife,
-    //                                                                                                         ActionCostType.BlueShield,
-    //                                                                                                         ActionCostType.YellowThorn,
-    //                                                                                                         ActionCostType.GreenLeaf
-    //                                                                                                     },
-    //                                                                                     new int[] { 6, 1, 2, 1 }),
+    //                                                                 CostParams.build(new List<CombatActionCost> {
+    //                                                                                                         new(ActionCostType.RedKnife, 6),
+    //                                                                                                         new(ActionCostType.BlueShield, 1),
+    //                                                                                                         new(ActionCostType.YellowThorn, 2),
+    //                                                                                                         new(ActionCostType.GreenLeaf, 1)
+    //                                                                                                     }),
     //
     //                                                                 targetParams: TargetParams.build(rangeTemplate: SelectorTemplate.Single)));
     #endregion

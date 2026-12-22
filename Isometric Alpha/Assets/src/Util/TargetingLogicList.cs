@@ -5,20 +5,41 @@ using System.Linq;
 using UnityEngine;
 
 //targets are passed in rather than read from action.selector, so damage previews can supply clones
-public delegate Catalog<IActionUnit> TargetingLogic(CombatAction action, List<Stats> targets);
+public delegate Catalog<IActionUnit> TargetingLogicDelegate(CombatAction action, List<Stats> targets);
+
+//a targeting delegate plus what it does, so use descriptions can ask without running it on a dummy target
+public class TargetingLogic
+{
+    public readonly TargetingLogicDelegate logic;
+
+    //null when the logic removes no traits
+    public readonly TraitType? removedTraitType;
+    public readonly int removedTraitCount;
+
+    public bool removesTraits => removedTraitType != null;
+
+    public TargetingLogic(TargetingLogicDelegate logic, TraitType? removedTraitType = null, int removedTraitCount = RemoveTraits.removeAll)
+    {
+        this.logic = logic;
+        this.removedTraitType = removedTraitType;
+        this.removedTraitCount = removedTraitCount;
+    }
+
+    public Catalog<IActionUnit> Invoke(CombatAction action, List<Stats> targets) => logic(action, targets);
+}
 
 public static class TargetingLogicList
 {
-    public readonly static TargetingLogic modifyHealth = (action, targets) =>
+    public readonly static TargetingLogic modifyHealth = new TargetingLogic((action, targets) =>
     {
         action.actionCatalog.Add(targets.Select(t => new ChangeHealth(t,
                                                         CombatActionUtil.calculateDamage(action, t, out bool criticalDamage),
                                                         criticalDamage,
                                                         action.healsTarget)).Cast<IActionUnit>().ToList());
         return action.actionCatalog;
-    };
+    });
 
-    public readonly static TargetingLogic damageFromPushback = (action, targets) =>
+    public readonly static TargetingLogic damageFromPushback = new TargetingLogic((action, targets) =>
     {
 
         action.actionCatalog.Add(action.actionCatalog.get<MoveCombatant>().Select(m => new ChangeHealth(
@@ -28,31 +49,37 @@ public static class TargetingLogicList
                                                                                                         action.healsTarget)).Cast<IActionUnit>().ToList());
 
         return action.actionCatalog;
-    };
+    });
 
-    public readonly static TargetingLogic applyTraitToAllDamaged = (action, targets) =>
+    public readonly static TargetingLogic applyTraitToAllDamaged = new TargetingLogic((action, targets) =>
     {
         action.actionCatalog.Add(action.actionCatalog.get<ChangeHealth>().Select(m => new ApplyTrait( m.target,
                                                                                                             action.appliedTrait)).Cast<IActionUnit>().ToList());
 
         return action.actionCatalog;
-    };
+    });
 
-    public readonly static TargetingLogic applyTraitToAllTargets = (action, targets) =>
+    public readonly static TargetingLogic applyTraitToAllTargets = new TargetingLogic((action, targets) =>
     {
         action.actionCatalog.Add(targets.Select(t => new ApplyTrait( t, action.appliedTrait)).Cast<IActionUnit>().ToList());
         return action.actionCatalog;
-    };
+    });
 
-    public readonly static TargetingLogic removeAllChargeTraits = (action, targets) =>
-    {
-        action.actionCatalog.Add(targets.Select(t => new RemoveTraits( t, TraitType.Charge)).Cast<IActionUnit>().ToList());
+    //removeAll takes every trait of the type, otherwise up to count of them
+    public static TargetingLogic removeTraitsOfType(TraitType traitType, int count = RemoveTraits.removeAll) =>
+        new TargetingLogic((action, targets) =>
+        {
+            action.actionCatalog.Add(targets.Select(t => new RemoveTraits(t, traitType, count)).Cast<IActionUnit>().ToList());
 
-        return action.actionCatalog;
-    };
+            return action.actionCatalog;
+        }, traitType, count);
+
+    public readonly static TargetingLogic removeAllChargeTraits = removeTraitsOfType(TraitType.Charge);
+
+    public readonly static TargetingLogic removeAllProtectionTraits = removeTraitsOfType(TraitType.Protection);
 
     //heals never crit, and heal whether or not the action itself is flagged as healing
-    public readonly static TargetingLogic healTargets = (action, targets) =>
+    public readonly static TargetingLogic healTargets = new TargetingLogic((action, targets) =>
     {
         foreach(Stats target in targets)
         {
@@ -63,7 +90,7 @@ public static class TargetingLogicList
         }
 
         return action.actionCatalog;
-    };
+    });
 
 }
 

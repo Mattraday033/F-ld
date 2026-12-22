@@ -48,6 +48,10 @@ public static class ExuberanceSpriteAssetGenerator
     // re-running the tool resets it to this value.
     private const float belowBaselineShare = 0.15f;
 
+    // How much larger than the font's ascent line the icons are drawn inline (1.3 = 30% larger).
+    // Stored as each sprite character's Scale, which re-running the tool resets to this value.
+    private const float inlineScale = 1.3f;
+
     private const string spriteAssetVersion = "1.1.0";
     private const string spriteShaderName = "TextMeshPro/Sprite";
 
@@ -290,7 +294,7 @@ public static class ExuberanceSpriteAssetGenerator
             // 0xFFFE: no unicode; the sprite is reached by name. Same as TMP's own creation menu.
             TMP_SpriteCharacter character = new TMP_SpriteCharacter(0xFFFE, glyph);
             character.name = spriteName;
-            character.scale = 1f;
+            character.scale = inlineScale;
             characterTable.Add(character);
         }
     }

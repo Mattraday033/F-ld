@@ -28,6 +28,16 @@ public class SlotIconHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public Image iconImage;
     public Image bubble;
 
+    public float outlineSize
+    {
+        set
+        {
+            backgroundTransform.offsetMin = new Vector2(value, value);
+            backgroundTransform.offsetMax = new Vector2(-value, -value);
+            
+        }
+    }
+
     public bool inWorldSpace = false;
 
     public virtual void Awake()
@@ -442,11 +452,6 @@ public static class HoverMessageList
     public const string weaponTypeKey = "Weapon";
     public const string armorTypeKey = "Armor";
 
-    /// <summary>
-    /// The hover key an icon shows its title and message under, or null for an icon with no hover
-    /// text. Explicit rather than derived from the icon's file name, so renaming an icon file can't
-    /// silently change what the player reads or break the keys stored on prefabs.
-    /// </summary>
     public static string getKey(IconType icon)
     {
         switch (icon)
@@ -619,9 +624,9 @@ public static class HoverMessageList
 
     public const string stanceWeaponMessage = "Attacks made with Stance Weapons, such as fists and staffs, give the attacker additional stacks of their current Stance.";
     public const string stanceMessage = "Stances are a type of Equipped Passive Ability that provide a beneficial Trait with a stackable bonus. Only one Stance can be equipped at a time.\n\n" + stanceWeaponMessage;
-    public const string stanceCostKey = "Stance" + CostIcon.costSuffix;
+    public const string stanceCostKey = "Stance" + ExuberanceIcon.costSuffix;
     public const string stanceCostMessage = "This Action costs Stance Stacks to use. " + stanceMessage;
-    public const string traitCostKey = "Trait" + CostIcon.costSuffix;
+    public const string traitCostKey = "Trait" + ExuberanceIcon.costSuffix;
     public const string traitCostMessage = "This Action costs Trait Stacks to use. Certain Traits can be gained multiple times as 'Stacks'. Each Stackable Trait gains Stacks in a different way. See the Trait's description for details.";
 
     public const string levelMessage = "Leveling up a character costs 1000 Experience. Gaining a Level will increase Maximum Health, return all missing health, and boost one Primary Stat. The highest Level a character can reach is 20.";
@@ -1097,13 +1102,13 @@ public static class HoverMessageList
                     return startingGreenLeafMessage;
                 }
 
-            case redKnifeKey + CostIcon.costSuffix:
+            case redKnifeKey + ExuberanceIcon.costSuffix:
                 return redKnifeCostMessage;
-            case blueShieldKey + CostIcon.costSuffix:
+            case blueShieldKey + ExuberanceIcon.costSuffix:
                 return blueShieldCostMessage;
-            case yellowThornKey + CostIcon.costSuffix:
+            case yellowThornKey + ExuberanceIcon.costSuffix:
                 return yellowThornCostMessage;
-            case greenLeafKey + CostIcon.costSuffix:
+            case greenLeafKey + ExuberanceIcon.costSuffix:
                 return greenLeafCostMessage;
 
             case stanceCostKey:

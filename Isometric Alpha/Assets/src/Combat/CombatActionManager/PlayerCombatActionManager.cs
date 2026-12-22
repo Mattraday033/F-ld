@@ -67,6 +67,23 @@ public class PlayerCombatActionManager : MonoBehaviour
         return true;
 	}
 
+    //for the first action of a chain that doesn't require an action. It pays its costs and moves on to its follow ups as if
+    //queued, but is never added to a queue, so it takes no place in the action order and uses up no party action.
+    //False if there was nobody at the actor's selector to perform it
+    public static bool prepareImmediateAction(Selector actorSelector, CombatAction action)
+    {
+        if(!CombatGrid.tryGetCombatantAt(actorSelector.getCoords(), out Combatant actor))
+        {
+            return false;
+        }
+
+        action.actorStats = actor.stats;
+
+        finishQueuing(action);
+
+        return true;
+    }
+
     //a follow up is kept by the action before it, so it isn't added to a queue. Its actor was set along with that action's,
     //and isn't set again here because that would clear the selectors of its own follow ups
     public static void queueFollowUpAction(Selector targetSelector, CombatAction followUp)

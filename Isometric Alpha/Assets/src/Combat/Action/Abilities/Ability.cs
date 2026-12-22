@@ -28,27 +28,6 @@ public class Ability: CombatAction, IJSONConvertable
 	public override string displayName { get { return name; } }
 	public override string uniqueName { get { return _Key; } }
 
-	protected string _UseDescription;
-	public override string useDescription
-	{
-		get
-		{
-	        if(appliedTrait != null)
-	        {
-	            if(_UseDescription.Length <= 0)
-	            {
-	                return appliedTrait.getApplicationDescription();
-	            } else
-	            {
-	                return _UseDescription + " " + appliedTrait.getApplicationDescription();
-	            }
-	        } else
-	        {
-			    return _UseDescription;
-	        }
-		}
-	}
-
 	private string _LoreDescription;
 
 	public override string loreDescription
@@ -225,7 +204,7 @@ public class Ability: CombatAction, IJSONConvertable
 		_Key = settings.key;
 
 		name = settings.descriptionParams.name;
-		_UseDescription = settings.descriptionParams.useDescription;
+		useDescriptionLogicModule = settings.descriptionParams.useDescriptionLogicModule != null ? settings.descriptionParams.useDescriptionLogicModule : new ConstructedUseDescription(this);
 		_LoreDescription = settings.descriptionParams.loreDescription;
 		icon = settings.descriptionParams.icon;
 
@@ -238,10 +217,9 @@ public class Ability: CombatAction, IJSONConvertable
 		_MaximumCooldown = settings.frequencyParams.maximumCooldown;
 		_OnlyUsableDuringSurpriseRound = settings.frequencyParams.onlyUsableDuringSurpriseRound;
 
-		for (int index = 0; index < settings.costParams.costTypes.Length && index < settings.costParams.actionCosts.Length; index++)
-		{
-			this[settings.costParams.costTypes[index]] = settings.costParams.actionCosts[index];
-		}
+		setCosts(settings.costParams.costs);
+
+        _RequiresAnAction = settings.costParams.requiresAnAction;
 
         _EffectAnimationType = settings.animationParams.effectAnimationType;
         _ActivationAnimationType = settings.animationParams.activationAnimationType;
@@ -363,11 +341,6 @@ public class Ability: CombatAction, IJSONConvertable
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = base.getDescriptionBuildingBlocks();
 
-        if(getCostDescription().Length > 0)
-        {
-            buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getCostDescription()));
-        }
-
         if (loreDescription.Length > 0)
         {
             buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(loreDescription));
@@ -380,9 +353,9 @@ public class Ability: CombatAction, IJSONConvertable
     {
         List<IDescribable> relatedDescribables = base.getRelatedDescribables();
 
-        foreach(ActionCostType costType in actionCostTypes)
+        foreach(CombatActionCost cost in costs)
         {
-            Trait costTrait = costType.getCostTrait();
+            Trait costTrait = cost.costType.getCostTrait();
 
             if(costTrait != null)
             {
@@ -392,11 +365,6 @@ public class Ability: CombatAction, IJSONConvertable
         }
 
         return relatedDescribables;
-    }
-
-    public string getCostDescription()
-    {
-        return string.Join("\n", actionCostTypes.Select(costType => costType.getCostDescription(this[costType])));
     }
 
     //ISortable Methods

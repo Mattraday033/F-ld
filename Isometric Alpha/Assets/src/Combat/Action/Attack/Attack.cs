@@ -30,7 +30,7 @@ public class Attack : CombatAction, IJSONConvertable
         }
         set
         {
-            mainHandWeapon = (Weapon)value;
+            mainHandWeapon = value as Weapon;
         }
     }
 
@@ -44,6 +44,8 @@ public class Attack : CombatAction, IJSONConvertable
         this.mainHandWeapon.equipTarget = actor;
 
         this.selectorLogicModule = mainHandWeapon.selectorLogicModule.clone(this);
+
+        useDescriptionLogicModule = new ConstructedUseDescription(this);
     }
 
 	public override string key => getMainHandWeapon().getKey();
@@ -72,9 +74,6 @@ public class Attack : CombatAction, IJSONConvertable
 	}
 
 	public override string rangeTitle => getMainHandWeapon().getRange();
-
-	//a weapon has no use text of its own; its flavour text is the attack's loreDescription
-	public override string useDescription => "";
 
 	public override string loreDescription => getMainHandWeapon().getLoreDescription();
 
