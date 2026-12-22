@@ -11,12 +11,21 @@ public class AlliedSummonStats : VolleyParticipantStats
 	
     private bool partOfVolley;
 
+    public override bool isPartOfVolley => partOfVolley;
+
+    #region Properties
+
+	public override Color outlineColor => ColorList.canBeInteractedWith;
+
+    public override int volleyAccuracy => PartyStats.getVolleyAccuracy();
+
+    #endregion
+
 	public AlliedSummonStats(EnemyStats enemyStats, bool partOfVolley = true): 
-		base(enemyStats.getName(), enemyStats.getTotalArmorRating(), enemyStats.getTotalHealth(), enemyStats.getCombatAction())
+		base(enemyStats.characterName, enemyStats.totalArmorRating, enemyStats.totalHealth, enemyStats.combatAction)
     {
         addTraits(enemyStats.traitContainer);
         setFoeTypeToSummoned();
-        animationSuffixes = enemyStats.animationSuffixes;
         gendered = enemyStats.gendered;
         
         this.partOfVolley = partOfVolley;
@@ -31,38 +40,22 @@ public class AlliedSummonStats : VolleyParticipantStats
 
     public override List<GridCoords> findLocationToSpawn()
     {
-        if(isFrontline())
+        if(isFrontline)
         {
             return new List<GridCoords> { CreatureSpawner.getNextFreeAllyFrontLineSpace() };
         }
 
-        if(isBackline())
+        if(isBackline)
         {
             return new List<GridCoords> { CreatureSpawner.getNextFreeAllyBackLineSpace() };
         }
 
         return new List<GridCoords> { CombatGrid.findRandomOpenSpaceInAllyZone() };
     }
-	
-	public override Color getOutlineColor()
-	{
-		return ColorList.canBeInteractedWith;
-	}
 
-    public override int getVolleyAccuracy()
-    {
-        return PartyStats.getVolleyAccuracy();
-    }
-
-	public override bool isPartOfVolley()
-	{
-		return partOfVolley;
-	}
-
+    //tagged as an NPC by CombatantSpawnDetails, which is how allied summons are told apart from party members
     public override void spawningActions()
     {
         Dexterity.addExitStrategy(this);
-
-        combatSprite.tag = LayerAndTagManager.npcTag;
     }
 }

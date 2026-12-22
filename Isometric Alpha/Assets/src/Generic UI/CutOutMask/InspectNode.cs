@@ -31,9 +31,9 @@ public class InspectNode : MonoBehaviour
     {
         instance = null;
         _Inspecting = false;
-        PlayerOOCStateManager.OnStateChangeFromInUI.AddListener(endInspectingOnStateChange);
-        PlayerOOCStateManager.OnStateChangeFromInChestUI.AddListener(endInspectingOnStateChange);
-        PlayerOOCStateManager.OnStateChangeToWalking.AddListener(endInspectingOnStateChange);
+        PlayerStateManager.OnStateChangeFromInUI.AddListener(endInspectingOnStateChange);
+        PlayerStateManager.OnStateChangeFromInChestUI.AddListener(endInspectingOnStateChange);
+        PlayerStateManager.OnStateChangeToWalking.AddListener(endInspectingOnStateChange);
     }
 
     [SerializeField]
@@ -50,48 +50,66 @@ public class InspectNode : MonoBehaviour
         keybindText.text = "[" + KeyBindingList.inspectKey.ToString() + "]";
     }
 
+    //Entering stays a held-key read here rather than an action: the node appears inside many activities, and
+    //the inspect key is also the Walking transcript key. Leaving is the Inspecting overlay's actions.
     void Update()
     {
         KeyPressManager.updateKeyBools();
 
-        if(!inspecting && Input.GetKey(KeyBindingList.inspectKey.getCurrentKeyCode()) && !KeyPressManager.handlingPrimaryKeyPress)
+        if(!inspecting && InputReader.isHeld(KeyBindingList.inspectKey) && !KeyPressManager.handlingPrimaryKeyPress)
         {
             KeyPressManager.handlingPrimaryKeyPress = true;
             setToInspectingMode();
             return;
         }
-
-        if(inspecting && 
-            (Input.GetKey(KeyBindingList.inspectKey.getCurrentKeyCode()) || 
-            Input.GetKey(KeyBindingList.settingsScreenKey.getCurrentKeyCode()) || 
-            KeyBindingList.continueUIKeyIsPressed()) &&
-             !KeyPressManager.handlingPrimaryKeyPress)
-        {
-            KeyPressManager.handlingPrimaryKeyPress = true;
-            exitInspectingMode();
-            return;
-        }
     }
 
+    //While inspecting, the Inspecting overlay replaces every other action set, in and out of combat, so one
+    //Space dismisses the node without also closing the chest behind it. Its actions are the ways out (the
+    //inspect, settings and continue keys) plus show-formula.
     private void setToInspectingMode()
     {
         inspecting = true;
 
+        PlayerStateManager.addInputOverlay(InputOverlay.Inspecting);
+
         TutorialSequenceStepTargetUIObject.createCutOutMask(hover);
-
-
     }
 
     private void exitInspectingMode()
     {
         inspecting = false;
 
+        PlayerStateManager.removeInputOverlay(InputOverlay.Inspecting);
+
         MouseHoverManager.OnHoverPanelCreation.Invoke();
     }
 
+    //Called by the Inspecting overlay's actions.
+    public static void exitInspectingFromKey()
+    {
+        if(!inspecting || KeyPressManager.handlingPrimaryKeyPress)
+        {
+            return;
+        }
+
+        KeyPressManager.handlingPrimaryKeyPress = true;
+
+        if(instance != null)
+        {
+            instance.exitInspectingMode();
+        } else
+        {
+            inspecting = false;
+            PlayerStateManager.removeInputOverlay(InputOverlay.Inspecting);
+        }
+    }
+
+    //The state change that fires this re-syncs the input set itself, so the overlay goes without a refresh.
     private static void endInspectingOnStateChange()
     {
         _Inspecting = false;
+        PlayerStateManager.removeInputOverlay(InputOverlay.Inspecting, refresh: false);
     }
 
     private void OnEnable()
@@ -99,6 +117,9 @@ public class InspectNode : MonoBehaviour
         if(instance == null)
         {
             instance = this;
+
+            //Awake only runs once, and the inspect key can be rebound while a screen that is kept between uses is hidden
+            keybindText.text = "[" + KeyBindingList.inspectKey.ToString() + "]";
         } else
         {
             gameObject.SetActive(false);

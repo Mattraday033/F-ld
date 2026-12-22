@@ -22,7 +22,7 @@ public class DragAndDropUIObject : MonoBehaviour, IDragAndDropContainer
 
     void Update()
     {
-        if (!Input.GetKey(KeyCode.Mouse0))
+        if (!InputReader.isHeld(KeyCode.Mouse0))
         {
             handleMouseUp();
         }
@@ -39,7 +39,7 @@ public class DragAndDropUIObject : MonoBehaviour, IDragAndDropContainer
 
         if(itemCombatAction != null)
         {
-            return itemCombatAction.getSourceItem();
+            return itemCombatAction.sourceItem;
         } else
         {
             return getObjectBeingDragged() as Item;

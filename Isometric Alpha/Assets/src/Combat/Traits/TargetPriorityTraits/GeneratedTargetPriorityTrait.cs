@@ -11,7 +11,7 @@ public class GeneratedTargetPriorityTrait : TargetPriorityTrait
 	private int amountOfTargets;
 	
 	public GeneratedTargetPriorityTrait(TargetPriorityTrait targetParameters, int amountOfTargets):
-	base(targetParameters.getName(), targetParameters.getDescription(), targetParameters.getIconName())
+	base(targetParameters.uniqueName, targetParameters.getDescription(), targetParameters.getIcon())
 	{
 		this.targetParameters = targetParameters;
 		this.amountOfTargets = amountOfTargets;
@@ -71,7 +71,7 @@ public class GeneratedTargetPriorityTrait : TargetPriorityTrait
 		
 		foreach(GridCoords coords in placeHolderGridCoords)
 		{
-			CombatGrid.setCombatantAtCoords(coords, null);
+			CombatGrid.removeCombatantAtCoords(coords);
 		}
 		
 		return SelectorGenerator.generate(allTargetSelectors.ToArray());

@@ -2,9 +2,56 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Projectile : MonoBehaviour, IAnimationTracker
+public class Projectile : MonoBehaviour, IAnimationManager
 {
-    public int key;
+    private int _Key = -1;
+    public int key
+    {
+        get
+        {
+            if(_Key < 0)
+            {
+                _Key = INameSource.getCurrentKey();
+            }
+
+            return _Key;
+        }
+    }
+
+    #region INameSource
+
+    public string displayName { get { return gameObject.name; } }
+    public string uniqueName { get { return gameObject.name + "_" + key; } }
+
+    #endregion
+
+    public bool singleFire { get { return true; } }
+
+    //a projectile is drawn by its Animator, not with sprite layers
+    public SpriteLayerRendererList rendererList
+    {
+        get
+        {
+            return null;
+        }
+    }
+
+    public void onFirstFrameFinished()
+    {
+        //Empty on purpose
+    }
+
+    public void onAnimationFinished()
+    {
+        if(AnimationTracker.trackerBeingTracked(this))
+        {
+            //destroys this object too, since a projectile is singleFire
+            this.removeAnimation();
+            return;
+        }
+
+        Destroy(gameObject);
+    }
 
     public ScriptOnLanding scriptOnLanding;
     public Animator animator;
@@ -54,7 +101,7 @@ public class Projectile : MonoBehaviour, IAnimationTracker
         }
         else
         {
-            removeAnimation();
+            this.removeAnimation();
             return;
         }
 
@@ -73,14 +120,15 @@ public class Projectile : MonoBehaviour, IAnimationTracker
             {
                 if((scriptOnLanding == null || !scriptOnLanding.ran) && targetSnapshot != null)
                 {
-                    if(CombatGrid.combatantExistsAtCoords(targetCoords, out Stats target))
+                    //through the Stats, which reaches the primary, so its health bar hides on a death
+                    if(CombatGrid.tryGetCombatantAt(targetCoords, out Combatant target))
                     {
-                        target.playAnimationOnDamage();
+                        target.stats.playAnimationOnDamage();
                     }
                 }
 
                 DamageNumberPopup.create(targetCoords, damage, transform.position, DamageNumberPopup.getDirectionByTargetCoords(targetCoords), 
-                                            CombatAnimationManager.getInstance().damageNumberCanvas, crit, healsTarget);
+                                            AnimationTracker.getInstance().damageNumberCanvas, crit, healsTarget);
             }
 
             skipSpawningDamageNumbers = true;
@@ -93,7 +141,7 @@ public class Projectile : MonoBehaviour, IAnimationTracker
 
         if (animator.GetBool("finished"))
         {
-            removeAnimation();
+            this.removeAnimation();
         }
     }
 
@@ -114,7 +162,7 @@ public class Projectile : MonoBehaviour, IAnimationTracker
 
     private bool shouldSpawnDamageNumbers()
     {
-        if (damage >= 0 && targetSnapshot != null && (!targetSnapshot.isDead() || (healsTarget && affectsDeadTargets)))
+        if (damage >= 0 && targetSnapshot != null && (!targetSnapshot.isDead || (healsTarget && affectsDeadTargets)))
         {
             return true;
         }
@@ -134,9 +182,9 @@ public class Projectile : MonoBehaviour, IAnimationTracker
     {
         this.targetCoords = targetCoords.clone();
 
-        if(CombatGrid.combatantExistsAtCoords(this.targetCoords, out Stats target))
+        if(CombatGrid.tryGetCombatantAt(this.targetCoords, out Combatant target))
         {
-            targetSnapshot = target.clone();  
+            targetSnapshot = target.stats.clone();
         }
     }
 
@@ -144,7 +192,7 @@ public class Projectile : MonoBehaviour, IAnimationTracker
     {
         transform.position = newPosition;
 
-        // Helpers.updateColliderPosition(gameObject);
+        // GameObjectUtil.updateGameObjectPosition(gameObject);
     }
 
     private static int getCurrentFrameIndex(float elapsedTime, float maxTime, int numberOfPointsAlongTrajectory)
@@ -162,19 +210,6 @@ public class Projectile : MonoBehaviour, IAnimationTracker
         return Instantiate(Resources.Load<GameObject>(PrefabNames.projectile)).GetComponent<Projectile>();
     }
 
-    public void removeAnimation()
-    {
-        CombatAnimationManager.removeAnimation(key);
-
-        DestroyImmediate(gameObject);
-
-        CombatAnimationManager.checkAllAnimationsFinished();
-    }
-
-    public GameObject getGameObject()
-    {
-        return gameObject;
-    }
 }
 
 public abstract class ScriptOnLanding
@@ -201,16 +236,16 @@ public class KnockBackOnLanding : ScriptOnLanding
     {
         this.targetCoords = targetCoords;
 
-        if (CombatGrid.combatantExistsAtCoords(targetCoords, out Stats target))
+        if (CombatGrid.tryGetCombatantAt(targetCoords, out Combatant target))
         {
-            this.targetSnapshot = target.clone();
+            this.targetSnapshot = target.stats.clone();
         }
 
         this.moveToCoords = moveToCoords;
 
-        if (CombatGrid.combatantExistsAtCoords(collisionCoords, out Stats collisionTarget))
+        if (CombatGrid.tryGetCombatantAt(collisionCoords, out Combatant collisionTarget))
         {
-            this.collisionTargetSnapshot = collisionTarget.clone();
+            this.collisionTargetSnapshot = collisionTarget.stats.clone();
         }
 
         this.collisionCoords = collisionCoords;
@@ -218,18 +253,20 @@ public class KnockBackOnLanding : ScriptOnLanding
 
     public override void runScript()
     {
-        if(CombatGrid.combatantExistsAtCoords(targetCoords, out Stats combatantToBeMoved))
+        if(CombatGrid.tryGetCombatantAt(targetCoords, out Combatant combatantToBeMoved))
         {
-            combatantToBeMoved.moveTo(new List<GridCoords> { moveToCoords });
+            Stats statsToBeMoved = combatantToBeMoved.stats;
 
-            if(!targetSnapshot.isDead())
+            statsToBeMoved.moveTo(new List<GridCoords> { moveToCoords });
+
+            if(!targetSnapshot.isDead)
             {
-                combatantToBeMoved.playAnimationOnDamage();
-                combatantToBeMoved.updateHealthBar();
+                statsToBeMoved.playAnimationOnDamage();
+                statsToBeMoved.updateHealthBar();
             }
 
             // if(CombatGrid.combatantExistsAtCoords(collisionCoords, out Stats combatantCollision) &&
-            //      !collisionTargetSnapshot.isDead())
+            //      !collisionTargetSnapshot.isDead)
             // {
             //     combatantCollision.updateHealthBar();
             //     combatantCollision.playAnimationOnDamage();

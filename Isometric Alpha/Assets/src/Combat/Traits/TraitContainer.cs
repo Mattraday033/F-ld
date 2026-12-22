@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TraitContainer : StatBoostSourceCombiner, ICloneable
@@ -25,10 +26,8 @@ public class TraitContainer : StatBoostSourceCombiner, ICloneable
         return traits;
     }
 
-    public override string getName()
-    {
-        return owner.getName() + "'s Trait Container";
-    }
+    public override string displayName { get { return owner.displayName + "'s Trait Container"; } }
+    public override string uniqueName { get { return owner.uniqueName + "'s Trait Container"; } }
 
     public override Stats getStatSource()
     {
@@ -96,10 +95,10 @@ public class TraitContainer : StatBoostSourceCombiner, ICloneable
         {
             traits.Remove(trait);
 
-            if(!owner.isDead())
-            {
-                trait.setIdleAnimationOnRemoval(owner.animationManager);
-            }
+            // if(!owner.isDead)
+            // {
+            //     trait.setIdleAnimationOnRemoval(owner.animationManager);
+            // }
         }
     }
 
@@ -109,13 +108,20 @@ public class TraitContainer : StatBoostSourceCombiner, ICloneable
 
         foreach(Trait trait in traitsToRemove)
         {
-            traits.Remove(trait);            
-            
-            if(!owner.isDead())
-            {
-                trait.setIdleAnimationOnRemoval(owner.animationManager);
-            }
+            traits.Remove(trait);
+
+            // if(!owner.isDead)
+            // {
+            //     trait.setIdleAnimationOnRemoval(owner.animationManager);
+            // }
         }
+    }
+
+    public Trait findFirstTraitOfType(TraitType type)
+    {
+        List<Trait> traitsOfType = traits.Where((t) => t.traitType == type).ToList();
+
+        return traitsOfType.Count >= 1 ? traitsOfType[0] : null;
     }
 
     public Selector findTargetLocation(Selector selector, List<Stats> listOfTargets)

@@ -110,6 +110,28 @@ public static class TutorialColliderSpawnDetailsList
     }
 }
 
+public abstract class AxisSpawnInfo
+{
+    public Vector3Int startCell;
+    public int size;
+    public Axis axis;
+
+    public string tutorialTargetHash = "";
+
+    public AxisSpawnInfo(Vector3Int startCell, int size = 1, Axis axis = Axis.DescendingX)
+    {
+        this.startCell = startCell;
+
+        this.size = size;
+        this.axis = axis;
+    }
+
+    public abstract bool shouldSpawn();
+
+    public abstract List<OOCSpawnDetails> getSpawnDetails();
+
+}
+
 public class MultiTutorialColliderSpawnInfo : AxisSpawnInfo
 {
     private string tutorialKey;
@@ -118,7 +140,7 @@ public class MultiTutorialColliderSpawnInfo : AxisSpawnInfo
     private StartSpawningAllTrueFlagList startSpawningFlagList;
 
     public MultiTutorialColliderSpawnInfo(string currentLocation, Vector3Int startCell, string tutorialKey, string seenFlagName) :
-    base(currentLocation, startCell)
+    base(startCell)
     {
         this.tutorialKey = tutorialKey;
         this.seenFlagName = seenFlagName;
@@ -126,7 +148,7 @@ public class MultiTutorialColliderSpawnInfo : AxisSpawnInfo
     }
 
     public MultiTutorialColliderSpawnInfo(string currentLocation, Vector3Int startCell, string tutorialKey, string seenFlagName, StartSpawningAllTrueFlagList startSpawningFlagList) :
-    base(currentLocation, startCell)
+    base(startCell)
     {
         this.tutorialKey = tutorialKey;
         this.seenFlagName = seenFlagName;
@@ -134,7 +156,7 @@ public class MultiTutorialColliderSpawnInfo : AxisSpawnInfo
     }
 
     public MultiTutorialColliderSpawnInfo(string currentLocation, Vector3Int startCell, string tutorialKey, string seenFlagName, int size, Axis axis) :
-    base(currentLocation, startCell, size, axis)
+    base(startCell, size, axis)
     {
         this.tutorialKey = tutorialKey;
         this.seenFlagName = seenFlagName;
@@ -142,7 +164,7 @@ public class MultiTutorialColliderSpawnInfo : AxisSpawnInfo
     }
 
     public MultiTutorialColliderSpawnInfo(string currentLocation, Vector3Int startCell, string tutorialKey, string seenFlagName, int size, Axis axis, StartSpawningAllTrueFlagList startSpawningFlagList) :
-    base(currentLocation, startCell, size, axis)
+    base(startCell, size, axis)
     {
         this.tutorialKey = tutorialKey;
         this.seenFlagName = seenFlagName;

@@ -5,68 +5,70 @@ using UnityEngine;
 
 public class ItemCombatAction : CombatAction, IJSONConvertable
 {
-	private UsableItem sourceItem;
+	private CombatItem _SourceItem;
 
-	public ItemCombatAction(Stats actor, UsableItem sourceItem):
-    base(actor, SelectorFactory.buildByTemplate(sourceItem.getRangeTemplate()))
+	public override bool targetsOnlyAllySection => _SourceItem.targetsOnlyAllySection();
+	public override bool requiresAnAction => _SourceItem.useRequiresAnAction();
+	public override bool healsTarget => _SourceItem.getAmountToHeal() > 0;
+	public override bool usableWithoutItemsInInventory => false;
+	public override bool needsItemQuantityPanel => true;
+
+	//only ever a UsableItem; code here that needs UsableItem's own methods reads _SourceItem
+	public override Item sourceItem
 	{
-		this.sourceItem = sourceItem.clone() as UsableItem;
-        this.sourceItem.equipTarget = actor;
+		get
+		{
+			return _SourceItem;
+		}
+		set
+		{
+			_SourceItem = value as CombatItem;
+		}
 	}
 
-	public override string getDisplayType()
+	public ItemCombatAction(Stats actor, 
+                            CombatItem sourceItem, 
+                            Catalog<IQueuingUnit> queuingUnits = null, 
+                            List<ActivationLogic> activationLogics = null, 
+                            List<TargetingLogic> targetingLogics = null,
+                            CombatAction followUpAction = null):
+    base(actor,
+            queuingUnits,
+            activationLogics,
+            targetingLogics,
+            followUpAction)
 	{
-		return AbilityList.itemActionTypeName;
+		_SourceItem = sourceItem.clone() as CombatItem;
+        _SourceItem.equipTarget = actor;
+
+		if(_QueuingUnits.get<ChargeItemUse>().Count == 0)
+		{
+			_QueuingUnits.Add(new ChargeItemUse());
+		}
+
+        _ActivationAnimationType = CharacterAnimationType.Attack_Special;
+
+        selectorLogicModule = sourceItem.selectorLogicModule.clone(this);
+        useDescriptionLogicModule = new ItemUseDescription(this);
 	}
 
-	public override bool targetsAllySection()
-	{
-		return sourceItem.targetsAllySection();
-	}
+	public override string displayType => CombatActionList.itemActionTypeName;
 
-	public override string getKey()
-	{
-		return sourceItem.getKey();
-	}
+	public override string key => _SourceItem.getKey();
 
-	public override SelectorTemplate getRangeTemplate()
-	{
-		return sourceItem.getRangeTemplate();
-	}
+	public override int quantity => sourceItem.quantity;
 
-	public override Item getSourceItem()
-	{
-		return (Item)sourceItem;
-	}
+	public override string loreDescription => _SourceItem.getLoreDescription();
 
-	public override int getQuantity()
-	{
-		return getSourceItem().getQuantity();
-	}
+	public override IconType icon => _SourceItem.getIcon();
 
-	public override string getUseDescription()
-	{
-		return sourceItem.getUseDescription();
-	}
-
-	public override void setSourceItem(Item sourceItem)
-	{
-		this.sourceItem = (UsableItem)sourceItem;
-	}
-
-	public override string getIconName()
-	{
-		return this.sourceItem.getIconName();
-	}
-
-	public override string getName()
-	{
-		return getKey();
-	}
+	//item keys are written to be shown to the player
+	public override string displayName { get { return key; } }
+	public override string uniqueName { get { return key; } }
 
 	public override string getDamageTotalForDisplay()
 	{
-		if (healsTarget() && getDamageFormulaTotal() > 0)
+		if (healsTarget && getDamageFormulaTotal() > 0)
 		{
 			return "Heals " + getDamageFormula().Replace(" ", "");
 		}
@@ -76,7 +78,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 
 	public override string getDamageFormula()
 	{
-		return this.sourceItem.getDamageFormula();
+		return _SourceItem.getDamageFormula();
 	}
 
 	public override string getCritFormula()
@@ -86,7 +88,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 			return Constants.zeroRating;
 		}
 
-		return this.sourceItem.getCritFormula();
+		return _SourceItem.getCritFormula();
 	}
 
     public override string getFinalCritFormula()
@@ -94,58 +96,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
         return Constants.zeroRating;
     }
 
-	public override bool requiresAnAction()
-	{
-		return sourceItem.useRequiresAnAction();
-	}
-
-    public override int findFinalDamage(Stats targetCombatant, bool isCrit)
-    {
-        if(healsTarget())
-        {
-            return sourceItem.getAmountToHeal();
-        }
-
-        return -1;
-    }
-
-	public override void performCombatAction(List<Stats> targets)
-	{
-		foreach (Stats targetCombatant in targets)
-		{
-			if (targetCombatant != null)
-			{
-				sourceItem.use(targetCombatant);
-                if(!inPreviewMode)
-                {
-                    foreach (GridCoords targetCoords in targetCombatant.positions)
-                    {
-                        CombatAnimationManager.loadInstantEffect(getEffectAnimationType(), targetCoords, false, findFinalDamage(targetCombatant, false), healsTarget(), false, null, getActorCoords());
-                    }
-                }
-			}
-		}
-
-		if (!inPreviewMode)
-		{
-			Inventory.removeItem(sourceItem, 1);
-		}
-
-		if (Inventory.inventoryContainsItem(sourceItem.getKey()))
-		{
-			sourceItem = (UsableItem)Inventory.getItem(sourceItem.getKey());
-            sourceItem.equipTarget = getActorStats();
-		}
-		else
-		{
-			sourceItem.setQuantity(0);
-		}
-	}
-
-    public override string getEffectAnimationType()
-    {
-        return sourceItem.getEffectAnimationType();
-    }
+    public override EffectAnimationType effectAnimationType => _SourceItem.getEffectAnimationType();
 
 	public override void onAddToAbilityMenu() //for updating things like checking for source item quantity
 	{
@@ -154,96 +105,44 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 
 	private void updateSourceItemQuantity()
 	{
-		if (Inventory.inventoryContainsItem(getSourceItem().getKey()))
+		if (Inventory.inventoryContainsItem(sourceItem.getKey()))
 		{
-			sourceItem.setQuantity(Inventory.getItem(getSourceItem().getKey()).getQuantity());
+			_SourceItem.setQuantity(Inventory.getItem(sourceItem.getKey()).quantity);
 		}
 		else
 		{
-			sourceItem.setQuantity(0);
+			_SourceItem.setQuantity(0);
 		}
 	}
 
-	public override int getMaximumSlots()
-	{
-		return 1;
-	}
-
-	public override bool healsTarget()
-	{
-		return sourceItem.getAmountToHeal() > 0;
-	}
-
-	public override int getSaveType()
-	{
-		return (int)CombatActionSaveType.ItemCombatAction;
-	}
-
-	public override bool usableWithoutItemsInInventory()
-	{
-		return false;
-	}
-
-	public override bool needsItemQuantityPanel()
-	{
-		return true;
-	}
-
-	public override void activatingAction()
-	{
-		base.activatingAction();
-
-		if (sourceItem.getQuantity() <= 1)
-		{
-
-		}
-	}
+	public override int maximumSlots => 1;
 
     public override List<IDescribable> getRelatedDescribables()
     {
-        return sourceItem.getRelatedDescribables();
+        return _SourceItem.getRelatedDescribables();
     }
 
 	//convertToJson is for save files, you will never need to save an actions coords so actor/target coords are not saved
 	public override string convertToJson()
 	{
-		string itemJson = sourceItem.convertToJson();
-
-		return sourceItem.convertToJson().Substring(0, itemJson.Length - 1) + ",\"CombatActionSaveType\":\"" + getSaveType() + "\"}";
-	}
-
-	public override GameObject getDescriptionPanelFull(PanelType panelType)
-	{
-		string panelTypeName = "";
-
-		switch (panelType)
-		{
-			case PanelType.Standard:
-			case PanelType.AbilityEditor:
-				panelTypeName = PrefabNames.itemCombatActionDescPanelFull;
-				break;
-			default:
-				return base.getDescriptionPanelFull(panelType);
-		}
-
-		return DescriptionPanel.getDescriptionPanel(panelTypeName);
+		return _SourceItem.convertToJson();
 	}
 
 	public override void describeSelfFull(DescriptionPanel panel)
 	{
 		panel.setObjectBeingDescribed(this);
 
-		DescriptionPanel.setText(panel.nameText, getName());
+		DescriptionPanel.setText(panel.nameText, displayName);
 		DescriptionPanel.setText(panel.damageText, getDamageTotalForDisplay());
-		DescriptionPanel.setText(panel.rangeText, getRangeTitle());
-		DescriptionPanel.setText(panel.typeText, getDisplayType());
+		DescriptionPanel.setText(panel.rangeText, rangeTitle);
+		DescriptionPanel.setText(panel.typeText, displayType);
 		DescriptionPanel.setText(panel.amountText, getMaximumSlotsForDisplay());
 		DescriptionPanel.setText(panel.timerText, getMaximumCooldownForDisplay());
-		DescriptionPanel.setText(panel.useDescriptionText, getUseDescription());
-		DescriptionPanel.setText(panel.typeText, getDisplayType());
+		DescriptionPanel.setText(panel.useDescriptionText, useDescription);
+		DescriptionPanel.setText(panel.typeText, displayType);
 
 
-		DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(getIconName()));
+		DescriptionPanel.setImage(panel.iconPanel, iconSprite);
 
 		/* commented out because apparently getIconBackgroundColor() doesn't exist (was thinking fo traits
 			may implement later
@@ -257,7 +156,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
     {
         base.describeSelfRow(panel);
 
-        DescriptionPanel.setText(panel.statText, sourceItem.getQuantityForDisplay());
+        DescriptionPanel.setText(panel.statText, _SourceItem.getQuantityForDisplay());
 
         addSlotsTextToRow(panel);
     }
@@ -268,31 +167,36 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 
 		List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
         if(!getDamageFormula().Equals(Constants.zeroRating))
         {
 		    buildingBlocks.Add(DescriptionPanelBuildingBlock.getDamageBlock(getDamageTotalForDisplay(), getDamageFormulaForDisplay()));
         }
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(getRangeTitle()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(rangeTitle));
 
 		buildingBlocks.Add(DescriptionPanelBuildingBlock.getCritBlock(getCritTotalForDisplay(), getCritFormulaForDisplay()));
 
-		// if (getAppliedTrait() != null)
+		// if (appliedTrait != null)
 		// {
-		// 	buildingBlocks.Add(DescriptionPanelBuildingBlock.getDurationBlock(getAppliedTrait().getMaxRoundsLeftForDisplay()));
+		// 	buildingBlocks.Add(DescriptionPanelBuildingBlock.getDurationBlock(appliedTrait.getMaxRoundsLeftForDisplay()));
 		// }
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getUseDescription()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(useDescription));
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+		if (loreDescription.Length > 0)
+		{
+			buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(loreDescription));
+		}
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getSourceItem().getTypeIconName()));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: icon));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getAmountBlock(getSourceItem().getQuantityForDisplay()));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: sourceItem.getTypeIcon()));
+
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getAmountBlock(sourceItem.getQuantityForDisplay()));
 
 		//buildingBlocks.Add(DescriptionPanelBuildingBlock.getDurationBlock(getCritTotalForDisplay()));
 

@@ -16,7 +16,7 @@ public static class Inventory
         addItem(item, State.inventory, ignoreEvent);
     }
 
-    //Sprite square = Helpers.loadSpriteFromResources("Square"); 
+    //Sprite square = SpriteUtil.loadSpriteFromResources("Square"); 
     //Packages/com.unity.2d.sprite/Editor/ObjectMenuCreation/DefaultAssets/Textures/v2/Square.png
     public static void addItem(Item item, Dictionary<string, Item> pocket, bool ignoreEvent = false)
     {
@@ -41,7 +41,7 @@ public static class Inventory
 
         if (pocket.ContainsKey(item.getKey()))
         { 
-            pocket[item.getKey()].addQuantity(item.getQuantity());
+            pocket[item.getKey()].addQuantity(item.quantity);
         }
         else
         {
@@ -170,7 +170,7 @@ public static class Inventory
 
             pocket[key].removeQuantity(amount);
 
-            if (pocket[key].getQuantity() <= 0)
+            if (pocket[key].quantity <= 0)
             {
                 pocket.Remove(key);
             }
@@ -195,7 +195,7 @@ public static class Inventory
 
         foreach (PartyMember partyMember in partyMembers)
         {
-            foreach (EquippableItem equippableItem in partyMember.stats.getEquippedItems())
+            foreach (EquippableItem equippableItem in partyMember.stats.equippedItems)
             {
                 if (equippableItem != null && equippableItem.getKey().Equals(key))
                 {
@@ -234,7 +234,7 @@ public static class Inventory
 
     public static bool pocketContainsItem(string subtype, int ID, Dictionary<string, Item> pocket)
     {
-        if (!subtype.Equals(QuestItem.subtype) && !subtype.Equals(Key.subtype))
+        if (!subtype.Equals(QuestItem.subtypeName) && !subtype.Equals(Key.subtypeName))
         {
             Debug.LogError("this version of inventoryContainsItem() should be used for key/quest items only. Current subtype: " + subtype);
         }
@@ -243,16 +243,16 @@ public static class Inventory
         {
             Item item = kvp.Value;
 
-            if (String.Equals(item.getSubtype(), subtype, StringComparison.OrdinalIgnoreCase))
+            if (String.Equals(item.subtype, subtype, StringComparison.OrdinalIgnoreCase))
             {
-                if (item.getSubtype().Equals(QuestItem.subtype))
+                if (item.subtype.Equals(QuestItem.subtypeName))
                 {
                     if (((QuestItem)item).getQuestID() == ID)
                     {
                         return true;
                     }
                 }
-                else if (item.getSubtype().Equals(Key.subtype))
+                else if (item.subtype.Equals(Key.subtypeName))
                 {
                     if (((Key)item).getID() == ID)
                     {
@@ -308,7 +308,7 @@ public static class Inventory
         foreach (KeyValuePair<string, Item> kvp in pocket)
         {
 
-            if (String.Equals(kvp.Value.getType(), type, StringComparison.OrdinalIgnoreCase))
+            if (String.Equals(kvp.Value.type, type, StringComparison.OrdinalIgnoreCase))
             {
                 smallerPocket.Add(kvp.Key, kvp.Value);
             }
@@ -349,7 +349,7 @@ public static class Inventory
             for (int subtypeIndex = 0; subtypeIndex < subtypes.Length; subtypeIndex++)
             {
 
-                if (String.Equals(subtypes[subtypeIndex], kvp.Value.getSubtype(), StringComparison.OrdinalIgnoreCase))
+                if (String.Equals(subtypes[subtypeIndex], kvp.Value.subtype, StringComparison.OrdinalIgnoreCase))
                 {
                     pockets[subtypeIndex].Add(kvp.Key, kvp.Value);
                     break;
@@ -379,7 +379,7 @@ public static class Inventory
         {
             Item item = kvp.Value;
 
-            if (String.Equals(item.getType(), type, StringComparison.OrdinalIgnoreCase))
+            if (String.Equals(item.type, type, StringComparison.OrdinalIgnoreCase))
             {
                 allItemsOfType.Add(item);
             }
@@ -396,35 +396,13 @@ public static class Inventory
         {
             Item item = kvp.Value;
 
-            if (!types.Contains(item.getType()))
+            if (!types.Contains(item.type))
             {
                 allItemsExceptOfTypes.Add(item);
             }
         }
 
         return allItemsExceptOfTypes;
-    }
-
-    public static List<CombatAction> getAllUsableItemCombatActionsInPocket(Dictionary<string, Item> pocket)
-    {
-        List<CombatAction> allUsableItemCombatActions = new List<CombatAction>();
-
-        foreach (KeyValuePair<string, Item> kvp in pocket)
-        {
-            Item item = kvp.Value;
-
-            if (item.getType().Equals(UsableItem.type) && item.usableInCombat())
-            {
-                allUsableItemCombatActions.Add(new ItemCombatAction(OverallUIManager.getCurrentPartyMember(), (UsableItem)item));
-            }
-        }
-
-        return allUsableItemCombatActions;
-    }
-
-    public static List<Item> convertPocketToList<Item>(Dictionary<string, Item> pocket)
-    {
-        return new List<Item>(pocket.Select(x => x.Value).ToList());
     }
 
     public static List<Item> getAllItemsOfSubtypeInPocket(Dictionary<string, Item> pocket, string subtype)
@@ -435,7 +413,7 @@ public static class Inventory
         {
             Item item = kvp.Value;
 
-            if (String.Equals(item.getSubtype(), subtype, StringComparison.OrdinalIgnoreCase))
+            if (String.Equals(item.subtype, subtype, StringComparison.OrdinalIgnoreCase))
             {
                 allItemsOfSubtype.Add(item);
             }
@@ -446,7 +424,7 @@ public static class Inventory
 
     public static List<Item> getAllMainHandWeaponsInPocket(Dictionary<string, Item> pocket)
     {
-        List<Item> allWeapons = getAllItemsOfSubtypeInPocket(pocket, Weapon.subtype);
+        List<Item> allWeapons = getAllItemsOfSubtypeInPocket(pocket, Weapon.subtypeName);
         List<Item> allMainHandWeapons = new List<Item>();
 
         foreach (Item item in allWeapons)
@@ -464,7 +442,7 @@ public static class Inventory
 
     public static List<CombatAction> getAllMainHandWeaponsInPocketAsCombatActions(Dictionary<string, Item> pocket)
     {
-        List<Item> allWeapons = getAllItemsOfSubtypeInPocket(pocket, Weapon.subtype);
+        List<Item> allWeapons = getAllItemsOfSubtypeInPocket(pocket, Weapon.subtypeName);
         List<CombatAction> allMainHandWeaponsAsCombatActions = new List<CombatAction>();
 
         allMainHandWeaponsAsCombatActions.Add(new FistAttack(OverallUIManager.getCurrentPartyMember()));
@@ -484,7 +462,7 @@ public static class Inventory
 
     public static List<Item> getAllOffHandWeaponsInPocket(Dictionary<string, Item> pocket)
     {
-        List<Item> allArmor = getAllItemsOfSubtypeInPocket(pocket, Armor.subtype);
+        List<Item> allArmor = getAllItemsOfSubtypeInPocket(pocket, Armor.subtypeName);
 
         for (int index = allArmor.Count - 1; index >= 0; index--)
         {
@@ -499,7 +477,7 @@ public static class Inventory
 
     public static List<Item> getAllArmorInPocket(Dictionary<string, Item> pocket)
     {
-        List<IDescribable> allArmor = getPocketForDisplayGenericUI(pocket, new string[]{Armor.subtype}, new NameComparer());
+        List<IDescribable> allArmor = getPocketForDisplayGenericUI(pocket, new string[]{Armor.subtypeName}, new NameComparer());
 
         for (int index = allArmor.Count - 1; index >= 0; index--)
         {
@@ -514,17 +492,11 @@ public static class Inventory
 
     public static List<CombatAction> getAllItemsUsableInCombat()
     {
-        List<Item> allUsableItems = getAllItemsOfTypeInPocket(State.inventory, UsableItem.type );
-
-        List<CombatAction> allCombatUsableItems = new List<CombatAction>();
-
-        foreach (UsableItem item in allUsableItems)
-        {
-            if (item.usableInCombat())
-            {
-                allCombatUsableItems.Add(new ItemCombatAction(OverallUIManager.getCurrentPartyMember(), item));
-            }
-        }
+        List<CombatAction> allCombatUsableItems = getAllItemsOfTypeInPocket(State.inventory, UsableItem.typeName)
+            .Cast<UsableItem>()
+            .Where(item => item.usableInCombat())
+            .Select(item => new ItemCombatAction(OverallUIManager.getCurrentPartyMember(), item as CombatItem))
+            .ToList<CombatAction>();
 
         allCombatUsableItems.Sort(new NameComparer());
 

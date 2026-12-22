@@ -7,8 +7,7 @@ using Newtonsoft.Json;
 [System.Serializable]
 public abstract class Armor : EquippableItem, IJSONConvertable
 {
-	public const string typeIconName = "Armor";
-	public const string subtype = "Armor";
+	public const string subtypeName = "Armor";
 
 	public const int trinketBaseWorthWithoutArmor = 75;
 
@@ -28,16 +27,16 @@ public abstract class Armor : EquippableItem, IJSONConvertable
 	public Armor(ItemListID listID, string key, string loreDescription, int slotID, int armorTier, 
                                                                                                          string damageFormula = Constants.zeroRating, 
                                                                                                          string critFormula = Constants.zeroRating) : 
-    base(listID, key, loreDescription, damageFormula, critFormula, subtype) 
+    base(listID, key, loreDescription, damageFormula, critFormula, subtypeName) 
     {
         this.slotID = slotID;
         this.armorTier = armorTier;
-        this.worth = calculateWorth(DamageCalculator.calculateFormula(getArmorFormula(), worthStatsSource), slotID);
+        this._Worth = calculateWorth(DamageCalculator.calculateFormula(getArmorFormula(), worthStatsSource), slotID);
     }
 
-    public override string getIconName()
+    public override IconType getIcon()
     {
-        return getSlotIconName();
+        return getSlotIcon();
     }
 
 	protected static int calculateWorth(int armorRating, int slotID)
@@ -122,38 +121,6 @@ public abstract class Armor : EquippableItem, IJSONConvertable
         return ((getTier() + 1)*slotMod).ToString();
     }
 
-	public override GameObject getDescriptionPanelFull(PanelType panelType)
-	{
-		string panelTypeName = "";
-
-		switch (panelType)
-		{
-			case PanelType.Standard:
-				panelTypeName = PrefabNames.armorDescPanelFull;
-				break;
-			default:
-				throw new IOException("Unknown PanelType: " + panelType);
-		}
-
-		return DescriptionPanel.getDescriptionPanel(panelTypeName);
-	}
-
-	public override GameObject getRowType(RowType rowType)
-	{
-		string rowTypeName = "";
-
-		switch (rowType)
-		{
-			case RowType.AbilityEditor:
-				rowTypeName = PrefabNames.actionEditorRow;
-				break;
-			default:
-				return base.getRowType(rowType);
-		}
-
-		return Resources.Load<GameObject>(rowTypeName);
-	}
-
 	public override void describeSelfFull(DescriptionPanel panel)
 	{
 		base.describeSelfFull(panel);
@@ -161,19 +128,19 @@ public abstract class Armor : EquippableItem, IJSONConvertable
         DescriptionPanel.setText(panel.armorRatingText, getArmorRating() + "%");
         DescriptionPanel.setText(panel.invulnerabilityText, getInvulnerabilityForDisplay());
         DescriptionPanel.setText(panel.slotText, getSlotIDForDisplay());
-        DescriptionPanel.setImage(panel.typeIconPanel, Helpers.loadSpriteFromResources(getTypeIconName()));
-        DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(getIconName()));
+        DescriptionPanel.setImage(panel.typeIconPanel, IconSpriteList.getSprite(getTypeIcon()));
+        DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(getIcon()));
         DescriptionPanel.setImageColor(panel.typeIconBackgroundPanel, getTypeIconBackgroundColor());
 	}
 
-	public override string getTypeIconName()
+	public override IconType getTypeIcon()
 	{
-		return getSlotIconName();
+		return getSlotIcon();
 	}
 
-	public override string getSlotIconName()
+	public override IconType getSlotIcon()
 	{
-        return getSlotIconName(getSlotID());
+        return getSlotIcon(getSlotID());
 	}
 
     public override int getSlotID()
@@ -181,27 +148,27 @@ public abstract class Armor : EquippableItem, IJSONConvertable
         return slotID;
     }
     
-    public static string getSlotIconName(int slotIndex)
+    public static IconType getSlotIcon(int slotIndex)
 	{
 		switch (slotIndex)
 		{
 			case offHandSlotIndex:
-				return offHandSlotIconName;
+				return IconType.OffHandSlot;
 
 			case headSlotIndex:
-				return headSlotIconName;
+				return IconType.HeadSlot;
 
 			case bodySlotIndex:
-				return bodySlotIconName;
+				return IconType.BodySlot;
 
 			case handsSlotIndex:
-				return handsSlotIconName;
+				return IconType.HandsSlot;
 
 			case feetSlotIndex:
-				return feetSlotIconName;
+				return IconType.FeetSlot;
 
 			case trinketSlotIndex:
-				return trinketSlotIconName;
+				return IconType.TrinketSlot;
 
 			default:
 				throw new IOException("Unexpected slotID: " + slotIndex);

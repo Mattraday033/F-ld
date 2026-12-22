@@ -1079,6 +1079,7 @@ fadeToBlack(true, false)
 
 movePlayerPos(9,14)
 setFacing(NE)
+setNPCFacing({kastorIndex},SW)
 activate({thatchIndex})
 
 fadeBackIn(60)
@@ -1168,7 +1169,7 @@ fadeBackIn(60)
 
 The two of you appear capable enough as a team, and I am thankful to you both for helping me save Dibber. His faculties haven't returned to him yet, but I know he would express his gratitude to you if he could.
 
-    +The way you spoke before betrays experience as a healer. I'm curious how that came to be.
+    +The way you spoke before betrays experience as a healer.
         ->kastorBackstory_Entrance(->2f)
     +He is most welcome.
         ->2f
@@ -1215,7 +1216,7 @@ The pay was good, but that was about the only part of the job worth praising. Th
 
 === kastorBackstory_MedicineTeacher_1b(->returnDivert) ===
 
-Aye, that I did. Don't look so disgusted: I was a medic, and a conscript besides. I wasn't without sympathy for the mutineers we caught. I would patch them up as well when I could. Though of course, the rebels I saved from death's chilly vice would all end up branded in the end.
+Aye, that I did. Don't look so disgusted: I was a medic, and a conscript besides. I wasn't without sympathy for the mutineers we caught. I would patch them up as well when I could. Though of course, the rebels I saved from death's chilly vice would all be branded in the end.
 
 Now that I personally know the fate that awaited them, I wonder if it would have been the greater mercy to have let them succumb instead.
 
@@ -1249,7 +1250,7 @@ The rest you experienced yourself: the captain needed little support to have me 
     +Duty means little to you, it seems.
         \*Kastor looks uncomfortable.* Does a levy have a duty to his lord, when his oaths are taken at the point of a spear? Or perhaps you mean my duty as a healer to my patient, which I should have performed over my duty to his victims?
 
-        You come quickly to an answer I have not found, despite the magnitudes of difference in our time spent seeking it. Just don't let that answer get in the way of our duties to our fellow conspirators.
+        You come quickly to an answer I have not found, despite the difference in our time spent seeking it. Just don't let that answer get in the way of our duties to our fellow conspirators.
         ->kastorBackstory_Hub(returnDivert)
     +It would be unfair for me to judge. I wasn't there, after all.
         I appreciate such a response. I was there, and still I find it difficult to keep an even head about it.
@@ -1627,7 +1628,7 @@ Was there anything else you needed?
 }
     +Not yet.
         ->3b
-    +The way you spoke before betrays experience as a healer. I'm curious how that came to be.
+    +The way you spoke before betrays experience as a healer.
         ->kastorBackstory_Entrance(->3ab)
     +Why is your hut so much bigger than Brush and Géza's?
         ->keepDialogueB4HutSizeExplanation(->3a)

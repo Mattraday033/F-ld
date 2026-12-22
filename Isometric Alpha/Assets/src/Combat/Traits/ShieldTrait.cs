@@ -5,33 +5,33 @@ using UnityEngine;
 public class ShieldTrait : Trait
 {
 
-    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName):
-    base(traitName, traitType, traitDescription, iconName)
+    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon):
+    base(traitName, traitType, traitDescription, icon)
     {
     }
 
-    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft, bool permanent):
-    base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft, permanent: permanent)
+    public ShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft, bool permanent):
+    base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft, permanent: permanent)
     {
     }
 
-    public override void setIdleAnimationOnApplication(AnimationManager animationManager)
-    {
-        animationManager.setCurrentIdle(CharacterAnimationType.Secondary_Idle);
-    }
+    // public override void setIdleAnimationOnApplication(AnimationManager animationManager)
+    // {
+    //     animationManager.setCurrentIdle(CharacterAnimationType.Secondary_Idle);
+    // }
 
-    public override void setIdleAnimationOnRemoval(AnimationManager animationManager)
-    {
-        animationManager.setCurrentIdle(CharacterAnimationType.Idle_Front);
-    }
+    // public override void setIdleAnimationOnRemoval(AnimationManager animationManager)
+    // {
+    //     animationManager.setCurrentIdle(CharacterAnimationType.Idle_Front);
+    // }
 
 }
 
 public class HiddenShieldTrait : ShieldTrait
 {
 
-    public HiddenShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName) :
-    base(traitName, traitType, traitDescription, iconName)
+    public HiddenShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon) :
+    base(traitName, traitType, traitDescription, icon)
     {
     }
 
@@ -40,22 +40,22 @@ public class HiddenShieldTrait : ShieldTrait
         return true;
     }
 
-    public override void setIdleAnimationOnApplication(AnimationManager animationManager)
-    {
-        //empty on purpose
-    }
+    // public override void setIdleAnimationOnApplication(AnimationManager animationManager)
+    // {
+    //     //empty on purpose
+    // }
 
-    public override void setIdleAnimationOnRemoval(AnimationManager animationManager)
-    {
-        //empty on purpose
-    }
+    // public override void setIdleAnimationOnRemoval(AnimationManager animationManager)
+    // {
+    //     //empty on purpose
+    // }
 }
 
 public class CaveMatronShieldTrait : ShieldTrait
 {
 
-    public CaveMatronShieldTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft):
-    base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft, permanent: false)
+    public CaveMatronShieldTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft):
+    base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft, permanent: false)
     {
     }
 
@@ -65,16 +65,16 @@ public class CaveMatronShieldTrait : ShieldTrait
         EnemyStats.OnEnemyDeath.AddListener(checkForNoOtherCreatures);
     }
 
-    public override void setIdleAnimationOnApplication(AnimationManager animationManager)
-    {
-        if(CombatGrid.getEnemyMasterCount() == 1 && CombatGrid.getEnemyMinionCount() == 0)
-        {
-            animationManager.setCurrentIdle(CharacterAnimationType.Idle_Front);
-        } else
-        {
-            animationManager.setCurrentIdle(CharacterAnimationType.Secondary_Idle);
-        }
-    }
+    // public override void setIdleAnimationOnApplication(AnimationManager animationManager)
+    // {
+    //     if(CombatGrid.getEnemyMasterCount() == 1 && CombatGrid.getEnemyMinionCount() == 0)
+    //     {
+    //         animationManager.setCurrentIdle(CharacterAnimationType.Idle_Front);
+    //     } else
+    //     {
+    //         animationManager.setCurrentIdle(CharacterAnimationType.Secondary_Idle);
+    //     }
+    // }
 
     private void checkForNoOtherCreatures()
     {

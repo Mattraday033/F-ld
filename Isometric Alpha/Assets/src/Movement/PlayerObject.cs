@@ -39,6 +39,20 @@ public class PlayerObject : MonoBehaviour
         hasCustomPromptMessage = false;
         instance = null;
         playLevelUpOnSceneStart = false;
+
+        //Subscribed once here rather than in Awake/OnDestroy: the handler is static, so an old player's OnDestroy
+        //running after the next area's player has spawned would remove the new player's subscriptions as well.
+        //Removed first so that a play session without a domain reload does not stack a second set.
+        MovementManager.OnStepFinished.RemoveListener(setButtonPromptVisibility);
+        MovementManager.OnMoveFinished.RemoveListener(setButtonPromptVisibility);
+        FadeToBlackManager.OnFadeBackInFinished.RemoveListener(setButtonPromptVisibility);
+        PlayerStateManager.OnStateChange.RemoveListener(setButtonPromptVisibility);
+
+        //OnMoveFinished only fires once the player stops, so the prompt would lag behind while a direction is held
+        MovementManager.OnStepFinished.AddListener(setButtonPromptVisibility);
+        MovementManager.OnMoveFinished.AddListener(setButtonPromptVisibility);
+        FadeToBlackManager.OnFadeBackInFinished.AddListener(setButtonPromptVisibility);
+        PlayerStateManager.OnStateChange.AddListener(setButtonPromptVisibility);
     }
 
     private void Awake()
@@ -46,7 +60,7 @@ public class PlayerObject : MonoBehaviour
         instance = this;
 
         setAsCameraTarget();
-        // animationManager.setAnimations(PartyManager.getPlayer().getName());
+        // animationManager.setAnimations(PartyManager.getPlayer().uniqueName);
 
         playerMovement.Awake();
         playerMovement.updateFacing();
@@ -54,9 +68,6 @@ public class PlayerObject : MonoBehaviour
         
         TerrainVisibilityManager.initializeOnTransition();
 
-        MovementManager.OnMoveFinished.AddListener(setButtonPromptVisibility);
-        FadeToBlackManager.OnFadeBackInFinished.AddListener(setButtonPromptVisibility);
-        PlayerOOCStateManager.OnStateChange.AddListener(setButtonPromptVisibility);
         EnemyMovement.ToggleHoverColliders.AddListener(toggleHover);
     }
 
@@ -74,7 +85,7 @@ public class PlayerObject : MonoBehaviour
     {
         yield return null;
 
-        if(PlayerOOCStateManager.currentActivity != OOCActivity.inDialogue)
+        if(PlayerStateManager.currentActivity != CurrentActivity.InDialogue)
         {
             DialogueManager.setCameraToDefaultSpeed();  
         }
@@ -82,9 +93,6 @@ public class PlayerObject : MonoBehaviour
 
     private void OnDestroy()
     {
-        MovementManager.OnMoveFinished.RemoveListener(setButtonPromptVisibility);
-        FadeToBlackManager.OnFadeBackInFinished.RemoveListener(setButtonPromptVisibility);
-        PlayerOOCStateManager.OnStateChange.RemoveListener(setButtonPromptVisibility);
         EnemyMovement.ToggleHoverColliders.RemoveListener(toggleHover);
     }
 
@@ -118,28 +126,26 @@ public class PlayerObject : MonoBehaviour
 
     public static void hidePlayerSprite()
     {
-        // if(instance == null || 
-        //     instance.playerSpriteRenderer == null ||
-        //     instance.animationManager == null)
-        // {
-        //     return;
-        // }
+        PlayerMovement playerMovement = PlayerMovement.getInstance();
 
-        // instance.playerSpriteRenderer.color = Color.clear;
-        // instance.animationManager.disableExtras();
+        if(playerMovement == null || playerMovement.animationManager == null)
+        {
+            return;
+        }
+
+        playerMovement.hideSprite();
     }
 
     public static void showPlayerSprite()
     {
-        // if(instance == null || 
-        //     instance.playerSpriteRenderer == null ||
-        //     instance.animationManager == null)
-        // {
-        //     return;
-        // }
+        PlayerMovement playerMovement = PlayerMovement.getInstance();
 
-        // instance.playerSpriteRenderer.color = Color.white;
-        // instance.animationManager.enableExtras();
+        if(playerMovement == null || playerMovement.animationManager == null)
+        {
+            return;
+        }
+
+        playerMovement.showSprite();
     }
 
     public static bool isBehindTerrain()
@@ -158,7 +164,7 @@ public class PlayerObject : MonoBehaviour
                 return true;
             }
 
-            if (PlayerOOCStateManager.currentActivity != OOCActivity.inTutorialSequence && Helpers.hasCollision(getInstance().transitionCollider, LayerAndTagManager.tutorialLayerMask))
+            if (PlayerStateManager.currentActivity != CurrentActivity.InTutorialSequence && Helpers.hasCollision(getInstance().transitionCollider, LayerAndTagManager.tutorialLayerMask))
             {
                 Collider2D tutorialCollider = Helpers.getCollision(getInstance().transitionCollider, LayerAndTagManager.tutorialLayerMask);
 
@@ -226,9 +232,9 @@ public class PlayerObject : MonoBehaviour
             return;
         }
 
-        if (PlayerOOCStateManager.currentActivity == OOCActivity.walking || 
-            PlayerOOCStateManager.currentActivity == OOCActivity.cunning || 
-            PlayerOOCStateManager.currentActivity == OOCActivity.intimidating)
+        if (PlayerStateManager.currentActivity == CurrentActivity.Walking || 
+            PlayerStateManager.currentActivity == CurrentActivity.Cunning || 
+            PlayerStateManager.currentActivity == CurrentActivity.Intimidating)
         {
             string promptMessage = player.getPromptMessage();
 
@@ -280,9 +286,9 @@ public class PlayerObject : MonoBehaviour
 
     private string getPromptMessage()
     {
-        switch(PlayerOOCStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
-            case OOCActivity.walking:
+            case CurrentActivity.Walking:
                 if (PlayerMovement.canInteract())
                 {
                     return KeyBindingList.interactKey.ToString() + ": Interact";
@@ -307,7 +313,7 @@ public class PlayerObject : MonoBehaviour
                     }
                 }
                 break;
-            case OOCActivity.cunning:
+            case CurrentActivity.Cunning:
                 if (CunningManager.getInstance().canUseSkill())
                 {
                     return KeyBindingList.interactKey.ToString() + ": Cunning";
@@ -321,7 +327,7 @@ public class PlayerObject : MonoBehaviour
                             KeyBindingList.moveSouthKey.ToString() + "/" + 
                             KeyBindingList.moveEastKey.ToString() + ": Move";
                 }
-            case OOCActivity.intimidating:
+            case CurrentActivity.Intimidating:
                 if (IntimidateManager.getInstance().canUseSkill())
                 {
                     return KeyBindingList.interactKey.ToString() + ": Intimidate";
@@ -348,11 +354,11 @@ public class PlayerObject : MonoBehaviour
         return instance.worldMapPopUpButton;
     }
 
-    public static AnimationManager getAnimationManager()
-    {
-        return null;
-        // return instance.animationManager;
-    }
+    // public static AnimationManager getAnimationManager()
+    // {
+    //     return null;
+    //     // return instance.animationManager;
+    // }
 
     public static void playLevelUpEffect()
     {
@@ -372,22 +378,30 @@ public class PlayerObject : MonoBehaviour
         do
         {
             yield return null;
-        } while(PlayerOOCStateManager.currentActivity == OOCActivity.inFade);
+        } while(PlayerStateManager.currentActivity == CurrentActivity.InFade);
 
         AudioManager.playLvlUpSFX();
 
-        EffectAnimationManager frontEffect = EffectAnimationManager.instantiatePrefab(instance.transform);
-        frontEffect.transform.position = instance.transform.position;
-        frontEffect.setAnimations(EffectAnimationType.FrontLvlUp);
+        EffectAnimationManager frontEffect = createLevelUpEffect(EffectAnimationType.FrontLvlUp, AnimationDataList.frontLvlUp);
+        EffectAnimationManager backEffect = createLevelUpEffect(EffectAnimationType.BackLvlUp, AnimationDataList.backLvlUp);
 
-        EffectAnimationManager backEffect = EffectAnimationManager.instantiatePrefab(instance.transform);
-        backEffect.transform.position = instance.transform.position;
-        backEffect.setAnimations(EffectAnimationType.BackLvlUp);
-
+        //each effect destroys itself when its animation finishes
         while (frontEffect != null || backEffect != null)
         {
             yield return null;
         }
+    }
+
+    private static EffectAnimationManager createLevelUpEffect(EffectAnimationType effectType, AnimationData animationData)
+    {
+        EffectAnimationManager effect = Instantiate(Resources.Load<GameObject>(PrefabNames.effect), instance.transform).GetComponent<EffectAnimationManager>();
+        effect.transform.position = instance.transform.position;
+
+        effect.effectType = effectType;
+        effect.animationData = animationData;
+        effect.startAnimation();
+
+        return effect;
     }
 
     public static void playDeathAnimation()

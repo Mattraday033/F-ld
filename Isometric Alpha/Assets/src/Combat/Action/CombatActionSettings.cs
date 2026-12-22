@@ -1,32 +1,32 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class DescriptionParams
 {
     public string name;
-    public string useDescription;
+    public UseDescriptionLogicModule useDescriptionLogicModule;
     public string loreDescription;
-    public string iconName;
+    public IconType icon;
 
     public static DescriptionParams build()
     {
-        return build("", "", "");
+        return build("", IconType.NoIcon);
     }
 
-    public static DescriptionParams build(string name, string useDescription = "", string loreDescription = "")
-    {
-        return build(name, iconName: name, useDescription: useDescription, loreDescription: loreDescription);
-    }
-
-    public static DescriptionParams build(string name, string iconName, string useDescription = "", string loreDescription = "")
+    //the icon is required, rather than defaulting to the name, so every action states which icon it shows
+    public static DescriptionParams build(string name,
+                                         IconType icon = IconType.NoIcon, 
+                                         UseDescriptionLogicModule useDescriptionLogicModule = null, 
+                                         string loreDescription = "")
     {
         DescriptionParams parameters = new DescriptionParams();
 
         parameters.name = name;
-        parameters.useDescription = useDescription;
+        parameters.useDescriptionLogicModule = useDescriptionLogicModule;
         parameters.loreDescription = loreDescription;
-        parameters.iconName = iconName;
+        parameters.icon = icon;
 
         return parameters;
     }
@@ -34,60 +34,42 @@ public class DescriptionParams
 
 public class DamageParams
 {
-    private const bool dealsDamage = false;
-    private const bool dealsNoDamage = true;
-
     public string damageFormula;
     public string critFormula;
     public bool cannotDealDamage;
+    //the damage formula is healed instead of dealt, and armour doesn't reduce it
+    public bool healsTarget;
 
-    public static DamageParams build()
+    public CritLogic critLogic;
+
+    public static DamageParams build(string damageFormula = "0",
+                                    string critFormula = "",
+                                    bool cannotDealDamage = false,
+                                    CritLogic critLogic = null,
+                                    bool healsTarget = false)
     {
-        return build("0", "" + DamageCalculator.critAutoFailureThreshold, dealsNoDamage);
-    }
+        critLogic ??= CritLogicList.rollAgainstCritFormula;
 
-    public static DamageParams build(string damageFormula)
-    {
-        return build(damageFormula, "" + DamageCalculator.critAutoFailureThreshold, dealsDamage);
-    }
+        DamageParams damageParams = new DamageParams();
 
-    public static DamageParams build(string damageFormula, string critFormula)
-    {
-        return build(damageFormula, critFormula, dealsDamage);
-    }
+        damageParams.damageFormula = damageFormula;
+        damageParams.critFormula = critFormula;
+        damageParams.cannotDealDamage = cannotDealDamage;
+        damageParams.critLogic = critLogic;
+        damageParams.healsTarget = healsTarget;
 
-    public static DamageParams build(string damageFormula, string critFormula, bool cannotDealDamage)
-    {
-        DamageParams parameters = new DamageParams();
-
-        parameters.damageFormula = damageFormula;
-        parameters.critFormula = critFormula;
-        parameters.cannotDealDamage = cannotDealDamage;
-
-        return parameters;
+        return damageParams;
     }
 }
 
 public class TargetParams
 {
-    private const bool notSelfTargeting = false;
-
-    public SelectorTemplate rangeTemplate;
-    public bool selfTargeting;
-    public bool targetsOnlyAllies;
-
-    public static TargetParams build()
-    {
-        return build(SelectorTemplate.Single, notSelfTargeting);
-    }
-
-    public static TargetParams build(SelectorTemplate rangeTemplate, bool selfTargeting = false, bool targetsOnlyAllies = false)
+    public SelectorLogicModule selectorLogicModule;
+    public static TargetParams build(SelectorLogicModule selectorLogicModule = null, SelectorTemplate rangeTemplate = SelectorTemplate.Single)
     {
         TargetParams parameters = new TargetParams();
 
-        parameters.rangeTemplate = rangeTemplate;
-        parameters.selfTargeting = selfTargeting;
-        parameters.targetsOnlyAllies = targetsOnlyAllies;
+        parameters.selectorLogicModule = selectorLogicModule == null ? new SelectorLogicModule(rangeTemplate) : selectorLogicModule;
 
         return parameters;
     }
@@ -125,92 +107,109 @@ public class FrequencyParams
 
 public class CostParams
 {
-    public int[] actionCosts;
-    public ActionCostType[] costTypes;
+    public List<CombatActionCost> costs;
 
-    public static CostParams build()
+    public bool requiresAnAction = true;
+
+    //a free action
+    public static CostParams build(bool requiresAnAction = true)
     {
-        return build(ActionCostType.None, 0);
+        return build(new List<CombatActionCost>(), requiresAnAction);
     }
 
-    public static CostParams build(ActionCostType costType)
+    public static CostParams build(CombatActionCost cost, bool requiresAnAction = true)
     {
-        return build(new ActionCostType[] { costType }, new int[] { 0 });
+        return build(new List<CombatActionCost> { cost }, requiresAnAction);
     }
 
-    public static CostParams build(int actionCost, ActionCostType costType)
+    public static CostParams build(List<CombatActionCost> costs, bool requiresAnAction = true)
     {
         CostParams parameters = new CostParams();
 
-        parameters.costTypes = new ActionCostType[] { costType };
-        parameters.actionCosts = new int[] { actionCost };
+        parameters.costs = costs ?? new List<CombatActionCost>();
+        parameters.requiresAnAction = requiresAnAction;
 
         return parameters;
     }
 
-    public static CostParams build(ActionCostType costType, int actionCost)
+    //copies another cost source's costs
+    public static CostParams build(ICostSource source, bool requiresAnAction = true)
     {
-         return build(actionCost, costType);
+        return build(source.costs.Select(cost => cost.clone()).ToList(), requiresAnAction);
+    }
+}
+
+public class RequirementParams
+{
+    //PrimaryStat.None means there is no stat to check, so the action is always usable
+    public PrimaryStat requiredStat;
+    public int statRequirement;
+
+    public static RequirementParams build(int statRequirement = 1)
+    {
+        return build(PrimaryStat.None, statRequirement);
     }
 
-    public static CostParams build(int[] actionCosts, ActionCostType[] costTypes)
+    public static RequirementParams build(PrimaryStat requiredStat, int statRequirement)
     {
-        return build(costTypes, actionCosts);
-    }
+        RequirementParams requirementParams = new RequirementParams();
 
-    public static CostParams build(ActionCostType[] costTypes, int[] actionCosts)
-    {
-        CostParams parameters = new CostParams();
+        requirementParams.requiredStat = requiredStat;
+        requirementParams.statRequirement = statRequirement;
 
-        parameters.costTypes = costTypes;
-        parameters.actionCosts = actionCosts;
-
-        return parameters;
+        return requirementParams;
     }
 }
 
 public class AnimationParams
 {
-    public const bool useSpecialAttack = true;
-
-    public CombatAnimationType animationType;
     public EffectAnimationType effectAnimationType;
-    public bool useSpecialAttackAnimation = false;
+    //the animation the actor plays when the action is used
+    public CharacterAnimationType activationAnimationType = CharacterAnimationType.Attack_Normal;
 
 
     public static AnimationParams build()
     {
-        return build(CombatAnimationType.Effect);
+        return build(EffectAnimationType.Default);
     }
 
-    public static AnimationParams build(bool useSpecialAttackAnimation)
+    public static AnimationParams build(CharacterAnimationType activationAnimationType)
     {
-        AnimationParams animationParams = build();
-
-        animationParams.useSpecialAttackAnimation = useSpecialAttackAnimation;
-
-        return animationParams;
+        return build(EffectAnimationType.Default, activationAnimationType);
     }
 
-    public static AnimationParams build(CombatAnimationType animationType, EffectAnimationType effectAnimationType = EffectAnimationType.Default)
+    public static AnimationParams build(EffectAnimationType effectAnimationType, CharacterAnimationType activationAnimationType = CharacterAnimationType.Attack_Normal)
     {
         AnimationParams animationParams = new AnimationParams();
 
-        animationParams.animationType = animationType;
         animationParams.effectAnimationType = effectAnimationType;
+        animationParams.activationAnimationType = activationAnimationType;
 
         return animationParams;
     }
+}
 
-    public static AnimationParams build(EffectAnimationType effectAnimationType, bool useSpecialAttackAnimation = false)
+public class TraitParams
+{
+    public Trait appliedTrait;
+
+    public List<Trait> relatedTraits;
+
+    public TraitLogic traitLogic;
+
+    public static TraitParams build(Trait appliedTrait = null,
+                                    List<Trait> relatedTraits = null,
+                                    TraitLogic traitLogic = null)
     {
-        AnimationParams animationParams = new AnimationParams();
+        relatedTraits ??= new List<Trait>();
 
-        animationParams.animationType = CombatAnimationType.Effect;
-        animationParams.effectAnimationType = effectAnimationType;
-        animationParams.useSpecialAttackAnimation = useSpecialAttackAnimation;
+        TraitParams traitParams = new TraitParams();
 
-        return animationParams;
+        traitParams.appliedTrait = appliedTrait;
+        traitParams.relatedTraits = relatedTraits;
+        traitParams.traitLogic = traitLogic;
+
+        return traitParams;
     }
 }
 
@@ -220,56 +219,55 @@ public class CombatActionSettings
 
     public DescriptionParams descriptionParams;
     public DamageParams damageParams;
-    public TargetParams targetParams;
     public FrequencyParams frequencyParams;
     public CostParams costParams;
     public AnimationParams animationParams;
+    public RequirementParams requirementParams;
 
-    public Trait appliedTrait;
+    public SelectorLogicModule selectorLogicModule;
 
-    public Trait[] relatedTraits;
+    public TraitParams traitParams;
 
-    public static CombatActionSettings build(DescriptionParams descriptionParams, 
-                                                DamageParams damageParams = null, 
-                                                TargetParams targetParams = null, 
-                                                FrequencyParams frequencyParams = null, 
-                                                CostParams costParams = null, 
-                                                AnimationParams animationParams = null, 
-                                                Trait appliedTrait = null, 
-                                                Trait[] relatedTraits = null)
+    public static CombatActionSettings build(DescriptionParams descriptionParams,
+                                                DamageParams damageParams = null,
+                                                FrequencyParams frequencyParams = null,
+                                                CostParams costParams = null,
+                                                AnimationParams animationParams = null,
+                                                RequirementParams requirementParams = null,
+                                                TargetParams targetParams = null,
+                                                TraitParams traitParams = null)
     {
         return build(descriptionParams.name,
                         descriptionParams,
                         damageParams,
-                        targetParams,
                         frequencyParams,
                         costParams,
                         animationParams,
-                        appliedTrait,
-                        relatedTraits);
+                        requirementParams,
+                        targetParams,
+                        traitParams);
     }
 
     public static CombatActionSettings build(string key, 
-                                                DescriptionParams descriptionParams = null, 
-                                                DamageParams damageParams = null, 
-                                                TargetParams targetParams = null, 
-                                                FrequencyParams frequencyParams = null, 
-                                                CostParams costParams = null, 
-                                                AnimationParams animationParams = null, 
-                                                Trait appliedTrait = null, 
-                                                Trait[] relatedTraits = null)
+                                                DescriptionParams descriptionParams = null,
+                                                DamageParams damageParams = null,
+                                                FrequencyParams frequencyParams = null,
+                                                CostParams costParams = null,
+                                                AnimationParams animationParams = null,
+                                                RequirementParams requirementParams = null,
+                                                TargetParams targetParams = null,
+                                                TraitParams traitParams = null)
     {
-        if(descriptionParams == null) { descriptionParams = DescriptionParams.build(); }
 
-        if(damageParams == null) { damageParams = DamageParams.build(); }
-
-        if(targetParams == null) { targetParams = TargetParams.build(); }
-
-        if(frequencyParams == null) { frequencyParams = FrequencyParams.build(); }
-
-        if(costParams == null) { costParams = CostParams.build(); }
-
-        if(animationParams == null) { animationParams = AnimationParams.build(); }
+        descriptionParams ??= DescriptionParams.build();
+        //an action given no DamageParams deals no damage and can't crit
+        damageParams ??= DamageParams.build(critFormula: "" + DamageCalculator.critAutoFailureThreshold,
+                                            cannotDealDamage: true);
+        frequencyParams ??= FrequencyParams.build();
+        costParams ??= CostParams.build();
+        animationParams ??= AnimationParams.build();
+        requirementParams ??= RequirementParams.build();
+        traitParams ??= TraitParams.build();
 
         CombatActionSettings parameters = new CombatActionSettings();
 
@@ -277,13 +275,13 @@ public class CombatActionSettings
 
         parameters.descriptionParams = descriptionParams;
         parameters.damageParams = damageParams;
-        parameters.targetParams = targetParams;
+        parameters.selectorLogicModule = targetParams == null ? new SelectorLogicModule(SelectorTemplate.Single) : targetParams.selectorLogicModule;;
         parameters.frequencyParams = frequencyParams;
         parameters.costParams = costParams;
         parameters.animationParams = animationParams;
+        parameters.requirementParams = requirementParams;
 
-        parameters.appliedTrait = appliedTrait;
-        parameters.relatedTraits = relatedTraits;
+        parameters.traitParams = traitParams;
 
         return parameters;
     }

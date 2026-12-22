@@ -25,35 +25,34 @@ public class EnemyCombatActionManager : MonoBehaviour
 
         foreach (EnemyStats enemy in listOfEnemies)
 		{			
-			CombatAction enemyCombatAction = enemy.getCombatAction();
+			CombatAction enemyCombatAction = enemy.combatAction;
 
 			if(enemyCombatAction == null ||
                 Helpers.hasQuality<Trait>(enemy.traitContainer, t => t.isPacifist()) ||
-				enemy.positions.Any(p => containsCombatActionFromPosition(p)) || enemy.isPartOfVolley())
+				enemy.positions.Any(p => containsCombatActionFromPosition(p)) || enemy.isPartOfVolley)
 			{
 				continue; //if enemy failed to find a target, it shouldn't do anything
 			}
-			enemyCombatAction.setActor(enemy);
-			Selector selector = enemyCombatAction.getTargetSelector(); 
+			enemyCombatAction.actorStats = enemy;
 			
-			if(selector == null)
+			if(enemyCombatAction.selector == null)
 			{
 				continue; //if enemy failed to find a target, it shouldn't do anything
 			}
 			
-			enemyCombatAction.setSelector(selector);
+			// enemyCombatAction.selector = selector;
 			
-			enemyCombatAction.queueingAction();
+			enemyCombatAction.performAllQueuingUnits();
 
-			if (enemyCombatAction.actorIsSlowed())
+			if (enemyCombatAction.actorIsSlowed)
 			{
 				slowedAttacks.Add(enemyCombatAction);
 
-            } else if(enemyCombatAction.actorIsPriorityAttacker())
+            } else if(enemyCombatAction.actorIsPriorityAttacker)
 			{
 				enemyCombatActionQueue.Insert(0, enemyCombatAction);
 
-			} else if(enemyCombatAction.actorIsLowPriorityAttacker())
+			} else if(enemyCombatAction.actorIsLowPriorityAttacker)
 			{
 				lowPriorityAttacks.Add(enemyCombatAction);
 			} else
@@ -75,7 +74,7 @@ public class EnemyCombatActionManager : MonoBehaviour
 	{
 		foreach(CombatAction action in enemyCombatActionQueue)
 		{
-			if(action.getActorCoords().Equals(actorCoords))
+			if(action.actorCoords.Equals(actorCoords))
 			{
 				return true;
 			}
@@ -83,7 +82,7 @@ public class EnemyCombatActionManager : MonoBehaviour
 
         foreach (CombatAction action in slowedEnemyCombatActionQueue)
         {
-            if (action.getActorCoords().Equals(actorCoords))
+            if (action.actorCoords.Equals(actorCoords))
             {
                 return true;
             }
@@ -98,16 +97,16 @@ public class EnemyCombatActionManager : MonoBehaviour
 		
 		foreach(EnemyStats enemy in listOfEnemies)
 		{
-			double linkedPercentage = enemy.getLinkedPercentage();
+			double linkedPercentage = enemy.linkedPercentage;
 			
 			if(linkedPercentage > 0.0)
 			{
-                int linkDamage = (int) ((double) enemy.getTotalHealth() * linkedPercentage);
+                int linkDamage = (int) ((double) enemy.totalHealth * linkedPercentage);
 
                 foreach (GridCoords enemyCoords in enemy.positions)
                 {
-                    DamageNumberPopup.create(enemyCoords, linkDamage, enemy.combatSprite.transform.position, DamageNumberPopup.getDirectionByTargetCoords(enemyCoords),
-                                            CombatAnimationManager.getInstance().damageNumberCanvas, false, false);
+                    DamageNumberPopup.create(enemyCoords, linkDamage, enemy.getCombatSprite().transform.position, DamageNumberPopup.getDirectionByTargetCoords(enemyCoords),
+                                            AnimationTracker.getInstance().damageNumberCanvas, false, false);
                 }
 				enemy.modifyCurrentHealth(linkDamage);
 			}

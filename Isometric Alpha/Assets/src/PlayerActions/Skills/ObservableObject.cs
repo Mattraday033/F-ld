@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using Ink.Runtime;
 
 public class SecretDoorInfo : IStoryVariableSource
@@ -171,105 +172,145 @@ public class TutorialSecretDoorInfo : SecretDoorInfo
     }
 }
 
-public class ObservableObject : MonoBehaviour, INonRevealableNameSource
+public class ObservableObject : MonoBehaviour, IRevealable
 {
     public bool observed = false;
     public List<string> secretDoorKeys = new List<string>();
-    public SpriteRenderer spriteRenderer;
-    public SpriteRenderer terrainRenderer;
 
-    private Sprite _TerrainSprite;
+    [SerializeField]
+    private SpriteLayerRendererList _RendererList;
+
+    //SpriteDescription appearances only draw to the body layer, so it holds the secret door's sprite
+    private SpriteRenderer doorRenderer { get { return _RendererList[SpriteLayer.Body]; } }
+
+    //the renderer list shows or hides this with the player's terrain state
     public Sprite terrainSprite
     {
         get
         {
-            return _TerrainSprite;
+            SpriteRenderer terrainRenderer = _RendererList[SpriteLayer.Terrain];
+            return terrainRenderer != null ? terrainRenderer.sprite : null;
         }
         set
         {
-            _TerrainSprite = value;
-            terrainRenderer.sprite = value;
+            _RendererList.setTerrainSprite(value);
         }
     }
 
     public DialogueTrigger dialogueTrigger;
     
     public QuestStepActivationScript script;
-
-    public readonly static UnityEvent SetAllSecretDoorsObservable = new UnityEvent();
-
-    public string getName()
+    public bool isRevealable
     {
-        return dialogueTrigger.getName();
-    }
-
-    public bool isRevealable()
-    {
-        if(gameObject.layer == LayerAndTagManager.npcLayer)
+        get
         {
-            return true;
-        } else
-        {
-            return false;
+            if(gameObject.layer == LayerAndTagManager.npcLayer)
+            {
+                return true;
+            } else
+            {
+                return false;
+            }
         }
     }
 
+    public readonly static UnityEvent SetAllSecretDoorsObservable = new UnityEvent();
+
+    public string displayName { get { return dialogueTrigger.displayName; } }
+    public string uniqueName { get { return dialogueTrigger.uniqueName; } }
+
+    private void Awake()
+    {
+        if(_RendererList == null)
+        {
+            _RendererList = GetComponent<SpriteLayerRendererList>();
+        }
+    }
+
+    //the DialogueTrigger arrives with the universal spawn behaviours, after this component is added as an aesthetic one
+    private void Start()
+    {
+        if(dialogueTrigger == null)
+        {
+            dialogueTrigger = GetComponent<DialogueTrigger>();
+        }
+    }
 
     private void OnEnable()
     {
-        SecretDoorFlags.OnSecretDoorDiscovery.AddListener(hideSecretDoor);
-        TerrainVisibilityManager.OnTerrainVisibilityChange.AddListener(setTerrainSprite);
-        SetAllSecretDoorsObservable.AddListener(setGameObjectObservable);
+        createListeners();
     }
 
     private void OnDestroy()
     {
+        destroyListeners();
+    }
+
+    //IRevealable interface methods
+
+    public SpriteLayerRendererList rendererList
+    {
+        get
+        {
+            return _RendererList;
+        }
+    }
+
+    public void createListeners()
+    {
+        SecretDoorFlags.OnSecretDoorDiscovery.AddListener(hideSecretDoor);
+        SetAllSecretDoorsObservable.AddListener(setGameObjectObservable);
+
+        RevealManager.OnReveal.AddListener(onReveal);
+    }
+
+    public void destroyListeners()
+    {
         SecretDoorFlags.OnSecretDoorDiscovery.RemoveListener(hideSecretDoor);
-        TerrainVisibilityManager.OnTerrainVisibilityChange.RemoveListener(setTerrainSprite);
         SetAllSecretDoorsObservable.RemoveListener(setGameObjectObservable);
+
+        RevealManager.OnReveal.RemoveListener(onReveal);
+    }
+
+    public void onReveal(bool toggleReveal)
+    {
+        if(!isRevealable || rendererList == null)
+        {
+            return;
+        }
+
+        if(toggleReveal)
+        {
+            rendererList.createOutline(getRevealColor());
+        } else
+        {
+            rendererList.removeOutline();
+        }
+    }
+
+    public Color getRevealColor()
+    {
+        return ColorList.observationColor;
+    }
+
+    public void createHoverTag()
+    {
+        //Empty on purpose (the secret door is meant to read as terrain until it is observed)
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        onReveal(true);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        onReveal(false);
     }
 
     private void setGameObjectObservable()
     {
         gameObject.layer = LayerAndTagManager.observableLayer;
-    }
-
-    public void setTerrainSprite(TerrainHiddenState terrainState)
-    {
-        if(_TerrainSprite == null)
-        {
-            spriteRenderer.maskInteraction = SpriteMaskInteraction.None;
-            terrainRenderer.enabled = false;
-            TerrainVisibilityManager.OnTerrainVisibilityChange.RemoveListener(setTerrainSprite);
-            return;
-        }
-
-        switch(terrainState)
-        {
-            case TerrainHiddenState.InFrontOfTerrain:
-
-                spriteRenderer.enabled = true;
-                spriteRenderer.maskInteraction = SpriteMaskInteraction.None;
-
-                terrainRenderer.enabled = false;
-                break;
-            case TerrainHiddenState.BehindTerrain:
-
-
-                spriteRenderer.enabled = true;
-                spriteRenderer.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;
-
-                terrainRenderer.enabled = true;
-                terrainRenderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-
-                break;
-            case TerrainHiddenState.TerrainHidden:
-                spriteRenderer.enabled = false;
-
-                terrainRenderer.enabled = true;
-                terrainRenderer.maskInteraction = SpriteMaskInteraction.None;
-                break;
-        }
     }
 
     public void markAsObserved()
@@ -282,8 +323,14 @@ public class ObservableObject : MonoBehaviour, INonRevealableNameSource
         observed = true;
         gameObject.layer = LayerAndTagManager.npcLayer;
 
-        spriteRenderer.color = Color.magenta;
-        terrainRenderer.color = Color.magenta;
+        doorRenderer.color = Color.magenta;
+
+        SpriteRenderer terrainRenderer = _RendererList[SpriteLayer.Terrain];
+
+        if(terrainRenderer != null)
+        {
+            terrainRenderer.color = Color.magenta;
+        }
     }
 
     private static void playAudioClip()
@@ -316,7 +363,7 @@ public class ObservableObject : MonoBehaviour, INonRevealableNameSource
             }
 
             playAudioClip();
-            GameObject.DestroyImmediate(gameObject);
+            GameObject.Destroy(gameObject);
         }
     }
 

@@ -117,7 +117,7 @@ public class BetweenAreaFade : MusicFade
 
     public override IEnumerator getCoroutineTemplate()
     {
-        if(Flags.isInNewGameMode())
+        if(PlayerStateManager.inMainMenu())
         {
             fadeOut = false;
             setToMute();

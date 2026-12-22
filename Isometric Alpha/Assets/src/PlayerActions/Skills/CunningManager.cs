@@ -24,7 +24,10 @@ public class CunningManager : SkillManager
         cunningsRemaining = -1;
 
         LoadSaveFile.OnLoadReadBlueprint.AddListener(readSaveBlueprint);
-        PlayerOOCStateManager.OnStateChangeFromSkill.AddListener(enableAllHoverColliders);
+        PlayerStateManager.OnStateChangeFromSkill.AddListener(enableAllHoverColliders);
+
+        //a tutorial runs the skill while staying InTutorialSequence, so leaving the skill is never seen; the colliders go back on here instead
+        PlayerStateManager.OnLeavingTutorialSequenceState.AddListener(enableAllHoverColliders);
     }
 
     public override ContactFilter2D getCollisionFilter()
@@ -99,14 +102,14 @@ public class CunningManager : SkillManager
     {
         destroyAllSkillGrids();
         getInstance().createSkillArea();
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.cunning);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Cunning);
         EnemyMovement.ToggleHoverColliders.Invoke(false);
     }
 
     public static void leaveCunningMode()
     {
         getInstance().destroySkillArea();
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.walking);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Walking);
     }
 
     public override void createSkillArea()
@@ -271,7 +274,8 @@ public class CunningManager : SkillManager
             if (collision != null && 
                 (collision.gameObject.layer == LayerAndTagManager.colliderLayer || 
                  collision.gameObject.layer == LayerAndTagManager.observableLayer || 
-                 collision.gameObject.layer == LayerAndTagManager.npcLayer))
+                 collision.gameObject.layer == LayerAndTagManager.npcLayer ||
+                 collision.gameObject.layer == LayerAndTagManager.chestLayer))
             {
                 return true;
             }
@@ -294,29 +298,6 @@ public class CunningManager : SkillManager
 
         return current;
     }
-
-    public virtual void handleWASDMovement()
-    {
-        if (Input.GetKey(KeyBindingList.moveNorthKey.getCurrentKeyCode()))
-        {
-            moveCurrentSelectorNorthEast();
-        }
-        else if (Input.GetKey(KeyBindingList.moveWestKey.getCurrentKeyCode()))
-        {
-            moveCurrentSelectorNorthWest();
-        }
-        else if (Input.GetKey(KeyBindingList.moveSouthKey.getCurrentKeyCode()))
-        {
-            moveCurrentSelectorSouthWest();
-        }
-        else if (Input.GetKey(KeyBindingList.moveEastKey.getCurrentKeyCode()))
-        {
-            moveCurrentSelectorSouthEast();
-        }
-
-        PlayerObject.setButtonPromptVisibility();
-    }
-
 
     public void moveCurrentSelectorNorthEast()
     {
@@ -537,8 +518,7 @@ public class CunningManager : SkillManager
 
         if (!Helpers.hasCollision(selectorCollider))
         {
-
-            EnemyMovement.ToggleHoverColliders.Invoke(false);
+            restoreHoverCollidersAfterTargetCheck();
             return target;
         }
         else
@@ -558,8 +538,19 @@ public class CunningManager : SkillManager
                 }
             }
 
-            EnemyMovement.ToggleHoverColliders.Invoke(false);
+            restoreHoverCollidersAfterTargetCheck();
             return target;
+        }
+    }
+
+    //The colliders only stay off while in Cunning mode, where leaving the mode turns them back on. A tutorial uses the
+    //skill without ever entering that mode, so switching them off there would leave the player's transition collider
+    //off for good, and tutorial colliders and doors would stop reacting
+    private static void restoreHoverCollidersAfterTargetCheck()
+    {
+        if (PlayerStateManager.currentActivity == CurrentActivity.Cunning)
+        {
+            EnemyMovement.ToggleHoverColliders.Invoke(false);
         }
     }
 

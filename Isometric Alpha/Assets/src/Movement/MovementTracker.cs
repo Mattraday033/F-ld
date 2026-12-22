@@ -7,6 +7,11 @@ public abstract class MovementTracker : MonoBehaviour
     protected virtual void OnEnable()
     {
         TransitionManager.AfterTransition.AddListener(resetPreviousDirectionMod);
+
+        if(animationManager == null)
+        {
+            animationManager = GetComponent<CreatureAnimationManager>();
+        }
     }
 
     protected virtual void OnDestroy()
@@ -21,7 +26,8 @@ public abstract class MovementTracker : MonoBehaviour
 
     public MovementTracker nextInTrain;
 
-    public abstract string getName();
+    public abstract string displayName { get; }
+    public abstract string uniqueName { get; }
 
     protected Vector2 _StartingPosition;
     public Vector2 startingPosition
@@ -80,6 +86,8 @@ public abstract class MovementTracker : MonoBehaviour
         }
     }
 
+
+
     public Vector3Int getCell()
     {
         return AreaManager.getMasterGrid().WorldToCell(transform.position);
@@ -91,6 +99,12 @@ public abstract class MovementTracker : MonoBehaviour
     }
 
     public virtual bool canPlayRunAnimation()
+    {
+        return isMoving();
+    }
+
+    //every tracker is given a move coroutine on each step, even one that leaves it standing where it is
+    public virtual bool isChangingCells()
     {
         return isMoving();
     }
@@ -115,7 +129,7 @@ public abstract class MovementTracker : MonoBehaviour
 
     public virtual void determineDirection()
     {
-        endingPosition = AreaManager.getMasterGrid().GetCellCenterWorld(MovementTracker.getCurrentCell(this) + _DirectionMod);
+        endingPosition = AreaManager.getMasterGrid().GetCellCenterWorld(getCurrentCell(this) + _DirectionMod);
     }
 
     public abstract int getMovementIndex();
@@ -133,12 +147,29 @@ public abstract class MovementTracker : MonoBehaviour
 
     #region Animation
 
-    public virtual void setFacing(Facing facing)
+    public CreatureAnimationManager animationManager;
+
+    public virtual CharacterFacing characterFacing
     {
-        getCharacterFacing().currentFacing = facing;
+        get
+        {
+            if(animationManager != null)
+            {
+                return animationManager.characterFacing;
+            } else
+            {
+                return null;
+            }
+        }
     }
 
-    public abstract CharacterFacing getCharacterFacing();
+    public virtual bool canDropRunAnimation
+    {
+        get
+        {
+            return !isMoving();
+        }
+    }
 
     public void updateFacing()
     {
@@ -147,24 +178,20 @@ public abstract class MovementTracker : MonoBehaviour
             return;
         }
 
-        if (directionMod.Equals(MovementManager.distance1TileNorthEastGrid))
+        switch(directionMod)
         {
-            setFacing(Facing.NorthEast);
-
-        }
-        else if (directionMod.Equals(MovementManager.distance1TileSouthEastGrid))
-        {
-            setFacing(Facing.SouthEast);
-
-        }
-        else if (directionMod.Equals(MovementManager.distance1TileSouthWestGrid))
-        {
-            setFacing(Facing.SouthWest);
-
-        }
-        else if (directionMod.Equals(MovementManager.distance1TileNorthWestGrid))
-        {
-            setFacing(Facing.NorthWest);
+            case var d when d == MovementManager.distance1TileNorthEastGrid:
+                characterFacing.currentFacing = Facing.NorthEast;
+                break;
+            case var d when d == MovementManager.distance1TileSouthEastGrid:
+                characterFacing.currentFacing = Facing.SouthEast;
+                break;
+            case var d when d == MovementManager.distance1TileSouthWestGrid:
+                characterFacing.currentFacing = Facing.SouthWest;
+                break;
+            case var d when d == MovementManager.distance1TileNorthWestGrid:
+                characterFacing.currentFacing = Facing.NorthWest;
+                break;
         }
     }
 
@@ -197,11 +224,11 @@ public abstract class MovementTracker : MonoBehaviour
             return;
         }
         
-        if(Helpers.checkPositionForColliders(PlayerMovement.getColliderWorldPosition(), LayerAndTagManager.blocksMoveableObjectLayerMask))
-        {
-            // nextInTrain.updateAnimationDirection();
-            return;
-        } 
+        // if(Helpers.checkPositionForColliders(PlayerMovement.getColliderWorldPosition(), LayerAndTagManager.blocksMoveableObjectLayerMask))
+        // {
+        //     nextInTrain.updateAnimationDirection();
+        //     return;
+        // } 
 
         nextInTrain.directionMod = previousDirectionMod;
         nextInTrain.startingPosition = nextInTrain.transform.position;
@@ -211,16 +238,17 @@ public abstract class MovementTracker : MonoBehaviour
         nextInTrain.moveNextInTrain();
     }
 
+    //the shadow and other extras go with the sprite, so a hidden train member doesn't leave its shadow behind
     public void hideSprite()
     {
-        // getAnimationManager().spriteRenderer.enabled = false;
-        // getAnimationManager().disableExtras();
+        animationManager.rendererList.disableAllLayers();
+        animationManager.shadowExtras.disableExtras();
     }
 
     public void showSprite()
     {
-        // getAnimationManager().spriteRenderer.enabled = true;
-        // getAnimationManager().enableExtras();
+        animationManager.rendererList.enableAllLayers();
+        animationManager.shadowExtras.enableExtras();
     }
 
     public static MovementTracker determineLowestTrainPriority(MovementTracker movementOne, MovementTracker movementTwo)

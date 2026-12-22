@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+//This project has its own Key item class in the global namespace, which would win over the Input System's
+//Key enum, so the enum is aliased rather than imported.
+using InputKey = UnityEngine.InputSystem.Key;
 
 public static class EnumUtil
 {
@@ -28,6 +31,183 @@ public static class EnumUtil
         return newName;
     }
 
+    private const string keyboardPathPrefix = "<Keyboard>/";
+    private const string digitKeyPrefix = "Digit";
+
+    //Legacy KeyCodes and the new Input System's Keys do not line up by name (KeyCode.Alpha1 is Key.Digit1,
+    //KeyCode.Return is Key.Enter, KeyCode.Keypad1 is Key.Numpad1), so the pairs are spelled out here.
+    //
+    //LeftApple and RightApple are deliberately absent - they share their underlying values with LeftCommand
+    //and RightCommand, so listing both would throw when this dictionary is built. KeyCodes with no keyboard
+    //equivalent at all (mouse buttons, joystick buttons, Break, SysReq, Help, Clear) are absent as well.
+    private static readonly Dictionary<KeyCode, InputKey> keyCodeToKey = new Dictionary<KeyCode, InputKey>()
+    {
+        { KeyCode.A, InputKey.A }, { KeyCode.B, InputKey.B }, { KeyCode.C, InputKey.C }, { KeyCode.D, InputKey.D },
+        { KeyCode.E, InputKey.E }, { KeyCode.F, InputKey.F }, { KeyCode.G, InputKey.G }, { KeyCode.H, InputKey.H },
+        { KeyCode.I, InputKey.I }, { KeyCode.J, InputKey.J }, { KeyCode.K, InputKey.K }, { KeyCode.L, InputKey.L },
+        { KeyCode.M, InputKey.M }, { KeyCode.N, InputKey.N }, { KeyCode.O, InputKey.O }, { KeyCode.P, InputKey.P },
+        { KeyCode.Q, InputKey.Q }, { KeyCode.R, InputKey.R }, { KeyCode.S, InputKey.S }, { KeyCode.T, InputKey.T },
+        { KeyCode.U, InputKey.U }, { KeyCode.V, InputKey.V }, { KeyCode.W, InputKey.W }, { KeyCode.X, InputKey.X },
+        { KeyCode.Y, InputKey.Y }, { KeyCode.Z, InputKey.Z },
+
+        { KeyCode.Alpha0, InputKey.Digit0 }, { KeyCode.Alpha1, InputKey.Digit1 }, { KeyCode.Alpha2, InputKey.Digit2 },
+        { KeyCode.Alpha3, InputKey.Digit3 }, { KeyCode.Alpha4, InputKey.Digit4 }, { KeyCode.Alpha5, InputKey.Digit5 },
+        { KeyCode.Alpha6, InputKey.Digit6 }, { KeyCode.Alpha7, InputKey.Digit7 }, { KeyCode.Alpha8, InputKey.Digit8 },
+        { KeyCode.Alpha9, InputKey.Digit9 },
+
+        { KeyCode.Keypad0, InputKey.Numpad0 }, { KeyCode.Keypad1, InputKey.Numpad1 }, { KeyCode.Keypad2, InputKey.Numpad2 },
+        { KeyCode.Keypad3, InputKey.Numpad3 }, { KeyCode.Keypad4, InputKey.Numpad4 }, { KeyCode.Keypad5, InputKey.Numpad5 },
+        { KeyCode.Keypad6, InputKey.Numpad6 }, { KeyCode.Keypad7, InputKey.Numpad7 }, { KeyCode.Keypad8, InputKey.Numpad8 },
+        { KeyCode.Keypad9, InputKey.Numpad9 },
+        { KeyCode.KeypadPeriod, InputKey.NumpadPeriod },
+        { KeyCode.KeypadDivide, InputKey.NumpadDivide },
+        { KeyCode.KeypadMultiply, InputKey.NumpadMultiply },
+        { KeyCode.KeypadMinus, InputKey.NumpadMinus },
+        { KeyCode.KeypadPlus, InputKey.NumpadPlus },
+        { KeyCode.KeypadEnter, InputKey.NumpadEnter },
+        { KeyCode.KeypadEquals, InputKey.NumpadEquals },
+
+        { KeyCode.F1, InputKey.F1 }, { KeyCode.F2, InputKey.F2 }, { KeyCode.F3, InputKey.F3 }, { KeyCode.F4, InputKey.F4 },
+        { KeyCode.F5, InputKey.F5 }, { KeyCode.F6, InputKey.F6 }, { KeyCode.F7, InputKey.F7 }, { KeyCode.F8, InputKey.F8 },
+        { KeyCode.F9, InputKey.F9 }, { KeyCode.F10, InputKey.F10 }, { KeyCode.F11, InputKey.F11 }, { KeyCode.F12, InputKey.F12 },
+        { KeyCode.F13, InputKey.F13 }, { KeyCode.F14, InputKey.F14 }, { KeyCode.F15, InputKey.F15 },
+
+        { KeyCode.UpArrow, InputKey.UpArrow },
+        { KeyCode.DownArrow, InputKey.DownArrow },
+        { KeyCode.LeftArrow, InputKey.LeftArrow },
+        { KeyCode.RightArrow, InputKey.RightArrow },
+
+        { KeyCode.Escape, InputKey.Escape },
+        { KeyCode.Space, InputKey.Space },
+        { KeyCode.Tab, InputKey.Tab },
+        { KeyCode.Return, InputKey.Enter },
+        { KeyCode.Backspace, InputKey.Backspace },
+        { KeyCode.Insert, InputKey.Insert },
+        { KeyCode.Delete, InputKey.Delete },
+        { KeyCode.Home, InputKey.Home },
+        { KeyCode.End, InputKey.End },
+        { KeyCode.PageUp, InputKey.PageUp },
+        { KeyCode.PageDown, InputKey.PageDown },
+
+        { KeyCode.LeftShift, InputKey.LeftShift },
+        { KeyCode.RightShift, InputKey.RightShift },
+        { KeyCode.LeftAlt, InputKey.LeftAlt },
+        { KeyCode.RightAlt, InputKey.RightAlt },
+        { KeyCode.AltGr, InputKey.RightAlt },
+        { KeyCode.LeftControl, InputKey.LeftCtrl },
+        { KeyCode.RightControl, InputKey.RightCtrl },
+        { KeyCode.LeftCommand, InputKey.LeftMeta },
+        { KeyCode.RightCommand, InputKey.RightMeta },
+        { KeyCode.LeftWindows, InputKey.LeftMeta },
+        { KeyCode.RightWindows, InputKey.RightMeta },
+        { KeyCode.Menu, InputKey.ContextMenu },
+
+        { KeyCode.CapsLock, InputKey.CapsLock },
+        { KeyCode.Numlock, InputKey.NumLock },
+        { KeyCode.ScrollLock, InputKey.ScrollLock },
+        { KeyCode.Print, InputKey.PrintScreen },
+        { KeyCode.Pause, InputKey.Pause },
+
+        { KeyCode.BackQuote, InputKey.Backquote },
+        { KeyCode.Quote, InputKey.Quote },
+        { KeyCode.Semicolon, InputKey.Semicolon },
+        { KeyCode.Comma, InputKey.Comma },
+        { KeyCode.Period, InputKey.Period },
+        { KeyCode.Slash, InputKey.Slash },
+        { KeyCode.Backslash, InputKey.Backslash },
+        { KeyCode.LeftBracket, InputKey.LeftBracket },
+        { KeyCode.RightBracket, InputKey.RightBracket },
+        { KeyCode.Minus, InputKey.Minus },
+        { KeyCode.Equals, InputKey.Equals },
+    };
+
+    //Mouse0-4 in legacy order. The Input System calls Mouse3 and Mouse4 the back and forward buttons.
+    private static readonly string[] mouseButtonPaths = new string[]
+    {
+        "<Mouse>/leftButton", "<Mouse>/rightButton", "<Mouse>/middleButton", "<Mouse>/backButton", "<Mouse>/forwardButton"
+    };
+
+    //Several KeyCodes share one physical key (AltGr and RightAlt; LeftCommand and LeftWindows), so the
+    //reverse map is built from keyCodeToKey with these picks for the shared keys. Windows names win because
+    //the game ships on Windows, and the settings screen shows these names.
+    private static readonly Dictionary<InputKey, KeyCode> keyToKeyCode = buildKeyToKeyCode();
+
+    private static Dictionary<InputKey, KeyCode> buildKeyToKeyCode()
+    {
+        Dictionary<InputKey, KeyCode> reverse = new Dictionary<InputKey, KeyCode>();
+
+        foreach (KeyValuePair<KeyCode, InputKey> pair in keyCodeToKey)
+        {
+            if (!reverse.ContainsKey(pair.Value))
+            {
+                reverse[pair.Value] = pair.Key;
+            }
+        }
+
+        reverse[InputKey.RightAlt] = KeyCode.RightAlt;
+        reverse[InputKey.LeftMeta] = KeyCode.LeftWindows;
+        reverse[InputKey.RightMeta] = KeyCode.RightWindows;
+
+        return reverse;
+    }
+
+    //Turns a KeyCode into the binding path the Input System expects, for example "<Keyboard>/leftShift" or
+    //"<Mouse>/leftButton". Returns null for KeyCodes with no equivalent - an action bound to a path that
+    //resolves to nothing never fires and never complains, so callers have to handle the miss themselves.
+    public static string ToBindingPath(this KeyCode keyCode)
+    {
+        int mouseButton = keyCode.ToMouseButtonIndex();
+
+        if (mouseButton >= 0)
+        {
+            return mouseButtonPaths[mouseButton];
+        }
+
+        if (!keyCodeToKey.TryGetValue(keyCode, out InputKey key))
+        {
+            return null;
+        }
+
+        return keyboardPathPrefix + key.toControlName();
+    }
+
+    //The Input System key for a keyboard KeyCode; false for mouse buttons and KeyCodes with no equivalent.
+    public static bool TryGetInputKey(this KeyCode keyCode, out InputKey key)
+    {
+        return keyCodeToKey.TryGetValue(keyCode, out key);
+    }
+
+    //0-4 for Mouse0-Mouse4, -1 for anything else.
+    public static int ToMouseButtonIndex(this KeyCode keyCode)
+    {
+        if (keyCode >= KeyCode.Mouse0 && keyCode <= KeyCode.Mouse4)
+        {
+            return keyCode - KeyCode.Mouse0;
+        }
+
+        return -1;
+    }
+
+    //The KeyCode stored for an Input System key, for the settings screen's key capture. KeyCode.None for
+    //keys the game has no KeyCode for.
+    public static KeyCode ToKeyCode(this InputKey key)
+    {
+        return keyToKeyCode.TryGetValue(key, out KeyCode keyCode) ? keyCode : KeyCode.None;
+    }
+
+    //The keyboard's controls are named after the Keys with a lower case first letter, apart from the number
+    //row, where Key.Digit1 is named "1".
+    private static string toControlName(this InputKey key)
+    {
+        string name = key.ToString();
+
+        if (name.StartsWith(digitKeyPrefix))
+        {
+            return name.Substring(digitKeyPrefix.Length);
+        }
+
+        return Char.ToLowerInvariant(name[0]) + name.Substring(1);
+    }
 
     public static Trait getCostTrait(this ActionCostType costType)
     {
@@ -55,6 +235,35 @@ public static class EnumUtil
                 return "Costs " + amount + " Stacks of any Stance.";
             default:
                 return "Costs " + amount + " Stacks of the " + costType.ToFriendlyString() + " Trait.";
+        }
+    }
+
+    //finds the icon that shares the cost type's name, or NoIcon when there isn't one
+    public static IconType getCostIcon(this ActionCostType costType)
+    {
+        if(Enum.TryParse(costType.ToString(), out IconType iconType))
+        {
+            return iconType;
+        }
+
+        return IconType.NoIcon;
+    }
+
+    //the colours of the stack numbers on the combat UI's exuberance icons
+    public static Color getCostFontColor(this ActionCostType costType)
+    {
+        switch(costType)
+        {
+            case ActionCostType.RedKnife:
+                return Color.red;
+            case ActionCostType.BlueShield:
+                return ColorList.blueShieldTextColor;
+            case ActionCostType.YellowThorn:
+                return Color.yellow;
+            case ActionCostType.GreenLeaf:
+                return ColorList.greenLeafTextColor;
+            default:
+                return ColorList.grey225;
         }
     }
 
@@ -138,11 +347,22 @@ public static class EnumUtil
         }
 	}
 
+    public static bool withScale(this ContainerType type)
+    {
+        switch(type)
+        {
+            // case ContainerType.Shelf:
+            //     return false;
+            default:
+                return true;
+        }
+    }
+
     private static IEnumerable<T> getValues<T>() {
         return (T[]) Enum.GetValues(typeof(T));
     }
 
-    public static CharacterAnimationType nextAnimationType(this CharacterAnimationType animationType)
+    public static CharacterAnimationType nextAnimationType(this CharacterAnimationType animationType, SpriteLayer layer = SpriteLayer.Body)
     {
         switch(animationType)
         {
@@ -157,6 +377,13 @@ public static class EnumUtil
 
             case CharacterAnimationType.Attack_Special_Back:
                 return CharacterAnimationType.Attack_Normal_Back;
+
+
+            case CharacterAnimationType.Death_Front_Weaponless:
+                return CharacterAnimationType.Death_Front;
+
+            case CharacterAnimationType.Death_Back_Weaponless:
+                return CharacterAnimationType.Death_Back;
 
 
             case CharacterAnimationType.Death_Front:
@@ -183,20 +410,50 @@ public static class EnumUtil
 
             case CharacterAnimationType.Vertical_Falling:
             case CharacterAnimationType.Idle_Front:
-            case CharacterAnimationType.Run_Front:
                 return CharacterAnimationType.OOC_Idle_Front;
 
-            case CharacterAnimationType.Run_Back:
             case CharacterAnimationType.Idle_Back:
                 return CharacterAnimationType.OOC_Idle_Back;
 
+            case CharacterAnimationType.Run_Front:
+
+                switch(layer)
+                {
+                    case SpriteLayer.Weapon_Back:
+                        return CharacterAnimationType.None;
+                        
+                    default:
+                        return CharacterAnimationType.OOC_Idle_Front;
+                }
+
+            case CharacterAnimationType.Run_Back:
+
+                switch(layer)
+                {
+                    case SpriteLayer.Weapon_Back:
+                        return CharacterAnimationType.None;
+
+                    default:
+                        return CharacterAnimationType.OOC_Idle_Back;
+                }
 
             default:
                 return CharacterAnimationType.None;
         }
     }
 
+    public static HeadType getHeadType(this BodyType bodyType)
+    {
+        switch(bodyType)
+        {
+            default:
+                return HeadType.Human;
+        }
+    }
+
     public readonly static IEnumerable<SpriteLayer> SpriteLayers = getValues<SpriteLayer>();
+    //every layer that makes up a character's appearance, which leaves out the Terrain layer
+    public readonly static IEnumerable<SpriteLayer> CharacterSpriteLayers = Array.FindAll((SpriteLayer[]) SpriteLayers, layer => layer != SpriteLayer.Terrain);
     public readonly static IEnumerable<ColorReplacementSlot> ColorReplacementSlots = getValues<ColorReplacementSlot>();
 
     public readonly static IEnumerable<WeaponPose> WeaponPoses = getValues<WeaponPose>();

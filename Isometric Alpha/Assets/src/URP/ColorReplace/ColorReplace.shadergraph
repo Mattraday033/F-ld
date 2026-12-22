@@ -143,6 +143,9 @@
         },
         {
             "m_Id": "31b6732b555841dcb24eeebdaec7bea5"
+        },
+        {
+            "m_Id": "2f0a9c4c3cb84eed82faffaecd753947"
         }
     ],
     "m_GroupDatas": [],
@@ -543,8 +546,8 @@
     ],
     "m_VertexContext": {
         "m_Position": {
-            "x": 2266.666748046875,
-            "y": 547.3333129882813
+            "x": 4361.3330078125,
+            "y": -1615.333251953125
         },
         "m_Blocks": [
             {
@@ -560,12 +563,15 @@
     },
     "m_FragmentContext": {
         "m_Position": {
-            "x": 2266.666748046875,
-            "y": 723.3333129882813
+            "x": 4361.3330078125,
+            "y": -1363.3333740234375
         },
         "m_Blocks": [
             {
                 "m_Id": "a1a82fd52ae942a1bfd838b2b06cf21f"
+            },
+            {
+                "m_Id": "2f0a9c4c3cb84eed82faffaecd753947"
             },
             {
                 "m_Id": "c62783c3a9064587b7e5f955ef2423b8"
@@ -793,9 +799,9 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1464.000244140625,
-            "y": -766.666748046875,
-            "width": 131.9996337890625,
+            "x": 3527.33349609375,
+            "y": -2135.33349609375,
+            "width": 132.0,
             "height": 36.0
         }
     },
@@ -917,6 +923,7 @@
     },
     "isMainTexture": false,
     "useTilingAndOffset": false,
+    "isHDR": false,
     "m_Modifiable": true,
     "m_DefaultType": 0
 }
@@ -933,10 +940,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1787.33349609375,
-            "y": -246.66664123535157,
-            "width": 133.3331298828125,
-            "height": 35.99995422363281
+            "x": 3850.666748046875,
+            "y": -1615.3333740234375,
+            "width": 133.333251953125,
+            "height": 36.0
         }
     },
     "m_Slots": [
@@ -999,10 +1006,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1118.0001220703125,
-            "y": -707.3334350585938,
-            "width": 174.0001220703125,
-            "height": 192.00006103515626
+            "x": 3181.33349609375,
+            "y": -2076.0,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -1146,10 +1153,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1747.333251953125,
-            "y": -436.66668701171877,
-            "width": 174.0001220703125,
-            "height": 191.99996948242188
+            "x": 3810.666748046875,
+            "y": -1805.333251953125,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -1226,9 +1233,12 @@
     "m_ZWriteControl": 0,
     "m_AlphaMode": 0,
     "m_RenderFace": 2,
-    "m_AlphaClip": false,
+    "m_AlphaClip": true,
     "m_CastShadows": true,
     "m_ReceiveShadows": true,
+    "m_DisableTint": false,
+    "m_AdditionalMotionVectorMode": 0,
+    "m_AlembicMotionVectors": false,
     "m_SupportsLODCrossFade": false,
     "m_CustomEditorGUI": "",
     "m_SupportVFX": false
@@ -1284,10 +1294,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1464.000244140625,
-            "y": -517.3333129882813,
-            "width": 132.6663818359375,
-            "height": 35.99993896484375
+            "x": 3527.33349609375,
+            "y": -1886.0,
+            "width": 132.66650390625,
+            "height": 36.0
         }
     },
     "m_Slots": [
@@ -1343,10 +1353,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1423.333251953125,
-            "y": -436.66668701171877,
-            "width": 174.0001220703125,
-            "height": 191.99996948242188
+            "x": 3486.666748046875,
+            "y": -1805.333251953125,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -1439,10 +1449,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1747.333251953125,
-            "y": -707.3334350585938,
-            "width": 174.0001220703125,
-            "height": 192.00006103515626
+            "x": 3810.666748046875,
+            "y": -2076.0,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -1563,6 +1573,40 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
+    "m_ObjectId": "2f0a9c4c3cb84eed82faffaecd753947",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "SurfaceDescription.AlphaClipThreshold",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": 7017.3330078125,
+            "y": -1039.3333740234375,
+            "width": 200.0,
+            "height": 42.666748046875
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "d69a7e9fcd5740679770c16cb9f0ef0b"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": true,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_SerializedDescriptor": "SurfaceDescription.AlphaClipThreshold"
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BooleanMaterialSlot",
     "m_ObjectId": "308bb9b84c564aaebc4d35b561447ca4",
     "m_Id": 0,
@@ -1587,10 +1631,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1957.3331298828125,
-            "y": -182.6666717529297,
-            "width": 120.0003662109375,
-            "height": 35.999969482421878
+            "x": 4020.666748046875,
+            "y": -1551.333251953125,
+            "width": 120.000244140625,
+            "height": 36.0
         }
     },
     "m_Slots": [
@@ -1623,10 +1667,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1159.333251953125,
-            "y": 43.33335494995117,
-            "width": 132.000244140625,
-            "height": 35.99995803833008
+            "x": 3222.666748046875,
+            "y": -1325.3333740234375,
+            "width": 132.0,
+            "height": 36.0001220703125
         }
     },
     "m_Slots": [
@@ -1745,10 +1789,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1747.333251953125,
-            "y": -146.6666259765625,
-            "width": 174.0001220703125,
-            "height": 191.99990844726563
+            "x": 3810.666748046875,
+            "y": -1515.333251953125,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -2151,10 +2195,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1118.0001220703125,
-            "y": -956.666748046875,
-            "width": 174.0001220703125,
-            "height": 192.00006103515626
+            "x": 3181.33349609375,
+            "y": -2325.33349609375,
+            "width": 174.0,
+            "height": 192.0
         }
     },
     "m_Slots": [
@@ -2302,10 +2346,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1159.333251953125,
-            "y": -246.66664123535157,
-            "width": 132.6669921875,
-            "height": 35.99995422363281
+            "x": 3222.666748046875,
+            "y": -1615.3333740234375,
+            "width": 132.666748046875,
+            "height": 36.0
         }
     },
     "m_Slots": [
@@ -2368,10 +2412,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1117.3333740234375,
-            "y": -436.66668701171877,
-            "width": 174.0001220703125,
-            "height": 191.99996948242188
+            "x": 3180.666748046875,
+            "y": -1805.333251953125,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -2431,9 +2475,9 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1158.0003662109375,
-            "y": -766.666748046875,
-            "width": 131.9996337890625,
+            "x": 3221.33349609375,
+            "y": -2135.33349609375,
+            "width": 132.0,
             "height": 36.0
         }
     },
@@ -2490,10 +2534,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1463.33349609375,
-            "y": 43.33335494995117,
-            "width": 133.3331298828125,
-            "height": 35.99995803833008
+            "x": 3526.666748046875,
+            "y": -1325.3333740234375,
+            "width": 133.333251953125,
+            "height": 36.0001220703125
         }
     },
     "m_Slots": [
@@ -2526,10 +2570,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 372.0,
-            "y": 604.9999389648438,
-            "width": 182.99993896484376,
-            "height": 249.0
+            "x": 2815.33349609375,
+            "y": -1439.333251953125,
+            "width": 184.66650390625,
+            "height": 251.9998779296875
         }
     },
     "m_Slots": [
@@ -2666,10 +2710,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1787.33349609375,
-            "y": -517.3333129882813,
-            "width": 133.3331298828125,
-            "height": 35.99993896484375
+            "x": 3850.666748046875,
+            "y": -1886.0,
+            "width": 133.333251953125,
+            "height": 36.0
         }
     },
     "m_Slots": [
@@ -3095,10 +3139,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1423.333251953125,
-            "y": -146.6666259765625,
-            "width": 174.0001220703125,
-            "height": 191.99990844726563
+            "x": 3486.666748046875,
+            "y": -1515.333251953125,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -3168,10 +3212,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1957.3331298828125,
-            "y": -146.6667022705078,
-            "width": 209.3333740234375,
-            "height": 328.00006103515627
+            "x": 4020.666748046875,
+            "y": -1515.333251953125,
+            "width": 209.333251953125,
+            "height": 327.9998779296875
         }
     },
     "m_Slots": [
@@ -3194,7 +3238,7 @@
         "else"
     ],
     "m_Precision": 0,
-    "m_PreviewExpanded": true,
+    "m_PreviewExpanded": false,
     "m_DismissedVersion": 0,
     "m_PreviewMode": 0,
     "m_CustomColors": {
@@ -3413,10 +3457,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1464.000244140625,
-            "y": -246.66664123535157,
-            "width": 134.6666259765625,
-            "height": 35.99995422363281
+            "x": 3527.33349609375,
+            "y": -1615.3333740234375,
+            "width": 134.66650390625,
+            "height": 36.0
         }
     },
     "m_Slots": [
@@ -3756,7 +3800,7 @@
     "overrideHLSLDeclaration": false,
     "hlslDeclarationOverride": 0,
     "m_Hidden": false,
-    "m_Value": false
+    "m_Value": true
 }
 
 {
@@ -3771,10 +3815,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1423.333251953125,
-            "y": -956.666748046875,
-            "width": 174.0001220703125,
-            "height": 192.00006103515626
+            "x": 3486.666748046875,
+            "y": -2325.33349609375,
+            "width": 174.0,
+            "height": 192.0
         }
     },
     "m_Slots": [
@@ -3843,10 +3887,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 237.99998474121095,
-            "y": 604.9999389648438,
-            "width": 134.00001525878907,
-            "height": 34.0
+            "x": 2814.666748046875,
+            "y": -1475.333251953125,
+            "width": 134.666748046875,
+            "height": 36.0
         }
     },
     "m_Slots": [
@@ -3975,6 +4019,21 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "d69a7e9fcd5740679770c16cb9f0ef0b",
+    "m_Id": 0,
+    "m_DisplayName": "Alpha Clip Threshold",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "AlphaClipThreshold",
+    "m_StageCapability": 2,
+    "m_Value": 0.10000000149011612,
+    "m_DefaultValue": 0.5,
+    "m_Labels": []
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.PositionMaterialSlot",
     "m_ObjectId": "d76a72e412d2417eb98407b7028ac9e2",
     "m_Id": 0,
@@ -4086,10 +4145,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1117.3333740234375,
-            "y": -146.6666259765625,
-            "width": 174.0001220703125,
-            "height": 191.99990844726563
+            "x": 3180.666748046875,
+            "y": -1515.333251953125,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -4149,10 +4208,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1788.000244140625,
-            "y": 43.33335494995117,
-            "width": 131.9996337890625,
-            "height": 35.99995803833008
+            "x": 3851.33349609375,
+            "y": -1325.3333740234375,
+            "width": 132.0,
+            "height": 36.0001220703125
         }
     },
     "m_Slots": [
@@ -4336,10 +4395,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1423.333251953125,
-            "y": -707.3334350585938,
-            "width": 174.0001220703125,
-            "height": 192.00006103515626
+            "x": 3486.666748046875,
+            "y": -2076.0,
+            "width": 174.0,
+            "height": 191.9998779296875
         }
     },
     "m_Slots": [
@@ -4439,10 +4498,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": 1159.333251953125,
-            "y": -517.3333129882813,
-            "width": 132.000244140625,
-            "height": 35.99993896484375
+            "x": 3222.666748046875,
+            "y": -1886.0,
+            "width": 132.0,
+            "height": 36.0
         }
     },
     "m_Slots": [

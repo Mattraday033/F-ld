@@ -8,14 +8,14 @@ public class SpecificTargetPriorityTrait : TargetPriorityTrait
 {
 	private GridCoords[] specificTargets;
 	
-	public SpecificTargetPriorityTrait(string traitName, string traitDescription, string iconName, GridCoords specificTarget): 
-	base(traitName, traitDescription, iconName)
+	public SpecificTargetPriorityTrait(string traitName, string traitDescription, IconType icon, GridCoords specificTarget): 
+	base(traitName, traitDescription, icon)
 	{
 		this.specificTargets = new GridCoords[1]{specificTarget};
 	}
 	
-	public SpecificTargetPriorityTrait(string traitName, string traitDescription, string iconName, GridCoords[] specificTargets): 
-	base(traitName, traitDescription, iconName)
+	public SpecificTargetPriorityTrait(string traitName, string traitDescription, IconType icon, GridCoords[] specificTargets): 
+	base(traitName, traitDescription, icon)
 	{
 		this.specificTargets = specificTargets;
 	}

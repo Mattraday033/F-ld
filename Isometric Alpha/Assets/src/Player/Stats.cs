@@ -4,11 +4,11 @@ using System.IO;
 using System.Linq;
 using System;
 using UnityEngine;
-using UnityEngine.UI; 
-using UnityEngine.Events; 
+using UnityEngine.UI;
+using UnityEngine.Events;
 
 
-public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, ICostumeSource
+public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IAppearanceSource
 {
 
     #region Constants
@@ -22,7 +22,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     #endregion
 
     #region Unity Events
-    
+
     public readonly static UnityEvent OnHealthChange = new UnityEvent();
     public readonly static UnityEvent OnStatsChange = new UnityEvent();
     public readonly static UnityEvent PredationProc = new UnityEvent();
@@ -31,7 +31,22 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     #region Global Variables
 
-    public string characterName;
+    //the player's characterName carries the player marker, which displayName leaves out
+    private string _CharacterName;
+    public string characterName
+    {
+        get
+        {
+            return _CharacterName;
+        }
+        set
+        {
+            _CharacterName = value;
+            _NPCName = value == null ? null : value.Replace(PartyManager.playerMarker, "");
+        }
+    }
+
+    private string _NPCName;
 
     private List<GridCoords> _Positions = new List<GridCoords>();
 
@@ -47,25 +62,246 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
         }
     }
 
-    public Color previousColor = Color.clear;
+
+    public virtual IAppearance appearance
+    {
+        get;
+    }
 
     public bool inPreviewMode = false;
     public bool inOnDeathEffect = false;
 
-    public GameObject combatSprite;
-    public Stats repositionClone;
-    //used to track if Reposition Ability
-    //is already moving creature
-
-    public string combatSpriteName;
+    //true when the player picks this combatant's targets, false when its actions find their own targets
+    public virtual bool usePlayerTargeting => false;
 
     public int currentHealth;
 
-    // public Trait[] traits = new Trait[0];
-    // public Trait[] hiddenTraits = new Trait[0];
     public TraitContainer traitContainer;
 
     protected Dictionary<CharacterAnimationType, SFXType> animationAudioClipDictionary;
+
+    #endregion
+
+    #region Boolean Properties
+
+    public virtual bool multiSpaceEnemy => false;
+    public bool isAlive => currentHealth > 0;
+    public bool isDead => currentHealth <= 0;
+    public virtual bool isPriorityAttacker => false;
+    public virtual bool isLowPriorityAttacker => false;
+    public virtual bool costsPartyCombatActions => false;
+    public bool shouldTargetEnemy => positions.Any(p => CombatGrid.positionIsOnAlliedSide(p));
+    public bool isMandatoryTarget => Helpers.hasQuality<Trait>(traitContainer, t => t.isMandatoryTarget());
+    public bool isTargetable => !Helpers.hasQuality<Trait>(traitContainer, t => t.isUntargetable());
+    public virtual bool isPartOfVolley => false;
+    public bool isMaster => hasTrait(TraitList.master);
+    public bool isMinion => hasTrait(TraitList.minion);
+    public bool isSummon => hasTrait(TraitList.summoned);
+    public virtual bool isLarge => hasTrait(TraitList.large);
+    public bool isSlowed => Helpers.hasQuality<Trait>(traitContainer, t => t.slowsTraitHolder());
+    public bool isImmobile => isLarge || isMultiTile;
+
+    public bool isAlly => positions.Count > 0 && 
+                            CombatGrid.positionIsOnAlliedSide(positions[0]);
+    public bool isEnemy => positions.Count > 0 && 
+                            CombatGrid.positionIsOnEnemySide(positions[0]);
+
+    public bool isStunned
+    {
+        get
+        {
+            if(Helpers.hasQuality<Trait>(traitContainer, t => t.immuneToStun()))
+            {
+                return false;
+            }
+
+            return Helpers.hasQuality<Trait>(traitContainer, t => t.preventsCombatAction());
+        }
+    }
+
+    public bool hasUnusedDeathEffect => Helpers.hasQuality<Trait>(traitContainer, t => t.hasUnusedOnDeathEffect()) || inOnDeathEffect;
+    public virtual bool notResurrectable => Helpers.hasQuality<Trait>(traitContainer, t => t.preventsResurrection());
+    public bool isBuffed => Helpers.hasQuality<Trait>(traitContainer, t => t.isBuff());
+    public bool isDebuffed => Helpers.hasQuality<Trait>(traitContainer, t => t.isDebuff());
+    public bool isFrontline => hasTrait(TraitList.frontLine);
+    public bool isBackline => hasTrait(TraitList.backLine);
+    public virtual bool hasAvailableWeaponSlots => false;
+    public bool isMultiTile => positions.Count > Constants.sizeOne;
+    public virtual bool removableFromFormation => true;
+
+    #endregion
+
+    #region Properties
+
+    #region Combatant
+
+    public virtual Color outlineColor => ColorList.canBeInteractedWith;
+
+    #endregion
+
+    #region Tutorial
+
+    public string tutorialTargetHash
+    {
+        get
+        {
+            if(uniqueName.Equals(PartyManager.getPlayerStats().uniqueName))
+            {
+                return TutorialSequenceList.playerCombatSpriteTargetHash;
+            }
+
+            if(isMandatoryTarget)
+            {
+                return TutorialSequenceList.mandatoryTargetMonsterTargetHash;
+            }
+
+            //characterName, since an enemy's uniqueName carries its clone key
+            switch(characterName)
+            {
+                case MonsterNameList.armoredBat:
+                    return TutorialSequenceList.traitMonsterTargetHash;
+                default:
+                    return characterName;
+            }
+        }
+    }
+
+    #endregion
+
+    #region Health
+
+    public abstract int totalHealth { get; }
+
+    public int missingHealth => totalHealth - currentHealth;
+
+    #endregion
+
+    #region Primary Stats
+
+    //the total* stats include every boost; AllyStats keeps the unboosted values in strength, dexterity, wisdom and charisma
+    public virtual int totalStrength => 1;
+
+    public virtual int totalDexterity => 1;
+    public virtual int extraArmorFromDexterity => 0;
+
+    public virtual int totalWisdom => 1;
+    public virtual int passiveSlotsUnlocked => 0;
+    public virtual int armorPenetration => StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getBonusArmorPenetrationFormula());
+
+    public virtual int totalCharisma => 1;
+    public virtual int zoiStat => totalCharisma;
+    public virtual int synergyCoefficient => 0;
+
+    public int synergyModifier
+    {
+        get
+        {
+            int sum = 0;
+            int synergyBonus = synergyCoefficient;
+
+            foreach (Trait trait in traitContainer)
+            {
+                if (trait.fromZoneOfInfluence())
+                {
+                    sum += synergyBonus;
+                }
+            }
+
+            return sum;
+        }
+    }
+
+    public virtual int bonusExuberances => 0;
+
+    #endregion
+
+    #region Tertiary Stats
+
+    public virtual string invulnerability => "" + StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getInvulnerableFormula());
+    public virtual string vulnerability => "" + StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getVulnerableFormula());
+    public virtual string healingBoost => "" + StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getHealingBoostFormula());
+
+    #endregion
+
+    #region Combat and Action Arrays
+
+    public abstract int totalArmorRating { get; }
+    public virtual int totalArmorShred => StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getArmorShredFormula());
+
+    public string totalArmorRatingForDisplay
+    {
+        get
+        {
+            int armorAfterShred = totalArmorRating - totalArmorShred;
+
+            if(armorAfterShred < 0)
+            {
+                return Constants.zeroRating + "%";
+            } else
+            {
+                return armorAfterShred.ToString() + "%";
+            }
+        }
+    }
+
+    public virtual double critDamageMultiplier => 1.5;
+    public virtual float surpriseDamageMultiplier => 1f;
+
+    public virtual CombatActionArray actionArray => new CombatActionArray(null);
+
+    public virtual int bonusAbilityDamage => 0;
+
+    public virtual string bonusCritChance
+    {
+        get
+        {
+            string critChance = "" + StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getCritFormula());
+
+            if (critChance == null ||
+                critChance.Length <= 0 ||
+                critChance.Equals(Constants.zeroRating) ||
+                critChance.Equals(Constants.zeroBonus))
+            {
+                return "";
+            }
+
+            return "+" + critChance;
+        }
+    }
+
+    public virtual float devastatingCriticalPercentage => 0f;
+
+    #region Volley
+
+    public virtual int volleyAccuracy => Constants.perfectVolleyAccuracy;
+    public virtual int bonusVolleyAccuracy => Constants.sizeZero;
+    public abstract EffectAnimationType volleyAnimationType { get; }
+
+    #endregion
+
+    #endregion
+
+    #region Traits
+
+    public virtual ZoneOfInfluenceTrait zoneOfInfluenceTrait => null;
+
+    #endregion
+
+    #region Equipment
+
+    public virtual EquippedItems equippedItems => null;
+    public virtual int weaponSlots => 0;
+
+    #endregion
+
+    #region Miscellaneous
+
+    public virtual string genderMarker => "";
+    public virtual List<StatBoostSource> allStatBoosts => StatBoostSource.getAllStatBoosts(traitContainer);
+
+    private Sprite headSprite => EnemyTypeFolderPathList.getHeadSprite(uniqueName);
+
+    #endregion
 
     #endregion
 
@@ -79,52 +315,52 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     #endregion
 
-    #region Sprite and GameObject
+    #region Combatant
 
-    public SpriteRenderer spriteRenderer;
-    public SpriteOutline outline;
+    //the GameObject side lives on the Combatant, which sets these when it's spawned and listens to the events below.
+    //one per GameObject, so several for a MultiAnimationEnemyStats; the primary one carries the health bar (see getCombatant)
+    [NonSerialized]
+    public List<Combatant> combatants = new List<Combatant>();
 
-    public virtual Color getOutlineColor()
+    public event Action OnPositionsChanged;
+    public event Action OnHealthBarUpdate;
+    //true when the combatant can't be brought back, so its GameObjects are removed along with it
+    public event Action<bool> OnDeath;
+    public event Action OnRevive;
+    public event Action<Trait> OnTraitAdded;
+    public event Action<Trait> OnTraitRemoved;
+
+    //clones share no GameObject with the Stats they came from, so the Combatant never hears from them
+    private void detachCombatant()
     {
-        return ColorList.canBeInteractedWith;
-    }
+        combatants = new List<Combatant>();
 
-    public virtual SpriteOutline[] getOutlines()
-    {
-        return new SpriteOutline[]{outline};
-    }
-
-    public void setPreviousColor(Color newColor)
-    {
-        if (previousColor.Equals(Color.clear) && !newColor.Equals(Color.clear))
-        {
-            previousColor = Helpers.cloneColor(newColor);
-        }
+        OnPositionsChanged = null;
+        OnHealthBarUpdate = null;
+        OnDeath = null;
+        OnRevive = null;
+        OnTraitAdded = null;
+        OnTraitRemoved = null;
     }
 
     public virtual void setToDeadSprite()
     {
-        if (CombatStateManager.whoseTurn != WhoseTurn.TickDown && 
-            CombatStateManager.whoseTurn != WhoseTurn.Resolving && 
+        if (CombatStateManager.whoseTurn != WhoseTurn.TickDown &&
+            CombatStateManager.whoseTurn != WhoseTurn.Resolving &&
             CombatStateManager.whoseTurn != WhoseTurn.Start )
         {
             return;
         }
 
-        if (notResurrectable() && !hasUnusedDeathEffect())
+        bool removedFromCombat = notResurrectable && !hasUnusedDeathEffect;
+
+        if (removedFromCombat)
         {
-            destroyCombatSprite();
             removeFromGrid();
-        } else
-        {
-            healthBarManager.hide();
         }
-        
-        if(CombatStateManager.whoseTurn == WhoseTurn.Start)
-        {
-            animationManager.setCurrentIdle(CharacterAnimationType.Death);
-        }
-        
+
+        OnDeath?.Invoke(removedFromCombat);
+
         if(CombatStateManager.whoseTurn != WhoseTurn.Start)
         {
             prepareOnDeathEffects();
@@ -133,9 +369,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     public virtual void bringBackFromDeath()
     {
-        healthBarManager.show();
-        animationManager.setToDefaultIdle();
-        animationManager.playSpawnAnimation();
+        OnRevive?.Invoke();
     }
 
     public virtual GridCoords getPositionToHit(Selector selector, int skips)
@@ -159,149 +393,9 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
         return overlapping[skips];
     }
 
-    public virtual string getCombatSpriteName()
-    {
-        return combatSpriteName;
-    }
-
-    public virtual GameObject instantiateCombatSprite(List<GridCoords> initialPositions)
-    {
-        combatSprite = GameObject.Instantiate(Resources.Load<GameObject>(getCombatSpriteName()), CombatStateManager.getCreatureParent());
-
-        positions = initialPositions.Select(p => p.clone()).ToList();
-
-        setUpComponents(combatSprite.GetComponent<ComponentList>());
-
-        moveTo(positions);
-
-        return combatSprite;
-    }
-
-    protected SpawnDetails obtainSpawnDetails()
-    {
-        SpawnDetails spawnDetails = null;
-
-        if(!obtainedSpawnDetails)
-        {
-            spawnDetails = State.enemyPackInfo.getNextSpawnDetails();
-        }
-
-        obtainedSpawnDetails = true;
-
-        return spawnDetails;
-    }
-
-    protected bool obtainedSpawnDetails = false;
-
-    public virtual void setUpComponents(ComponentList list)
-    {
-        HealthBarManager.createHealthBar(this, list.healthBarParent);
-        updateHealthBar();
-
-        list.combatantHover.linkedStats = this;
-
-        spriteRenderer = list.spriteRenderer;
-
-        outline = new SpriteOutline();
-        outline.setSpriteRenderer(spriteRenderer);
-
-        animationManager = list.animationManager;
-        animationManager.linkedStats = this;
-        animationManager.healthBarManager = healthBarManager;
-        animationManager.setAnimations(getName() + getGenderMarker() + getAnimationSuffixes());
-
-        tutorialTarget = list.tutorialTarget;
-        tutorialTarget.tutorialHash = getTutorialTargetHash();
-
-        if(isDead())
-        {
-            setToDeadIdle();
-        } else
-        {
-            foreach(Trait trait in traitContainer)
-            {
-                trait.setIdleAnimationOnApplication(animationManager);
-            }
-        }
-    }
-
-    public abstract Costume getCostume();
-
-    private void setToDeadIdle()
-    {
-        if(positions.Count <= 0)
-        {
-            return;
-        }
-
-        if(CombatGrid.positionIsOnAlliedSide(positions[0]))
-        {
-            animationManager.setCurrentIdle(CharacterAnimationType.Death_Back);
-        } else if(CombatGrid.positionIsOnEnemySide(positions[0]))
-        {
-            animationManager.setCurrentIdle(CharacterAnimationType.Death_Front);
-        }
-    }
-
     public virtual void spawningActions()
     {
         //Empty on Purpose
-    }
-
-    public virtual AbilityMenuManager getAbilityMenuManager()
-    {
-        return null;
-    }
-
-    public virtual void setOutline()
-    {
-        outline.createOutline(getOutlineColor());
-    }
-
-    public virtual void setOutline(byte alpha)
-    {
-        Color32 color = getOutlineColor();
-
-        color.a = alpha;
-
-        outline.createOutline(color);
-    }
-
-    public virtual void removeOutline()
-    {
-        if(isDead() && notResurrectable())
-        {
-            return;
-        }
-        
-        outline.removeOutline();
-    }
-
-    public virtual bool multiSpaceEnemy()
-    {
-        return false;
-    }
-
-    public virtual void destroyCombatSprite()
-    {
-        GameObject.Destroy(combatSprite);
-    }
-
-    public void playSpawnAnimation()
-    {
-        animationManager.playSpawnAnimation();
-    }
-
-    public List<Vector3> getAllWorldPositions()
-    {
-        List<Vector3> worldPositions = new List<Vector3>();
-
-        foreach(GridCoords coords in positions)
-        {
-            worldPositions.Add(CombatGrid.getPositionAt(coords));
-        }
-
-        return worldPositions;
     }
 
     public void instateEnvironmentalCombatAction()
@@ -313,10 +407,10 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     {
         foreach (GridCoords coords in positions)
         {
-            if (CombatGrid.combatantExistsAtCoords(coords, out Stats combatant)
-                && combatant.Equals(this))
+            if (CombatGrid.tryGetCombatantAt(coords, out Combatant combatant)
+                && combatant.stats.Equals(this))
             {
-                CombatGrid.setCombatantAtCoords(coords, null);
+                CombatGrid.removeCombatantAtCoords(coords);
             }
         }
     }
@@ -337,150 +431,32 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     public virtual void playAnimationSFX(CharacterAnimationType animationType)
     {
-        if(animationAudioClipDictionary == null || 
+        if(animationAudioClipDictionary == null ||
             !animationAudioClipDictionary.ContainsKey(animationType))
         {
             return;
         }
-        
+
         AudioManager.playAudioClipAsSingleton(AudioClipList.getAudioClip(animationAudioClipDictionary[animationType]));
     }
 
     #endregion
 
-    #region Tutorial
-    
-    public TutorialSequenceStepTargetObject  tutorialTarget;
+    #region HealthBar
 
-    public string getTutorialTargetHash()
-    {
-        if(getName().Equals(PartyManager.getPlayerStats().getName()))
-        {
-            return TutorialSequenceList.playerCombatSpriteTargetHash;
-        }
-
-        if(isMandatoryTarget())
-        {
-            return TutorialSequenceList.mandatoryTargetMonsterTargetHash;
-        }
-
-        switch(getName())
-        {
-            case MonsterNameList.armoredBat:
-                return TutorialSequenceList.traitMonsterTargetHash;
-            default:
-                return getName();
-        }
-    }
-
-    #endregion
-
-    #region HealthBarManager
-
-    private HealthBarManager _HealthBarManager;
-    public HealthBarManager healthBarManager
-    {
-        get
-        {
-            return _HealthBarManager;
-        }
-        set
-        {
-            _HealthBarManager = value;
-            _HealthBarManager.linkedStats = this;
-        }
-    }
-
+    //the health bar belongs to the Combatant, which redraws it from these Stats
     public void updateHealthBar()
     {
-        if (healthBarManager == null || healthBarManager is null)
-        {
-            return;
-        }
-
-        healthBarManager.setLinkedStats(this);
-        healthBarManager.setTotalHealth(getTotalHealth());
-        healthBarManager.setMissingHealth(getMissingHealth());
-        healthBarManager.resetPreviewHealth();
-    }
-
-    #endregion
-
-    #region AnimationManager
-    public AnimationManager animationManager;
-
-    public virtual void playAnimationOnDamage()
-    {
-        if (isDead())
-        {
-            animationManager.playDeathAnimation();
-            healthBarManager.hide();
-        } else
-        {
-            animationManager.playWoundedAnimation();
-        }
-    }
-
-    public void playAttackAnimation()
-    {
-        if(animationManager == null)
-        {
-            return;
-        }
-
-        animationManager.playAttackAnimation();
-    }
-
-    public void playAttackIntoFrontIdleAnimation()
-    {
-        animationManager.playAttackIntoFrontIdleAnimation();
-    }
-
-    public void playAttackIntoSecondaryIdleAnimation()
-    {
-        animationManager.playAttackIntoSecondaryIdleAnimation();
-    }
-
-    public void playSpecialAttackAnimation()
-    {
-        animationManager.playSpecialAttackAnimation();
+        OnHealthBarUpdate?.Invoke();
     }
 
     #endregion
 
     #region Health
 
-    public abstract int getTotalHealth();
-
-    public bool isAlive()
-    {
-        return currentHealth > 0;
-    }
-
-    public bool isDead()
-    {
-        return currentHealth <= 0;
-    }
-
-    public int getMissingHealth()
-    {
-        return getTotalHealth() - currentHealth;
-    }
-
-    public bool hasHealthBarWithPreview()
-    {
-        if (healthBarManager == null)
-        {
-            return false;
-        }
-
-        return healthBarManager.getMissingHealth() == getMissingHealth() &&
-                healthBarManager.getTotalHealth() == getTotalHealth();
-    }
-
     public void fullHeal()
     {
-        modifyCurrentHealth(getTotalHealth(), true);
+        modifyCurrentHealth(totalHealth, true);
     }
 
     // public void modifyCurrentHealth(int changeInHealth)
@@ -490,9 +466,9 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     public void modifyCurrentHealth(int changeInHealth, bool healing = false, bool playAnimation = true)
     {
-        int totalHealth = getTotalHealth();
+        int maxHealth = totalHealth;
 
-        if (!inPreviewMode && changeInHealth >= getTotalHealth() && !healing && isMaster())
+        if (!inPreviewMode && changeInHealth >= maxHealth && !healing && isMaster)
         {
             PredationProc.Invoke();
         }
@@ -519,9 +495,9 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
             else
             { //handle Healing
 
-                if ((changeInHealth + currentHealth) >= totalHealth)
+                if ((changeInHealth + currentHealth) >= maxHealth)
                 {
-                    currentHealth = totalHealth; //healed actor to full, set to total to not go over;
+                    currentHealth = maxHealth; //healed actor to full, set to total to not go over;
                 }
                 else
                 {
@@ -538,7 +514,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
             }
 
             updateHealthBar();
-        } 
+        }
 
         OnHealthChange.Invoke();
     }
@@ -549,11 +525,6 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     #region Strength + Secondaries
 
-    public virtual int getStrength()
-    {
-        return 1;
-    }
-
     public virtual bool rollAgainstWoundResistance()
     {
         return failedToResist;
@@ -561,36 +532,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     #endregion
 
-    #region Dexterity + Secondaries
-
-    public virtual int getDexterity()
-    {
-        return 1;
-    }
-
-    public virtual int getExtraArmorFromDexterity()
-    {
-        return 0;
-    }
-
-    #endregion
-
     #region Wisdom + Secondaries
-
-    public virtual int getWisdom()
-    {
-        return 1;
-    }
-
-    public virtual int getPassiveSlotsUnlocked()
-    {
-        return 0;
-    }
-
-    public virtual int getArmorPenetration()
-    {
-        return StatBoostSource.calculateAllStatFormulas(getAllStatBoosts(), b => b.getBonusArmorPenetrationFormula());
-    }
 
     public virtual bool rollAgainstMentalResistance()
     {
@@ -599,88 +541,9 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     #endregion
 
-    #region Charisma + Secondaries
-
-    public virtual int getCharisma()
-    {
-        return 1;
-    }
-
-    public virtual int getZOIStat()
-    {
-        return getCharisma();
-    }
-
-    public virtual int getSynergyCoefficient()
-    {
-        return 0;
-    }
-
-    public int getSynergyModifier()
-    {
-        int sum = 0;
-        int synergyBonus = getSynergyCoefficient();
-
-        foreach (Trait trait in traitContainer)
-        {
-            if (trait.fromZoneOfInfluence())
-            {
-                sum += synergyBonus;
-            }
-        }
-
-        return sum;
-    }
-
-    public virtual int getBonusExuberances()
-    {
-        return 0;
-    }
-
-    #endregion
-
-    #endregion
-
-    #region Tertiary Stats
-
-    public virtual string getInvulnerability()
-    {
-        return "" + StatBoostSource.calculateAllStatFormulas(getAllStatBoosts(), b => b.getInvulnerableFormula());
-    }
-
-    public virtual string getVulnerability()
-    {
-        return "" + StatBoostSource.calculateAllStatFormulas(getAllStatBoosts(), b => b.getVulnerableFormula());
-    }
-
-    public virtual string getHealingBoost()
-    {
-        return "" + StatBoostSource.calculateAllStatFormulas(getAllStatBoosts(), b => b.getHealingBoostFormula());
-    }
-
     #endregion
 
     #region Combat and Action Arrays
-    
-    public bool queuedToMove()
-    {
-        return repositionClone != null;
-    }
-
-    public bool isRepositionClone()
-    {
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.Equals(TraitList.repositioningInvulnerability));
-    }
-
-    public virtual bool isPriorityAttacker()
-    {
-        return false;
-    }
-
-    public virtual bool isLowPriorityAttacker()
-    {
-        return false;
-    }
 
     public void moveTo(List<GridCoords> newCoords, bool moveSprite = true)
     {
@@ -694,68 +557,20 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
         if (moveSprite && positions.Count > 0)
         {
-            updateSpritePosition();
+            OnPositionsChanged?.Invoke();
         }
     }
 
-	public virtual void updateSpritePosition()
-	{
-        int coordsSum = 0;
-        GridCoords lowestYPosCoords = positions[0];
-
-        foreach(GridCoords position in positions)
-        {
-            if(position.sum() > coordsSum)
-            {
-                coordsSum = position.sum();
-                lowestYPosCoords = position;
-            }
-        }
-
-		combatSprite.transform.position = CombatGrid.getPositionAt(lowestYPosCoords);
-	}
-
-    public abstract int getTotalArmorRating();
-    public virtual int getTotalArmorShred()
+    public bool canPayActionCost(CombatAction action)
     {
-        return StatBoostSource.calculateAllStatFormulas(getAllStatBoosts(), b => b.getArmorShredFormula());
-    }
-
-    public string getTotalArmorRatingForDisplay()
-    {
-        if(getTotalArmorRating() - getTotalArmorShred() < 0)
-        {
-            return Constants.zeroRating + "%";
-        } else
-        {
-            return (getTotalArmorRating() - getTotalArmorShred()).ToString() + "%";
-        }
-    }
-
-    public virtual double getCritDamageMultiplier()
-    {
-        return 1.5;
-    }
-
-    public virtual float getSurpriseDamageMultiplier()
-    {
-        return 1f;
-    }
-
-    public bool canPayActionCost(ActionCostType[] costTypes, int[] actionCosts)
-    {
-        bool[] costsPayable = new bool[costTypes.Length];
+        List<bool> costsPayable = new List<bool>();
         List<ActionCostType> actionCostTypesUnpayable = new List<ActionCostType>();
 
-        int index = -1;
-        foreach (ActionCostType costType in costTypes)
+        foreach (CombatActionCost cost in action.costs)
         {
-            index++;
-            if (costType == ActionCostType.None)
-            {
-                costsPayable[index] = true;
-                continue;
-            }
+            ActionCostType costType = cost.costType;
+            int actionCost = cost.costAmount;
+            bool costPayable = false;
 
             if (costType == ActionCostType.RedKnife ||
                 costType == ActionCostType.BlueShield ||
@@ -763,13 +578,14 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
                 costType == ActionCostType.GreenLeaf
                 )
             {
-                costsPayable[index] = Exuberances.canPayCost(costType, actionCosts[index]);
+                costPayable = Exuberances.canPayCost(costType, actionCost);
 
-                if(!costsPayable[index])
+                if(!costPayable)
                 {
                     actionCostTypesUnpayable.Add(costType);
                 }
 
+                costsPayable.Add(costPayable);
                 continue;
             }
 
@@ -780,16 +596,18 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
                     continue;
                 }
 
-                if (trait.getNumberOfStacks(costType) >= actionCosts[index])
+                if (trait.getNumberOfStacks(costType) >= actionCost)
                 {
-                    costsPayable[index] = true;
-                    
-                    if(!costsPayable[index])
+                    costPayable = true;
+
+                    if(!costPayable)
                     {
                         actionCostTypesUnpayable.Add(costType);
                     }
                 }
             }
+
+            costsPayable.Add(costPayable);
         }
 
         ExuberanceTracker.ActionCostCannotBePaid.Invoke(actionCostTypesUnpayable);
@@ -800,13 +618,13 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     public int modifyIncomingDamage(int baseDamage, int armorPen)
     {
         // int modifiedDamage = baseDamage;
-        int modifiedDamage = (int)(((double)baseDamage) * (1.0 - Armor.getDamageReduction(getTotalArmorRating() - (getTotalArmorShred() + armorPen))));
+        int modifiedDamage = (int)(((double)baseDamage) * (1.0 - Armor.getDamageReduction(totalArmorRating - (totalArmorShred + armorPen))));
 
-        int vulnInvulnMod = int.Parse(getVulnerability()) - int.Parse(getInvulnerability());
+        int vulnInvulnMod = int.Parse(vulnerability) - int.Parse(invulnerability);
 
         modifiedDamage += vulnInvulnMod;
 
-        modifiedDamage -= getSynergyModifier();
+        modifiedDamage -= synergyModifier;
 
         if (modifiedDamage < 1)
         {
@@ -818,81 +636,64 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     public int modifyIncomingHealing(int baseDamage)
     {
-        string healingBoost = getHealingBoost();
+        string boost = healingBoost;
 
-        if(healingBoost.Length <= 0)
+        if(boost.Length <= 0)
         {
             return baseDamage;
         }
 
-        return baseDamage + int.Parse(healingBoost);
+        return baseDamage + int.Parse(boost);
     }
 
-    public virtual bool costsPartyCombatActions()
+    public void payActionCost(CombatAction action)
     {
-        return false;
-    }
-
-    public void payActionCost(ActionCostType[] costTypes, int[] actionCosts)
-    {
-        for (int index = 0; index < costTypes.Length && index < actionCosts.Length; index++)
+        foreach (CombatActionCost cost in action.costs)
         {
-            switch(costTypes[index])
+            ActionCostType costType = cost.costType;
+            switch(costType)
             {
-                case ActionCostType.None:
-                    continue;
                 case ActionCostType.RedKnife:
                 case ActionCostType.BlueShield:
                 case ActionCostType.YellowThorn:
                 case ActionCostType.GreenLeaf:
-                    Exuberances.payCost(costTypes[index], actionCosts[index]);
+                    Exuberances.payCost(costType, cost.costAmount);
                     continue;
                 default:
-                    Trait costTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.hasActionCostType(costTypes[index]));
+                    Trait costTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.hasActionCostType(costType));
 
                     if (costTrait != null)
                     {
-                        costTrait.removeStacks(costTypes[index], actionCosts[index]);
+                        costTrait.removeStacks(costType, cost.costAmount);
                     }
                     break;
             }
         }
     }
 
-    public void refundActionCost(ActionCostType[] costTypes, int[] actionCosts)
+    public void refundActionCost(CombatAction action)
     {
-        for (int index = 0; index < costTypes.Length && index < actionCosts.Length; index++)
+        foreach (CombatActionCost cost in action.costs)
         {
-            switch(costTypes[index])
+            ActionCostType costType = cost.costType;
+            switch(costType)
             {
-                case ActionCostType.None:
-                    continue;
                 case ActionCostType.RedKnife:
                 case ActionCostType.BlueShield:
                 case ActionCostType.YellowThorn:
                 case ActionCostType.GreenLeaf:
-                    Exuberances.addExuberance(costTypes[index], actionCosts[index]);
+                    Exuberances.addExuberance(costType, cost.costAmount);
                     continue;
                 default:
-                    Trait costTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.hasActionCostType(costTypes[index]));
+                    Trait costTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.hasActionCostType(costType));
 
                     if (costTrait != null)
                     {
-                        costTrait.removeStacks(costTypes[index], actionCosts[index]);
+                        costTrait.addStacks(costType, cost.costAmount);
                     }
                     break;
             }
         }
-    }
-
-    public bool shouldTargetEnemy()
-    {
-        return positions.Any(p => CombatGrid.positionIsOnAlliedSide(p));
-    }
-
-    public virtual CombatActionArray getActionArray()
-    {
-        return new CombatActionArray(null);
     }
 
     public bool mandatoryTargetForTargetingType(Trait targetTrait)
@@ -902,7 +703,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
             return false;
         }
 
-        switch(targetTrait.getName())
+        switch(targetTrait.uniqueName)
         {
             case TerritorialTargetPriorityTrait.initialName:
                 return hasTrait(TraitList.intimidatingPressence);
@@ -915,36 +716,6 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
         }
     }
 
-    public bool isMandatoryTarget()
-    {
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.isMandatoryTarget());
-    }
-
-    public bool isTargetable()
-    {
-        return !Helpers.hasQuality<Trait>(traitContainer, t => t.isUntargetable());
-    }
-
-    public virtual int getBonusAbilityDamage()
-    {
-        return 0;
-    }
-
-    public virtual string getBonusCritChance()
-    {
-        string bonusCritChance = "" + StatBoostSource.calculateAllStatFormulas(getAllStatBoosts(), b => b.getCritFormula());
-
-        if (bonusCritChance == null || 
-            bonusCritChance.Length <= 0 || 
-            bonusCritChance.Equals(Constants.zeroRating) || 
-            bonusCritChance.Equals(Constants.zeroBonus))
-        {
-            return "";
-        }
-
-        return "+" + bonusCritChance;
-    }
-
     public virtual void evolve()
     {
         //left intentionally blank
@@ -955,57 +726,13 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
         //left intentionally blank
     }
 
-    public virtual float getDevastatingCriticalPercentage()
-    {
-        return 0f;
-    }
-
-    #region Volley
-    public virtual bool isPartOfVolley()
-    {
-        return false;
-    }
-
-    public virtual int getVolleyAccuracy()
-    {
-        return Constants.perfectVolleyAccuracy;
-    }
-
-    public virtual int getBonusVolleyAccuracy()
-    {
-        return Constants.sizeZero;
-    }
-
-
-    public abstract string getVolleyAnimationType();
-    #endregion
     #endregion
 
     #region Traits
 
-    public bool isMaster()
-    {
-        return hasTrait(TraitList.master);
-    }
-
-    public bool isMinion()
-    {
-        return hasTrait(TraitList.minion);
-    }
-
-    public bool isSummon()
-    {
-        return hasTrait(TraitList.summoned);
-    }
-
-    public virtual bool isLarge()
-    {
-        return hasTrait(TraitList.large);
-    }
-
     public void addTrait(Trait newTrait)
     {
-        if (newTrait == null || (isDead() && CombatStateManager.whoseTurn != WhoseTurn.Start))
+        if (newTrait == null || (isDead && CombatStateManager.whoseTurn != WhoseTurn.Start))
         {
             return;
         }
@@ -1014,15 +741,12 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
         newTrait.onApplication();
         newTrait.setTraitHolder(this);
 
-        if (CombatStateManager.inCombat)
-        {
-            newTrait.setIdleAnimationOnApplication(animationManager);
-        }
+        OnTraitAdded?.Invoke(newTrait);
 
         if(!newTrait.isHiddenTrait())
         {
             dealTraitApplicationDamage(newTrait);
-        }        
+        }
 
         traitContainer.addTrait(newTrait);
 
@@ -1050,7 +774,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
                                              traitApplicationDamage,
                                          CombatGrid.getPositionAt(coords),
                                          DamageNumberPopup.getDirectionByTargetCoords(coords),
-                                         CombatAnimationManager.getInstance().damageNumberCanvas,
+                                         AnimationTracker.getInstance().damageNumberCanvas,
                                          isNotACrit,
                                          doesNotHealTarget,
                                          traitApplicationDamageFrameDelay);
@@ -1087,11 +811,8 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     {
         if(traitContainer.removeTrait(traitToRemove))
         {
-            if(!isDead())
-            {
-                traitToRemove.setIdleAnimationOnRemoval(animationManager);
-            }
-            
+            OnTraitRemoved?.Invoke(traitToRemove);
+
             Trait.OnTraitRemoval.Invoke(traitToRemove);
         }
     }
@@ -1114,21 +835,6 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     public virtual void addEquippedPassiveTraits()
     {
         //empty on purpose
-    }
-
-    public bool isSlowed()
-    {
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.slowsTraitHolder());
-    }
-
-    public bool isStunned()
-    {
-        if(Helpers.hasQuality<Trait>(traitContainer, t => t.immuneToStun()))
-        {
-            return false;
-        }
-
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.preventsCombatAction());
     }
 
     private void removeTraitsRemovedByDamage()
@@ -1171,102 +877,20 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
         }
     }
 
-    public bool hasUnusedDeathEffect()
-    {
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.hasUnusedOnDeathEffect()) || inOnDeathEffect;
-    }
-
-    public virtual bool notResurrectable()
-    {
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.preventsResurrection());
-    } 
-
-    public bool isBuffed()
-    {
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.isBuff());
-    } 
-
-    public bool isDebuffed()
-    {
-        return Helpers.hasQuality<Trait>(traitContainer, t => t.isDebuff());
-    } 
-
-    public bool isFrontline()
-    {
-        return hasTrait(TraitList.frontLine);
-    } 
-
-    public bool isBackline()
-    {
-        return hasTrait(TraitList.backLine);
-    } 
-
     #region Zone of Influence
-
-    public virtual ZoneOfInfluenceTrait getZoneOfInfluenceTrait()
-    {
-        return null;
-    }
 
     public void removeAllZoneOfInfluenceTraits()
     {
         traitContainer.removeAllTraitsOfType(TraitType.Influence);
     }
-    
-    #endregion
 
     #endregion
-
-    #region Equipment
-
-    public virtual EquippedItems getEquippedItems()
-    {
-        return null;
-    }
-
-    public virtual bool hasAvailableWeaponSlots()
-    {
-        return false;
-    }
-
-    public virtual int getWeaponSlots()
-    {
-        return 0;
-    }
 
     #endregion
 
     #region Miscellaneous
 
     public abstract List<GridCoords> findLocationToSpawn();
-
-    public bool isMultiTile()
-    {
-        return positions.Count > Constants.sizeOne;
-    }
-
-    public void disablePolygonCollider()
-    {
-        if(animationManager != null && animationManager.polygonCollider2D != null)
-        {
-            animationManager.polygonCollider2D.enabled = false;
-        }
-    }
-
-    public virtual string getGenderMarker()
-    {
-        return "";
-    }
-
-    public virtual string getAnimationSuffixes()
-    {
-        return "";
-    }
-
-    public virtual List<StatBoostSource> getAllStatBoosts()
-    {
-        return StatBoostSource.getAllStatBoosts(traitContainer);
-    }
 
     public override bool Equals(object obj)
     {
@@ -1277,25 +901,20 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
             return false;
         }
 
-        if(CombatStateManager.inCombat  && 
+        if(CombatStateManager.inCombat  &&
             !(stats.positions.Count <= 0 && positions.Count <= 0))
         {
 
-            return stats.positions.Any(p => positions.Contains(p)) && stats.getName().Equals(getName());
+            return stats.positions.Any(p => positions.Contains(p)) && stats.uniqueName.Equals(uniqueName);
         } else
         {
-            return stats.getName().Equals(getName());
+            return stats.uniqueName.Equals(uniqueName);
         }
     }
 
     public override int GetHashCode()
     {
-        return getName().GetHashCode();
-    }
-
-    public virtual bool removableFromFormation()
-    {
-        return true;
+        return uniqueName.GetHashCode();
     }
 
     public static AllyStats convertIDescribableToStats(IDescribable describable)
@@ -1315,21 +934,21 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
         return formation.isInParty(this);
     }
 
-    private Sprite getHeadSprite()
-    {
-        return EnemyTypeFolderPathList.getHeadSprite(getName());
-    }
-
     public void setHeadSprite(DescriptionPanel panel)
     {
-        DescriptionPanel.setImage(panel.typeIconPanel, getHeadSprite());
+        Costume costume = appearance as Costume;
+
+        if(costume != null)
+        {
+            costume.applyHeadshot(panel?.headshotDisplay);
+        }
     }
 
     public void setHeadSprite(Image image)
     {
         if(image != null)
         {
-            image.sprite = getHeadSprite();
+            image.sprite = headSprite;
         }
     }
 
@@ -1337,7 +956,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     {
         if(spriteRenderer != null)
         {
-            spriteRenderer.sprite = getHeadSprite();
+            spriteRenderer.sprite = headSprite;
         }
     }
 
@@ -1354,14 +973,16 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     {
         Stats clone = (Stats)Clone();
 
-        clone.repositionClone = null;
         clone.positions = positions.Select(p => p.clone()).ToList();
+
+        clone.detachCombatant();
 
         clone.traitContainer = traitContainer.clone(clone);
 
         return clone;
     }
 
+    //a method rather than a property, since it builds a new clone each time
     public Stats getPreviewClone()
     {
         Stats previewClone = clone();
@@ -1375,15 +996,11 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     #region IDescribable
 
-    public virtual string getName()
-    {
-        return characterName;
-    }
+    //not scrubbed of end numbers, since a player's chosen name can legitimately end in one
+    public virtual string displayName { get { return _NPCName; } }
+    public virtual string uniqueName { get { return _CharacterName; } }
 
-    public virtual bool ineligible()
-    {
-        return false;
-    }
+    public virtual bool ineligible => false;
 
     public virtual GameObject getRowType(RowType rowType)
     {
@@ -1397,18 +1014,7 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
     public virtual GameObject getDescriptionPanelFull(PanelType type)
     {
-        string panelName = "";
-
-        switch (type)
-        {
-            case PanelType.PartyScreenStats:
-                panelName = PrefabNames.partyMemberStatsScreenDescPanel;
-                break;
-            default:
-                panelName = PrefabNames.statsDescriptionPanel;
-                break;
-        }
-        return Resources.Load<GameObject>(panelName);
+        return null;
     }
 
     public virtual GameObject getDecisionPanel()
@@ -1425,9 +1031,9 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
     {
         panel.setObjectBeingDescribed(this);
 
-        DescriptionPanel.setText(panel.nameText, getName().Replace(PartyManager.playerMarker, ""));
-        DescriptionPanel.setText(panel.hpText, currentHealth + " / " + getTotalHealth());
-        DescriptionPanel.setText(panel.armorRatingText, getTotalArmorRatingForDisplay());
+        DescriptionPanel.setText(panel.nameText, displayName);
+        DescriptionPanel.setText(panel.hpText, currentHealth + " / " + totalHealth);
+        DescriptionPanel.setText(panel.armorRatingText, totalArmorRatingForDisplay);
     }
 
     public virtual void describeSelfRow(DescriptionPanel panel)
@@ -1464,21 +1070,23 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IC
 
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName().Replace(PartyManager.playerMarker, "")));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getHealthBlock(currentHealth, getTotalHealth()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getHealthBlock(currentHealth, totalHealth));
 
-        if(getTotalArmorShred() > 0)
+        int armorShred = totalArmorShred;
+
+        if(armorShred > 0)
         {
-            buildingBlocks.Add(DescriptionPanelBuildingBlock.getArmorBlock(getTotalArmorRatingForDisplay(), getTotalArmorRating() + " - " + getTotalArmorShred()));
+            buildingBlocks.Add(DescriptionPanelBuildingBlock.getArmorBlock(totalArmorRatingForDisplay, totalArmorRating + " - " + armorShred));
         } else
         {
-            buildingBlocks.Add(DescriptionPanelBuildingBlock.getArmorBlock(getTotalArmorRatingForDisplay()));
+            buildingBlocks.Add(DescriptionPanelBuildingBlock.getArmorBlock(totalArmorRatingForDisplay));
         }
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getInvulnerableBlock(getInvulnerability()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getInvulnerableBlock(invulnerability));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getVulnerableBlock(getVulnerability()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getVulnerableBlock(vulnerability));
 
         return buildingBlocks;
     }

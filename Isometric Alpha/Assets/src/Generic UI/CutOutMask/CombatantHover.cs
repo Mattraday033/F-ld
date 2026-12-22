@@ -12,6 +12,16 @@ public class CombatantHover : CombatMouseHover, IRevealable
     private const float timeToWaitFull = .5f;
     private const float timeToWaitFade = 1f;
 
+    [SerializeField]
+    private SpriteLayerRendererList _RendererList;
+    public SpriteLayerRendererList rendererList
+    {
+        get
+        {
+            return _RendererList;
+        }
+    }
+
     public Stats linkedStats;
     private List<Selector> selectors = new List<Selector>();
 
@@ -33,7 +43,7 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     private void highlightMandatoryTarget()
     {
-        if(linkedStats != null && linkedStats as AllyStats == null && linkedStats.isMandatoryTarget())
+        if(linkedStats != null && linkedStats as AllyStats == null && linkedStats.isMandatoryTarget)
         {
             if(highlightAndFadeCoroutine != null)
             {
@@ -56,9 +66,10 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     private Stats getHighlightTarget()
     {
-        if(hasTargetStats(out Stats target) && target.queuedToMove())
+        //a target queued to move is highlighted where it will end up
+        if(hasTargetStats(out Stats target) && RepositionChainLookup.tryGetFinalPlaceholder(target, out Stats finalPlaceholder))
         {
-            return target.repositionClone;
+            return finalPlaceholder;
         }
 
         return target;
@@ -93,9 +104,11 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     private void setHealthBarHovered(bool isHovered)
     {
-        if(linkedStats != null && linkedStats.healthBarManager != null)
+        HealthBarManager healthBarManager = linkedStats.getHealthBarManager();
+
+        if(healthBarManager != null)
         {
-            linkedStats.healthBarManager.setHovered(isHovered);
+            healthBarManager.setHovered(isHovered);
         }
     }
 
@@ -105,12 +118,12 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
         if(TutorialSequence.blockMouseHovers() ||
             AbilityMenuButton.hoveringOverAbilityMenuButton || 
-            CombatStateManager.currentActivity == CurrentActivity.InEscapeMenu)
+            PlayerStateManager.currentActivity == CurrentActivity.InEscapeMenu)
         {
             return;
         }
 
-        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetStats(out Stats target) && target.isAlive())
+        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetStats(out Stats target) && target.isAlive)
         {
             revealPriorityHeld = true;
 
@@ -138,12 +151,12 @@ public class CombatantHover : CombatMouseHover, IRevealable
         revealPriorityHeld = false;
 
         if(TutorialSequence.blockMouseHovers() || 
-            CombatStateManager.currentActivity == CurrentActivity.InEscapeMenu)
+            PlayerStateManager.currentActivity == CurrentActivity.InEscapeMenu)
         {
             return;
         }
 
-        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetStats(out Stats target) && target.isAlive())
+        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetStats(out Stats target) && target.isAlive)
         {
             if (getTargetGameObject() != null)
             {
@@ -188,7 +201,7 @@ public class CombatantHover : CombatMouseHover, IRevealable
     {
         if(TutorialSequence.blockMouseHovers() || 
             CombatStateManager.whoseTurn != WhoseTurn.Player || 
-            CombatStateManager.currentActivity == CurrentActivity.InEscapeMenu || 
+            PlayerStateManager.currentActivity == CurrentActivity.InEscapeMenu || 
             !hasTargetStats(out Stats target))
         {
             return;
@@ -215,15 +228,8 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     protected override bool hasTargetStats(out Stats target)
     {
-        Stats originalCombatant = CombatGrid.findOriginalCombatant(linkedStats);
-
-        if(originalCombatant == null)
-        {
-            target = linkedStats;
-        } else
-        {
-            target = originalCombatant;
-        }
+        //a placeholder's hover stands for the combatant at the root of its chain
+        target = RepositionChainLookup.getOriginal(linkedStats);
 
         return target != null;
     }
@@ -245,14 +251,32 @@ public class CombatantHover : CombatMouseHover, IRevealable
             StopHighlightFadeMandatoryTarget.Invoke(target);
         }
 
-        if(toggleReveal && (!target.isDead() || revealPriorityHeld))
+        if(toggleReveal && (!target.isDead || revealPriorityHeld))
         {
             target.setOutline();
-            target.healthBarManager.show();
         } else
         {
             target.removeOutline();
-            target.healthBarManager.hide();
+        }
+
+        revealHealthBar(target, toggleReveal);
+    }
+
+    private void revealHealthBar(Stats target, bool toggleReveal)
+    {
+        HealthBarManager healthBarManager = target.getHealthBarManager();
+
+        if(healthBarManager == null)
+        {
+            return;
+        }
+
+        if(toggleReveal && (!target.isDead || revealPriorityHeld))
+        {
+            healthBarManager.show();
+        } else
+        {
+            healthBarManager.hide();
         }
     }
 
@@ -273,16 +297,18 @@ public class CombatantHover : CombatMouseHover, IRevealable
         }
     }
 
-    private void updateOutlineFromSelectors(List<Selector> selectors)
+    //the outline is set by the CombatHoverTile the creature stands on, which leaves only the health bar to update here.
+    //The selectors are still kept, since leaving the sprite with the mouse checks them
+    private void updateHealthBarFromSelectors(List<Selector> selectors)
     {
         this.selectors = selectors;
 
-        if(revealPriorityHeld || linkedStats.isRepositionClone())
+        if(revealPriorityHeld || RepositionChainLookup.isPlaceholder(linkedStats) || !hasTargetStats(out Stats target))
         {
             return;
         }
 
-        onReveal(insideSelectors());
+        revealHealthBar(target, insideSelectors());
     }
 
     private bool insideSelectors()
@@ -291,8 +317,8 @@ public class CombatantHover : CombatMouseHover, IRevealable
         {
             GridCoords[] gridCoords = selector.getAllSelectorCoords();
 
-            if(linkedStats.isInsideCoordinates(gridCoords) || 
-                (linkedStats.queuedToMove() && linkedStats.repositionClone.isInsideCoordinates(gridCoords)))
+            if(linkedStats.isInsideCoordinates(gridCoords) ||
+                RepositionChainLookup.getLivePlaceholders(linkedStats).Any(p => p.isInsideCoordinates(gridCoords)))
             {
                 return true;
             }
@@ -303,14 +329,14 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     private void addDamagePreview(CombatAction combatAction)
     {
-        if(combatAction == null || combatAction.getSelector() == null)
+        if(combatAction == null || combatAction.selector == null)
         {
             return;
         }
 
-        if(revealPriorityHeld || linkedStats.isInsideCoordinates(combatAction.getSelector().getAllSelectorCoords()))
+        if(revealPriorityHeld || linkedStats.isInsideCoordinates(combatAction.selector.getAllSelectorCoords()))
         {
-            DamagePreviewManager.addDamagePreview(linkedStats, linkedStats.healthBarManager, combatAction);
+            DamagePreviewManager.addDamagePreview(linkedStats, linkedStats.getHealthBarManager(), combatAction);
         }
     }
 
@@ -326,25 +352,32 @@ public class CombatantHover : CombatMouseHover, IRevealable
 
     #region IRevealable
 
-    public string getName()
+    public string displayName
     {
-        if(linkedStats != null)
+        get
         {
-            return linkedStats.getName();
-        } else
-        {
-            return "";
+            if(linkedStats != null)
+            {
+                return linkedStats.displayName;
+            } else
+            {
+                return "";
+            }
         }
     }
 
-    public SpriteOutline getSpriteOutline()
+    public string uniqueName
     {
-        if(!hasTargetStats(out Stats target))
+        get
         {
-            return new SpriteOutline();
+            if(linkedStats != null)
+            {
+                return linkedStats.uniqueName;
+            } else
+            {
+                return "";
+            }
         }
-
-        return target.getOutlines()[0];
     }
 
     private void holdRevealPriority(Stats stats)
@@ -372,7 +405,7 @@ public class CombatantHover : CombatMouseHover, IRevealable
         CombatActionOrderRow.HoldRevealPriority.AddListener(holdRevealPriority);
         CombatActionOrderRow.ReleaseRevealPriority.AddListener(releaseRevealPriority);
 
-        SelectorManager.SelectorMoved.AddListener(updateOutlineFromSelectors);
+        SelectorManager.SelectorMoved.AddListener(updateHealthBarFromSelectors);
         DamagePreviewManager.UpdateDamagePreviews.AddListener(addDamagePreview);
         HoverPanelPopUpButton.HoverPriorityRequest.AddListener(answerCurrentCombatantPriorityRequest);
         CombatResultsUI.OnCombatResultsUICreation.AddListener(disableCollider);
@@ -385,7 +418,7 @@ public class CombatantHover : CombatMouseHover, IRevealable
         CombatActionOrderRow.HoldRevealPriority.RemoveListener(holdRevealPriority);
         CombatActionOrderRow.ReleaseRevealPriority.RemoveListener(releaseRevealPriority);
 
-        SelectorManager.SelectorMoved.RemoveListener(updateOutlineFromSelectors);
+        SelectorManager.SelectorMoved.RemoveListener(updateHealthBarFromSelectors);
         DamagePreviewManager.UpdateDamagePreviews.RemoveListener(addDamagePreview);
         HoverPanelPopUpButton.HoverPriorityRequest.RemoveListener(answerCurrentCombatantPriorityRequest);
         CombatResultsUI.OnCombatResultsUICreation.RemoveListener(disableCollider);

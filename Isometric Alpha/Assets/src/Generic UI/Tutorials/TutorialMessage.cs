@@ -6,32 +6,27 @@ public class TutorialMessage : IDescribable
 {
     private string name;
     private string message;
-    private string imageKey;
+    private IconType image;
 
     public TutorialMessage(string name, string message)
     {
         this.name = name;
         this.message = message;
-        this.imageKey = "";
+        this.image = IconType.NoIcon;
     }
 
-    public TutorialMessage(string name, string message, string imageKey)
+    public TutorialMessage(string name, string message, IconType image)
     {
         this.name = name;
         this.message = message;
-        this.imageKey = imageKey;
+        this.image = image;
     }
 
     //IDescribable Methods
-    public string getName()
-    {
-        return name;
-    }
+    public string displayName { get { return name; } }
+    public string uniqueName { get { return name; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {
@@ -45,14 +40,7 @@ public class TutorialMessage : IDescribable
 
     public GameObject getDescriptionPanelFull(PanelType type)
     {
-        if (imageKey != null && !imageKey.Equals(""))
-        {
-            return Resources.Load<GameObject>(PrefabNames.tutorialMessageWithImage);
-        }
-        else
-        {
-            return Resources.Load<GameObject>(PrefabNames.tutorialMessageWithoutImage);
-        }
+        return null;
     }
 
     public GameObject getDecisionPanel()
@@ -70,7 +58,7 @@ public class TutorialMessage : IDescribable
         panel.setObjectBeingDescribed(this);
 
         DescriptionPanel.setText(panel.useDescriptionText, message);
-        DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(imageKey));
+        DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(image));
     }
 
     public void describeSelfRow(DescriptionPanel panel)

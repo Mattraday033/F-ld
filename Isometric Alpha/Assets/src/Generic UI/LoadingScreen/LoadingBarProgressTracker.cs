@@ -67,7 +67,9 @@ public class LoadingBarProgressTracker : MonoBehaviour
     private void Awake()
     {
         instance = this;
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.Loading);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Loading);
+
+        HeadlessLogger.LogEvent("LoadingScreen.Opened");
     }
 
     private void Start()
@@ -77,10 +79,15 @@ public class LoadingBarProgressTracker : MonoBehaviour
 
     private void OnDestroy()
     {
-        if(PlayerOOCStateManager.currentActivity != OOCActivity.inDialogue && 
-           PlayerOOCStateManager.currentActivity != OOCActivity.inTutorialSequence)
+        HeadlessLogger.LogEvent("LoadingScreen.Closed");
+
+        //before the activity change below, which re-syncs the input set itself only if the activity changes
+        PlayerStateManager.removeInputOverlay(InputOverlay.LoadingScreenContinue);
+
+        if(PlayerStateManager.currentActivity != CurrentActivity.InDialogue &&
+           PlayerStateManager.currentActivity != CurrentActivity.InTutorialSequence)
         {
-            PlayerOOCStateManager.setCurrentActivity(OOCActivity.walking);
+            PlayerStateManager.setCurrentActivity(CurrentActivity.Walking);
         }
 
         HeartBeatManager.MediumHeartBeat.RemoveListener(animateProtagRunSprite);
@@ -88,13 +95,22 @@ public class LoadingBarProgressTracker : MonoBehaviour
         loadSaveFile = null;
     }
 
-	void Update()
-	{
-		if(canChangeScene && (KeyBindingList.continueUIKeyIsPressed() || Input.GetKey(KeyCode.Mouse0)))
-		{
-            loadSaveFile.performOutro();
-            loadSaveFile = null;
-        } 
+    //Called by the LoadingScreenContinue overlay's actions (the continue keys and a left click). The overlay
+    //is added once the "press any key" prompt shows; its actions check the initial state, so a key that is
+    //already held then continues straight away, as the old polling did.
+    public static void continueFromKey()
+    {
+        if(instance == null || !instance.canChangeScene || loadSaveFile == null)
+        {
+            return;
+        }
+
+        instance.canChangeScene = false;
+
+        HeadlessLogger.LogEvent("LoadingScreen.Continued");
+
+        loadSaveFile.performOutro();
+        loadSaveFile = null;
     }
 
     private IEnumerator progressLoadBar()
@@ -162,12 +178,15 @@ public class LoadingBarProgressTracker : MonoBehaviour
         OOCUIManager.getInstance().enableOOCUI();
         OOCUIManager.updateOOCUI();
 
+        //built here, behind the loading screen, rather than the first time each screen is opened. endWait holds the prompt until it is done
+        StartCoroutine(PrebuiltScreenManager.build());
+
         StartCoroutine(endWait());
     }
 
     private IEnumerator endWait()
     {
-        while(elapsedTime < continueMessageWait)
+        while(elapsedTime < continueMessageWait || !PrebuiltScreenManager.buildFinished)
         {
             yield return null;
             elapsedTime += Time.deltaTime;
@@ -175,6 +194,8 @@ public class LoadingBarProgressTracker : MonoBehaviour
 
         canChangeScene = true;
 		pressAnyKeyMessage.SetActive(true);
+
+        PlayerStateManager.addInputOverlay(InputOverlay.LoadingScreenContinue);
     }
 
     private static void animateProtagRunSprite(int row)

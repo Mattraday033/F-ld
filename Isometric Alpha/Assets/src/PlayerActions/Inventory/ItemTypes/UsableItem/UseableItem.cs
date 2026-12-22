@@ -8,28 +8,27 @@ public delegate void PlaySFXLogic();
 [System.Serializable]
 public abstract class UsableItem : Item, IJSONConvertable
 {
-    public const string typeIconName = "Usable Item";
-    public const string type = "Use";
+    public const string typeName = "Use";
 
     private string useDescription;
-    private string iconName;
+    private IconType icon;
 
     protected PlaySFXLogic OOCOnUseSFX;
 
-    public UsableItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, string iconName, int worth, PlaySFXLogic OOCOnUseSFX = null) : 
-    base(listID, key, loreDescription, type, subtype, worth)
+    public UsableItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, IconType icon, int worth, PlaySFXLogic OOCOnUseSFX = null) : 
+    base(listID, key, loreDescription, typeName, subtype, worth)
     {
         this.useDescription = useDescription;
-        this.iconName = iconName;
+        this.icon = icon;
 
         this.OOCOnUseSFX = OOCOnUseSFX;
     }
 
-    public UsableItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, string iconName, int worth, int quantity, PlaySFXLogic OOCOnUseSFX = null) : 
-    base(listID, key, loreDescription, Constants.zeroRating, Constants.zeroRating, type, subtype, worth, quantity)
+    public UsableItem(ItemListID listID, string key, string loreDescription, string useDescription, string subtype, IconType icon, int worth, int quantity, PlaySFXLogic OOCOnUseSFX = null) : 
+    base(listID, key, loreDescription, Constants.zeroRating, Constants.zeroRating, typeName, subtype, worth, quantity)
     {
         this.useDescription = useDescription;
-        this.iconName = iconName;
+        this.icon = icon;
 
         this.OOCOnUseSFX = OOCOnUseSFX;
     }
@@ -59,9 +58,9 @@ public abstract class UsableItem : Item, IJSONConvertable
         return true;
     }
 
-    public virtual string getIconName()
+    public virtual IconType getIcon()
     {
-        return iconName;
+        return icon;
     }
 
     public virtual SelectorTemplate getRangeTemplate()
@@ -127,36 +126,6 @@ public abstract class UsableItem : Item, IJSONConvertable
         return useDescriptionAdditions[0] + useDescriptionAdditions[1] + useDescriptionAdditions[2];
     }
 
-    public override CombatAction getCombatAction(AllyStats stats)
-    {
-        return new ItemCombatAction(stats, this);
-    }
-
-    public override GameObject getDescriptionPanelFull(PanelType panelType)
-    {
-        string panelTypeName = "";
-
-        switch (panelType)
-        {
-            case PanelType.Standard:
-
-                if (usableInCombat())
-                {
-                    panelTypeName = PrefabNames.combatUsableUseItemDescPanelFull;
-                }
-                else
-                {
-                    panelTypeName = PrefabNames.useItemDescPanelFull;
-                }
-
-                break;
-            default:
-                throw new IOException("Unknown PanelType: " + panelType);
-        }
-
-        return DescriptionPanel.getDescriptionPanel(panelTypeName);
-    }
-
     public override void describeSelfFull(DescriptionPanel panel)
     {
         base.describeSelfFull(panel);
@@ -164,12 +133,12 @@ public abstract class UsableItem : Item, IJSONConvertable
         DescriptionPanel.setText(panel.useDescriptionText, getUseDescription());
 
         DescriptionPanel.setImageColor(panel.iconBackgroundPanel, Color.black);
-        DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(getIconName()));
+        DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(getIcon()));
     }
 
-    public override string getTypeIconName()
+    public override IconType getTypeIcon()
     {
-        return typeIconName;
+        return IconType.UsableItem;
     }
 
     //IBuildableWithBlocks methods
@@ -177,7 +146,7 @@ public abstract class UsableItem : Item, IJSONConvertable
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getAmountBlock(getQuantityForDisplay()));
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getWorthBlock(getWorthForDisplay()));
@@ -185,12 +154,12 @@ public abstract class UsableItem : Item, IJSONConvertable
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getUseDescription()));
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getLoreDescription()));
 
-        if (getIconName() != null && getIconName().Length > 0 && !getIconName().Equals(getTypeIconName()))
+        if (getIcon() != IconType.NoIcon && getIcon() != getTypeIcon())
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
         }
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getTypeIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getTypeIcon()));
 
         return buildingBlocks;
     }

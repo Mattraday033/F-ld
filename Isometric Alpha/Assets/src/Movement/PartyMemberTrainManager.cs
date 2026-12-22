@@ -11,12 +11,13 @@ public static class PartyMemberTrainManager
     private static void initializePartyMemberTrainManager()
     {
         TransitionManager.AfterTransition.AddListener(createPartyMemberTrain);
-        MovementManager.OnMoveFinished.AddListener(incrementStepCounter);
-        MovementManager.OnMoveFinished.AddListener(hideOverlappingPartyMembersOnMoveEnded);
-        MovementManager.BeforeMoveStarted.AddListener(showPartyMemberTrain);
+        //OnMoveFinished only fires once the player stops, so holding a direction would keep later followers frozen and hidden
+        MovementManager.OnStepFinished.AddListener(incrementStepCounter);
+        //every follower's destination is only known once moveNextInTrain has run, which happens after BeforeMoveStarted
+        MovementManager.AfterMoveStarted.AddListener(showPartyMemberTrain);
 
-        PlayerOOCStateManager.OnStateChangeToInDialogue.AddListener(createPartyMemberTrain);
-        PlayerOOCStateManager.OnStateChangeFromInDialogue.AddListener(destroyPartyMemberTrainIfAreaIsHostile);
+        PlayerStateManager.OnStateChangeToInDialogue.AddListener(createPartyMemberTrain);
+        PlayerStateManager.OnStateChangeFromInDialogue.AddListener(destroyPartyMemberTrainIfAreaIsHostile);
 
         PartyMemberPlacer.OnPartyMemberPlaced.AddListener(createPartyMemberTrain);
         PartyMemberPlacer.OnPartyMemberRemoved.AddListener(createPartyMemberTrain);
@@ -32,7 +33,10 @@ public static class PartyMemberTrainManager
         stepCounter = 1;
         destroyPartyMemberTrain();
 
-        if(AreaManager.locationName == null || AreaManager.locationName.Length == 0 || AreaList.currentAreaIsHostile() || AreaManager.getPlayerParent() == null || cannotCreateTrainInArea())
+        if(string.IsNullOrEmpty(AreaManager.locationName) || 
+            AreaList.currentAreaIsHostile() || 
+            AreaManager.getPlayerParent() == null ||
+            cannotCreateTrainInArea())
         {
             return;
         }
@@ -49,16 +53,9 @@ public static class PartyMemberTrainManager
                 continue;
             }
 
-            PartyMemberMovement partyMemberMovement = GameObject.Instantiate(Resources.Load<GameObject>(PrefabNames.partyMemberFollower), AreaManager.getPlayerParent()).GetComponent<PartyMemberMovement>();
-            
-            partyMemberMovement.partyMember = partyMember;
-            partyMemberMovement.placeInTrain = index+1;
-            
-            // partyMemberMovement.getAnimationManager().setAnimations(partyMemberMovement.getName());
-
-            // partyMemberMovement.getAnimationManager().setFacing(State.playerFacing.getFacing());
-
-            partyMemberMovement.transform.position = AreaManager.getMasterGrid().GetCellCenterWorld(PlayerMovement.getInstance().getCell());
+            //the spawn details add the PartyMemberMovement through PartyMemberMovementSpawnBehaviour and place it on the player's cell
+            GameObject follower = new PartyMemberTrainSpawnDetails(partyMember, index+1).spawnInteractables()[0];
+            PartyMemberMovement partyMemberMovement = follower.GetComponent<PartyMemberMovement>();
 
             partyMemberTrain.Add(partyMemberMovement);
 
@@ -134,8 +131,12 @@ public static class PartyMemberTrainManager
         }
 	}
 	
+	//mirrors hideOverlappingPartyMembers using where everyone is heading, so a step that leaves a follower on top of
+	//the player or another follower, like bumping into a wall, does not reveal it
 	public static void showPartyMemberTrain()
 	{
+        Vector3Int playerEndingCell = MovementTracker.getEndingCell(PlayerMovement.getInstance());
+
         foreach(PartyMemberMovement partyMemberMovement in partyMemberTrain)
         {
             if(stepCounter < partyMemberMovement.placeInTrain)
@@ -143,8 +144,30 @@ public static class PartyMemberTrainManager
                 continue;
             }
 
+            Vector3Int endingCell = MovementTracker.getEndingCell(partyMemberMovement);
+
+            if(endingCell.Equals(playerEndingCell) || endsUnderHigherPriorityPartyMember(partyMemberMovement, endingCell))
+            {
+                continue;
+            }
+
             partyMemberMovement.showSprite();
         }
+	}
+
+	private static bool endsUnderHigherPriorityPartyMember(PartyMemberMovement partyMemberMovement, Vector3Int endingCell)
+	{
+        foreach(PartyMemberMovement otherPartyMember in partyMemberTrain)
+        {
+            if(endingCell.Equals(MovementTracker.getEndingCell(otherPartyMember)) &&
+                !otherPartyMember.partyMember.Equals(partyMemberMovement.partyMember) &&
+                MovementTracker.determineLowestTrainPriority(partyMemberMovement, otherPartyMember) == partyMemberMovement)
+            {
+                return true;
+            }
+        }
+
+        return false;
 	}
 
 	public static void hideOverlappingPartyMembers()
@@ -169,14 +192,4 @@ public static class PartyMemberTrainManager
             }
         }
 	}
-
-    public static void hideOverlappingPartyMembersOnMoveEnded(int index)
-    {
-        if(index != MovementManager.playerSpriteIndex)
-        {
-            return;
-        }
-
-        hideOverlappingPartyMembers();
-    }
 }

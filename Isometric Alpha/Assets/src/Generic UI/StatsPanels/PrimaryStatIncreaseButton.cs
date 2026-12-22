@@ -18,7 +18,7 @@ public class PrimaryStatIncreaseButton : BinaryPanelPopUpButton, IPointerEnterHa
 
     private void Awake()
     {
-        if (PlayerOOCStateManager.currentActivity == OOCActivity.inTutorialSequence)
+        if (PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence)
         {
             button.enabled = false;
             TutorialSequence.OnEnableButtons.AddListener(enableButton);
@@ -65,18 +65,26 @@ public class PrimaryStatIncreaseButton : BinaryPanelPopUpButton, IPointerEnterHa
 
     public PrimaryStat getPrimaryPrimaryStat()
     {
+        //the button only knows its stat by the icon it was given
         if (attachedIcon != null && attachedIcon.sprite != null)
         {
-            switch (attachedIcon.sprite.name)
+            string statIconName = attachedIcon.sprite.name;
+
+            if (statIconName == IconSpriteList.getFileName(IconType.Strength))
             {
-                case IconList.strengthIconName:
-                    return PrimaryStat.Strength;
-                case IconList.dexterityIconName:
-                    return PrimaryStat.Dexterity;
-                case IconList.wisdomIconName:
-                    return PrimaryStat.Wisdom;
-                case IconList.charismaIconName:
-                    return PrimaryStat.Charisma;
+                return PrimaryStat.Strength;
+            }
+            if (statIconName == IconSpriteList.getFileName(IconType.Dexterity))
+            {
+                return PrimaryStat.Dexterity;
+            }
+            if (statIconName == IconSpriteList.getFileName(IconType.Wisdom))
+            {
+                return PrimaryStat.Wisdom;
+            }
+            if (statIconName == IconSpriteList.getFileName(IconType.Charisma))
+            {
+                return PrimaryStat.Charisma;
             }
         }
 

@@ -11,14 +11,14 @@ public class WinCondition : IDescribable
 
     protected string winConName= "";
     private string winConDescription = "";
-    private string iconName = "";
+    private IconType icon = IconType.NoIcon;
 
     private WinConditionCheck winLogic;
     private CombatEndBehaviour winBehaviour;
     private CombatEndBehaviour lossBehaviour;
 
     public WinCondition( string winConName, 
-                         string iconName, 
+                         IconType icon, 
                          string winConDescription = "", 
                          WinConditionCheck winLogic = null, 
                          CombatEndBehaviour winBehaviour = null, 
@@ -26,7 +26,7 @@ public class WinCondition : IDescribable
     {
         this.winConName = winConName;
         this.winConDescription = winConDescription;
-        this.iconName = iconName;
+        this.icon = icon;
         this.winLogic = winLogic ?? WinLoseConditionList.defeatAllEnemiesLogic;
         this.winBehaviour = winBehaviour ?? WinLoseConditionList.showCombatResults;
         this.lossBehaviour = lossBehaviour ?? WinLoseConditionList.gameOver;
@@ -44,7 +44,7 @@ public class WinCondition : IDescribable
 
     public Sprite getSprite()
     {
-        return Helpers.loadSpriteFromResources(iconName);
+        return IconSpriteList.getSprite(icon);
     }
 
     public virtual bool playerHasWon()
@@ -66,15 +66,10 @@ public class WinCondition : IDescribable
 
     #region IDescribable Methods
     
-    public virtual string getName()
-    {
-        return "Win Con: " + winConName;
-    }
+    public virtual string displayName { get { return "Win Con: " + winConName; } }
+    public virtual string uniqueName { get { return "Win Con: " + winConName; } }
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 
 	public GameObject getRowType(RowType rowType)
     {
@@ -133,9 +128,9 @@ public class WinCondition : IDescribable
 public class DefaultWinCondition : WinCondition
 {
     public DefaultWinCondition( string winConName, 
-                         string iconName, 
+                         IconType icon, 
                          string winConDescription = "") :
-    base(winConName, iconName, winConDescription)
+    base(winConName, icon, winConDescription)
     {
         
     }
@@ -157,18 +152,16 @@ public class WavesWinCondition : WinCondition
     private int wavesRequiredToWin = 0;
 
     public WavesWinCondition(int wavesRequiredToWin, 
-                             string iconName, 
+                             IconType icon, 
                              CombatEndBehaviour winBehaviour = null, 
                              CombatEndBehaviour lossBehaviour = null) : 
-    base(wavesRequiredToWin.ToString(), iconName, winBehaviour: winBehaviour, lossBehaviour: lossBehaviour)
+    base(wavesRequiredToWin.ToString(), icon, winBehaviour: winBehaviour, lossBehaviour: lossBehaviour)
     {
         this.wavesRequiredToWin = wavesRequiredToWin;
     }
     
-    public override string getName()
-    {
-        return "Win Con: Survive " + winConName + " Waves";
-    }
+    public override string displayName { get { return "Win Con: Survive " + winConName + " Waves"; } }
+    public override string uniqueName { get { return "Win Con: Survive " + winConName + " Waves"; } }
     
     public override string getWinConDescription()
     {
@@ -236,10 +229,10 @@ public class EndOfCombatCutSceneScript
             yield return new WaitForSeconds(.5f);
         }
         
-        foreach (string spriteName in cutSceneSpriteNames)
-        {
-            AnimationManager.PlayAnimationByNPCName.Invoke(MonsterNameList.puppetedPrefix + spriteName, CharacterAnimationType.Attack_Normal_Front);
-        }
+        // foreach (string spriteName in cutSceneSpriteNames)
+        // {
+        //     AnimationManager.PlayAnimationByNPCName.Invoke(MonsterNameList.puppetedPrefix + spriteName, CharacterAnimationType.Attack_Normal_Front);
+        // }
 
         playBluntEffectOnAllAllies();
 
@@ -260,7 +253,7 @@ public class EndOfCombatCutSceneScript
         {
             foreach (GridCoords allyCoords in ally.positions)
             {
-                CombatAnimationManager.loadInstantEffect(EffectAnimationType.Blunt.ToString(), allyCoords, false, 0, false, true);
+                AnimationTracker.loadInstantEffect(EffectAnimationType.Blunt, allyCoords, false, 0, false, true);
             }
         }
     }
@@ -275,7 +268,9 @@ public class EndOfCombatCutSceneScript
 
         foreach (Stats ally in allies)
         {
-            if (ally.combatSprite == null || ally.positions.Count == 0)
+            GameObject combatSprite = ally.getCombatSprite();
+
+            if (combatSprite == null || ally.positions.Count == 0)
             {
                 continue;
             }
@@ -287,7 +282,7 @@ public class EndOfCombatCutSceneScript
             Vector3 rowDownOffset = CombatGrid.getPositionAt(currentCoords.row + 15, currentCoords.col)
                                   - CombatGrid.getPositionAt(currentCoords.row, currentCoords.col);
 
-            Transform spriteTransform = ally.combatSprite.transform;
+            Transform spriteTransform = combatSprite.transform;
 
             spriteTransforms.Add(spriteTransform);
             startPositions.Add(spriteTransform.position);

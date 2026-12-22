@@ -7,13 +7,13 @@ public class PreventStunTrait : Trait
     
     public PreventStunTrait(string traitName, 
                             string traitDescription = "", 
-                            string iconName = "",
+                            IconType icon = IconType.NoIcon,
                             int roundsLeft = 1,
                             bool permanent = true) : 
     base(traitName, 
                  TraitType.Interaction, 
                  traitDescription, 
-                 iconName,
+                 icon,
                  roundsLeft: roundsLeft,
                  permanent: permanent)
     {

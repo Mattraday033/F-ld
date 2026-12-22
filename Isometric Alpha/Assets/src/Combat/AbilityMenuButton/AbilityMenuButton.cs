@@ -11,6 +11,10 @@ using UnityEngine.EventSystems;
 public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler, 
     IPointerExitHandler, IHoverIconSource
 {
+    //the same gap the prefab leaves between the button's right edge and its costs
+    private const float costParentGapAboveButton = 5.625f;
+    private const int maxCostsPerRow = 2;
+
     public SlotIconHover parentHover;
 
     public int index;
@@ -24,6 +28,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
     public TextMeshProUGUI cooldownCostText;
 
     public Transform costParent;
+    public CostIconArea costIconArea;
 
     public Button abilityMenuButton;
     public Image lockedIcon;
@@ -45,6 +50,64 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         }
 
         InspectNode.OnInspect.AddListener(preventParentHoverOnInspect);
+
+        positionCostParent();
+    }
+
+    //the prefab places the costs to the right of the button, which is where the east side buttons keep them
+    private void positionCostParent()
+    {
+        RectTransform costRect = costParent as RectTransform;
+
+        if(costRect == null)
+        {
+            return;
+        }
+
+        switch(index)
+        {
+            case AbilityMenuManager.NorthCircleIndex:
+            case AbilityMenuManager.SouthCircleIndex:
+                moveCostsAboveButton(costRect);
+                break;
+            case AbilityMenuManager.SouthWestCircleIndex:
+            case AbilityMenuManager.WestCircleIndex:
+            case AbilityMenuManager.NorthWestCircleIndex:
+                moveCostsToLeftOfButton(costRect);
+                break;
+        }
+    }
+
+    //centered over the button, with the first row of costs closest to it and each later row above the last
+    private void moveCostsAboveButton(RectTransform costRect)
+    {
+        costRect.anchorMin = new Vector2(.5f, 1f);
+        costRect.anchorMax = new Vector2(.5f, 1f);
+        costRect.pivot = new Vector2(.5f, 0f);
+        costRect.anchoredPosition = new Vector2(0f, costParentGapAboveButton);
+
+        setCostGridStartCorner(costRect, GridLayoutGroup.Corner.LowerLeft);
+    }
+
+    //mirrors the prefab's placement across the button, so the first cost of each row is still the one next to the button
+    private void moveCostsToLeftOfButton(RectTransform costRect)
+    {
+        costRect.anchorMin = new Vector2(1f - costRect.anchorMin.x, costRect.anchorMin.y);
+        costRect.anchorMax = new Vector2(1f - costRect.anchorMax.x, costRect.anchorMax.y);
+        costRect.pivot = new Vector2(1f - costRect.pivot.x, costRect.pivot.y);
+        costRect.anchoredPosition = new Vector2(-costRect.anchoredPosition.x, costRect.anchoredPosition.y);
+
+        setCostGridStartCorner(costRect, GridLayoutGroup.Corner.UpperRight);
+    }
+
+    private void setCostGridStartCorner(RectTransform costRect, GridLayoutGroup.Corner corner)
+    {
+        GridLayoutGroup costGrid = costRect.GetComponent<GridLayoutGroup>();
+
+        if(costGrid != null)
+        {
+            costGrid.startCorner = corner;
+        }
     }
 
     private void OnDestroy()
@@ -57,7 +120,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
     public void handleCombatMouseClick()
     {
-        if(CombatStateManager.currentActivity == CurrentActivity.Tutorial)
+        if(PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence)
         {
             abilityMenuManager.setCurrentlySelectedAbilityIndex(index);
 
@@ -77,7 +140,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
     private void enableButtonComponent()
     {
-        if (CombatStateManager.inCombat && abilityMenuButton != null && !abilityMenuManager.displayOnly && loadedCombatAction != null && !loadedCombatAction.unactivatable())
+        if (CombatStateManager.inCombat && abilityMenuButton != null && !abilityMenuManager.displayOnly && loadedCombatAction != null && !loadedCombatAction.unactivatable)
         {
             abilityMenuButton.enabled = true;
         }
@@ -98,7 +161,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
             return;
         }
 
-        setDisplay(loadedCombatAction.getIconSprite(), ColorList.grey25);
+        setDisplay(loadedCombatAction.iconSprite, ColorList.grey25);
     }
 
     public void setDisplay(Sprite abilityIconSprite, Color iconBackgroundColor)
@@ -115,31 +178,31 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         }
         else
         {
-            // Debug.LogError("action is " + action.getName());
+            // Debug.LogError("action is " + action.uniqueName);
         }
 
         loadedCombatAction = action;
 
-        if (CombatStateManager.inCombat && CombatGrid.combatantExistsAtCoords(SelectorManager.currentSelector.getCoords(), out Stats actor))
+        if (CombatStateManager.inCombat && CombatGrid.tryGetCombatantAt(SelectorManager.currentSelector.getCoords(), out Combatant actor))
         {
-            loadedCombatAction.setActor(actor);
+            loadedCombatAction.actorStats = actor.stats;
         }
     }
 
     public bool isSelectable()
     {
         return enabled && loadedCombatAction != null &&
-                loadedCombatAction.getCooldownRemaining() <= 0 &&
-                (loadedCombatAction.usableWithoutItemsInInventory() ||
-                    (loadedCombatAction.getSourceItem() != null &&
-                        loadedCombatAction.getSourceItem().getQuantity() > 0));
+                loadedCombatAction.cooldownRemaining <= 0 &&
+                (loadedCombatAction.usableWithoutItemsInInventory ||
+                    (loadedCombatAction.sourceItem != null &&
+                        loadedCombatAction.sourceItem.quantity > 0));
     }
 
 
     public void selectButton(bool playSFX = true)
     {
         iconOutline.color = Color.yellow;
-        Helpers.updateSpritePosition(iconOutline.gameObject);
+        GameObjectUtil.updateGameObjectPosition(iconOutline.gameObject);
 
         if(playSFX)
         {
@@ -150,7 +213,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
     public void deselectButton()
     {
         iconOutline.color = ColorList.grey25;
-        Helpers.updateSpritePosition(iconOutline.gameObject);
+        GameObjectUtil.updateGameObjectPosition(iconOutline.gameObject);
     }
 
     public virtual void enable()
@@ -226,19 +289,19 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
                 Destroy(previewSelectorObject);
             }
 
-            Selector selectorClone = SelectorFactory.buildByTemplate(loadedCombatAction.getRangeTemplate());
+            Selector selectorClone = SelectorFactory.buildByTemplate(loadedCombatAction.rangeTemplate);
 
             // selectorClone.SetActive(true);
 
             // previewSelectorObject = selectorClone.getSelectorObject();
 
-            if (loadedCombatAction.isSelfTargeting())
+            if (loadedCombatAction.selfTargeting)
             {
                 selectorClone.setToLocation(SelectorFactory.playerCursor.getCoords());
             }
-            else if (loadedCombatAction.targetsAllySection())
+            else if (loadedCombatAction.targetsOnlyAllySection)
             {
-                selectorClone.setToLocation(Range.getRangeAllyStartingPosition(loadedCombatAction.getRangeTemplate()));
+                selectorClone.setToLocation(Range.getRangeAllyStartingPosition(loadedCombatAction.rangeTemplate));
             }
             else
             {
@@ -253,83 +316,13 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
     public void enableCombatActionSelector()
     {
-        loadedCombatAction.setSelector(SelectorFactory.buildByTemplate(loadedCombatAction.getRangeTemplate()));
-
-        SelectorManager.currentSelector = loadedCombatAction.getSelector();
-
-        loadedCombatAction = setCombatActionSelectorStartingPosition(loadedCombatAction);
-
-        if(CombatGrid.combatantExistsAtCoords(SelectorFactory.playerCursor.getCoords(), out Stats actor))
+        //set first, since setting the actor clears the selector that beginTargeting makes
+        if(CombatGrid.tryGetCombatantAt(SelectorFactory.playerCursor.getCoords(), out Combatant actor))
         {
-            loadedCombatAction.setActor(actor);
+            loadedCombatAction.actorStats = actor.stats;
         }
 
-        getDescriptionPanelSlot().revertToPrimaryDescribable();
-        getDescriptionPanelSlot().setPrimaryDescribable(loadedCombatAction);
-
-        SelectorManager.updateAllDamagePreviews();
-
-        SelectorManager.displayCurrentHoverUI();
-    }
-
-    private CombatAction setCombatActionSelectorStartingPosition(CombatAction action)
-    {
-
-        SelectorManager selectorManager = SelectorManager.getInstance();
-
-        if (loadedCombatAction.isSelfTargeting())
-        {
-            loadedCombatAction.getSelector().setToLocation(SelectorFactory.playerCursor.getCoords());
-            loadedCombatAction.getSelector().selfTargeting = true;
-            return action;
-        }
-
-        loadedCombatAction.getSelector().selfTargeting = false;
-
-        if (loadedCombatAction.targetsAllySection())
-        {
-            if (loadedCombatAction.getRangeTemplate() == SelectorTemplate.BoxThree)
-            {
-                loadedCombatAction.getSelector().setToLocation(Range.getRangeAllyStartingPosition(loadedCombatAction.getRangeTemplate()));
-            }
-            else
-            {
-                loadedCombatAction.getSelector().setToLocation(SelectorFactory.playerCursor.getCoords());
-            }
-
-            return action;
-        }
-        else if (!loadedCombatAction.targetsAllySection() && loadedCombatAction.getRangeTemplate() == SelectorTemplate.BoxThree)
-        {
-            loadedCombatAction.getSelector().setToStartLocation();
-
-            return action;
-        }
-
-        //loadedCombatAction.getSelector().setToStartLocation();
-
-        if (CombatGrid.enemyHasMandatoryTarget(out Stats mandatoryTarget) &&
-            !loadedCombatAction.getSelector().hasAtLeastOneMandatoryTarget() && 
-            loadedCombatAction.getSelector().singleTile())
-        {
-            GridCoords mandatoryTargetCoords = mandatoryTarget.positions.Count > 0 ? mandatoryTarget.positions[0] : GridCoords.getDefaultCoords();
-
-            loadedCombatAction.getSelector().setToClosestLegalLocation(new GridCoords(mandatoryTargetCoords.row,
-                                                                    mandatoryTargetCoords.col));
-
-            return action;
-        }
-
-        List<Stats> allAliveEnemies = CombatGrid.getAllAliveEnemyCombatants();
-
-        Stats closestTarget = (Stats)allAliveEnemies[allAliveEnemies.Count - 1];
-
-        if (closestTarget.positions.Count > 0)
-        {
-            loadedCombatAction.getSelector().setToClosestLegalLocation(closestTarget.positions[0]);
-        }
-
-        return action;
+        SelectorManager.beginTargeting(loadedCombatAction);
     }
 
     public void greyOutAbility()
@@ -343,8 +336,8 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
         disableButtonComponent();
 
-        Helpers.updateGameObjectPosition(abilityIcon.gameObject);
-        Helpers.updateGameObjectPosition(iconBackground.gameObject);
+        GameObjectUtil.updateGameObjectPosition(abilityIcon.gameObject);
+        GameObjectUtil.updateGameObjectPosition(iconBackground.gameObject);
     }
 
     public void resetGreyOutStatus()
@@ -358,8 +351,8 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
         enableButtonComponent();
 
-        Helpers.updateGameObjectPosition(abilityIcon.gameObject);
-        Helpers.updateGameObjectPosition(iconBackground.gameObject);
+        GameObjectUtil.updateGameObjectPosition(abilityIcon.gameObject);
+        GameObjectUtil.updateGameObjectPosition(iconBackground.gameObject);
     }
 
     public bool isSelected()
@@ -376,13 +369,13 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
     {
         if (loadedCombatAction != null)
         {
-            if (loadedCombatAction.getCooldownRemaining() == 0)
+            if (loadedCombatAction.cooldownRemaining == 0)
             {
                 cooldownParent.SetActive(false);
 
-                if (isSelected() && !loadedCombatAction.getActionCostTypes().Contains(ActionCostType.None))
+                if (isSelected() && loadedCombatAction.hasActionCost)
                 {
-                    setAllActionCosts(loadedCombatAction.getActionCostTypes(), loadedCombatAction.getActionCosts());
+                    setAllActionCosts(loadedCombatAction);
                 }
                 else
                 {
@@ -392,7 +385,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
             else
             {
                 cooldownParent.SetActive(true);
-                cooldownCostText.text = "" + loadedCombatAction.getCooldownRemaining();
+                cooldownCostText.text = "" + loadedCombatAction.cooldownRemaining;
 
                 destroyAllCostIcons();
             }
@@ -409,44 +402,28 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         costParent.gameObject.SetActive(false);
     }
 
-    private void setAllActionCosts(ActionCostType[] costTypes, int[] actionCosts)
+    private void setAllActionCosts(CombatAction action)
     {
         destroyAllCostIcons();
 
-        for (int index = 0; index < costTypes.Length && index < actionCosts.Length; index++)
-        {
-            setActionCostText(costTypes[index], actionCosts[index]);
-        }
-    }
+        List<CombatActionCost> costs = action.costs;
 
-    private void setActionCostText(ActionCostType costType, int actionCost)
-    {
+        if(costs.Count == 0 || costIconArea == null)
+        {
+            return;
+        }
+
         costParent.gameObject.SetActive(true);
 
-        CostIcon costIcon = Instantiate(Resources.Load<GameObject>(PrefabNames.costIcon), costParent).GetComponent<CostIcon>();
+        //two to a row, but a lone cost gets a one-wide grid so it isn't left in half of an empty row
+        GridLayoutGroup costGrid = costParent.GetComponent<GridLayoutGroup>();
 
-        costIcon.setCostType(costType);
-        costIcon.setCostText(actionCost.ToString());
+        if(costGrid != null)
+        {
+            costGrid.constraintCount = Mathf.Clamp(costs.Count, 1, maxCostsPerRow);
+        }
 
-        // switch (costType)
-        // {
-        //     case ActionCostType.RedKnife:
-        //         redKnifeCostText.text = "" + actionCost;
-        //         break;
-        //     case ActionCostType.BlueShield:
-        //         blueShieldCostText.text = "" + actionCost;
-        //         break;
-        //     case ActionCostType.YellowThorn:
-        //         yellowThornCostText.text = "" + actionCost;
-        //         break;
-        //     case ActionCostType.GreenLeaf:
-        //         greenLeafCostText.text = "" + actionCost;
-        //         break;
-
-        //     default:
-        //         cooldownCostText.text = "" + actionCost;
-        //         return;
-        // }
+        costIconArea.createCostIcons(costs);
     }
 
     public void setToLockedStatus()
@@ -472,6 +449,11 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
 
     public DescriptionPanelSlot getDescriptionPanelSlot()
     {
+        if(AbilityMenuManager.getInstance() == null)
+        {
+            return null;
+        }
+
         return AbilityMenuManager.getInstance().descriptionPanelSlot;
     }
 
@@ -493,10 +475,10 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         {
             getDescriptionPanelSlot().setTempDescribable(loadedCombatAction);
 
-            if (!loadedCombatAction.getActionCostTypes().Contains(ActionCostType.None) && !loadedCombatAction.unactivatable())
-            {
-                setAllActionCosts(loadedCombatAction.getActionCostTypes(), loadedCombatAction.getActionCosts());
-            }
+            // if (loadedCombatAction.hasActionCost && !loadedCombatAction.unactivatable)
+            // {
+            //     setAllActionCosts(loadedCombatAction);
+            // }
 
             CombatHoverTileManager.GetHoverSelector.RemoveAllListeners();
             SelectorManager.declareSelectors();
@@ -520,7 +502,7 @@ public class AbilityMenuButton : MonoBehaviour, IPointerEnterHandler,
         if (CombatStateManager.inCombat)
         {
             getDescriptionPanelSlot().revertToPrimaryDescribable();
-            destroyAllCostIcons();
+            // destroyAllCostIcons();
             SelectorManager.declareSelectors();
         }
         else

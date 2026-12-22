@@ -72,7 +72,7 @@ public class FadeToBlackManager : MonoBehaviour
         if(CombatStateManager.inCombat && !LoadSaveFile.midLoad)
         {
             instance = this;
-            createFade(new CircleTransitionReduce(mainCamera.transform, OOCActivity.walking));
+            createFade(new CircleTransitionReduce(mainCamera.transform, CurrentActivity.Walking));
         } else
         {
             startOnSceneLoadOOCFade();
@@ -81,11 +81,13 @@ public class FadeToBlackManager : MonoBehaviour
 
     public void startOnSceneLoadOOCFade()
     {
-        StartCoroutine(waitTwoFramesThenStartFadeBackIn(new FadeBackInTransition(exitActivity: PlayerOOCStateManager.currentActivity)));
+        StartCoroutine(waitTwoFramesThenStartFadeBackIn(new FadeBackInTransition(exitActivity: PlayerStateManager.currentActivity)));
 
-        if(PlayerOOCStateManager.currentActivity == OOCActivity.walking && !Flags.isInNewGameMode())
+        //The start menu is its own activity now, so being in walking is already enough to say a game is
+        //running - the old check needed the newGame flag because the menu also sat in walking.
+        if(PlayerStateManager.currentActivity == CurrentActivity.Walking)
         {
-            PlayerOOCStateManager.setCurrentActivity(OOCActivity.inFade);
+            PlayerStateManager.setCurrentActivity(CurrentActivity.InFade);
         }
 
         setToMaxOpacity();
@@ -95,6 +97,12 @@ public class FadeToBlackManager : MonoBehaviour
     {
         yield return null;
         yield return null;
+
+        //the start menu's save screen is built here, while the screen is still black, so the pause it makes can't be seen
+        if(PlayerStateManager.inMainMenu())
+        {
+            yield return PrebuiltScreenManager.buildStartMenuScreens();
+        }
 
         instance = this;
 
@@ -160,6 +168,37 @@ public class FadeToBlackManager : MonoBehaviour
 		createFade(quickFade);
 	}
 
+    //Fades quickly to black and holds it there, then runs onBlack. For a scene change that blocks for a few frames:
+    //the last frame drawn before it is then black rather than a UI half torn down. A screen that's already black,
+    //or no fader to cover it with, runs onBlack straight away. The fader isn't unloaded with the scene, so the
+    //wait carries on through whatever onBlack starts
+    public static void quickFadeToBlackThen(System.Action onBlack)
+    {
+        if(instance == null || isBlack())
+        {
+            onBlack();
+            return;
+        }
+
+        instance.StartCoroutine(quickFadeToBlackThenCoroutine(onBlack));
+    }
+
+    private static IEnumerator quickFadeToBlackThenCoroutine(System.Action onBlack)
+    {
+        StopFade(FadeType.Screen);
+
+        FadeToBlackTransition fadeOut = new FadeToBlackTransition(skipFadeIn: true);
+        fadeOut.setToQuickFadeTime();
+        createFade(fadeOut);
+
+        while(!fadeOut.isFinished())
+        {
+            yield return null;
+        }
+
+        onBlack();
+    }
+
     public static void startCombatTransition(Transform monsterTransform)
     {
         if(instance == null)
@@ -167,7 +206,7 @@ public class FadeToBlackManager : MonoBehaviour
             return;
         }
 
-        createFade(new CircleTransitionEnlarge(monsterTransform, OOCActivity.preCombat));
+        createFade(new CircleTransitionEnlarge(monsterTransform, CurrentActivity.PreCombat));
     }
 
     public static void createFade(ScreenFade fade)
@@ -228,6 +267,16 @@ public class FadeToBlackManager : MonoBehaviour
         }
         
         instance.fadeToBlackImage.color = Color.black;
+    }
+
+    public static void setToClear()
+    {
+        if(instance == null)
+        {
+            return;
+        }
+
+        instance.fadeToBlackImage.color = Color.clear;
     }
 
     public static void StopFade(FadeType type)

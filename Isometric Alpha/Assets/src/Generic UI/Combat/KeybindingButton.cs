@@ -57,6 +57,11 @@ public class KeybindingButton : MonoBehaviour
         KeyBindingSettingsManager.DisableAllKeyBindButtons.Invoke(keyIndex);
         KeyBindingSettingsManager.currentKeyIndex = keyIndex;
         keybindingButtonLabel.text = blankButtonText;
+
+        //The key being bound would otherwise also fire whatever it is currently bound to. The ListeningForKeyBind
+        //overlay has no actions, so it switches every set off; setNewKey and exitListeningModeWithoutChange
+        //remove it.
+        PlayerStateManager.addInputOverlay(InputOverlay.ListeningForKeyBind);
     }
 
     public void disableButton(int keyIndexToDisable)

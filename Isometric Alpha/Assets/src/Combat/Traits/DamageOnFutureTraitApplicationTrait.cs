@@ -10,24 +10,24 @@ public class DamageOnFutureTraitApplicationTrait : Trait
 	public string damagePenaltyFormula;
 	public TriggerType triggerType;
 
-	public DamageOnFutureTraitApplicationTrait(string traitName, TraitType traitType, string traitDescription, string iconName, string damageOnApplicationFormula, TriggerType triggerType):
-	base(traitName, traitType, traitDescription, iconName)
+	public DamageOnFutureTraitApplicationTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, string damageOnApplicationFormula, TriggerType triggerType):
+	base(traitName, traitType, traitDescription, icon)
 	{
 		this.damageOnApplicationFormula = damageOnApplicationFormula;
 		this.damagePenaltyFormula = "";
 		this.triggerType = triggerType;
 	}
 
-	public DamageOnFutureTraitApplicationTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft, string damageOnApplicationFormula, TriggerType triggerType):
-	base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft)
+	public DamageOnFutureTraitApplicationTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft, string damageOnApplicationFormula, TriggerType triggerType):
+	base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft)
 	{
 		this.damageOnApplicationFormula = damageOnApplicationFormula;
 		this.damagePenaltyFormula = "";
 		this.triggerType = triggerType;
 	}
 
-	public DamageOnFutureTraitApplicationTrait(string traitName, TraitType traitType, string traitDescription, string iconName, int roundsLeft, string damageOnApplicationFormula, string damagePenaltyFormula, TriggerType triggerType):
-	base(traitName, traitType, traitDescription, iconName, roundsLeft: roundsLeft)
+	public DamageOnFutureTraitApplicationTrait(string traitName, TraitType traitType, string traitDescription, IconType icon, int roundsLeft, string damageOnApplicationFormula, string damagePenaltyFormula, TriggerType triggerType):
+	base(traitName, traitType, traitDescription, icon, roundsLeft: roundsLeft)
 	{
 		this.damageOnApplicationFormula = damageOnApplicationFormula;
 		this.damagePenaltyFormula = damagePenaltyFormula;

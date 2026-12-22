@@ -37,7 +37,7 @@ public abstract class CombatMouseHover : MonoBehaviour
     public void OnMouseDown()
     {
         if(AbilityMenuButton.hoveringOverAbilityMenuButton || 
-            CombatStateManager.currentActivity == CurrentActivity.InEscapeMenu || 
+            PlayerStateManager.currentActivity == CurrentActivity.InEscapeMenu || 
             CutOutMaskInternalBlockerManager.isBlocking())
         {
             return;
@@ -45,7 +45,7 @@ public abstract class CombatMouseHover : MonoBehaviour
 
         if (CombatStateManager.whoseTurn == WhoseTurn.Player)
         {
-            switch (CombatStateManager.currentActivity)
+            switch (PlayerStateManager.currentActivity)
             {
                 case CurrentActivity.ChoosingActor:
 
@@ -64,21 +64,13 @@ public abstract class CombatMouseHover : MonoBehaviour
 
                     break;
                 case CurrentActivity.ChoosingLocation:
-                    if (canMoveToLocation(AbilityMenuManager.getInstance().getCurrentlySelectedAction()))
+                    if (canMoveToLocation(SelectorManager.getActionBeingTargeted()))
                     {
                         moveSelectorToTarget();
                         SelectorManager.handleChoosingLocation();
                     }
                     break;
-                case CurrentActivity.ChoosingTertiary:
-
-                    if (canMoveToLocation(AbilityMenuManager.getInstance().getCurrentlySelectedAction()))
-                    {
-                        moveSelectorToTarget();
-                        SelectorManager.handleChoosingTertiary();
-                    }
-                    break;
-                case CurrentActivity.Tutorial:
+                case CurrentActivity.InTutorialSequence:
 
                     if (handleTutorialClick())
                     {
@@ -101,10 +93,10 @@ public abstract class CombatMouseHover : MonoBehaviour
 
     protected bool canMoveToLocation(CombatAction combatAction)
     {
-        if (CombatGrid.positionIsOnAlliedSide(getTargetCoords()) && combatAction.targetsAllySection())
+        if (CombatGrid.positionIsOnAlliedSide(getTargetCoords()) && combatAction.targetsOnlyAllySection)
         {
             return true;
-        } else if (CombatGrid.positionIsOnEnemySide(getTargetCoords()) && !combatAction.targetsAllySection())
+        } else if (CombatGrid.positionIsOnEnemySide(getTargetCoords()) && !combatAction.targetsOnlyAllySection)
         {
             return true;
         }
@@ -126,7 +118,7 @@ public abstract class CombatMouseHover : MonoBehaviour
     {
         if(hasTargetStats(out Stats target))
         {
-            return target.combatSprite;
+            return target.getCombatSprite();
         } else
         {
             return null;

@@ -56,6 +56,12 @@ public class TutorialSequenceStepTargetButton : TutorialSequenceStepTargetUIObje
 
 	public override void assignToTutorialSequence(TutorialSequenceStep tutorialSequenceStep)
 	{
+		//a button inside the prebuilt map window is still listening while the map is hidden
+		if (!onScreen())
+		{
+			return;
+		}
+
 		if (tutorialSequenceStep.isTutorialTarget(getTutorialHash()))
 		{
 			if (EscapeStack.getEscapableObjectsCount() <= 0)
@@ -81,7 +87,7 @@ public class TutorialSequenceStepTargetButton : TutorialSequenceStepTargetUIObje
 
         if(skip)
         {
-            PlayerOOCStateManager.OnLeavingTutorialSequenceState.AddListener(unhighlight);
+            PlayerStateManager.OnLeavingTutorialSequenceState.AddListener(unhighlight);
         }
 	}
 
@@ -92,6 +98,6 @@ public class TutorialSequenceStepTargetButton : TutorialSequenceStepTargetUIObje
 		advanceSequenceOnButtonPress = false;
 		currentButton = null;
         
-        PlayerOOCStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
+        PlayerStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
 	}
 }

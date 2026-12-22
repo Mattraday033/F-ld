@@ -110,7 +110,7 @@ public static class MouseHoverManager
     {
         if (mouseHoverBase != null)
         {
-            GameObject.DestroyImmediate(mouseHoverBase);
+            GameObject.Destroy(mouseHoverBase);
         }
     }
 
@@ -126,7 +126,7 @@ public static class MouseHoverManager
 
         while (timeWaited < timeToWait)
         {
-            if (Input.GetKey(KeyCode.Mouse0) && !destroy)
+            if (InputReader.isHeld(KeyCode.Mouse0) && !destroy)
             {
                 timeWaited = 0f;
             }
@@ -235,16 +235,27 @@ public static class MouseHoverManager
 
         if (hoverDescriptionPanelObject != null)
         {
-            GameObject.DestroyImmediate(hoverDescriptionPanelObject);
+            GameObject.Destroy(hoverDescriptionPanelObject);
         }
 
         hoverDescriptionPanelSlot = null;
     }
 
+    //for something that is being hidden rather than destroyed. A hover panel it was showing used to be destroyed with it
+    public static void destroyHoverIconInside(Transform container)
+    {
+        if (hoverDescriptionPanelObject != null && hoverDescriptionPanelObject.transform.IsChildOf(container))
+        {
+            GameObject.Destroy(hoverDescriptionPanelObject);
+
+            hoverDescriptionPanelSlot = null;
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod]
     private static void initializeMouseHoverManager()
     {
-        PlayerOOCStateManager.OnStateChange.AddListener(destroyHoverIcon);
+        PlayerStateManager.OnStateChange.AddListener(destroyHoverIcon);
 
         mouseHoverBase = null;
         coroutineParent = null;

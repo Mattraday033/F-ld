@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -52,11 +53,16 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
     {
         hoverCollider = GetComponent<PolygonCollider2D>();
 
+        //the effect managers are on child objects, so they're readied here in case they haven't woken yet
+        backEffectManager.Awake();
         backEffectManager.loops = true;
-        backEffectManager.setAnimations(EffectAnimationType.BackSelector2);
+        backEffectManager.animationData = AnimationDataList.backSelector2;
+        backEffectManager.startAnimation();
 
+        frontEffectManager.Awake();
         frontEffectManager.loops = true;
-        frontEffectManager.setAnimations(EffectAnimationType.FrontSelector2);
+        frontEffectManager.animationData = AnimationDataList.frontSelector2;
+        frontEffectManager.startAnimation();
 
         CombatStateManager.OnActivityChangeToInEscapeMenu.AddListener(disableHoverCollider);
         CombatStateManager.OnActivityChangeFromInEscapeMenu.AddListener(enableHoverCollider);
@@ -122,14 +128,105 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
     private void OnEnable()
     {
         SelectorManager.SelectorMoved.AddListener(determineVisbility);
+        SelectorManager.SelectorMoved.AddListener(updateOutlineFromSelectors);
+        CombatActionOrderRow.HoldActorOutlines.AddListener(holdOutline);
+        CombatActionOrderRow.ReleaseActorOutlines.AddListener(releaseOutline);
         HoverPanelPopUpButton.HoverPriorityRequest.AddListener(answerCurrentCombatantPriorityRequest);
     }
 
     private void OnDisable()
     {
         SelectorManager.SelectorMoved.RemoveListener(determineVisbility);
+        SelectorManager.SelectorMoved.RemoveListener(updateOutlineFromSelectors);
+        CombatActionOrderRow.HoldActorOutlines.RemoveListener(holdOutline);
+        CombatActionOrderRow.ReleaseActorOutlines.RemoveListener(releaseOutline);
         HoverPanelPopUpButton.HoverPriorityRequest.RemoveListener(answerCurrentCombatantPriorityRequest);
     }
+
+    #region Combatant Outline
+
+    //the action an action order row is keeping outlined, whose actors' outlines the selectors must leave alone.
+    //Every tile keeps it, since an action like a volley has an actor on several of them
+    private CombatAction outlineHeldFor;
+
+    private void holdOutline(CombatAction action)
+    {
+        outlineHeldFor = action;
+    }
+
+    private void releaseOutline(CombatAction action)
+    {
+        if(ReferenceEquals(action, outlineHeldFor))
+        {
+            outlineHeldFor = null;
+        }
+    }
+
+    //outlines the creature standing on this tile while it's inside a visible selector, a job its CombatantHover used to do.
+    //Every tile under a creature reaches the same answer, since the whole creature is checked rather than this one tile
+    private void updateOutlineFromSelectors(List<Selector> visibleSelectors)
+    {
+        if(!hasTargetCombatant(out Combatant combatant))
+        {
+            return;
+        }
+
+        Stats target = combatant.stats;
+
+        if(RepositionChainLookup.isPlaceholder(target) || outlineIsHeld(target))
+        {
+            return;
+        }
+
+        //a mandatory target's fading highlight would otherwise go on to overwrite the outline set here
+        CombatantHover.StopHighlightFadeMandatoryTarget.Invoke(target);
+
+        //the Combatant outlines every GameObject of its creature, not just the one on this tile
+        if(!target.isDead && insideSelectors(target, visibleSelectors))
+        {
+            combatant.setOutline();
+        } else
+        {
+            combatant.removeOutline();
+        }
+    }
+
+    //held by an action order row, or by the mouse sitting on one of the creature's sprites
+    private bool outlineIsHeld(Stats target)
+    {
+        if(outlineHeldFor != null && outlineHeldFor.actorIsPartOfAction(target))
+        {
+            return true;
+        }
+
+        foreach(Combatant combatant in target.combatants)
+        {
+            if(combatant != null && combatant.hover != null && combatant.hover.revealPriorityHeld)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool insideSelectors(Stats target, List<Selector> visibleSelectors)
+    {
+        foreach(Selector selector in visibleSelectors)
+        {
+            GridCoords[] gridCoords = selector.getAllSelectorCoords();
+
+            if(target.isInsideCoordinates(gridCoords) ||
+                RepositionChainLookup.getLivePlaceholders(target).Any(p => p.isInsideCoordinates(gridCoords)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    #endregion
 
     #region
     
@@ -159,7 +256,6 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
                 frontSpriteRenderer.color = currentColor;
 
                 if(CombatStateManager.inCombat && 
-                    CombatStateManager.currentActivity == CurrentActivity.ChoosingTertiary && 
                     (currentColor.Equals(Color.yellow) || currentColor.a < 1f))
                 {
                     arrowSpriteRenderer.color = currentColor;
@@ -205,20 +301,20 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
     public void OnMouseEnter()
     {
         if(AbilityMenuButton.hoveringOverAbilityMenuButton || 
-            CombatStateManager.currentActivity == CurrentActivity.InEscapeMenu)
+            PlayerStateManager.currentActivity == CurrentActivity.InEscapeMenu)
         {
             return;
         }
 
         CombatHoverTileManager.GetHoverSelector.AddListener(getHoverSelector);
 
-        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetStats(out Stats target) && target.isAlive())
+        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetCombatant(out Combatant target) && target.stats.isAlive)
         {
             revealPriorityHeld = true;
 
-            target.healthBarManager.setHovered(true);
+            setHealthBarHovered(target, true);
 
-            CombatActionOrderRow.HighlightRow.Invoke(target, true);
+            CombatActionOrderRow.HighlightRow.Invoke(target.stats, true);
         }
 
         SelectorManager.declareSelectors();
@@ -227,28 +323,38 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
     public void OnMouseExit() 
     {
         if(AbilityMenuButton.hoveringOverAbilityMenuButton || 
-            CombatStateManager.currentActivity == CurrentActivity.InEscapeMenu)
+            PlayerStateManager.currentActivity == CurrentActivity.InEscapeMenu)
         {
             return;
         }
 
         CombatHoverTileManager.GetHoverSelector.RemoveListener(getHoverSelector);
 
-        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetStats(out Stats target) && target.isAlive())
+        if (CombatStateManager.whoseTurn == WhoseTurn.Player && hasTargetCombatant(out Combatant target) && target.stats.isAlive)
         {
             revealPriorityHeld = false;
 
-            target.healthBarManager.setHovered(false);
+            setHealthBarHovered(target, false);
 
-            CombatActionOrderRow.HighlightRow.Invoke(target, false);
+            CombatActionOrderRow.HighlightRow.Invoke(target.stats, false);
         }
 
         SelectorManager.declareSelectors();
     }
 
+    private void setHealthBarHovered(Combatant target, bool isHovered)
+    {
+        HealthBarManager healthBarManager = target.primaryHealthBar;
+
+        if(healthBarManager != null)
+        {
+            healthBarManager.setHovered(isHovered);
+        }
+    }
+
     public void OnMouseOver() 
     {
-        if(CombatStateManager.currentActivity == CurrentActivity.InEscapeMenu)
+        if(PlayerStateManager.currentActivity == CurrentActivity.InEscapeMenu)
         {
             return;
         } else if(AbilityMenuButton.hoveringOverAbilityMenuButton)
@@ -270,12 +376,11 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
             return;
         }
 
-        switch(CombatStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
-            case CurrentActivity.Tutorial:
+            case CurrentActivity.InTutorialSequence:
                 waitingOnMouseUp = true;
                 return;
         }
@@ -288,12 +393,11 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
             return;
         }
 
-        switch(CombatStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
-            case CurrentActivity.Tutorial:
+            case CurrentActivity.InTutorialSequence:
                 ReleaseAllMouseUpWaits.Invoke();
                 return;
         }
@@ -305,9 +409,17 @@ public class CombatHoverTile : CombatMouseHover, IPointerDownHandler, IPointerUp
         onEnemySide = CombatGrid.positionIsOnEnemySide(targetCoords);
     }
 
+    //the Combatant standing on this tile
+    private bool hasTargetCombatant(out Combatant combatant)
+    {
+        return CombatGrid.tryGetCombatantAt(targetCoords, out combatant);
+    }
+
     protected override bool hasTargetStats(out Stats target)
     {
-        return CombatGrid.combatantExistsAtCoords(targetCoords, out target);
+        target = hasTargetCombatant(out Combatant combatant) ? combatant.stats : null;
+
+        return target != null;
     }
 
     protected override GridCoords getTargetCoords()

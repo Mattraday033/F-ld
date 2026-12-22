@@ -14,6 +14,10 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
     public readonly static UnityEvent<Stats> HoldRevealPriority = new UnityEvent<Stats>();
     public readonly static UnityEvent<Stats> ReleaseRevealPriority = new UnityEvent<Stats>();
 
+    //covers every actor of the action, where the reveal priority only goes to the assigned one
+    public readonly static UnityEvent<CombatAction> HoldActorOutlines = new UnityEvent<CombatAction>();
+    public readonly static UnityEvent<CombatAction> ReleaseActorOutlines = new UnityEvent<CombatAction>();
+
     public readonly static UnityEvent OnPointerEnterCombatActionOrderRow = new UnityEvent();
     public readonly static UnityEvent OnPointerExitCombatActionOrderRow = new UnityEvent();
 
@@ -87,8 +91,8 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
 
 		CombatAction actionBeingDescribed = getCombatActionBeingDescribed();
 
-		if (CombatStateManager.currentActivity == CurrentActivity.Waiting ||
-			CombatStateManager.currentActivity == CurrentActivity.Retreating ||
+		if (PlayerStateManager.currentActivity == CurrentActivity.Waiting ||
+			PlayerStateManager.currentActivity == CurrentActivity.Retreating ||
             actionBeingDescribed == null)
 		{
 			return;
@@ -106,6 +110,7 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
         }
 
         HoldRevealPriority.Invoke(actor);
+        HoldActorOutlines.Invoke(actionBeingDescribed);
 
         CombatHoverTileManager.GetHoverSelector.AddListener(getHoverSelector);
         SelectorManager.declareSelectors();
@@ -118,8 +123,8 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
     {
 		CombatAction actionBeingDescribed = getCombatActionBeingDescribed();
 
-        if (CombatStateManager.currentActivity == CurrentActivity.Waiting ||
-			CombatStateManager.currentActivity == CurrentActivity.Retreating ||
+        if (PlayerStateManager.currentActivity == CurrentActivity.Waiting ||
+			PlayerStateManager.currentActivity == CurrentActivity.Retreating ||
             actionBeingDescribed == null || 
             !actionBeingDescribed.hasAssignedActor(out Stats actor))
         {
@@ -156,11 +161,26 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
             return;
         }
 
-        Selector hoverSelector = combatAction.getSelector().clone();
+        Selector hoverSelector = combatAction.selector.clone();
 
         hoverSelector.alwaysRed = true;
 
         container.selector = hoverSelector;
+
+        foreach(CombatAction followUp in combatAction.actionChain.Skip(1))
+        {
+            //reading the selector of a follow up that found no target would make it look for one again
+            if(!followUp.requiresTargeting)
+            {
+                continue;
+            }
+
+            Selector followUpSelector = followUp.selector.clone();
+
+            followUpSelector.alwaysRed = true;
+
+            container.followUpSelectors.Add(followUpSelector);
+        }
     }
 
 	public void removeHoverDataFromScreen()
@@ -173,7 +193,9 @@ public class CombatActionOrderRow : GridRow, IPointerEnterHandler, IPointerExitH
 		rowBackground.color = Color.white;
 		
 		CombatAction actionBeingDescribed = getCombatActionBeingDescribed();
-		
+
+        ReleaseActorOutlines.Invoke(actionBeingDescribed);
+
 		actionBeingDescribed.removeHighlightFromActorSprites();
 
         CombatHoverTileManager.GetHoverSelector.RemoveListener(getHoverSelector);

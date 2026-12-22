@@ -24,9 +24,9 @@ public static class Strength
 
     public static int getCurrentRegenerationAmount(AllyStats stats)
     {
-        int amountToHeal = (int)(stats.getTotalHealth() * PartyStats.getPartyRegenAmount()) + StatBoostSource.calculateAllStatFormulas(stats.getAllStatBoosts(), b => b.getBonusStrengthFormula());
+        int amountToHeal = (int)(stats.totalHealth * PartyStats.getPartyRegenAmount()) + StatBoostSource.calculateAllStatFormulas(stats.allStatBoosts, b => b.getBonusStrengthFormula());
 
-        int missingHealth = stats.getMissingHealth();
+        int missingHealth = stats.missingHealth;
 
         if (missingHealth < amountToHeal)
         {
@@ -100,9 +100,9 @@ public static class Strength
 
 	public static CombatAction[] getStartingActions(AllyStats statSource)
     {
-        AbilityList.initialize();
+        CombatActionList.initialize();
         
-		return new CombatAction[] { new FistAttack(statSource), AbilityList.getAbility(statSource,"s-2-1"), AbilityList.getAbility(statSource,"s-2-1"), null, null, null, null, null, null, null, null, null };
+		return new CombatAction[] { new FistAttack(statSource), CombatActionList.getCombatAction(statSource,"s-2-1"), CombatActionList.getCombatAction(statSource,"s-2-1"), null, null, null, null, null, null, null, null, null };
 	}
 
 	public static int getPartyMemberStrengthAtLevel(string partyMemberName, int level)

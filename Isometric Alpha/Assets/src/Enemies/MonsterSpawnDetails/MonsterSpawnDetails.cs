@@ -8,103 +8,60 @@ public class MonsterSpawnDetails : OOCSpawnDetails
 {
     public const bool followsPlayer = true;
 
-    public Facing facing;
+    public override Transform parent { get { return AreaManager.getMonsterParent(); } }
+    protected override string tag { get { return LayerAndTagManager.enemyTag; } }
+    protected override int layer { get { return LayerAndTagManager.enemyLayer; } }
+
+    //monsters are keyed by their pack index, which MonsterSpawnDetailsList assigns from their place in the area's list
+    public override SpawnParams spawnParams { get { return SpawnParamsList.getMonsterSpawnParams(AreaManager.locationName, index.ToString()); } }
+
     public MonsterMovementType movementType;
 
-    public MonsterSpawnDetails(string npcName, 
-                                Vector3Int cellCoords, 
-                                Facing facing = Facing.Random, 
-                                MonsterMovementType movementType = MonsterMovementType.Random, 
+    public MonsterSpawnDetails(string displayName,
+                                Vector3Int cellCoords,
+                                Facing facing = Facing.Random,
+                                MonsterMovementType movementType = MonsterMovementType.Random,
                                 string tutorialTargetHash = "",
                                 IAppearance appearance = null) :
-    base(npcName, appearance: appearance, cellCoords: cellCoords, tutorialTargetHash: tutorialTargetHash)
+    base(displayName, appearance: appearance, cellCoords: cellCoords, facing: facing, tutorialTargetHash: tutorialTargetHash)
     {
-        this.facing =  facing;
         this.movementType = movementType;
 
         if(tutorialTargetHash.Length > 0)
         {
             this.movementType = MonsterMovementType.Stationary;
         }
-    }
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.oocMonster;
-    }
+        aestheticSpawnBehaviours[typeof(AnimationManagerSpawnBehaviour)] = new AnimationManagerSpawnBehaviour(this, facing);
+        aestheticSpawnBehaviours[typeof(NPCMouseHoverSpawnBehaviour)] = new NPCMouseHoverSpawnBehaviour();
 
-    public override Transform getParent()
-    {
-        return AreaManager.getMonsterParent();
-    }
+        //the icon manager's spawn params check looks the monster up as an NPC, which would bring a defeated monster back when a secret door is found
+        aestheticSpawnBehaviours[typeof(OverHeadIconManagerSpawnBehaviour)] = new OverHeadIconManagerSpawnBehaviour(ignoresSecretDoors: true);
 
-    public virtual void spawnActions(EnemyMovement enemyMovement)
-    {
-        if (hasTutorialTargetHash())
-        {
-            addTutorialTargetComponent(enemyMovement, tutorialTargetHash);
-        }
-
-        MovementManager.addMovementTracker(enemyMovement);
-        enemyMovement.initializeAnimationManager();
-        enemyMovement.setFacing(facing);
-        enemyMovement.movementType = movementType;
-    }
-
-
-    public override void spawnActions(GameObject interactable)
-    {
-        
+        universalSpawnBehaviours[typeof(EnemyMovementSpawnBehaviour)] = new EnemyMovementSpawnBehaviour(this);
     }
 }
 
 public class MovableObjectSpawnDetails: MonsterSpawnDetails
 {
-    private string spritePath;
 
-    public MovableObjectSpawnDetails(string npcName, Vector3Int cellCoords, string spritePath, IAppearance appearance = null) :
-    base(npcName, cellCoords, appearance: appearance)
+    public override Transform parent { get { return AreaManager.getMovableObjectParent(); } }
+    protected override string tag { get { return LayerAndTagManager.untaggedTag; } }
+    protected override int layer { get { return LayerAndTagManager.movableObjectLayer; } }
+
+    public MovableObjectSpawnDetails(string displayName, Vector3Int cellCoords, string tutorialTargetHash = "", IAppearance appearance = null) :
+    base(displayName, cellCoords, appearance: appearance, tutorialTargetHash: tutorialTargetHash)
     {
         this.facing = Facing.Random;
         this.movementType = MonsterMovementType.Random;
-        this.spritePath = spritePath;
-    }
 
-    public MovableObjectSpawnDetails(string npcName, Vector3Int cellCoords, string spritePath, string tutorialTargetHash, IAppearance appearance = null) :
-    base(npcName, cellCoords, appearance: appearance)
-    {
-        this.facing = Facing.Random;
-        this.movementType = MonsterMovementType.Random;
-        this.spritePath = spritePath;
-        this.tutorialTargetHash = tutorialTargetHash;
-    }
+        //a movable object is a static sprite: an animation manager would flip it to match the direction it was pushed in
+        aestheticSpawnBehaviours.Remove(typeof(AnimationManagerSpawnBehaviour));
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.movableObject;
-    }
+        //movable objects get no mouse hover or overhead icons
+        aestheticSpawnBehaviours.Remove(typeof(NPCMouseHoverSpawnBehaviour));
+        aestheticSpawnBehaviours.Remove(typeof(OverHeadIconManagerSpawnBehaviour));
 
-    public override Transform getParent()
-    {
-        return AreaManager.getMovableObjectParent();
-    }
-
-    public override void spawnActions(EnemyMovement enemyMovement)
-    {
-        // if (hasTutorialTargetHash())
-        // {
-        //     addTutorialTargetComponent(enemyMovement, tutorialTargetHash);
-        // }
-
-        // MovementManager.addMovementTracker(enemyMovement);
-
-        // enemyMovement.getSpriteRenderer().sprite = Helpers.loadSpriteFromResources(getSpriteName());
-    }
-
-
-    public override void spawnActions(GameObject interactable)
-    {
-        // base.spawnActions(interactable);
-        
+        universalSpawnBehaviours[typeof(EnemyMovementSpawnBehaviour)] = new MovableObjectMovementSpawnBehaviour(this);
     }
 }

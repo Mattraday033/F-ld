@@ -5,11 +5,38 @@ using UnityEngine;
 public class Obstacle : MonoBehaviour, IDialogueParticipant
 {
     private bool ignoreSecretDoors;
-    public string obstacleName;
-    public SpriteRenderer spriteRenderer;
 
-	private void Awake()
+    private string _UniqueName = "";
+    public string uniqueName
+    {
+        get
+        {
+            return _UniqueName;
+        }
+        set
+        {
+            _UniqueName = value;
+            _NPCName = NameSourceExtensions.toNPCName(value);
+        }
+    }
+
+    private string _NPCName = "";
+    public string displayName { get { return _NPCName; } }
+
+    private SpriteLayerRendererList _RendererList;
+    public SpriteLayerRendererList rendererList { get { return _RendererList; } }
+
+    public Dialogue dialogue {
+                                get
+                                {
+                                    return null;
+                                }
+                            }
+
+	protected virtual void Awake()
 	{
+        _RendererList = GetComponent<SpriteLayerRendererList>();
+
         createListeners();
 	}
 
@@ -17,21 +44,6 @@ public class Obstacle : MonoBehaviour, IDialogueParticipant
 	{
 		destroyListeners();
 	}
-
-    public void setObstacleName(string obstacleName)
-    {
-        this.obstacleName = obstacleName;
-    }
-
-    public string getName()
-    {
-        return obstacleName;
-    }
-
-    public Dialogue getDialogue()
-    {
-        return null;
-    }
 
     public virtual void setToDown()
     {
@@ -48,7 +60,7 @@ public class Obstacle : MonoBehaviour, IDialogueParticipant
         ignoreSecretDoors = true;
         SecretDoorFlags.OnSecretDoorDiscovery.RemoveListener(checkSpawnParams);   
     } 
-    public void createListeners()
+    public virtual void createListeners()
 	{
         if(!ignoreSecretDoors)
         {
@@ -56,14 +68,14 @@ public class Obstacle : MonoBehaviour, IDialogueParticipant
         }
 	}
 
-	public void destroyListeners()
+	public virtual void destroyListeners()
 	{
 		SecretDoorFlags.OnSecretDoorDiscovery.RemoveListener(checkSpawnParams);
 	}
 
     private void checkSpawnParams(string secretDoorFlag)
     {
-        if(!SpawnParamsList.getSpawnParams(AreaManager.locationName, getName()).canSpawn(getName()))
+        if(!SpawnParamsList.getSpawnParams(AreaManager.locationName, uniqueName).canSpawn(uniqueName))
         {
             gameObject.SetActive(false);
         } else

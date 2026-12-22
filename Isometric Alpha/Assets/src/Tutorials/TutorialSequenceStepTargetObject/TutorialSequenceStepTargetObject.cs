@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class TutorialSequenceStepTargetObject : MonoBehaviour, ITutorialSequenceTarget 
 {
-	public static Dictionary<string, List<ITutorialSequenceTarget>> hashDictionary = new Dictionary<string, List<ITutorialSequenceTarget>>(); 
+	public static Dictionary<string, List<ITutorialSequenceTarget>> hashDictionary;
 
 	public bool useUltraWideTutorialWindow = false;
 	public RectTransform rectTransform;
@@ -98,7 +98,7 @@ public class TutorialSequenceStepTargetObject : MonoBehaviour, ITutorialSequence
 	public virtual void destroyListeners()
 	{
 		TutorialSequence.TutorialSequenceTargetFinder.RemoveListener(assignToTutorialSequence);
-        PlayerOOCStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
+        PlayerStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
         TutorialSequence.OnTutorialTargetVisibilityCheck.RemoveListener(isVisible);
 	}
 
@@ -122,9 +122,31 @@ public class TutorialSequenceStepTargetObject : MonoBehaviour, ITutorialSequence
 		this.tutorialHash = tutorialHash;
 	}
 
+	//the map window this target sits in, if it sits in one, looked for the first time it matters
+	private MapPopUpWindow owningMapWindow;
+	private bool lookedForOwningMapWindow = false;
+
+	//The prebuilt map window can be hidden by its canvas alone, which leaves everything in it switched on.
+	//So for a target inside it, being switched on isn't enough to count as on screen
+	protected bool onScreen()
+	{
+		if (!gameObject.activeInHierarchy)
+		{
+			return false;
+		}
+
+		if (!lookedForOwningMapWindow)
+		{
+			owningMapWindow = GetComponentInParent<MapPopUpWindow>(true);
+			lookedForOwningMapWindow = true;
+		}
+
+		return owningMapWindow == null || !owningMapWindow.isPrebuilt || owningMapWindow.isShowing;
+	}
+
 	public virtual void assignToTutorialSequence(TutorialSequenceStep tutorialSequenceStep)
 	{
-        if(!gameObject.activeInHierarchy)
+        if(!onScreen())
         {
             return;
         }
@@ -176,11 +198,11 @@ public class TutorialSequenceStepTargetObject : MonoBehaviour, ITutorialSequence
             return;
         }
 
-        SpriteOutline spriteOutline = revealable.getSpriteOutline();
+        // SpriteOutline spriteOutline = revealable.getSpriteOutline();
 
-        spriteOutline.createOutline(ColorList.tutorialDefault);
+        // spriteOutline.createOutline(ColorList.tutorialDefault);
         
-        PlayerOOCStateManager.OnLeavingTutorialSequenceState.AddListener(unhighlight);
+        PlayerStateManager.OnLeavingTutorialSequenceState.AddListener(unhighlight);
 	}
 	
     public void unhighlight()
@@ -202,11 +224,11 @@ public class TutorialSequenceStepTargetObject : MonoBehaviour, ITutorialSequence
             return;
         }
 
-        SpriteOutline spriteOutline = revealable.getSpriteOutline();
+        // SpriteOutline spriteOutline = revealable.getSpriteOutline();
 
-        spriteOutline.removeOutline();
+        // spriteOutline.removeOutline();
 
-        PlayerOOCStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
+        PlayerStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
 	}
 
     public void isVisible(TutorialWindowTargetVisibility visibility)
@@ -216,6 +238,13 @@ public class TutorialSequenceStepTargetObject : MonoBehaviour, ITutorialSequence
             return;
         }
 
-        visibility.visible = visibility.tutorialHash.Equals(tutorialHash) && gameObject.activeInHierarchy;
+        visibility.visible = visibility.tutorialHash.Equals(tutorialHash) && onScreen();
+    }
+
+
+    [RuntimeInitializeOnLoadMethod]
+    private static void init()
+    {
+         hashDictionary = new Dictionary<string, List<ITutorialSequenceTarget>>();
     }
 }

@@ -15,46 +15,164 @@ public class EnemyStats : Stats
 
     #region Global Variables
 
-    [SerializeField]
-    private int totalHealth;
-    [SerializeField]
     private bool priorityAttacker;
-    [SerializeField]
     private bool lowPriorityAttacker;
-    public int armor;
+
+    //an enemy takes at most one layout from its pack's spawn layouts, see CombatantSpawnDetails.forSpawn
+    public bool obtainedSpawnLayout = false;
+
+    private CombatAction _CombatAction;
+
+    private const int noCloneKey = -1;
+
+    //set when a template is cloned into an enemy; that enemy's own clones (previews, snapshots) keep it, so they still Equal it
+    private int cloneKey = noCloneKey;
+
+    #endregion
+
+    #region Names
+
+    //the key follows the name with no separator, so DialogueList.scrubNameOfEndNumbers still finds the enemy type.
+    //characterName is left as is, so it still names the enemy type and displayName never shows the key
+    public override string uniqueName
+    {
+        get
+        {
+            return cloneKey == noCloneKey ? base.uniqueName : base.uniqueName + cloneKey;
+        }
+    }
+
+    #endregion
+
+    #region Boolean Properties
+
+    public override bool isPriorityAttacker => priorityAttacker;
+    public override bool isLowPriorityAttacker => lowPriorityAttacker;
+    public override bool notResurrectable => isMinion || isSummon || base.notResurrectable;
+
+    #endregion
+
+    #region Properties
+
+    #region Sprite and GameObject
+
+    public override Color outlineColor => ColorList.attacksOnSight;
+
+    #endregion
+
+    #region Health
+    private int _TotalHealth;
+    public override int totalHealth => _TotalHealth;
+
+    #endregion
+
+    #region Combat and Actions
+
+    private int armor;
+    public override int totalArmorRating => armor + StatBoostSource.calculateAllStatFormulas(allStatBoosts, b => b.getArmorFormula());
+
+    //a fresh clone on every read, so callers can't change the enemy's own action
+    public CombatAction combatAction
+    {
+        get
+        {
+            if (_CombatAction == null || _CombatAction is null)
+            {
+                return null;
+            }
+
+            CombatAction combatActionClone = _CombatAction.clone();
+
+            if(_CombatAction.hasAssignedActor(out Stats actor))
+            {
+                combatActionClone.actorStats = actor;
+            }
+
+            return combatActionClone;
+        }
+    }
+
+    public override EffectAnimationType volleyAnimationType
+    {
+        get
+        {
+            if(combatAction == null)
+            {
+                return EffectAnimationType.Pierce;
+            }
+
+            return combatAction.effectAnimationType;
+        }
+    }
+
+    #endregion
+
+    #region Traits
+
+    public double linkedPercentage
+    {
+        get
+        {
+            Trait linkedTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.getLinkedPercentage() > 0.0);
+
+            if(linkedTrait == null)
+            {
+                return 0.0;
+            }
+
+            return linkedTrait.getLinkedPercentage();
+        }
+    }
+
+    #endregion
+
+    #region Miscellanious
 
     public bool gendered;
-    protected string genderMarker;
+    protected string _GenderMarker;
+    public override string genderMarker
+    {
+        get
+        {
+            if(!gendered)
+            {
+                return base.genderMarker;
+            }
 
-    public string[] animationSuffixes;
+            if(_GenderMarker == null || _GenderMarker.Length <= 0)
+            {
+                setGenderMarker();
+            }
 
-    private CombatAction combatAction;
+            return _GenderMarker;
+        }
+    }
+
+    #endregion
 
     #endregion
 
     #region Constructors
 
     public EnemyStats(  string key,
-                        int armor, 
-                        int tHP, 
-                        CombatAction combatAction = null, 
-                        Trait[] traits = null, 
-                        bool gendered = false, 
-                        string[] animationSuffixes = null, 
+                        int armor,
+                        int tHP,
+                        CombatAction combatAction = null,
+                        Trait[] traits = null,
+                        bool gendered = false,
                         Dictionary<CharacterAnimationType, SFXType> animationAudioClipDictionary = null) :
     base(key)
     {
         this.armor = armor;
 
-        // this.totalHealth = tHP;
-        this.totalHealth = 1;
-        this.currentHealth = totalHealth;
+        this._TotalHealth = tHP;
+        this.currentHealth = _TotalHealth;
 
         this.gendered = gendered;
 
         if(combatAction != null)
         {
-            this.combatAction = combatAction.clone(this);
+            this._CombatAction = combatAction.clone(this);
         }
 
         if(traits != null)
@@ -66,55 +184,42 @@ public class EnemyStats : Stats
             }
         }
 
-        if(animationSuffixes != null)
+        this.animationAudioClipDictionary = animationAudioClipDictionary;
+    }
+
+    #endregion
+
+    #region ICloneable
+
+    public override Stats clone()
+    {
+        EnemyStats clone = (EnemyStats)base.clone();
+
+        if(clone.cloneKey == noCloneKey)
         {
-            this.animationSuffixes = animationSuffixes;
+            clone.cloneKey = INameSource.getCurrentKey();
         }
 
-        this.animationAudioClipDictionary = animationAudioClipDictionary;
+        return clone;
     }
 
     #endregion
 
     #region Sprite and GameObject
 
-    public override Costume getCostume()
+    public override IAppearance appearance
     {
-        return Costume.getDefaultCostume();
-    }
-
-    public override GameObject instantiateCombatSprite(List<GridCoords> coords)
-    {
-        SpawnDetails spawnDetails = obtainSpawnDetails();
-
-        if(spawnDetails != null)
+        get
         {
-            coords = new List<GridCoords>(spawnDetails.allSpawnPositions);
+            return Costume.getDefaultCostume();
         }
-
-        combatSprite = base.instantiateCombatSprite(coords);
-
-        combatSprite.transform.localScale = new Vector3(1f, 1f, 1f);
-
-        Helpers.updateGameObjectPosition(combatSprite);
-
-        return combatSprite;
-    }
-    
-    public override string getCombatSpriteName()
-    {
-        return PrefabNames.enemySprite;
-    }
-    public override Color getOutlineColor()
-    {
-        return ColorList.attacksOnSight;
     }
 
     public override void setToDeadSprite()
     {
         base.setToDeadSprite();
 
-        if (isMinion() || isSummon())
+        if (isMinion || isSummon)
         {
             OnMinionSummonDeath.Invoke();
         }
@@ -137,83 +242,11 @@ public class EnemyStats : Stats
 
     #endregion
 
-    #region Health
-
-    public override int getTotalHealth()
-    {
-       return totalHealth;
-    }
-
-    #endregion
-
     #region Combat and Actions
-
-    public override int getTotalArmorRating()
-    {
-        return armor + StatBoostSource.calculateAllStatFormulas(getAllStatBoosts(), b => b.getArmorFormula());
-    }
 
     public virtual void spawningCombatAction()
     {
         //Empty On Purpose
-    }
-
-    public CombatAction getCombatAction()
-    {
-        if (combatAction == null || combatAction is null)
-        {
-            return null;
-        }
-
-        CombatAction combatActionClone = combatAction.clone();
-
-        if(combatAction.hasAssignedActor(out Stats actor))
-        {
-            combatActionClone.setActor(actor);
-        } 
-
-        return combatActionClone;
-    }
-
-    public override bool isPriorityAttacker()
-    {
-        return priorityAttacker;
-    }
-
-    public override bool isLowPriorityAttacker()
-    {
-        return lowPriorityAttacker;
-    }
-
-    public override string getVolleyAnimationType()
-    {
-        if(getCombatAction() == null)
-        {
-            return EffectAnimationType.Pierce.ToString();
-        }
-
-        return getCombatAction().getEffectAnimationType();
-    }
-
-    #endregion
-
-    #region Traits
-
-    public override bool notResurrectable()
-    {
-        return isMinion() || isSummon() || base.notResurrectable();
-    } 
-
-    public double getLinkedPercentage()
-    {
-        Trait linkedTrait = Helpers.getObjectWithQuality<Trait>(traitContainer, t => t.getLinkedPercentage() > 0.0);
-
-        if(linkedTrait == null)
-        {
-            return 0.0;
-        }
-
-        return linkedTrait.getLinkedPercentage();
     }
 
     #endregion
@@ -222,7 +255,7 @@ public class EnemyStats : Stats
 
     public override void playAnimationSFX(CharacterAnimationType animationType)
     {
-        if(animationAudioClipDictionary == null || 
+        if(animationAudioClipDictionary == null ||
             !animationAudioClipDictionary.ContainsKey(animationType))
         {
             return;
@@ -230,7 +263,7 @@ public class EnemyStats : Stats
 
         if(gendered)
         {
-            switch(getGenderMarker())
+            switch(genderMarker)
             {
                 case Constants.maleMarker:
                     animationAudioClipDictionary = AnimationSFXDictionaryList.maleHumanAudioDictionary;
@@ -250,21 +283,6 @@ public class EnemyStats : Stats
     #endregion
 
     #region Miscellanious
-    
-    public override string getGenderMarker()
-    {
-        if(!gendered)
-        {
-            return base.getGenderMarker();
-        }
-
-        if(genderMarker == null || genderMarker.Length <= 0)
-        {
-            setGenderMarker();
-        }
-        
-        return genderMarker;
-    }
 
     public void setGenderMarker()
     {
@@ -272,31 +290,21 @@ public class EnemyStats : Stats
 
         if(gender == Constants.indexZero)
         {
-            genderMarker = Constants.maleMarker;
+            _GenderMarker = Constants.maleMarker;
         } else
         {
-            genderMarker = Constants.femaleMarker;
+            _GenderMarker = Constants.femaleMarker;
         }
-    }
-
-    public override string getAnimationSuffixes()
-    {
-        if(animationSuffixes == null || animationSuffixes.Length <= 0)
-        {
-            return base.getAnimationSuffixes();
-        }
-
-        return animationSuffixes.OrderBy(a => Guid.NewGuid()).ToList()[0];
     }
 
     public override List<GridCoords> findLocationToSpawn()
     {
-        if(isFrontline())
+        if(isFrontline)
         {
             return new List<GridCoords>() { CreatureSpawner.getNextFreeEnemyFrontLineSpace()};
         }
 
-        if(isBackline())
+        if(isBackline)
         {
             return new List<GridCoords>() { CreatureSpawner.getNextFreeEnemyBackLineSpace()};
         }
@@ -306,18 +314,7 @@ public class EnemyStats : Stats
 
     #endregion
 
-    #region ICloneable
 
-    public override Stats clone()
-    {
-        EnemyStats cloneStats = base.clone() as EnemyStats;
-
-        cloneStats.animationSuffixes = animationSuffixes;
-
-        return cloneStats;
-    }
-
-    #endregion
 
     #region IDescribable
 
@@ -325,17 +322,17 @@ public class EnemyStats : Stats
     {
         base.describeSelfFull(panel);
 
-        if (isMinion())
+        if (isMinion)
         {
-            DescriptionPanel.setText(panel.typeText, TraitList.minion.getName());
+            DescriptionPanel.setText(panel.typeText, TraitList.minion.displayName);
         }
-        else if (isSummon())
+        else if (isSummon)
         {
-            DescriptionPanel.setText(panel.typeText, TraitList.summoned.getName());
+            DescriptionPanel.setText(panel.typeText, TraitList.summoned.displayName);
         }
         else
         {
-            DescriptionPanel.setText(panel.typeText, TraitList.master.getName());
+            DescriptionPanel.setText(panel.typeText, TraitList.master.displayName);
         }
     }
 
@@ -348,7 +345,7 @@ public class EnemyStats : Stats
     // {
     //     List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-    //     buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+    //     buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
     //     buildingBlocks.Add(DescriptionPanelBuildingBlock.getHealthBlock(currentHealth, getTotalHealth()));
 

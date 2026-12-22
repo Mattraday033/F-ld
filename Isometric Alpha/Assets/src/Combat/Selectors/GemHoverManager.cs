@@ -65,13 +65,13 @@ public static class GemHoverManager
             return desired;
         }
 
-        bool choosingLocation = CombatStateManager.currentActivity == CurrentActivity.ChoosingLocation;
+        bool choosingLocation = PlayerStateManager.currentActivity == CurrentActivity.ChoosingLocation;
 
         foreach(Selector selector in visibleSelectors)
         {
             foreach(GridCoords coord in selector.getAllSelectorCoords())
             {
-                if(!CombatGrid.combatantExistsAtCoords(coord, out Stats combatant))
+                if(!CombatGrid.tryGetCombatantAt(coord, out Combatant combatant))
                 {
                     continue;
                 }
@@ -83,7 +83,7 @@ public static class GemHoverManager
                 } else
                 {
                     // Every tile this creature occupies.
-                    foreach(GridCoords occupied in combatant.positions)
+                    foreach(GridCoords occupied in combatant.stats.positions)
                     {
                         desired.Add(occupied);
                     }
@@ -96,16 +96,15 @@ public static class GemHoverManager
 
     private static EffectAnimationManager spawnGem(GridCoords tile)
     {
-        EffectAnimationManager gem = EffectAnimationManager.instantiatePrefab();
-
-        gem.loops = true;       // re-plays forever, never self-deletes
-        gem.damage = 0;         // skips spawnDamageNumbers() (guarded by damage > 0)
-        gem.playSFX = false;    // persistent hover indicator - never plays SFX
-
-        gem.setAnimations(EffectAnimationType.Gem);
+        // Loops forever, never self-deletes. No DamagePacket, so it never makes a damage pop up, and the gem's
+        // AnimationData has no SFX.
+        EffectAnimationManager gem = EffectAnimationManager.createEffect(tile, EffectAnimationType.Gem, AnimationDataList.gem, loops: true);
 
         // Force every gem onto the same sorting layer.
-        gem.spriteRenderer.sortingLayerName = LayerAndTagManager.fourthSortingLayerName;
+        if(gem.rendererList != null)
+        {
+            gem.rendererList[SpriteLayer.Body].sortingLayerName = LayerAndTagManager.fourthSortingLayerName;
+        }
 
         gem.transform.position = gemPosition(tile);
 
@@ -164,8 +163,7 @@ public static class GemHoverManager
 
         if(gem != null)
         {
-            // Plain destroy - do NOT call removeAnimation(), which triggers win/loss + dead-combatant checks.
-            Object.DestroyImmediate(gem.gameObject);
+            Object.Destroy(gem.gameObject);
         }
     }
 
@@ -178,7 +176,7 @@ public static class GemHoverManager
         {
             if(gem != null)
             {
-                Object.DestroyImmediate(gem.gameObject);
+                Object.Destroy(gem.gameObject);
             }
         }
 

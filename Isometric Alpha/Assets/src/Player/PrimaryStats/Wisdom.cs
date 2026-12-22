@@ -81,7 +81,7 @@ public static class Wisdom
 
 	public static CombatAction[] getStartingActions(AllyStats statSource)
 	{
-		return new CombatAction[] { new FistAttack(statSource), AbilityList.getAbility(statSource,"w-2-2"), AbilityList.getAbility(statSource,"w-2-2"), null, null, null, null, null, AbilityList.getAbility(statSource,"w-2-1"), null, null, null, };
+		return new CombatAction[] { new FistAttack(statSource), CombatActionList.getCombatAction(statSource,"w-2-2"), CombatActionList.getCombatAction(statSource,"w-2-2"), null, null, null, null, null, CombatActionList.getCombatAction(statSource,"w-2-1"), null, null, null, };
 	}
 }
 

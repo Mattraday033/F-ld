@@ -43,15 +43,22 @@ public class Ticker : MonoBehaviour
 	
 	public void tickDownAllCooldowns(List<Stats> allAllies)
 	{
+		//ticks each ally's own actions, since the one shared ability menu only holds the last actor's.
+		//Only the activatable slots are ticked, matching the actions the menu can show
 		foreach(Stats ally in allAllies)
 		{
-			AbilityMenuButton[] abilityButtons = ally.getAbilityMenuManager().abilityButtons;
-			
-			foreach(AbilityMenuButton button in abilityButtons)
+			if(!(ally is AllyStats))
 			{
-				if(button.loadedCombatAction != null)
+				continue;
+			}
+
+			CombatAction[] actions = ally.actionArray.getActions();
+
+			for(int index = 0; index < actions.Length && index < CombatActionArray.numberOfActivatablePlayerCombatActions; index++)
+			{
+				if(actions[index] != null)
 				{
-					button.loadedCombatAction.tickDown();
+					actions[index].tickDown();
 				}
 			}
 		}

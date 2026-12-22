@@ -472,41 +472,39 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
 	}
 
 	//IDescribable methods
-	public string getName()
-	{
-		return saveName;
-	}
+	public string displayName { get { return saveName; } }
+	public string uniqueName { get { return saveName; } }
 
-	public bool ineligible()
-	{
-		return false;
-	}
+	[JsonIgnore]
+	public bool ineligible => false;
+
+	//loaded once and shared, since the save screen asks for it once per save row
+	private static GameObject saveRowPrefab;
 
 	public GameObject getRowType(RowType rowType)
 	{
-		return Resources.Load<GameObject>(PrefabNames.saveRow);
+		if (saveRowPrefab == null)
+		{
+			saveRowPrefab = Resources.Load<GameObject>(PrefabNames.saveRow);
+		}
+
+		return saveRowPrefab;
 	}
 
 	public GameObject getDescriptionPanelFull()
 	{
-		return Resources.Load<GameObject>(PrefabNames.saveLoadPanelFull);
+		return null;
 	}
 
 	public GameObject getDescriptionPanelFull(PanelType type)
 	{
-		string descriptionPanelType;
-
 		switch (type)
 		{
 			case PanelType.Notification:
-				descriptionPanelType = PrefabNames.areaNameDescriptionPanel;
-				break;
+				return Resources.Load<GameObject>(PrefabNames.areaNameDescriptionPanel);
 			default:
-				descriptionPanelType = PrefabNames.saveLoadPanelFull;
-				break;
+				return null;
 		}
-
-		return Resources.Load<GameObject>(descriptionPanelType);
 	}
 
 	public GameObject getDecisionPanel()
@@ -575,7 +573,7 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
 	{
 		List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock("Save Name: " + getName()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock("Save Name: " + displayName));
 		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, "Save Number: " + getSaveNumberForDisplay()));
 		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, "Location: " + getLocationUIDisplayName()));
 
@@ -610,31 +608,50 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
         return false;
     }
 
-	//ISortable Methods
-	public int getQuantity()
+	//ISortable properties. None are saved: SaveHandler.createSave serializes the whole blueprint, most of these throw,
+	//and number is only saveNumber read another way
+	[JsonIgnore]
+	public int quantity
 	{
-		throw new NotImplementedException("SaveBlueprints cannot be sorted by Quantity, only name/number");
+		get
+		{
+			throw new NotImplementedException("SaveBlueprints cannot be sorted by Quantity, only name/number");
+		}
 	}
-	public int getWorth()
+	[JsonIgnore]
+	public int worth
 	{
-		throw new NotImplementedException("SaveBlueprints cannot be sorted by Worth, only name/number");
+		get
+		{
+			throw new NotImplementedException("SaveBlueprints cannot be sorted by Worth, only name/number");
+		}
 	}
-	public string getType()
+	[JsonIgnore]
+	public string type
 	{
-		throw new NotImplementedException("SaveBlueprints cannot be sorted by Type, only name/number");
+		get
+		{
+			throw new NotImplementedException("SaveBlueprints cannot be sorted by Type, only name/number");
+		}
 	}
-	public string getSubtype()
+	[JsonIgnore]
+	public string subtype
 	{
-		throw new NotImplementedException("SaveBlueprints cannot be sorted by Subtype, only name/number");
+		get
+		{
+			throw new NotImplementedException("SaveBlueprints cannot be sorted by Subtype, only name/number");
+		}
 	}
-	public int getLevel()
+	[JsonIgnore]
+	public int level
 	{
-		throw new NotImplementedException("SaveBlueprints cannot be sorted by Level, only name/number");
+		get
+		{
+			throw new NotImplementedException("SaveBlueprints cannot be sorted by Level, only name/number");
+		}
 	}
-	public int getNumber()
-	{
-		return Math.Abs(saveNumber);
-	}
+	[JsonIgnore]
+	public int number => Math.Abs(saveNumber);
 
 	private string getSaveNumberForDisplay()
 	{
@@ -647,7 +664,7 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
 			case SaveHandler.autoSave3Name:
 				return "A3";
 			default:
-				return "" + getNumber();
+				return "" + number;
 		}
 	}
 
@@ -660,7 +677,7 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
             return -1;
         }
 
-        return otherSave.getNumber() - getNumber();
+        return otherSave.number - number;
     }
 
 }

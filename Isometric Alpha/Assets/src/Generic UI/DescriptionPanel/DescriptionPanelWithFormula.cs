@@ -87,9 +87,9 @@ public class DescriptionPanelWithFormula : DescriptionPanel
             invulnerabilityText == null)
         {
             return;
-        } else if((PlayerOOCStateManager.currentActivity == OOCActivity.inUI && 
+        } else if((PlayerStateManager.currentActivity == CurrentActivity.InUI && 
             AbilityGridSideTab.getDescribableListType() == DescribableList.AllItems) || 
-            (PlayerOOCStateManager.currentActivity == OOCActivity.inShopUI && 
+            (PlayerStateManager.currentActivity == CurrentActivity.InShopUI && 
             AbilityGridSideTab.getDescribableListType() == DescribableList.ShopKeeperAllItems))
         {
             damageText.gameObject.SetActive(false);
@@ -99,22 +99,22 @@ public class DescriptionPanelWithFormula : DescriptionPanel
             return;
         }
 
-        string subtype = item.getSubtype();
+        string subtype = item.subtype;
 
         if(item as OffHandWeapon != null || item as Shield != null)
         {
-            subtype = Weapon.subtype;
+            subtype = Weapon.subtypeName;
         }
 
         switch (subtype)
         {
-            case Armor.subtype:
+            case Armor.subtypeName:
                 damageText.gameObject.SetActive(false);
                 critRatingText.gameObject.SetActive(false);
                 armorRatingText.gameObject.SetActive(true);
                 invulnerabilityText.gameObject.SetActive(true);
                 return;
-            case Weapon.subtype:
+            case Weapon.subtypeName:
                 damageText.gameObject.SetActive(true);
                 critRatingText.gameObject.SetActive(true);
                 armorRatingText.gameObject.SetActive(false);

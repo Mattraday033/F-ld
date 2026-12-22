@@ -2,12 +2,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 
 public class HealthBarManager : MonoBehaviour
 {
-    
     public GameObject masterSymbol;
     public GameObject minionSymbol;
     public GameObject mandatoryTargetSymbol;
@@ -23,10 +23,7 @@ public class HealthBarManager : MonoBehaviour
 	
     public Stats linkedStats;
 
-    // Whether game logic wants this bar shown (set by show()/hide()). The bar is only
-    // actually revealed while eligible AND (its owner is hovered OR the show-formula/Alt key is held
-    // OR the health-bars-always-visible setting is on).
-    private bool eligible;
+    private bool linkedStatsIsAlive => linkedStats != null && linkedStats.isAlive;
     private bool hovered;
 
     private void Awake()
@@ -40,9 +37,11 @@ public class HealthBarManager : MonoBehaviour
         Trait.OnTraitRemoval.AddListener(updateHealthBarColor);
         // LargeEnemyStats.OnLargeEnemySpawn.AddListener(cleanUpHiddenHealthBars);
         DescriptionPanelBuilder.OnFormulaSwap.AddListener(updateCreatureTypeSymbols);
-        DescriptionPanelBuilder.OnFormulaSwap.AddListener(applyConcealment);
+        DescriptionPanelBuilder.OnFormulaSwap.AddListener(showIfFormulasShown);
         CombatUIModule.OnHideCombatUI.AddListener(hide);
-        GameplaySettingsList.OnHealthBarVisibilitySettingChange.AddListener(applyConcealment);
+        GameplaySettingsList.OnHealthBarVisibilitySettingChange.AddListener(refreshVisibility);
+        CombatStateManager.OnTurnChangeToPlayer.AddListener(refreshVisibility);
+        SelectorManager.SelectorMoved.AddListener(determineVisibility);
 
         if(CombatStateManager.whoseTurn == WhoseTurn.Won ||
                     CombatStateManager.whoseTurn == WhoseTurn.Lost)
@@ -62,16 +61,18 @@ public class HealthBarManager : MonoBehaviour
         Trait.OnTraitRemoval.RemoveListener(updateHealthBarColor);
         // LargeEnemyStats.OnLargeEnemySpawn.RemoveListener(cleanUpHiddenHealthBars);
         DescriptionPanelBuilder.OnFormulaSwap.RemoveListener(updateCreatureTypeSymbols);
-        DescriptionPanelBuilder.OnFormulaSwap.RemoveListener(applyConcealment);
+        DescriptionPanelBuilder.OnFormulaSwap.RemoveListener(showIfFormulasShown);
+        SelectorManager.SelectorMoved.RemoveListener(determineVisibility);
         CombatUIModule.OnHideCombatUI.RemoveListener(hide);
-        GameplaySettingsList.OnHealthBarVisibilitySettingChange.RemoveListener(applyConcealment);
+        GameplaySettingsList.OnHealthBarVisibilitySettingChange.RemoveListener(refreshVisibility);
+        CombatStateManager.OnTurnChangeToPlayer.RemoveListener(refreshVisibility);
     }
 
     // Called by CombatantHover when the mouse enters/leaves this bar's owner.
     public void setHovered(bool isHovered)
     {
         hovered = isHovered;
-        applyConcealment();
+        show();
     }
 
     private bool healthBarsAlwaysVisibleSettingOn()
@@ -79,32 +80,19 @@ public class HealthBarManager : MonoBehaviour
         return GameplaySettingsList.healthBarsAlwaysVisible.settingOptions[Constants.onSettingIndex].set;
     }
 
-    // Reveal the bar only when it is eligible and either the always-visible setting is on,
-    // its owner is hovered, or the Alt/show-formula key is held.
-    private void applyConcealment()
-    {
-        gameObject.SetActive(OverallUIManager.showFormula || 
-                            (eligible && 
-                             CombatStateManager.whoseTurn != WhoseTurn.Resolving &&            
-                                         (
-                                            healthBarsAlwaysVisibleSettingOn() || 
-                                            hovered || 
-                                            (SelectorManager.currentSelector != null && SelectorManager.currentSelector.containsTarget(linkedStats))
-                                         )));
-    }
-
     private void updateCreatureTypeSymbols()
     {
-        if(OverallUIManager.showFormula && linkedStats != null)
+        // OverallUIManager.showFormula &&
+        if(linkedStats != null)
         {
-            masterSymbol.SetActive(linkedStats.isMaster());
-            minionSymbol.SetActive(linkedStats.isMinion());
+            masterSymbol.SetActive(linkedStats.isMaster);
+            minionSymbol.SetActive(linkedStats.isMinion);
         }
-        else
-        {
-            masterSymbol.SetActive(false);
-            minionSymbol.SetActive(false);
-        }
+        // else
+        // {
+        //     masterSymbol.SetActive(false);
+        //     minionSymbol.SetActive(false);
+        // }
     }
 
     public void updateHealthBarColor(Trait trait)
@@ -114,22 +102,22 @@ public class HealthBarManager : MonoBehaviour
             return;
         }
 
-        stunnedSymbol.SetActive(linkedStats.isStunned());
-        mandatoryTargetSymbol.SetActive(linkedStats.isMandatoryTarget());
+        stunnedSymbol.SetActive(linkedStats.isStunned);
+        mandatoryTargetSymbol.SetActive(linkedStats.isMandatoryTarget);
         
-        if(linkedStats.isDebuffed() && linkedStats.isBuffed())
+        if(linkedStats.isDebuffed && linkedStats.isBuffed)
         {
             backgroundImage.color = ColorList.buffedDebuffed;
             return;
         }
 
-        if(linkedStats.isBuffed())
+        if(linkedStats.isBuffed)
         {
             backgroundImage.color = ColorList.buffedBlue;
             return;
         }
 
-        if(linkedStats.isDebuffed())
+        if(linkedStats.isDebuffed)
         {
             backgroundImage.color = ColorList.debuffedPurple;
             return;
@@ -138,38 +126,90 @@ public class HealthBarManager : MonoBehaviour
         backgroundImage.color = ColorList.healthyGreen;
     }
 
+    //only refreshes what the bar shows. Whether it's visible is left to determineVisibility, hovers and the always-visible setting,
+    //so taking damage while actions resolve doesn't bring the bar up
     public void setLinkedStats(Stats statsToLink)
     {
-        if(statsToLink != null && statsToLink.isRepositionClone())
+        if(RepositionChainLookup.isPlaceholder(statsToLink))
         {
             return;
         }
 
         linkedStats = statsToLink;
 
+        updateCreatureTypeSymbols();
         updateHealthBarColor(null);
-        show();
     }
 
-    public void hide()
+    //run when the always-visible setting changes and when the turn passes back to the player.
+    //Goes by the setting alone; showing a bar for a selector or hover is left to determineVisibility
+    private void refreshVisibility()
     {
-        eligible = false;
-        gameObject.SetActive(false);
+        if(healthBarsAlwaysVisibleSettingOn())
+        {
+            show();
+        } else
+        {
+            hide();
+        }
     }
 
-    public void show()
+    private void determineVisibility(List<Selector> declaredSelectors)
     {
-        if(linkedStats == null || linkedStats.isDead() ||
+        if(linkedStats == null || linkedStats.isDead ||
             CombatStateManager.whoseTurn == WhoseTurn.Won ||
-                    CombatStateManager.whoseTurn == WhoseTurn.Lost)
+                    CombatStateManager.whoseTurn == WhoseTurn.Lost || 
+                    CombatStateManager.whoseTurn == WhoseTurn.Resolving)
         {
             hide();
             return;
         }
 
-        eligible = true;
-        updateHealthBarColor(null);
-        applyConcealment();
+        if(healthBarsAlwaysVisibleSettingOn())
+        {
+            show();
+            return;
+        }
+
+        foreach(Selector selector in declaredSelectors)
+        {
+            if(selector.containsTarget(linkedStats) && 
+                (
+                healthBarsAlwaysVisibleSettingOn() || 
+                hovered || 
+                (SelectorManager.currentSelector != null && SelectorManager.currentSelector.containsTarget(linkedStats))
+                ))
+            {
+                show();
+                return;
+            }
+        }
+
+        hide();
+    }
+
+    public void hide()
+    {
+        gameObject.SetActive(false);
+    }
+
+    //on release, visibility is left to determineVisibility via SelectorManager.declareSelectors
+    private void showIfFormulasShown()
+    {
+        if(OverallUIManager.showFormula)
+        {
+            show();
+        }
+    }
+
+    public void show()
+    {
+        if(linkedStatsIsAlive)
+        {
+            updateCreatureTypeSymbols();
+            updateHealthBarColor(null);
+            gameObject.SetActive(true);
+        }
     }
 
     public void setTotalHealth(int totalHealth)
@@ -177,8 +217,8 @@ public class HealthBarManager : MonoBehaviour
         emptySlider.maxValue = totalHealth;
         previewSlider.maxValue = totalHealth;
 
-        Helpers.updateGameObjectPosition(previewImage.gameObject);
-        Helpers.updateGameObjectPosition(emptyImage.gameObject);
+        GameObjectUtil.updateGameObjectPosition(previewImage.gameObject);
+        GameObjectUtil.updateGameObjectPosition(emptyImage.gameObject);
     }
 
 	public int getTotalHealth()
@@ -197,7 +237,7 @@ public class HealthBarManager : MonoBehaviour
 		
 		if(emptySlider.value > 0 && emptyImage.gameObject != null)
 		{
-			Helpers.updateGameObjectPosition(emptyImage.gameObject);
+			GameObjectUtil.updateGameObjectPosition(emptyImage.gameObject);
 		} else if(emptyImage.gameObject != null)
 		{
 			emptyImage.gameObject.SetActive(false);
@@ -216,7 +256,7 @@ public class HealthBarManager : MonoBehaviour
 
 		if (previewSlider.value > 0 && previewImage.gameObject != null)
 		{
-			Helpers.updateGameObjectPosition(previewImage.gameObject);
+			GameObjectUtil.updateGameObjectPosition(previewImage.gameObject);
 		}
 		else if (previewImage.gameObject != null)
 		{
@@ -243,7 +283,7 @@ public class HealthBarManager : MonoBehaviour
 		
 		if(previewSlider.value > 0 && previewImage.gameObject != null)
 		{
-			Helpers.updateGameObjectPosition(previewImage.gameObject);
+			GameObjectUtil.updateGameObjectPosition(previewImage.gameObject);
 		} else if(previewImage.gameObject != null)
 		{
 			previewImage.gameObject.SetActive(false);
@@ -252,9 +292,9 @@ public class HealthBarManager : MonoBehaviour
 	
     // private void cleanUpHiddenHealthBars()
     // {
-    //     if(!gameObject.activeInHierarchy && (linkedStats == null || linkedStats.isLarge()))
+    //     if(!gameObject.activeInHierarchy && (linkedStats == null || linkedStats.isLarge))
     //     {
-    //         DestroyImmediate(gameObject);
+    //         Destroy(gameObject);
     //     }
     // }
 
@@ -267,24 +307,27 @@ public class HealthBarManager : MonoBehaviour
 
         transform.position = worldPosition;
 
-        Helpers.updateGameObjectPosition(gameObject);
+        GameObjectUtil.updateGameObjectPosition(gameObject);
     }
 
-    public static void createHealthBar(Stats stats, Transform parent)
+    public static HealthBarManager createHealthBar(Stats stats, Transform parent)
     {
         GameObject healthBar = Instantiate(Resources.Load<GameObject>(PrefabNames.healthBar), parent);
         RectTransform rect = healthBar.GetComponent<RectTransform>();
 
-        stats.healthBarManager = healthBar.GetComponent<HealthBarManager>();
-        stats.healthBarManager.linkedStats = stats;
+        HealthBarManager healthBarManager = healthBar.GetComponent<HealthBarManager>();
+        healthBarManager.linkedStats = stats;
         // rect.position = Helpers.getAveragePosition(stats.getAllWorldPositions());
         rect.localScale = new Vector3(.14f, .14f);
         rect.anchoredPosition = Vector3.zero; // e.g. (0, -0.05, 0)
+        rect.localPosition = new(0f,0.225f,0f);
 
         if(CombatStateManager.inCombat && !GameplaySettingsList.healthBarsAlwaysVisible.settingOptions[Constants.onSettingIndex].set)
         {
-            stats.healthBarManager.hide();
+            healthBarManager.hide();
         }
+
+        return healthBarManager;
     }
 
 }

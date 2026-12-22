@@ -57,7 +57,7 @@ public class PartyMemberSelectionScreen : PopUpWindow
 
             currentDescriptionPanel.nameText.text = "Use " + itemBeingDescribed.getKey() + " on a Party Member?";
 			currentDescriptionPanel.hpText.text = itemBeingDescribed.getAmountToHeal() + " HP";
-			currentDescriptionPanel.amountText.text = "x" + itemBeingDescribed.getQuantity();
+			currentDescriptionPanel.amountText.text = "x" + itemBeingDescribed.quantity;
 		} else
 		{
 			currentDescriptionPanel.amountText.text = "x0";
@@ -76,11 +76,11 @@ public class PartyMemberSelectionScreen : PopUpWindow
 	
         foreach (PartyMember partyMember in allPartyMembers)
 		{
-            partyMemberButtons[buttonIndex].setPartyMemberName(partyMember.getName());
+            partyMemberButtons[buttonIndex].setPartyMemberName(partyMember.uniqueName);
 			partyMemberButtons[buttonIndex].partyMemberSelectionScreen = this;
 			
 			if(itemQuantity <= 0 || 
-				partyMember.stats.currentHealth >= partyMember.stats.getTotalHealth())
+				partyMember.stats.currentHealth >= partyMember.stats.totalHealth)
 			{
 				partyMemberButtons[buttonIndex].setInteractibility(false);
 			}
@@ -98,7 +98,7 @@ public class PartyMemberSelectionScreen : PopUpWindow
 		{
             if (hpPanelIndex < allPartyMembers.Count)
 			{
-				partyMemberHPPanels[hpPanelIndex].setPartyMemberName(partyMember.getName());
+				partyMemberHPPanels[hpPanelIndex].setPartyMemberName(partyMember.uniqueName);
 			} else
 			{
 				partyMemberHPPanels[hpPanelIndex].setToBlank();

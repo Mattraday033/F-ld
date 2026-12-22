@@ -23,7 +23,7 @@ public struct NewAbilityWrapper
 
         foreach(Ability ability in newAbilityList)
         {
-            newAbilityKeysList.Add(ability.getKey());
+            newAbilityKeysList.Add(ability.key);
         }
 
         newAbilityKeys = newAbilityKeysList.ToArray();
@@ -112,17 +112,10 @@ public static class NewAbilityManager
             return false;
         }
 
-        char statCharacter = AbilityList.getPrimaryStatCharacter(stat);
+        List<Ability> statAbilities = CombatActionList.getAbilitiesOfStat(stat);
 
-        foreach(Ability newAbility in newAbilityDict[owner])
-        {
-            if(newAbility != null && newAbility.statKey.Length > 0 && newAbility.statKey[0] == statCharacter)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        //Contains matches loaded clones too, since CombatAction.Equals compares uniqueName outside of combat
+        return newAbilityDict[owner].Exists(ability => ability != null && statAbilities.Contains(ability));
     }
 
 
@@ -132,7 +125,7 @@ public static class NewAbilityManager
 
         foreach(KeyValuePair<AllyStats, List<Ability>> kvp in newAbilityDict)        
         {
-            newAbilityWrappers.Add(new NewAbilityWrapper(kvp.Key.getName(), kvp.Value));
+            newAbilityWrappers.Add(new NewAbilityWrapper(kvp.Key.uniqueName, kvp.Value));
         }
 
         return newAbilityWrappers.ToArray();
@@ -155,7 +148,7 @@ public static class NewAbilityManager
 
             foreach(string key in wrapper.newAbilityKeys)
             {
-                Ability ability = AbilityList.getAbility(owner, key) as Ability;
+                Ability ability = CombatActionList.getCombatAction(owner, key) as Ability;
 
                 if(ability != null)
                 {

@@ -34,6 +34,13 @@ public class PartySpriteGridRow : GridRow, IPointerDownHandler, IDragAndDropSour
         OnPartyMemberSelected.AddListener(removeOutlineOnPartyMemberSelection);
     }
 
+    //filling a grid switches its rows off and on again, and each time back on would otherwise add the same two listeners again
+    private void OnDisable()
+    {
+        PartyGridSection.OnPortraitHover.RemoveListener(handlePortraitHover);
+        OnPartyMemberSelected.RemoveListener(removeOutlineOnPartyMemberSelection);
+    }
+
     private void OnDestroy()
     {
         PartyGridSection.OnPortraitHover.RemoveListener(handlePortraitHover);
@@ -90,14 +97,14 @@ public class PartySpriteGridRow : GridRow, IPointerDownHandler, IDragAndDropSour
             imageOutline.removeOutline();
 
             if(ScreenManager.currentPartyMember != null && 
-                ScreenManager.currentPartyMember.getName().Equals(descriptionPanel.getObjectBeingDescribed().getName()))
+                ScreenManager.currentPartyMember.uniqueName.Equals(descriptionPanel.getObjectBeingDescribed().uniqueName))
             {
                 imageOutline.createOutline(ColorList.canBeInteractedWith);
             } 
             return;
         }
 
-        if(descriptionPanel.getObjectBeingDescribed().getName().Equals(allyName))
+        if(descriptionPanel.getObjectBeingDescribed().uniqueName.Equals(allyName))
         {
             imageOutline.createOutline(ColorList.canBeInteractedWith);
             startOutlinePulse();

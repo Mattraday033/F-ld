@@ -170,9 +170,19 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 	public bool movesEveryTurn = false;
 	public bool neverMoves = false;
 
-    public AnimationManager animationManager;
-    public SpriteRenderer spriteRenderer;
-    public SpriteOutline outline;
+    [SerializeField]
+    private SpriteLayerRendererList _RendererList;
+    public SpriteLayerRendererList rendererList
+    {
+        get
+        {
+            return _RendererList;
+        }
+        set
+        {
+            _RendererList = value;
+        }
+    }
 
     public OverHeadIconManager iconManager;
 
@@ -214,7 +224,17 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
         }
     }
 
-	public CharacterFacing enemyFacing = new CharacterFacing();
+    //only movable objects use this: everything else reads and writes the animation manager's facing through characterFacing
+	private CharacterFacing enemyFacing = new CharacterFacing();
+
+    //movable objects have no animation manager to hold their facing
+    public override CharacterFacing characterFacing
+    {
+        get
+        {
+            return base.characterFacing ?? enemyFacing;
+        }
+    }
 
     public Collider2D attachedCollider2D;
 
@@ -225,16 +245,17 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 
     private void Awake()
     {
-        outline = new SpriteOutline();
-        outline.setSpriteRenderer(spriteRenderer);
+        RevealAllNonDefeatedEnemies.AddListener(revealIfNotDefeated);
+    }
 
+    //called by the spawn behaviour rather than Awake, which runs before the pack index and icon manager are set
+    public void applyRetreatStun()
+    {
         if(getMonsterPackIndex() == CombatStateManager.retreatedFromIndex)
         {
             retreatStun();
             SkillManager.OnSkillUse.Invoke();
         }
-
-        RevealAllNonDefeatedEnemies.AddListener(revealIfNotDefeated);
     }
 
     protected override void OnDestroy()
@@ -261,7 +282,7 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 
     public virtual void Start()
     {
-        animationManager.linkedStats = EnemyPackInfoList.getEnemyPackInfo(AreaManager.locationName, getMonsterPackIndex()).FoeTypes[0].enemyStats.clone();
+        // animationManager.linkedStats = EnemyPackInfoList.getEnemyPackInfo(AreaManager.locationName, getMonsterPackIndex()).FoeTypes[0].enemyStats.clone();
     }
 
     #region MovementTracker Overrides
@@ -284,6 +305,12 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
         _EndingPosition = AreaManager.getMasterGrid().GetCellCenterWorld(getCurrentCell(this) + _DirectionMod);
     }
 
+    //a step the enemy sits out, or one that was cancelled, leaves the direction at zero
+    public override bool isChangingCells()
+    {
+        return isMoving() && !_DirectionMod.Equals(Vector3Int.zero);
+    }
+
     #endregion
 
     public MovementManager getMovementManager()
@@ -299,11 +326,6 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
     public AllyPackInfo getAllyPackInfo()
     {
         return AllyPackInfoList.getAllyPackInfo(AreaManager.locationName, monsterPackIndex);
-    }
-
-    public virtual SpriteRenderer getSpriteRenderer()
-    {
-        return animationManager.spriteRenderer;
     }
 
     private void OnDrawGizmos()
@@ -367,7 +389,7 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
         else
         {
             // CombatStateManager.whoIsSurprised = SurpriseState.PlayerSurprised;
-            CombatStateManager.whoIsSurprised = MovementManager.determineSurprisedParty(PlayerMovement.getInstance().transform.position, transform.position, enemyFacing.getFacing());
+            CombatStateManager.whoIsSurprised = MovementManager.determineSurprisedParty(PlayerMovement.getInstance().transform.position, transform.position, characterFacing.getFacing());
         }
 
         SceneChange.changeSceneToCombat(this);
@@ -622,11 +644,10 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 
         List<MonsterSpawnDetails> list = MonsterSpawnDetailsList.getMonsterSpawnDetails();
 
-        Transform newMonster = SpawnInfoManager.spawnMonster(list[monsterPackIndex], monsterPackIndex);
+        Transform newMonster = SpawnInfoManager.spawnMonster(list[monsterPackIndex]);
 
+        //destroys this object once the new one has taken its place in the tracker list
         MovementManager.replaceMovementTracker(newMonster.GetComponent<MovementTracker>());
-        
-        DestroyImmediate(gameObject);
 	}
 
     public bool canBePutBackToStartingPosition()
@@ -661,7 +682,7 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
     {
         cunningStunCounter = CunningManager.cunningRange / 2;
 
-        enemyFacing.setToOpposingFacing();
+        characterFacing.setToOpposingFacing();
 
         iconManager.createOverHeadIcon(OverHeadIconType.Cunning, this);
     }
@@ -753,32 +774,10 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
             retreatStunCounter = statsWrapper.retreatCounter;
         }
 
-        setFacing(statsWrapper.facing);
+        characterFacing.currentFacing = statsWrapper.facing;
     }
-
-    public void initializeAnimationManager()
-    {
-        EnemyPackInfo enemyPackInfo = getEnemyPackInfo();
-
-        animationManager.setAnimations(enemyPackInfo.FoeTypes[0].enemyStats.getName());
-    }
-
-	public override void setFacing(Facing newFacing)
-	{
-		getCharacterFacing().currentFacing = newFacing;
-	}
-
-	public override CharacterFacing getCharacterFacing()
-	{
-        return enemyFacing;
-	}
 
     //IRevealable interface methods
-
-    public SpriteOutline getSpriteOutline()
-    {
-        return outline;
-    }
 
     public void createListeners()
     {
@@ -787,8 +786,8 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
         OnOOCMonsterDefeat.AddListener(disableIfDefeated);
         TutorialSequence.OnTutorialTargetVisibilityCheck.AddListener(isVisible);
         ToggleHoverColliders.AddListener(toggleHover);
-        PlayerOOCStateManager.OnStateChangeFromWalking.AddListener(this.revealBasedOnStateChange);
-        PlayerOOCStateManager.OnStateChangeToWalking.AddListener(this.revealBasedOnStateChange);
+        PlayerStateManager.OnStateChangeFromWalking.AddListener(this.revealBasedOnStateChange);
+        PlayerStateManager.OnStateChangeToWalking.AddListener(this.revealBasedOnStateChange);
     }
 
 	public void destroyListeners()
@@ -798,8 +797,8 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
         OnOOCMonsterDefeat.RemoveListener(disableIfDefeated);
         TutorialSequence.OnTutorialTargetVisibilityCheck.RemoveListener(isVisible);
         ToggleHoverColliders.RemoveListener(toggleHover);
-        PlayerOOCStateManager.OnStateChangeFromWalking.RemoveListener(this.revealBasedOnStateChange);
-        PlayerOOCStateManager.OnStateChangeToWalking.RemoveListener(this.revealBasedOnStateChange);
+        PlayerStateManager.OnStateChangeFromWalking.RemoveListener(this.revealBasedOnStateChange);
+        PlayerStateManager.OnStateChangeToWalking.RemoveListener(this.revealBasedOnStateChange);
 	}
 
 	public void toggleHover(bool toggleHover)
@@ -819,10 +818,10 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 	{
         if(toggleReveal)
         {
-            outline.createOutline(getRevealColor());
+            rendererList.createOutline(getRevealColor());
         } else
         {
-            outline.removeOutline();
+            rendererList.removeOutline();
         }
 	}
 
@@ -846,20 +845,20 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 	public void createHoverTag()
 	{
 		MouseHoverManager.getMouseHoverBase();
-		//MouseHoverManager.createHoverTag(getName());
+		//MouseHoverManager.createHoverTag(displayName);
 		MouseHoverManager.createHoverDescBlockPanel(this);
 	}
 
 	public void OnPointerEnter(PointerEventData eventData)
 	{
-        if((eventData != null && eventData.used) || !PlayerOOCStateManager.enemyHoversLegal())
+        if((eventData != null && eventData.used) || !PlayerStateManager.enemyHoversLegal())
         {
             return;
         }
 
 		if (!RevealManager.currentlyRevealed)
 		{
-            outline.createOutline(getRevealColor());
+            rendererList.createOutline(getRevealColor());
 		}
 
         PlayerObject.toggleButtonPrompt(false);
@@ -870,14 +869,14 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 	{
         PlayerObject.restoreButtonPrompt();
 
-        if((eventData != null && eventData.used) || !PlayerOOCStateManager.enemyHoversLegal())
+        if((eventData != null && eventData.used) || !PlayerStateManager.enemyHoversLegal())
         {
             return;
         }
 
 		if (!RevealManager.currentlyRevealed)
 		{
-			outline.removeOutline();
+			rendererList.removeOutline();
 		}
 
         MouseHoverManager.destroyMouseHoverBase();
@@ -885,16 +884,14 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 
 	//IDescribableInBlocks
 
-	public override string getName()
-	{
-        return getEnemyPackInfo().getPackName();
-	}
+	public override string displayName { get { return getEnemyPackInfo().getPackName(); } }
+	public override string uniqueName { get { return getEnemyPackInfo().getPackName(); } }
 
 	public virtual List<DescriptionPanelBuildingBlock> getDescriptionBuildingBlocks()
 	{
 		List<DescriptionPanelBuildingBlock> blocks = new List<DescriptionPanelBuildingBlock>();
 
-		blocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName() + "\n"));
+		blocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName + "\n"));
 
         blocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(" Movement: " + movementType.ToString()+"  \n\n"));
 
@@ -951,7 +948,7 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 			return;
 		}
 
-        outline.createOutline(ColorList.tutorialDefault);
+        rendererList.createOutline(ColorList.tutorialDefault);
 	}
 	public void unhighlight(bool skip)
 	{
@@ -960,7 +957,7 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
 			return;
 		}
 		
-        outline.removeOutline();
+        rendererList.removeOutline();
 	}
 
 	public Vector2 getDimensions()
@@ -970,6 +967,13 @@ public class EnemyMovement : MovementTracker, ISkillTarget, IRevealable, ITutori
     
     public void isVisible(TutorialWindowTargetVisibility visibility)
     {
+        //another target has already answered yes - this tracker's own hash is unset when the hash lives on a
+        //TutorialSequenceStepTargetSprite child, so answering anyway would overwrite that with false
+        if(visibility.visible)
+        {
+            return;
+        }
+
         visibility.visible = visibility.tutorialHash.Equals(tutorialHash) && gameObject.activeInHierarchy;
     }
 }

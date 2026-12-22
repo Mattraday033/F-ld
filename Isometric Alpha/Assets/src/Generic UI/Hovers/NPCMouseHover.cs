@@ -5,11 +5,16 @@ using UnityEngine;
 public class NPCMouseHover : MonoBehaviour
 {
 
-    //Needs to be attached to an object with a 2DCollider Component
-
     public IRevealable[] revealables;
-    public PolygonCollider2D polygonCollider2D;
-    public SpriteRenderer spriteRenderer;
+    public PolygonCollider2D polygonCollider2D
+    {
+        get
+        {
+            return rendererList.bodyCollider;
+        }
+    }
+
+    public SpriteLayerRendererList rendererList; 
 
     public void OnEnable()
     {
@@ -23,20 +28,20 @@ public class NPCMouseHover : MonoBehaviour
 
     public void createListeners()
     {
-        MovementManager.OnMoveFinished.AddListener(setColliderPosition);
-        TransitionManager.AfterTransition.AddListener(setColliderPosition);
+        // MovementManager.OnMoveFinished.AddListener(setColliderPosition);
+        // TransitionManager.AfterTransition.AddListener(setColliderPosition);
 
-        PlayerOOCStateManager.OnStateChangeToSkill.AddListener(disableHover);
-        PlayerOOCStateManager.OnStateChangeFromSkill.AddListener(enableHover);
+        PlayerStateManager.OnStateChangeToSkill.AddListener(disableHover);
+        PlayerStateManager.OnStateChangeFromSkill.AddListener(enableHover);
     }
 
     public void destroyListeners()
     {
-        MovementManager.OnMoveFinished.RemoveListener(setColliderPosition);
-        TransitionManager.AfterTransition.RemoveListener(setColliderPosition);
+        // MovementManager.OnMoveFinished.RemoveListener(setColliderPosition);
+        // TransitionManager.AfterTransition.RemoveListener(setColliderPosition);
 
-        PlayerOOCStateManager.OnStateChangeToSkill.RemoveListener(disableHover);
-        PlayerOOCStateManager.OnStateChangeFromSkill.RemoveListener(enableHover);
+        PlayerStateManager.OnStateChangeToSkill.RemoveListener(disableHover);
+        PlayerStateManager.OnStateChangeFromSkill.RemoveListener(enableHover);
     }
 
     private void disableHover()
@@ -44,48 +49,20 @@ public class NPCMouseHover : MonoBehaviour
         polygonCollider2D.enabled = false;
     }
 
-    private void enableHover()
+    protected virtual void enableHover()
     {
         polygonCollider2D.enabled = true;
     }
 
-    void Start()
-    {
-        revealables = transform.parent.GetComponents<IRevealable>();
-        
-        setColliderPosition();
-    }
-
-    private void setColliderPosition()
-    {
-        setColliderPosition(0);
-    }
-
-    private void setColliderPosition(int index = 0)
-    {
-        transform.parent.position = new Vector2(transform.parent.position.x, transform.parent.position.y);
-        
-        Vector3Int currentCell = AreaManager.getMasterGrid().WorldToCell(transform.parent.position);
-
-        transform.position = new Vector3(transform.position.x, transform.position.y, Helpers.calculateColliderZPosition(currentCell));
-
-        if(spriteRenderer == null)
-        {
-            spriteRenderer = transform.parent.GetComponent<SpriteRenderer>();
-        }
-
-        Helpers.updatePolygonCollider(spriteRenderer, polygonCollider2D);
-    }
-
     private void OnMouseEnter()
     {
-        switch(PlayerOOCStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
-            case OOCActivity.walking:
-            case OOCActivity.cunning:
-            case OOCActivity.observing:
-            case OOCActivity.intimidating:
-            case OOCActivity.inChestUI:
+            case CurrentActivity.Walking:
+            case CurrentActivity.Cunning:
+            case CurrentActivity.Observing:
+            case CurrentActivity.Intimidating:
+            case CurrentActivity.InChestUI:
             
                 foreach(IRevealable revealable in revealables)
                 {
@@ -105,7 +82,7 @@ public class NPCMouseHover : MonoBehaviour
 
     private void OnMouseExit()
     {
-        if(PlayerOOCStateManager.currentActivity == OOCActivity.inTutorialSequence)
+        if(PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence)
         {
             return;            
         }

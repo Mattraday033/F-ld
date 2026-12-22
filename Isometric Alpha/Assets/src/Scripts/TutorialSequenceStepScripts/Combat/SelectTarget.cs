@@ -20,13 +20,13 @@ public class SelectTarget : TutorialSequenceStepScript
             loadedCombatAction = currentAbilityManager.getCurrentlySelectedAction();
         }
 
-        SelectorManager.getInstance().finishChoosingLocation(loadedCombatAction);
+        // SelectorManager.getInstance().finishChoosingLocation(loadedCombatAction);
 
         currentAbilityManager.disableAbilityButtonCanvas();
 
-        CombatStateManager.setCurrentActivity(CurrentActivity.Tutorial);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.InTutorialSequence);
 
-        if (loadedCombatAction.requiresTertiaryCoords())
+        if (loadedCombatAction.requiresTertiaryCoords)
         {
             TutorialSequence.overrideTutorialSequence(TutorialSequenceList.getCombatTutorialSequenceForReposition());
         }

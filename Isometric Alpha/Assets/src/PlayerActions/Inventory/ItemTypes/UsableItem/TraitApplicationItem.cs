@@ -6,20 +6,40 @@ using UnityEngine;
 [System.Serializable]
 public class TraitApplicationItem : CombatItem, IJSONConvertable
 {
-	private const string subtype = "TraitApplication";
+	private const string subtypeName = "TraitApplication";
 	private Trait traitToApply;
 
-	public TraitApplicationItem(ItemListID listId, string key, string loreDescription, string useDescription, string iconName, int worth, SelectorTemplate rangeTemplate, Trait traitToApply, bool useRequiresAnAction, bool targetsEnemySection = false, bool healsTarget = false) :
-    base(listId, key, loreDescription, useDescription, subtype, iconName, worth, rangeTemplate, useRequiresAnAction, targetsEnemySection, healsTarget)
+	public TraitApplicationItem(ItemListID listId, 
+                                string key, 
+                                string loreDescription, 
+                                string useDescription, 
+                                IconType icon, 
+                                int worth, 
+                                SelectorTemplate rangeTemplate,
+                                Trait traitToApply, 
+                                bool useRequiresAnAction, 
+                                bool targetsEnemySection = false, 
+                                bool healsTarget = false) :
+    base(listId, 
+            key, 
+            loreDescription, 
+            useDescription, 
+            subtypeName, 
+            icon, 
+            worth, 
+            rangeTemplate, 
+            useRequiresAnAction, 
+            targetsEnemySection: targetsEnemySection, 
+            healsTarget: healsTarget)
 	{
 		this.traitToApply = traitToApply;
 	}
 
-	public TraitApplicationItem(ItemListID listId, string key, string loreDescription, string useDescription, string iconName, int worth, SelectorTemplate rangeTemplate, Trait traitToApply, bool useRequiresAnAction, int quantity, bool targetsEnemySection = false, bool healsTarget = false) :
-    base(listId, key, loreDescription, useDescription, subtype, iconName, worth, rangeTemplate, useRequiresAnAction, quantity, targetsEnemySection, healsTarget)
-	{
-		this.traitToApply = traitToApply;
-	}
+	// public TraitApplicationItem(ItemListID listId, string key, string loreDescription, string useDescription, IconType icon, int worth, SelectorTemplate rangeTemplate, Trait traitToApply, bool useRequiresAnAction, int quantity, bool targetsEnemySection = false, bool healsTarget = false) :
+    // base(listId, key, loreDescription, useDescription, subtypeName, icon, worth, rangeTemplate, useRequiresAnAction, quantity, targetsEnemySection, healsTarget)
+	// {
+	// 	this.traitToApply = traitToApply;
+	// }
 
 	public override void use(Stats target)
 	{
@@ -48,14 +68,14 @@ public class TraitApplicationItem : CombatItem, IJSONConvertable
         return base.getAmountToHeal();
     }
 
-	public override string getEffectAnimationType()
+	public override EffectAnimationType getEffectAnimationType()
 	{
         if(traitToApply.isBuff())
         {
-		    return EffectAnimationType.Positive.ToString(); 
+		    return EffectAnimationType.Positive;
         } else
         {
-		    return EffectAnimationType.Negative.ToString();
+		    return EffectAnimationType.Negative;
         }
 	}
 

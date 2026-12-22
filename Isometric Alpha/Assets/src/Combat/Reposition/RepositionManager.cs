@@ -49,82 +49,71 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 	{
 		resetRepositioningTypeAndActivity();
 		
-		repositionsRemaining = PartyManager.getPlayerStats().getMaximumRepositionsPerCombat();
+		repositionsRemaining = PartyManager.getPlayerStats().maximumRepositionsPerCombat;
 	}
 	
-	void Update() //here for Key Input
+	//Key input while Repositioning comes from PlayerInputList's repositioning actions, which call these two.
+	//Each returns whether it acted, so the caller only claims the press when something happened.
+
+	public bool handleSelectKeyPress()
 	{
-		if(CombatStateManager.currentActivity == CurrentActivity.Repositioning)
+		if(currentRepositionType == CurrentRepositionType.AllyFormation &&
+			currentRepositionActivity == CurrentRepositionActivity.ChoosingNewLocation &&
+			combatantsRemainingToReposition() > 0)
 		{
-			KeyPressManager.updateKeyBools();
-			
-			if(KeyPressManager.handlingPrimaryKeyPress)
-			{
-				return;
-			}
-			
-			if(currentRepositionType == CurrentRepositionType.SingleAlly)
-			{
-				if(currentRepositionActivity == CurrentRepositionActivity.ChoosingRepositionTarget)
-				{
-					if(KeyBindingList.settingsScreenOrBackKeyPressed())
-					{
-						resetCurrentActivity();
-						resetRepositioningTypeAndActivity();
-						
-						KeyPressManager.handlingPrimaryKeyPress = true;
-					}
-				} else if(currentRepositionActivity == CurrentRepositionActivity.ChoosingNewLocation)
-				{
-					if(KeyBindingList.settingsScreenOrBackKeyPressed()) 
-					{
-						deselectSingleAllyToMove();
-						
-						SelectorManager.resetCurrentSelector();
-						
-						KeyPressManager.handlingPrimaryKeyPress = true;
-					}
-				}
-				
-			} else if(currentRepositionType == CurrentRepositionType.AllyFormation)
-			{
-				if(currentRepositionActivity == CurrentRepositionActivity.ChoosingNewLocation && 
-					combatantsRemainingToReposition() > 0 &&
-					Input.GetKey(KeyBindingList.combatSelectKey.getCurrentKeyCode()))
-				{
-					placeNextRepositionDetailsInList();
-					KeyPressManager.handlingPrimaryKeyPress = true;
-				} else if(KeyBindingList.settingsScreenOrBackKeyPressed())
-				{
-					if(repositionDetailsList.Count == 0)
-					{
-						exitRepositioning();
-					} else
-					{
-						requeueLatestRepositionDetails();
-						repositionUIManager.setConfirmRepositionButtonInteractability(deactivate);
-					}
-					
-					KeyPressManager.handlingPrimaryKeyPress = true;
-				}
-			}
+			placeNextRepositionDetailsInList();
+			return true;
 		}
+
+		return false;
+	}
+
+	public bool handleBackKeyPress()
+	{
+		if(currentRepositionType == CurrentRepositionType.SingleAlly)
+		{
+			if(currentRepositionActivity == CurrentRepositionActivity.ChoosingRepositionTarget)
+			{
+				resetCurrentActivity();
+				resetRepositioningTypeAndActivity();
+				return true;
+			} else if(currentRepositionActivity == CurrentRepositionActivity.ChoosingNewLocation)
+			{
+				deselectSingleAllyToMove();
+				SelectorManager.resetCurrentSelector();
+				return true;
+			}
+		} else if(currentRepositionType == CurrentRepositionType.AllyFormation)
+		{
+			if(repositionDetailsList.Count == 0)
+			{
+				exitRepositioning();
+			} else
+			{
+				requeueLatestRepositionDetails();
+				repositionUIManager.setConfirmRepositionButtonInteractability(deactivate);
+			}
+
+			return true;
+		}
+
+		return false;
 	}
 	
 	public void startSingleAllyReposition()
 	{
-		// CombatStateManager.setCurrentActivity(CurrentActivity.Repositioning);
+		// PlayerStateManager.setCurrentActivity(CurrentActivity.Repositioning);
 		// currentRepositionType = CurrentRepositionType.SingleAlly;
 		// currentRepositionActivity = CurrentRepositionActivity.ChoosingRepositionTarget;
 		
 		// repositionUIManager.updateOnStateChange();
 		
-		// currentSingleTargetRepositionCombatAction = AbilityList.getAbility(AbilityList.moveAllyAbilityKey);
+		// currentSingleTargetRepositionCombatAction = CombatActionList.getCombatAction(CombatActionList.moveAllyAbilityKey);
 	}
 	
 	public void startAllyFormationReposition()
 	{
-		CombatStateManager.setCurrentActivity(CurrentActivity.Repositioning);
+		PlayerStateManager.setCurrentActivity(CurrentActivity.Repositioning);
 		currentRepositionType = CurrentRepositionType.AllyFormation;
 		currentRepositionActivity = CurrentRepositionActivity.ChoosingNewLocation;
 		
@@ -140,7 +129,7 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 	
 	public void startEnemyFormationReposition()
 	{
-		CombatStateManager.setCurrentActivity(CurrentActivity.Repositioning);
+		PlayerStateManager.setCurrentActivity(CurrentActivity.Repositioning);
 		currentRepositionType = CurrentRepositionType.EnemyFormation;
 		currentRepositionActivity = CurrentRepositionActivity.ChoosingNewLocation;
 		
@@ -148,7 +137,7 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 	
 	public void updateOnStateChange()
 	{
-		if(CombatStateManager.currentActivity != CurrentActivity.Repositioning)
+		if(PlayerStateManager.currentActivity != CurrentActivity.Repositioning)
 		{
 			currentRepositionType = CurrentRepositionType.NotRepositioning;
 			currentRepositionActivity = CurrentRepositionActivity.NotRepositioning;
@@ -207,7 +196,7 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 	
 	public void resetRepositionsRemaining()
 	{
-		repositionsRemaining = PartyManager.getPlayerStats().getMaximumRepositionsPerCombat();
+		repositionsRemaining = PartyManager.getPlayerStats().maximumRepositionsPerCombat;
 	}
 	
 	private void requeueLatestRepositionDetails()
@@ -236,18 +225,20 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 	{
 		foreach(Stats combatant in combatants)
 		{
-            if(combatant == null || combatant.combatSprite == null)
+            GameObject combatSprite = combatant.getCombatSprite();
+
+            if(combatSprite == null)
             {
                 continue;
             }
 
-			combatant.combatSprite.SetActive(activateSprites);
+			combatSprite.SetActive(activateSprites);
 		}
 	}
 	
 	private void resetCurrentActivity()
 	{
-		CombatStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
+		PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
 	}
 	
 	private void resetRepositioningTypeAndActivity()
@@ -267,7 +258,7 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 		currentSetOfCombatantsToReposition = new List<Stats>();
 		
 		repositionUIManager.hideConfirmRepositionButton();
-		CombatStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
+		PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
 	}
 	
 	public static void selectSingleAllyToMove(GridCoords coordsOfAlly)
@@ -293,14 +284,14 @@ public class RepositionManager : MonoBehaviour, INeedsUpdateOnStateChange
 		repositionDetailsList = new List<RepositionDetails>();
 		currentSetOfCombatantsToReposition = new List<Stats>();
 		
-		ZoneOfInfluenceManager.getInstance().applyAllZOITraits();
+		ZoneOfInfluenceManager.FullZOITraitRewrite.Invoke();
 		
 		CombatActionManager.getInstance().decideAndShowEnemyCombatActions(dontPopulateCombatActionPanels);
 		CombatActionManager.getInstance().decideAndShowSummonedCombatActions();
 	
 		decrementRepositionsRemaining();
 	
-		CombatStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
+		PlayerStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
 	}
 	
 	public static RepositionManager getInstance()

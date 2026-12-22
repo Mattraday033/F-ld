@@ -30,6 +30,9 @@ public static class SceneChange
     {
         CombatStateManager.setReturnCell(MovementManager.getPlayerCell());
 
+        //the overworld's UI is about to be unloaded, and a prebuilt screen left showing under it would go with it
+        PrebuiltScreenManager.parkAll();
+
         SceneManager.LoadScene(SceneNameList.combat);
         SceneManager.LoadScene(SceneNameList.combatUI, LoadSceneMode.Additive);
     }
@@ -44,27 +47,33 @@ public static class SceneChange
 
     private static IEnumerator waitForFadeFinish()
     {
-        while(PlayerOOCStateManager.currentActivity != OOCActivity.preCombat)
+        while(PlayerStateManager.currentActivity != CurrentActivity.PreCombat)
         {
             yield return null;
         }
 
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.walking);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Walking);
         changeSceneToCombat();
     }
 
     public static void changeSceneToEndOfDemo()
     {
+        PrebuiltScreenManager.discardAll();
+
         SceneManager.LoadScene(SceneNameList.endOfDemo);
     }
 
     public static void changeSceneToOpeningMonologue()
     {
+        PrebuiltScreenManager.discardAll();
+
         SceneManager.LoadScene(SceneNameList.openingMonologue);
     }
 
     public static void changeSceneToOverworld()
     {
+        PrebuiltScreenManager.parkAll();
+
         SceneManager.LoadScene(SceneNameList.overworld);
 
         addOOCUIScene();
@@ -72,6 +81,9 @@ public static class SceneChange
 
     public static void changeSceneToOverworldWithLoadingScreen()
     {
+        //a load starts a different game, so the screens built for this one go now. The loading screen builds the new ones
+        PrebuiltScreenManager.discardAll();
+
         changeSceneToOverworld();
 
         SceneManager.LoadScene(SceneNameList.loadingScreen, LoadSceneMode.Additive);
@@ -84,12 +96,19 @@ public static class SceneChange
 
     public static void changeSceneToStartMenu()
     {
+        //Every route back to the start menu comes through here, so this is where the game re-enters the state
+        //the newGame flag used to stand for. The bypass is needed because setCurrentActivity otherwise refuses
+        //to leave InTutorialSequence for anything but walking.
+        PlayerStateManager.setCurrentActivity(CurrentActivity.MainMenu, tutorialSequenceCheckBypass: true);
+
+        PrebuiltScreenManager.discardAll();
+
         SceneManager.LoadScene(SceneNameList.startMenu);
     }
 
     public static void addOOCUIScene()
     {
-        if(PlayerOOCStateManager.currentActivity == OOCActivity.Defeat)
+        if(PlayerStateManager.currentActivity == CurrentActivity.Defeat)
         {
             return;
         }

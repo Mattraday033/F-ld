@@ -48,7 +48,7 @@ public class CombatActionArray : StatBoostSourceCombiner
         {
             if (combatActions[index] != null)
             {
-                equipCombatAction(index, combatActions[index], removeItem: false);
+                equipCombatAction(index, combatActions[index], removeItem: false, skipUIUpdate: true);
             }
 
         }
@@ -85,16 +85,16 @@ public class CombatActionArray : StatBoostSourceCombiner
     {
         int highestBonusAbilityDamage = 0;
 
-        int offHandBonusDamage = calculateAllStatFormulas(getStatSource().getAllStatBoosts(),
+        int offHandBonusDamage = calculateAllStatFormulas(getStatSource().allStatBoosts,
                                                           b => b.getBonusDamageFormula());
 
         foreach (CombatAction action in combatActions)
         {
-            if (action != null && action.getSourceItem() != null && action.getSourceItem().isEquippable())
+            if (action != null && action.sourceItem != null && action.sourceItem.isEquippable())
             {
                 int currentBonusDamage = DamageCalculator.calculateBonusDamage(action.getDamageFormula());
 
-                Weapon sourceWeapon = action.getSourceItem() as Weapon;
+                Weapon sourceWeapon = action.sourceItem as Weapon;
 
                 if(sourceWeapon != null && sourceWeapon.getIsTwoHanded() && currentBonusDamage > highestBonusAbilityDamage)
                 {
@@ -120,7 +120,7 @@ public class CombatActionArray : StatBoostSourceCombiner
         int slotIndex = 0;
         foreach (CombatAction action in combatActions)
         {
-            if (action != null && action.getName().Equals(actionName))
+            if (action != null && action.uniqueName.Equals(actionName))
             {
                 unequipCombatAction(slotIndex);
                 return;
@@ -144,23 +144,25 @@ public class CombatActionArray : StatBoostSourceCombiner
             return;
         }
 
-        Item oldItem = combatActions[slotIndex].getSourceItem();
+        Item oldItem = combatActions[slotIndex].sourceItem;
 
-        if (oldItem != null && oldItem.getQuantity() > 0 && !oldItem.usableInCombat())
+        if (oldItem != null && oldItem.quantity > 0 && !oldItem.usableInCombat())
         {
             Inventory.addItem(oldItem, ignoreEvent: true);
             // EquippedItems.OnEquipmentChange.Invoke();
         }
 
-        if(!Flags.isInNewGameMode() && !LoadSaveFile.midLoad && 
-            PlayerOOCStateManager.currentActivity == OOCActivity.inUI)
+        if(!PlayerStateManager.inMainMenu() && !LoadSaveFile.midLoad && 
+            PlayerStateManager.currentActivity == CurrentActivity.InUI)
         {
             combatActions[slotIndex].playUnequipSFX();
         }
 
         combatActions[slotIndex] = null;
 
-        if(!LoadSaveFile.midLoad)
+        if(!LoadSaveFile.midLoad &&
+            (PlayerStateManager.currentActivity == CurrentActivity.InUI || 
+                PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence))
         {
             MouseHoverManager.OnHoverPanelCreation.Invoke();
             OnCombatActionArrayChange.Invoke();
@@ -177,12 +179,12 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     private bool actionIsAttack(CombatAction action)
     {
-        return action.getSourceItem() != null && action.getSourceItem().isEquippable();
+        return action.sourceItem != null && action.sourceItem.isEquippable();
     }
 
     private bool indexIsUnlocked(int index)
     {
-        if (index < numberOfActivatablePlayerCombatActions + actor.getPassiveSlotsUnlocked())
+        if (index < numberOfActivatablePlayerCombatActions + actor.passiveSlotsUnlocked)
         {
             return true;
         }
@@ -201,7 +203,7 @@ public class CombatActionArray : StatBoostSourceCombiner
 
         int firstAvailableSlotIndex = -1;
 
-        if (newCombatAction.canBePlacedInPassiveSlot() && !actionIsAttack(newCombatAction))
+        if (newCombatAction.canBePlacedInPassiveSlot && !actionIsAttack(newCombatAction))
         {
             for (int index = (combatActions.Length - 1); index >= 0; index--)
             {
@@ -218,7 +220,7 @@ public class CombatActionArray : StatBoostSourceCombiner
 
             if (actionIsAttack(newCombatAction))
             {
-                maxIndex += actor.getPassiveSlotsUnlocked();
+                maxIndex += actor.passiveSlotsUnlocked;
             }
 
             for (int index = 0; index < maxIndex; index++)
@@ -234,12 +236,12 @@ public class CombatActionArray : StatBoostSourceCombiner
         equipCombatAction(newCombatAction, firstAvailableSlotIndex);
     }
 
-    public void equipCombatAction(int slotIndex, CombatAction newCombatAction, bool removeItem = true)
+    public void equipCombatAction(int slotIndex, CombatAction newCombatAction, bool removeItem = true, bool skipUIUpdate = false)
     {
-        equipCombatAction(newCombatAction, slotIndex, removeItem);
+        equipCombatAction(newCombatAction, slotIndex, removeItem, skipUIUpdate);
     }
 
-    public void equipCombatAction(CombatAction newCombatAction, int slotIndex, bool removeItem = true)
+    public void equipCombatAction(CombatAction newCombatAction, int slotIndex, bool removeItem = true, bool skipUIUpdate = false)
     {
         if (slotIndex >= combatActions.Length || slotIndex < 0)
         {
@@ -253,7 +255,7 @@ public class CombatActionArray : StatBoostSourceCombiner
 
         if (newCombatAction != null)
         {
-            Item newItem = newCombatAction.getSourceItem();
+            Item newItem = newCombatAction.sourceItem;
 
             if (removeItem && newItem != null && !newItem.usableInCombat() &&
                 !newItem.getKey().Equals(ItemList.getMainHandFist(actor as AllyStats).getKey()) &&
@@ -263,7 +265,7 @@ public class CombatActionArray : StatBoostSourceCombiner
             }
 
             combatActions[slotIndex] = newCombatAction.clone();
-            combatActions[slotIndex].setActor(actor);
+            combatActions[slotIndex].actorStats = actor;
         }
         else
         {
@@ -272,15 +274,20 @@ public class CombatActionArray : StatBoostSourceCombiner
 
         if(!LoadSaveFile.midLoad)
         {
-            if(!Flags.isInNewGameMode() &&
-                PlayerOOCStateManager.currentActivity == OOCActivity.inUI && 
+            if(!PlayerStateManager.inMainMenu() &&
+                PlayerStateManager.currentActivity == CurrentActivity.InUI && 
                 OverallUIManager.lastScreenType != ScreenType.SaveAndLoad)
             {
                 newCombatAction.playEquipSFX();
             }
 
-            MouseHoverManager.OnHoverPanelCreation.Invoke();
-            OnCombatActionArrayChange.Invoke();
+            if(!skipUIUpdate &&             
+                (PlayerStateManager.currentActivity == CurrentActivity.InUI || 
+                PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence))
+            {
+                MouseHoverManager.OnHoverPanelCreation.Invoke();
+                OnCombatActionArrayChange.Invoke();
+            }
         }
     }
 
@@ -295,12 +302,12 @@ public class CombatActionArray : StatBoostSourceCombiner
                 continue;
             }
 
-            if (String.Equals(newAction.getKey(), action.getKey(), StringComparison.OrdinalIgnoreCase))
+            if (String.Equals(newAction.key, action.key, StringComparison.OrdinalIgnoreCase))
             {
                 actionSlots++;
             }
 
-            if (actionSlots >= newAction.getMaximumSlots())
+            if (actionSlots >= newAction.maximumSlots)
             {
                 return false;
             }
@@ -320,7 +327,7 @@ public class CombatActionArray : StatBoostSourceCombiner
                 continue;
             }
 
-            if (String.Equals(newAction.getKey(), action.getKey(), StringComparison.OrdinalIgnoreCase))
+            if (String.Equals(newAction.key, action.key, StringComparison.OrdinalIgnoreCase))
             {
                 actionSlots++;
             }
@@ -331,7 +338,7 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     public bool hasAvailableWeaponSlots()
     {
-        return getAmountOfWeaponCombatActions() < actor.getWeaponSlots();
+        return getAmountOfWeaponCombatActions() < actor.weaponSlots;
     }
 
     public int getAmountOfWeaponCombatActions()
@@ -345,7 +352,7 @@ public class CombatActionArray : StatBoostSourceCombiner
                 continue;
             }
 
-            if (action.takesAWeaponSlot())
+            if (action.takesAWeaponSlot)
             {
                 amountOfWeapons++;
             }
@@ -356,7 +363,7 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     public bool everyAvailableCombatActionSlotFilled()
     {
-        for (int index = 0; index < numberOfActivatablePlayerCombatActions + actor.getPassiveSlotsUnlocked(); index++)
+        for (int index = 0; index < numberOfActivatablePlayerCombatActions + actor.passiveSlotsUnlocked; index++)
         {
             if (combatActions[index] == null)
             {
@@ -378,11 +385,11 @@ public class CombatActionArray : StatBoostSourceCombiner
                 continue;
             }
 
-            if (action.autoApply())
+            if (action.autoApply)
             {
-                action.getAppliedTrait().resetStacksToStartingAmount();
+                action.appliedTrait.resetStacksToStartingAmount();
 
-                equippedPassiveTraits.Add(action.getAppliedTrait());
+                equippedPassiveTraits.Add(action.appliedTrait);
             }
         }
 
@@ -391,13 +398,14 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     public bool alreadyHasStance()
     {
-        foreach (CombatAction action in combatActions)
-        {
-            if (action != null && action.getName().Contains(Stance.stanceNameFragment))
-            {
-                return true;
-            }
-        }
+        //uses deprecated combat actions (Stance), see Assets/src/DepricatedCombatActions
+        // foreach (CombatAction action in combatActions)
+        // {
+        //     if (action != null && action.uniqueName.Contains(Stance.stanceNameFragment))
+        //     {
+        //         return true;
+        //     }
+        // }
 
         return false;
     }
@@ -406,7 +414,7 @@ public class CombatActionArray : StatBoostSourceCombiner
     {
         for (int index = 0; index < maxPlayerCombatActions; index++)
         {
-            if (combatActions[index] != null && combatActions[index].getKey().Equals(action.getKey()))
+            if (combatActions[index] != null && combatActions[index].key.Equals(action.key))
             {
                 return index;
             }
@@ -428,28 +436,26 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     public int getTotalRedStacksAtStart()
     {
-        return Helpers.sum<CombatAction>(this, t => t.getRedStacksAtStart()) + actor.getBonusExuberances();
+        return Helpers.sum<CombatAction>(this, t => t.redStacksAtStart) + actor.bonusExuberances;
     }
 
     public int getTotalBlueStacksAtStart()
     {
-        return Helpers.sum<CombatAction>(this, t => t.getBlueStacksAtStart()) + actor.getBonusExuberances();
+        return Helpers.sum<CombatAction>(this, t => t.blueStacksAtStart) + actor.bonusExuberances;
     }
 
     public int getTotalYellowStacksAtStart()
     {
-        return Helpers.sum<CombatAction>(this, t => t.getYellowStacksAtStart()) + actor.getBonusExuberances();
+        return Helpers.sum<CombatAction>(this, t => t.yellowStacksAtStart) + actor.bonusExuberances;
     }
 
     public int getTotalGreenStacksAtStart()
     {
-        return Helpers.sum<CombatAction>(this, t => t.getGreenStacksAtStart()) + actor.getBonusExuberances();
+        return Helpers.sum<CombatAction>(this, t => t.greenStacksAtStart) + actor.bonusExuberances;
     }
 
-    public override string getName()
-    {
-        return actor.getName() + "'s Combat Action Array";
-    }
+    public override string displayName { get { return actor.displayName + "'s Combat Action Array"; } }
+    public override string uniqueName { get { return actor.uniqueName + "'s Combat Action Array"; } }
 
     public override Stats getStatSource()
     {
@@ -477,7 +483,7 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     public bool allActionSlotsFull()
     {
-        for (int index = 0; index < numberOfActivatablePlayerCombatActions + actor.getPassiveSlotsUnlocked(); index++)
+        for (int index = 0; index < numberOfActivatablePlayerCombatActions + actor.passiveSlotsUnlocked; index++)
         {
             if(getActions()[index] == null)
             {

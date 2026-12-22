@@ -124,14 +124,14 @@ public class IntimidateManager : CunningManager
     {
         SkillManager.destroyAllSkillGrids();
         IntimidateManager.getInstance().createSkillArea();
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.intimidating);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Intimidating);
         PlayerObject.setButtonPromptVisibility();
     }
 
     public static void leaveIntimidateMode()
     {
         IntimidateManager.getInstance().destroySkillArea();
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.walking);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Walking);
         PlayerObject.setButtonPromptVisibility();
     }
 
@@ -213,7 +213,7 @@ public class IntimidateManager : CunningManager
             //     return true;
             // }
 
-            if (collision != null)
+            if (collision != null && base.cullFromCollision(new Collider2D[] { collision }))
             {
                 ISkillTarget target = collision.GetComponent<ISkillTarget>();
 
@@ -273,9 +273,9 @@ public class IntimidateManager : CunningManager
         }
     }
     
-    public override string getEffectType()
+    public override EffectAnimationType getEffectType()
     {
-        return EffectAnimationType.Intimidate.ToString();
+        return EffectAnimationType.Intimidate;
     }
 
     public static void destroyIntimdiateSkillArea()

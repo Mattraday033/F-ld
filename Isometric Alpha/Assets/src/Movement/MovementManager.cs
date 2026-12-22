@@ -21,6 +21,7 @@ public class MovementManager : MonoBehaviour
     public readonly static UnityEvent BeforeMoveStarted = new UnityEvent();
     public readonly static UnityEvent AfterMoveStarted = new UnityEvent();
 
+    public readonly static UnityEvent<int> OnStepFinished = new UnityEvent<int>();
     public readonly static UnityEvent<int> OnMoveFinished = new UnityEvent<int>();
 
     public Grid grid;
@@ -264,7 +265,12 @@ public class MovementManager : MonoBehaviour
 
         movement.updateFacing();
 
-        OnMoveFinished.Invoke(movement.getMovementIndex());
+        OnStepFinished.Invoke(movement.getMovementIndex());
+
+        if(movement.canDropRunAnimation)
+        {
+            OnMoveFinished.Invoke(movement.getMovementIndex());
+        }
     }
 
     private void preventCollidingEndingPositions()
@@ -373,7 +379,7 @@ public class MovementManager : MonoBehaviour
             EnemyMovement enemyMovement = allMovementTrackers[index + 1] as EnemyMovement;
 
             statWrappers[index] = new EnemyStatWrapper(enemyMovement.transform.position,
-                                                        enemyMovement.enemyFacing.getFacing(),
+                                                        enemyMovement.characterFacing.getFacing(),
                                                         enemyMovement.intimidateCounter,
                                                         enemyMovement.cunningStunCounter,
                                                         enemyMovement.retreatStunCounter);

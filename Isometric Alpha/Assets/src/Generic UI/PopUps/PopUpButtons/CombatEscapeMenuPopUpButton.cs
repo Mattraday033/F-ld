@@ -9,6 +9,24 @@ public class CombatEscapeMenuPopUpButton : PopUpButton
 {
     private CurrentActivity previousActivity;
 
+    private static CombatEscapeMenuPopUpButton instance;
+
+    public static CombatEscapeMenuPopUpButton getInstance()
+    {
+        return instance;
+    }
+
+
+    private void Awake()
+    {
+        if(instance != null)
+        {
+            Destroy(instance);
+        }
+
+        instance = this;
+    }
+
 	public CombatEscapeMenuPopUpButton():
     base(PopUpType.CombatEscapeMenu)
     {
@@ -19,9 +37,9 @@ public class CombatEscapeMenuPopUpButton : PopUpButton
 	{
         base.spawnPopUp();
 
-        previousActivity = CombatStateManager.currentActivity;
+        previousActivity = PlayerStateManager.currentActivity;
 
-        CombatStateManager.setCurrentActivity(CurrentActivity.InEscapeMenu);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.InEscapeMenu);
 
         CombatHoverTileManager.GetHoverSelector.RemoveAllListeners();
         
@@ -32,7 +50,7 @@ public class CombatEscapeMenuPopUpButton : PopUpButton
     {
         base.destroyPopUp();
 
-        CombatStateManager.setCurrentActivity(previousActivity);
+        PlayerStateManager.setCurrentActivity(previousActivity);
     }
 
     public override GameObject getCurrentPopUpGameObject()

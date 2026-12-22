@@ -20,17 +20,17 @@ public class PartyMember : IDescribable, IDescribableInBlocks
         {
             _CanJoinParty = value;
             
-            if(!Flags.isInNewGameMode() && !LoadSaveFile.midLoad)
+            if(!PlayerStateManager.inMainMenu() && !LoadSaveFile.midLoad)
             {
                 PartyManager.OnPartyChange.Invoke();
                 ScreenManager.currentPartyMember = null;
 
                 if(_CanJoinParty)
                 {
-                    NewPartyMemberManager.setPartyMemberAsNew(getName());
+                    NewPartyMemberManager.setPartyMemberAsNew(uniqueName);
                 } else
                 {
-                    NewPartyMemberManager.removePartyMember(getName());
+                    NewPartyMemberManager.removePartyMember(uniqueName);
                 }
             }
         }
@@ -43,10 +43,8 @@ public class PartyMember : IDescribable, IDescribableInBlocks
         this.stats = stats;
 	}
 
-	public string getName()
-	{
-		return stats.getName();
-	}
+	public string displayName { get { return stats.displayName; } }
+	public string uniqueName { get { return stats.uniqueName; } }
 
     public bool isInParty()
     {
@@ -74,7 +72,7 @@ public class PartyMember : IDescribable, IDescribableInBlocks
 	{
 		int affinity = AffinityManager.getTotalAffinity();
 
-		if (affinity >= getNextUpgradeCost(stats.getLevel()))
+		if (affinity >= getNextUpgradeCost(stats.level))
 		{
 			return true;
 		}
@@ -113,7 +111,7 @@ public class PartyMember : IDescribable, IDescribableInBlocks
             }
         }
 
-        Sprite portrait = Helpers.loadSpriteFromResources(PrefabNames.portraitFolder + name);
+        Sprite portrait = SpriteUtil.loadSpriteFromResources(PrefabNames.portraitFolder + name);
 
         if(allowNull)
         {
@@ -125,16 +123,19 @@ public class PartyMember : IDescribable, IDescribableInBlocks
             return portrait;
         } else
         {
-            return Helpers.loadSpriteFromResources(PrefabNames.portraitFolder + NPCNameList.thatch);
+            return SpriteUtil.loadSpriteFromResources(PrefabNames.portraitFolder + NPCNameList.thatch);
         }
     }
 
     //IDescribable Methods
-    public bool ineligible()
+    public bool ineligible
     {
-        // return !canJoinParty;
-        return false;
-	}
+        get
+        {
+            // return !canJoinParty;
+            return false;
+        }
+    }
 
 	public GameObject getRowType(RowType rowType)
 	{
@@ -142,15 +143,6 @@ public class PartyMember : IDescribable, IDescribableInBlocks
 
 		switch (rowType)
 		{
-			case RowType.Standard:
-			case RowType.StatRequirements:
-			case RowType.CompanionAbilities:
-			case RowType.AbilityEditor:
-				rowTypeName = PrefabNames.partyMemberRow;
-				break;
-			case RowType.FormationEditor:
-				rowTypeName = PrefabNames.formationEditorRow;
-				break;
 			case RowType.PartyScreen:
 				rowTypeName = PrefabNames.partyMemberSpriteRow;
 				break;
@@ -168,18 +160,7 @@ public class PartyMember : IDescribable, IDescribableInBlocks
 
 	public GameObject getDescriptionPanelFull(PanelType type)
 	{
-		string panelName = "";
-
-		switch (type)
-		{
-			case PanelType.PartyScreenMain:
-				panelName = PrefabNames.partyScreenMainDescPanel;
-				break;
-			default:
-				panelName = PrefabNames.partyMemberDescriptionPanel;
-				break;
-		}
-		return Resources.Load<GameObject>(panelName);
+		return null;
 	}
 
 	public GameObject getDecisionPanel()
@@ -198,9 +179,9 @@ public class PartyMember : IDescribable, IDescribableInBlocks
 
 		// DescriptionPanel.setImageColor(panel.iconPanel, spriteColor);
 
-		DescriptionPanel.setText(panel.nameText, getName().Replace(PartyManager.playerMarker, ""));
+		DescriptionPanel.setText(panel.nameText, displayName);
 		
-		DescriptionPanel.setImage(panel.iconPanel, stats.getSpriteIcon());
+		DescriptionPanel.setImage(panel.iconPanel, stats.spriteIcon);
 
 	}
 
@@ -208,8 +189,8 @@ public class PartyMember : IDescribable, IDescribableInBlocks
     {
         panel.setObjectBeingDescribed(this);
 
-        DescriptionPanel.setText(panel.nameText, getName().Replace(PartyManager.playerMarker, ""));
-        DescriptionPanel.setText(panel.levelText, stats.getLevel());
+        DescriptionPanel.setText(panel.nameText, displayName);
+        DescriptionPanel.setText(panel.levelText, stats.level);
 	}
 
 	public void setUpDecisionPanel(IDecisionPanel descisionPanel)
@@ -257,7 +238,7 @@ public class PartyMember : IDescribable, IDescribableInBlocks
             return false;
         }
 
-        return otherPartyMember.stats.getName().Equals(stats.getName());
+        return otherPartyMember.stats.uniqueName.Equals(stats.uniqueName);
     }
 
 }
@@ -275,22 +256,23 @@ public class CompanionCombatActionDescriptionWrapper : IDescribable, IDescribabl
 		this.companionCombatAction = companionCombatAction;
 	}
 
-	public bool ineligible()
+	public bool ineligible
 	{
-		if (partyMember.stats.getLevel() >= requiredLevel)
+		get
 		{
-			return false;
-		}
-		else
-		{
-			return true;
+			if (partyMember.stats.level >= requiredLevel)
+			{
+				return false;
+			}
+			else
+			{
+				return true;
+			}
 		}
 	}
 
-	public string getName()
-	{
-		return companionCombatAction.getName();
-	}
+	public string displayName { get { return companionCombatAction.displayName; } }
+	public string uniqueName { get { return companionCombatAction.uniqueName; } }
 
 	public GameObject getRowType(RowType rowType)
 	{
@@ -304,7 +286,7 @@ public class CompanionCombatActionDescriptionWrapper : IDescribable, IDescribabl
 
 	public GameObject getDescriptionPanelFull(PanelType type)
 	{
-		return Resources.Load<GameObject>(PrefabNames.companionCombatActionDescriptionPanels);
+		return null;
 	}
 
 	public GameObject getDecisionPanel()

@@ -23,7 +23,7 @@ public static class DialogueList
     private readonly static StoryStatRequirementVariableSource unstablePillarStrengthRequirement = new StoryStatRequirementVariableSource(StoryVariableNameList.strReqVariableName, Constants.sizeThree);
     private readonly static Dialogue unstablePillarDialogue = new Dialogue(new string[] { "", NPCNameList.unstablePillar},
                                                              InkAssetList.getInkJSON(DialogueKey.UnstablePillar),
-                                                             unstablePillarStrengthRequirement);
+                                                             variableSource: unstablePillarStrengthRequirement);
 
     private readonly static Dialogue liftableRubbleDialogue = new Dialogue(new string[] { NPCNameList.liftableRubble },
                             InkAssetList.getInkJSON(DialogueKey.LiftableRubble));
@@ -155,7 +155,7 @@ public static class DialogueList
         #region Slave Shack 6
 
         addDialogueToList(LocationNameList.slaveShackSix, NPCNameList.thatch,
-                            new Dialogue(new string[] { NPCNameList.thatch, NPCNameList.rubble },
+                            new Dialogue(new string[] { NPCNameList.thatch, NPCNameList.thatchsRubble },
                             InkAssetList.getInkJSON(DialogueKey.Thatch)));
 
         addDialogueToList(LocationNameList.slaveShackSix, NPCNameList.slate,
@@ -644,7 +644,7 @@ public static class DialogueList
                                                             NPCNameList.thatch
                                                         },
                             InkAssetList.getInkJSON(DialogueKey.Kastor),
-                            new TextAsset[]{InkAssetList.getInkJSON(DialogueKey.SECamp_Nandor)}));
+                            secondaryInkJSONs: new TextAsset[]{InkAssetList.getInkJSON(DialogueKey.SECamp_Nandor)}));
 
         addDialogueToList(LocationNameList.campSouthEast, NPCNameList.brush,
                             new SingleCharacterDialogue(NPCNameList.brush,
@@ -689,7 +689,7 @@ public static class DialogueList
                                                             NPCNameList.nandor+1
                                                         },
                             InkAssetList.getInkJSON(DialogueKey.GuardPunishmentStartConvo),
-                            new TextAsset[]{InkAssetList.getInkJSON(DialogueKey.SECamp_Nandor)}));
+                            secondaryInkJSONs: new TextAsset[]{InkAssetList.getInkJSON(DialogueKey.SECamp_Nandor)}));
 
 
         addDialogueToList(LocationNameList.campSouthEast, NPCNameList.nandor+1,
@@ -759,7 +759,7 @@ public static class DialogueList
                                                             NPCNameList.chiefTabor
                                                         },
                             InkAssetList.getInkJSON(DialogueKey.TaborAfterClayFight),
-                            new TextAsset[]{InkAssetList.getInkJSON(DialogueKey.SECamp_ChiefTabor)}));             
+                            secondaryInkJSONs: new TextAsset[]{InkAssetList.getInkJSON(DialogueKey.SECamp_ChiefTabor)}));             
 
         #endregion
 
@@ -873,7 +873,7 @@ public static class DialogueList
                                                         NPCNameList.chiefTabor+1
                                                       },
                             InkAssetList.getInkJSON(DialogueKey.NWCampGuard),
-                            new TextAsset[]
+                            secondaryInkJSONs: new TextAsset[]
                             {
                                 InkAssetList.getInkJSON(DialogueKey.TaborEndOfTutorial)
                             }));
@@ -1063,7 +1063,7 @@ public static class DialogueList
                                                             },
                                                              InkAssetList.getInkJSON(DialogueKey.GuardLiftableGate),
                                                              DialogueCombatInfoList.mineLvl3GuardsCombatInfo, 
-                                                             new TextAsset[]
+                                                             secondaryInkJSONs: new TextAsset[]
                                                              {
                                                                  InkAssetList.getInkJSON(DialogueKey.GuardsCrate)
                                                              }));
@@ -1130,7 +1130,7 @@ public static class DialogueList
                                                                 NPCNameList.guardMarcos
                                                             },
                                                              InkAssetList.getInkJSON(DialogueKey.MinersCrate),
-                                                             new TextAsset[]{ 
+                                                             secondaryInkJSONs: new TextAsset[]{ 
                                                                                 InkAssetList.getInkJSON(DialogueKey.GuardMarcos),
                                                                                 InkAssetList.getInkJSON(DialogueKey.MinersCrate)
                                                                             }));
@@ -1432,9 +1432,9 @@ public static class DialogueList
 		
 	}
 
-    public static void addDialogueToList(string areaName, string npcName, Dialogue dialogue)
+    public static void addDialogueToList(string areaName, string displayName, Dialogue dialogue)
 	{
-		addDialogueToList(areaName + npcName, dialogue);
+		addDialogueToList(areaName + displayName, dialogue);
 	}
 
     public static void addDialogueToList(string key, Dialogue dialogue)
@@ -1449,27 +1449,27 @@ public static class DialogueList
                     InkAssetList.getInkJSON(DialogueKey.DefaultPartyMemberDialogue)));
     }
 
-    public static Dialogue getDialogue(string areaName, string npcName)
+    public static Dialogue getDialogue(string areaName, string displayName)
     {
-        if(getDialogueBasedOffNPCName(npcName, out Dialogue nameSpecificDialogue))
+        if(getDialogueBasedOffNPCName(displayName, out Dialogue nameSpecificDialogue))
         {
             return nameSpecificDialogue;
         }
 
-        string key = areaName + npcName;
+        string key = areaName + displayName;
         key = key.Replace(" ", "");
 
         Dialogue dialogue = getDialogue(key);
 
         if(dialogue == null)
         {
-            key = npcName + areaName;
+            key = displayName + areaName;
             key = key.Replace(" ", "");
             dialogue = getDialogue(key);
 
             if(dialogue == null)
             {
-                Debug.LogError("Dialogue does not exist for areaName + npcName combo: " + key);
+                Debug.LogError("Dialogue does not exist for areaName + displayName combo: " + key);
                 return null;
             }
         }
@@ -1477,9 +1477,9 @@ public static class DialogueList
         return dialogue;
     }
 
-    private static bool getDialogueBasedOffNPCName(string npcName, out Dialogue nameSpecificDialogue)
+    private static bool getDialogueBasedOffNPCName(string displayName, out Dialogue nameSpecificDialogue)
     {
-        switch(scrubNameOfEndNumbers(npcName))
+        switch(scrubNameOfEndNumbers(displayName))
         {
             case NPCNameList.awkwardRubble:
                 nameSpecificDialogue = awkwardRubbleDialogue;

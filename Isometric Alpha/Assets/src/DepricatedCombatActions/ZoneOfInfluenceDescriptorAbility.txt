@@ -1,0 +1,34 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ZoneOfInfluenceDescriptorAbility : PassiveAbility 
+{                                             
+    private ZoneOfInfluenceTrait zoiTrait;
+
+    public ZoneOfInfluenceDescriptorAbility(string key, ZoneOfInfluenceTrait trait, List<TargetingLogic> targetingLogics = null) :
+    base(CombatActionSettings.build(key, DescriptionParams.build(trait.displayName, iconName: trait.getIconName(), useDescription: trait.getDescription()), frequencyParams: FrequencyParams.build(CombatActionList.zeroSlotMax, CombatActionList.noCooldown)), targetingLogics)
+    {
+        zoiTrait = trait;
+    }
+
+    public override int getRequiredStatLevel()
+    {
+        return 1;
+    }
+
+	public override void describeSelfRow(DescriptionPanel panel)
+	{
+		base.describeSelfRow(panel);
+		
+		if(panel.statText != null && !(panel.statText is null) && getRequiredStatLevel() >= 0)
+		{
+			panel.statText.text = "" + getRequiredStatLevelForDisplay();
+		}
+	}
+
+    public override List<DescriptionPanelBuildingBlock> getDescriptionBuildingBlocks()
+    {
+        return zoiTrait.getDescriptionBuildingBlocks();
+    }
+}

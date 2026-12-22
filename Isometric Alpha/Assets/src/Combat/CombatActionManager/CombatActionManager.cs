@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class CombatActionManager : MonoBehaviour
@@ -28,16 +30,122 @@ public class CombatActionManager : MonoBehaviour
     public static List<CombatAction> critCombatActionQueue = new List<CombatAction>();
     public static List<CombatAction> onDeathCombatActionQueue = new List<CombatAction>();
 	public static List<CombatAction> lockedInCombatActionQueue = new List<CombatAction>();
-	
+
+    //the follow up of the action that just resolved. It goes before anything in the queues
+    private static CombatAction pendingFollowUp;
+
 	public static Coroutine currentWait;
 
 	public static Stats currentActor;
-	
+
 	public static CombatActionManager getInstance()
 	{
 		return instance;
 	}
 	
+    //targets defaults to everything under the action's selector; damage previews pass in preview clones instead
+    public static void runCombatAction(CombatAction action, List<Stats> targets = null)
+    {
+        if(action == null)
+        {
+            return;
+        }
+
+        //the action units work on Stats, so the Combatants under the selector hand theirs over
+        targets ??= action.selector.getAllTargets().Select(c => c.stats).ToList();
+
+        CombatActionState actionState = CombatActionState.NoAction;
+        List<IActionUnit> actionUnits = new List<IActionUnit>();
+        List<IAnimationUnit> animationUnits = new List<IAnimationUnit>();
+        int unitIndex = 0;
+
+        try
+        {
+            actionState = CombatActionState.Calculation;
+
+            foreach(ActivationLogic logic in action.activationLogics)
+            {
+                logic(action);
+            }
+
+            foreach(TargetingLogic logic in action.targetingLogics)
+            {
+                logic.Invoke(action, targets);
+            }
+
+            actionState = CombatActionState.Application;
+
+            actionUnits = action.actionCatalog.GetValuesInOrder(IActionUnit.executionOrder);
+
+            //logic like push can pull in real neighbours, which a preview must never touch
+            if(action.inPreviewMode)
+            {
+                actionUnits = actionUnits.Where(u => u.target.inPreviewMode).ToList();
+            }
+
+            for(unitIndex = 0; unitIndex < actionUnits.Count; unitIndex++)
+            {
+                action.animationCatalog.Add(actionUnits[unitIndex].perform());
+            }
+
+            if(action.inPreviewMode)
+            {
+                return;
+            }
+
+            actionState = CombatActionState.Animation;
+
+            animationUnits = action.animationCatalog.GetValuesInOrder(IAnimationUnit.executionOrder);
+
+            for(unitIndex = 0; unitIndex < animationUnits.Count; unitIndex++)
+            {
+                animationUnits[unitIndex].perform();
+            }
+
+        } catch(Exception e)
+        {
+            Debug.LogException(e);
+            try
+            {
+                switch(actionState)
+                {
+                    case CombatActionState.Calculation:
+                        return;
+                    case CombatActionState.Application:
+
+                        for(unitIndex = Math.Min(unitIndex, actionUnits.Count - 1); unitIndex >= 0; unitIndex--)
+                        {
+                            actionUnits[unitIndex].repeal();
+                        }
+
+                        return;
+                    case CombatActionState.Animation:
+
+                        for(unitIndex = Math.Min(unitIndex, animationUnits.Count - 1); unitIndex >= 0; unitIndex--)
+                        {
+                            animationUnits[unitIndex].halt();
+                        }
+
+                        return;
+                    default:
+                        return;
+                }
+            }
+            catch
+            {
+                
+                Debug.LogError("Failure in the Exception Handler");
+                Debug.LogException(e);
+            }
+
+        } finally
+        {
+            action.actionCatalog.clear();
+            action.animationCatalog.clear();
+            action.resetSelector();
+        }
+    }
+
 	public CombatAction determineNextCombatAction()
 	{		
 		CombatAction nextCombatAction = null;
@@ -67,8 +175,6 @@ public class CombatActionManager : MonoBehaviour
 
         if(nextCombatAction.hasAssignedActor(out currentActor))
         {
-            nextCombatAction.activatingAction();
-
 		    return nextCombatAction;
         } else
         {
@@ -78,34 +184,106 @@ public class CombatActionManager : MonoBehaviour
 
 	public void resolveACombatAction()
 	{
+        if(pendingFollowUp != null)
+        {
+            CombatAction followUp = pendingFollowUp;
+            pendingFollowUp = followUp.followUpAction;
+
+            resolveFollowUp(followUp);
+            return;
+        }
+
 		CombatAction actionBeingResolved = determineNextCombatAction();
-		
+
 		if(actionBeingResolved == null)
 		{
 			CombatStateManager.getInstance().endResolvingPhase();
 			return; //if determineNextCombatAction() returns null then that means both action queues are empty. 
 		}
 		
-		if(actionBeingResolved.hasAssignedActor(out Stats actor) && !actor.isStunned())
+		if(actionBeingResolved.hasAssignedActor(out Stats actor) && !actor.isStunned)
 		{
-			actionBeingResolved.performCombatAction();
+			runCombatAction(actionBeingResolved);
 			actionBeingResolved.setCooldownToMax();
 
-            if (actor != null && 
-				Helpers.hasQuality<Trait>(actor.traitContainer, t => t.deleteIfDead()))
-			{
-				CombatGrid.deleteDeadOnDeathEffectActors();
-			}
+            pendingFollowUp = actionBeingResolved.followUpAction;
+
+            deleteActorIfDead(actor);
 		}
-		
+
 		currentWait = StartCoroutine(waitOnCombatAction());
 	}
-	
+
+    //once its parent has run nothing stops a follow up, even its actor being stunned or killed. The cooldown is its parent's
+    private void resolveFollowUp(CombatAction followUp)
+    {
+        followUp.hasAssignedActor(out currentActor);
+
+        runCombatAction(followUp);
+        deleteActorIfDead(currentActor);
+
+        currentWait = StartCoroutine(waitOnCombatAction());
+    }
+
+    //runs an action and its follow ups during the player's turn, without them ever being in a queue.
+    //onFinished is given the actor once the last of their animations has ended
+    public void performImmediately(CombatAction firstAction, Action<Stats> onFinished)
+    {
+        StartCoroutine(performChain(firstAction, onFinished));
+    }
+
+    private IEnumerator performChain(CombatAction firstAction, Action<Stats> onFinished)
+    {
+        firstAction.hasAssignedActor(out Stats actor);
+
+        //the cooldown belongs to the first action, as it does when a chain is resolved from the queue
+        firstAction.setCooldownToMax();
+
+        foreach(CombatAction action in firstAction.actionChain)
+        {
+            runCombatAction(action);
+
+            do{
+                yield return null;
+            }while(AnimationTracker.getInstance().hasOngoingAnimations());
+
+            if(action.followUpAction != null)
+            {
+                yield return new WaitForSeconds(getWaitBetweenCombatActions());
+            }
+        }
+
+        deleteActorIfDead(actor);
+
+        CombatUI.populateCombatActionPanels();
+
+        onFinished?.Invoke(actor);
+    }
+
+    //left until the actor's last follow up has run, since they need the actor too
+    private static void deleteActorIfDead(Stats actor)
+    {
+        if(pendingFollowUp != null || actor == null)
+        {
+            return;
+        }
+
+        if(Helpers.hasQuality<Trait>(actor.traitContainer, t => t.deleteIfDead()))
+        {
+            CombatGrid.deleteDeadOnDeathEffectActors();
+        }
+    }
+
+    public static void wipePendingFollowUp()
+    {
+        pendingFollowUp = null;
+    }
+
 	public IEnumerator waitOnCombatAction()
 	{
         do{
             yield return null;
-        }while(CombatAnimationManager.getInstance().hasOngoingAnimations());
+        }while(AnimationTracker.getInstance().hasOngoingAnimations());
 
         currentWait = null;
 
@@ -137,12 +315,7 @@ public class CombatActionManager : MonoBehaviour
         return standardWaitBetweenCombatActions;
     }
 	
-	public void decideAndShowEnemyCombatActions()
-	{
-		decideAndShowEnemyCombatActions(true);
-	}
-	
-	public void decideAndShowEnemyCombatActions(bool populateCombatActionPanels)
+	public void decideAndShowEnemyCombatActions(bool populateCombatActionPanels = true)
 	{
 		if(!CombatStateManager.isPlayerSurpriseRound()) 
 		{
@@ -174,7 +347,7 @@ public class CombatActionManager : MonoBehaviour
 	{
 		for(int actionIndex = onDeathCombatActionQueue.Count-1; actionIndex >= 0; actionIndex--)
 		{
-			if(!onDeathCombatActionQueue[actionIndex].hasAssignedActor(out Stats actor) || actor.isAlive())
+			if(!onDeathCombatActionQueue[actionIndex].hasAssignedActor(out Stats actor) || actor.isAlive)
 			{
 				onDeathCombatActionQueue.RemoveAt(actionIndex);
 			}
@@ -187,7 +360,7 @@ public class CombatActionManager : MonoBehaviour
 		
 		foreach(CombatAction action in actions)
 		{
-			if(action.getActorCoords().Equals(coords))
+			if(action.actorCoords.Equals(coords))
 			{
 				return true;
 			}
@@ -210,7 +383,8 @@ public class CombatActionManager : MonoBehaviour
 			return;
 		}
 
-		for (int index = PlayerCombatActionManager.playerCombatActionQueue.Count - 1; index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
+		//the player's queue can be empty here, as actions that don't require an action are never added to it
+		for (int index = Math.Max(0, PlayerCombatActionManager.playerCombatActionQueue.Count - 1); index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
 		{
 			findNewTarget(EnemyCombatActionManager.enemyCombatActionQueue[index]);
 		}
@@ -223,20 +397,20 @@ public class CombatActionManager : MonoBehaviour
 
 	private void findNewTarget(CombatAction action)
 	{
-		if (action == null || action.targetsOnlyEmptySpace())
+		if (action == null || action.targetsOnlyEmptySpace)
 		{
 			return;
 		}
 
-		// EnemyStats enemyActor = (EnemyStats)CombatGrid.combatantExistsAtCoords(action.getActorCoords());
-		action.addPreviousTarget(action.getTargetCoords());
+		// EnemyStats enemyActor = (EnemyStats)CombatGrid.combatantExistsAtCoords(action.actorCoords);
+		// action.addPreviousTarget(action.getTargetCoords());
 		//action.setTargetCoords(action.getTargetSelector().getCoords());
-		action.getSelector().setToLocation(action.getTargetSelector().getCoords());
+		action.selector.setToLocation(action.selector.getCoords());
 	}
 	
 	public void promptLaterCombatActionsToReturnToPreviousTarget()
 	{
-		for (int index = PlayerCombatActionManager.playerCombatActionQueue.Count - 1; index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
+		for (int index = Math.Max(0, PlayerCombatActionManager.playerCombatActionQueue.Count - 1); index < EnemyCombatActionManager.enemyCombatActionQueue.Count; index++)
 		{
 			setActionToPreviousTarget(EnemyCombatActionManager.enemyCombatActionQueue[index]);
 		}
@@ -255,7 +429,7 @@ public class CombatActionManager : MonoBehaviour
 		}
 
 		//action.setTargetCoords(action.getPreviousTarget());
-		action.getSelector().setToLocation(action.getPreviousTarget());
+		action.selector.setToLocation(action.getPreviousTarget());
 	}
 	
 	public static List<CombatAction> getCombatActionOrder()
@@ -316,7 +490,7 @@ public class CombatActionManager : MonoBehaviour
 	
 	public static void addOnDeathCombatAction(CombatAction action)
 	{
-		if(onDeathCombatActionQueueHasCombatActionAtCoords(action.getActorCoords()))
+		if(onDeathCombatActionQueueHasCombatActionAtCoords(action.actorCoords))
 		{
 			return;
 		}
@@ -352,6 +526,8 @@ public class CombatActionManager : MonoBehaviour
 	public static void wipeLockedInCombatActionQueue()
 	{
 		lockedInCombatActionQueue = new List<CombatAction>();
+
+        wipePendingFollowUp();
 	}
 	
 	private static int getNumberOfCurrentPartyCombatActions()
@@ -363,7 +539,7 @@ public class CombatActionManager : MonoBehaviour
 		foreach (CombatAction action in actions)
 		{
 			if (action.hasAssignedActor(out Stats actor) &&
-				actor.costsPartyCombatActions())
+				actor.costsPartyCombatActions)
 			{
 				numberOfPartyCombatActions++;
 			}
@@ -384,7 +560,7 @@ public class CombatActionManager : MonoBehaviour
 	{
 		foreach(CombatAction action in onDeathCombatActionQueue)
 		{
-			if(action.getActorCoords().Equals(coords))
+			if(action.actorCoords.Equals(coords))
 			{
 				return true;
 			}

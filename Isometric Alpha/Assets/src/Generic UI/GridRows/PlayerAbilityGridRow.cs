@@ -10,7 +10,7 @@ public class PlayerAbilityGridRow : GridRow, IPointerDownHandler, IDragAndDropSo
 
     // private void Awake()
     // {
-    //     if (PlayerOOCStateManager.currentActivity == OOCActivity.inTutorialSequence)
+    //     if (PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence)
     //     {
     //         buttons[0].enabled = false;
     //         TutorialSequence.OnEnableButtons.AddListener(enableButton);
@@ -42,7 +42,7 @@ public class PlayerAbilityGridRow : GridRow, IPointerDownHandler, IDragAndDropSo
             action = action.alternateActionWhenPlacedInActionSlot();
         }
 
-        int statRequirement = action.getRequiredStatLevel();
+        int statRequirement = action.requiredStatLevel;
 
         return statRequirement <= CharacterScreen.getCurrentDisplayedStatLevel() &&
                 action.hasAvailableSlots(OverallUIManager.getCurrentActionArray());
@@ -57,12 +57,12 @@ public class PlayerAbilityGridRow : GridRow, IPointerDownHandler, IDragAndDropSo
             action = action.alternateActionWhenPlacedInActionSlot();
         }
 
-        if (action == null || !action.canBePlacedInActionSlot() || action.getMaximumSlots() <= 0)
+        if (action == null || !action.canBePlacedInActionSlot || action.maximumSlots <= 0)
         {
             return false;
         }
 
-        int statRequirement = action.getRequiredStatLevel();
+        int statRequirement = action.requiredStatLevel;
 
         return statRequirement <= CharacterScreen.getCurrentDisplayedStatLevel();
     }
@@ -119,8 +119,8 @@ public class PlayerAbilityGridRow : GridRow, IPointerDownHandler, IDragAndDropSo
         CombatAction combatAction = getObjectBeingDescribed() as CombatAction;
 
         if(combatAction == null || 
-            !combatAction.getDisplayType().Equals(AbilityList.passiveActionTypeName) || 
-            !combatAction.meetsStatRequirement())
+            !combatAction.displayType.Equals(CombatActionList.passiveActionTypeName) || 
+            !combatAction.meetsStatRequirement)
         {
             base.setToIneligible();
             return;

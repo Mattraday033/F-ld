@@ -7,9 +7,9 @@ public class PredatoryTargetPriorityTrait : TargetPriorityTrait
 {
 	public const string initialName = "Predatory";
 	private const string initialTraitDescription = "This creature always attacks the target with the least health left.";
-	public const string initialTraitIconName = "Predatory";
+	public const IconType initialTraitIcon = IconType.Predatory;
 	
-	public PredatoryTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIconName)
+	public PredatoryTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		
 	}
@@ -18,7 +18,7 @@ public class PredatoryTargetPriorityTrait : TargetPriorityTrait
 	{
         foreach(Stats stats in listOfTargets)
         {
-            if(stats != null && stats.isAlive() && stats.mandatoryTargetForTargetingType(this))
+            if(stats != null && stats.isAlive && stats.mandatoryTargetForTargetingType(this))
             {
                 return stats;
             }

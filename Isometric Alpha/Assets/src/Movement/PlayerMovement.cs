@@ -10,26 +10,16 @@ public class PlayerMovement : MovementTracker
     {
         base.OnEnable();
         PlacedPartyMember.PartyMemberLocationRequest.AddListener(addToList);
-        MovementManager.OnMoveFinished.AddListener(preventAnimationStall);
     }
 
     protected override void OnDestroy()
     {
         base.OnDestroy();
         PlacedPartyMember.PartyMemberLocationRequest.RemoveListener(addToList);
-        MovementManager.OnMoveFinished.RemoveListener(preventAnimationStall);
     }
 
-	public override string getName()
-	{
-        return PartyManager.getPlayerStats().getName();
-	}
-
-    public override void cancelMovement()
-    {
-        directionMod = Vector3Int.zero;
-        endingPosition = startingPosition;
-    }
+	public override string displayName { get { return PartyManager.getPlayerStats().displayName; } }
+	public override string uniqueName { get { return PartyManager.getPlayerStats().uniqueName; } }
 
     public static int getPlayerMovementIndex()
     {
@@ -40,10 +30,6 @@ public class PlayerMovement : MovementTracker
     {
         return MovementManager.playerSpriteIndex;
     }
-    // public override AnimationManager getAnimationManager()
-    // {
-    //     return PlayerObject.getAnimationManager();
-	// }
 
     public static void updatePlayerFacing()
     {
@@ -52,20 +38,7 @@ public class PlayerMovement : MovementTracker
 
 	public static void setPlayerFacing(Facing newFacing)
 	{
-        instance.setFacing(newFacing);
-	}
-
-	public override void setFacing(Facing newFacing)
-	{
-        State.playerFacing.currentFacing = newFacing;
-		getCharacterFacing().currentFacing = newFacing;
-
-        // updateAnimationDirection();
-	}
-
-	public override CharacterFacing getCharacterFacing()
-	{
-        return State.playerFacing;
+        instance.characterFacing.currentFacing = newFacing;
 	}
 
     public override bool canPlayRunAnimation()
@@ -78,9 +51,25 @@ public class PlayerMovement : MovementTracker
         // AudioManager.playFootStep();
     }
 
+    public override bool canDropRunAnimation
+    {
+        get
+        {
+            return !isMoving() && !KeyBindingList.movementKeyPressed();
+        }
+    }
+
+    public override CharacterFacing characterFacing
+    {
+        get
+        {
+            return State.playerFacing;
+        }
+    }
     #endregion
 
     private static PlayerMovement instance;
+
 
     [RuntimeInitializeOnLoadMethod]
     private static void initializePlayerMovement()
@@ -98,25 +87,36 @@ public class PlayerMovement : MovementTracker
         instance = this;
     }
 
-    public void preventAnimationStall(int index)
+    private static Coroutine pollMovementRoutine;
+    public static void pollMovementAtEndOfMove()
     {
-        if(index != getMovementIndex())
-        //  || getAnimationManager() == null)
+        if(pollMovementRoutine != null || 
+            instance == null)
         {
             return;
         }
 
-        StartCoroutine(preventAnimationStallCoroutine());
+        pollMovementRoutine = instance.StartCoroutine(instance.pollMovementWait());
     }
 
-    private IEnumerator preventAnimationStallCoroutine()
+    private IEnumerator pollMovementWait()
     {
-        yield return null;
+        if(animationManager == null)
+        {
+            yield break;
+        }
 
-        // if(getAnimationManager().animancer.enabled && !canPlayRunAnimation())
-        // {
-        //     getAnimationManager().haltAllAnimations();
-        // }
+        while(isMoving())
+        {
+            yield return null;
+        }
+
+        pollMovementRoutine = null; 
+        
+        if(!PlayerInput.handleWASDMovement())
+        {
+            animationManager.handleMovementAnimation();
+        }
     }
 
     public static void updateStartEndPosition()
@@ -186,7 +186,7 @@ public class PlayerMovement : MovementTracker
         }
         else if (chestCollider != null)
         {
-            Chest currentChest = chestCollider.gameObject.GetComponent<Chest>();
+            Container currentChest = chestCollider.gameObject.GetComponent<Container>();
 
             if (!currentChest.hasBeenOpened())
             {

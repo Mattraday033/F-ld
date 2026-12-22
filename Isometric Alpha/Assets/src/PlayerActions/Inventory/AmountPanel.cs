@@ -72,8 +72,8 @@ public class AmountPanel : MonoBehaviour
 	{
 		if(directionMode.Equals(DirectionMode.BuySendTo))
 		{
-			int mostPlayerCanAfford = Purse.getCoinsInPurse() / descriptionPanel.getItemBeingDescribed().getWorth();
-			int amountInStock = getItemBeingDescribed().getQuantity();
+			int mostPlayerCanAfford = Purse.getCoinsInPurse() / descriptionPanel.getItemBeingDescribed().worth;
+			int amountInStock = getItemBeingDescribed().quantity;
 
             if(mostPlayerCanAfford < amountInStock)
 			{
@@ -84,13 +84,13 @@ public class AmountPanel : MonoBehaviour
 			}
 		} else
 		{
-            return getItemBeingDescribed().getQuantity();
+            return getItemBeingDescribed().quantity;
         }
 	}
 
 	private void setCostWorth()
 	{
-		costWorthAmountTMP.text = "" + Item.getTotalWorth(descriptionPanel.getItemBeingDescribed().getWorth(), currentAmount) + Purse.moneySymbol;
+		costWorthAmountTMP.text = "" + Item.getTotalWorth(descriptionPanel.getItemBeingDescribed().worth, currentAmount) + Purse.moneySymbol;
 	}
 
 	public void setAmountFromText()
@@ -140,10 +140,10 @@ public class AmountPanel : MonoBehaviour
 	
 	public void incrementAmount()
 	{
-		if(Input.GetKey(KeyBindingList.maxAmountKey.getCurrentKeyCode()))
+		if(InputReader.isHeld(KeyBindingList.maxAmountKey))
 		{
 			setAmountToMax();
-        } else if(Input.GetKey(KeyBindingList.multiplyByTenAmountKey.getCurrentKeyCode()))
+        } else if(InputReader.isHeld(KeyBindingList.multiplyByTenAmountKey))
 		{
             setAmount(currentAmount + 10);
         } else
@@ -154,11 +154,11 @@ public class AmountPanel : MonoBehaviour
 	
 	public void decrementAmount()
 	{
-		if(Input.GetKey(KeyBindingList.maxAmountKey.getCurrentKeyCode()))
+		if(InputReader.isHeld(KeyBindingList.maxAmountKey))
         {
 			setAmountToOne();
         } 
-        else if(Input.GetKey(KeyBindingList.multiplyByTenAmountKey.getCurrentKeyCode()))
+        else if(InputReader.isHeld(KeyBindingList.multiplyByTenAmountKey))
         {
             setAmount(currentAmount - 10);
         }

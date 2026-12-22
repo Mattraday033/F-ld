@@ -52,19 +52,7 @@ public class CombatResultsDescriptionPanelBuilder : CombatDescriptionPanelBuilde
         rectTransform.pivot = new Vector2(rectTransform.pivot.x, newPivot);
         rectTransform.localPosition = Vector3.zero;
 
-        Helpers.updateGameObjectPosition(rowObject);
-    }
-
-    private bool blockIsTypeBlock(DescriptionPanelBuildingBlock block)
-    {
-        if (block.iconName != null &&
-        (block.iconName.Equals(IconList.actionTypeIconName) ||
-                block.iconName.Equals(IconList.traitTypeIconName)))
-        {
-            return true;
-        }
-
-        return false;
+        GameObjectUtil.updateGameObjectPosition(rowObject);
     }
 
     public override void activateInspectNode()

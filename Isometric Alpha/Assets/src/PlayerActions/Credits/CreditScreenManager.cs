@@ -12,7 +12,7 @@ public class CreditScreenManager : MonoBehaviour
 
     private void Awake()
     {
-        if(!Flags.isInNewGameMode() && thankYouMessage != null)
+        if(!PlayerStateManager.inMainMenu() && thankYouMessage != null)
         {
             thankYouMessage.SetActive(true);
             StartCoroutine(playCreditsMusic());
@@ -65,7 +65,7 @@ public class CreditScreenManager : MonoBehaviour
 
         while (elapsed < duration)
         {
-            if(EventSystem.current.IsPointerOverGameObject() && Input.GetKey(KeyCode.Mouse0))
+            if(EventSystem.current.IsPointerOverGameObject() && InputReader.isHeld(KeyCode.Mouse0))
             {
                 slider.gameObject.SetActive(true);
                 yield break;

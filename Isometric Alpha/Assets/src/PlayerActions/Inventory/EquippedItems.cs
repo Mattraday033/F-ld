@@ -6,13 +6,21 @@ using UnityEngine.Events;
 using System.Linq;
 using System;
 
-public class EquippedItems : StatBoostSourceCombiner, ICloneable, ICostumeSource
+public class EquippedItems : StatBoostSourceCombiner, ICloneable, IAppearanceSource
 {
     public const int totalEquipmentSlots = 6;
     public readonly static UnityEvent OnEquipmentChange = new UnityEvent();
 
     public Stats owner;
     public EquippableItem[] equippedItems = new EquippableItem[totalEquipmentSlots];
+
+    public IAppearance appearance
+    {
+        get
+        {
+            return Costume.getDefaultCostume();
+        }
+    }
 
     public EquippedItems(Stats owner)
     {
@@ -117,7 +125,7 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, ICostumeSource
         if (item.getSlotID() == Weapon.mainHandSlotIndex ||
                 item.getSlotID() < Armor.offHandSlotIndex)
         {
-            owner.getActionArray().unequipCombatAction(item.getKey());
+            owner.actionArray.unequipCombatAction(item.getKey());
         }
         else
         {
@@ -151,8 +159,8 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, ICostumeSource
             equipmentOwner.checkStatsAfterEquipmentRemoval();
         }
 
-        if(!Flags.isInNewGameMode() &&
-            PlayerOOCStateManager.currentActivity == OOCActivity.inUI)
+        if(!PlayerStateManager.inMainMenu() &&
+            PlayerStateManager.currentActivity == CurrentActivity.InUI)
         {
             item.playEquipSFX();
         }
@@ -174,11 +182,11 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, ICostumeSource
         List<EquippableItem> equippedMainHandWeapons = new List<EquippableItem>();
         List<EquippableItem> equippedArmorPlusOffHand = new List<EquippableItem>();
 
-        foreach (CombatAction action in owner.getActionArray().getActions())
+        foreach (CombatAction action in owner.actionArray.getActions())
         {
-            if (action != null && action.getSourceItem() != null && action.getSourceItem().isEquippable())
+            if (action != null && action.sourceItem != null && action.sourceItem.isEquippable())
             {
-                equippedMainHandWeapons.Add(action.getSourceItem() as EquippableItem);
+                equippedMainHandWeapons.Add(action.sourceItem as EquippableItem);
             }
         }
 
@@ -238,15 +246,10 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, ICostumeSource
 
     #region IDescribable (Unimplemented)
 
-    public override string getName()
-    {
-        return owner.getName() + "'s Equipped Items";
-    }
+    public override string displayName { get { return owner.displayName + "'s Equipped Items"; } }
+    public override string uniqueName { get { return owner.uniqueName + "'s Equipped Items"; } }
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 
 	public GameObject getRowType(RowType rowType)
     {
@@ -300,10 +303,4 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, ICostumeSource
     }
 
     #endregion
-
-    public Costume getCostume()
-    {
-        return Costume.getDefaultCostume();
-    }
-
 }

@@ -7,16 +7,16 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
 {
     private string name;
     private string useDescription;
-    private string iconName;
+    private IconType icon;
 
     private PrimaryStat requiredPrimaryStat;
     private int requiredStatLevel;
 
-    public SkillDescription(string name, string useDescription, string iconName, PrimaryStat requiredPrimaryStat, int requiredStatLevel)
+    public SkillDescription(string name, string useDescription, IconType icon, PrimaryStat requiredPrimaryStat, int requiredStatLevel)
     {
         this.name = name;
         this.useDescription = useDescription;
-        this.iconName = iconName;
+        this.icon = icon;
 
 
         this.requiredPrimaryStat = requiredPrimaryStat;
@@ -27,17 +27,14 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     {
         return useDescription;
     }
-    public string getIconName()
+    public IconType getIcon()
     {
-        return iconName;
+        return icon;
     }
-    public string getType()
-    {
-        return "Skill";
-    }
+    public string type => "Skill";
     public Sprite getIconSprite()
     {
-        return Helpers.loadSpriteFromResources(getIconName());
+        return IconSpriteList.getSprite(getIcon());
     }
     public string getRange()
     {
@@ -65,30 +62,14 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     }
 
     // IDescribable Methods
-    public string getName()
-    {
-        return name;
-    }
+    public string displayName { get { return name; } }
+    public string uniqueName { get { return name; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public virtual GameObject getRowType(RowType rowType)
     {
-        string rowTypeName = "";
-
-        switch (rowType)
-        {
-            case RowType.LevelUp:
-                rowTypeName = PrefabNames.skillLevelUpDescriptionPanels;
-                break;
-            default:
-                throw new IOException("Incompatible RowType: " + rowType);
-        }
-
-        return Resources.Load<GameObject>(rowTypeName);
+        throw new IOException("Incompatible RowType: " + rowType);
     }
 
     public GameObject getDescriptionPanelFull()
@@ -115,9 +96,9 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     {
         panel.setObjectBeingDescribed(this);
 
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
         DescriptionPanel.setText(panel.useDescriptionText, getUseDescription());
-        DescriptionPanel.setText(panel.typeText, getType());
+        DescriptionPanel.setText(panel.typeText, type);
         DescriptionPanel.setText(panel.rangeText, getRange());
 
         DescriptionPanel.setImage(panel.iconPanel, getIconSprite());
@@ -153,15 +134,15 @@ public class SkillDescription : IDescribable, IDescribableInBlocks
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(getRange()));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getUseDescription()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
 
         return buildingBlocks;
         

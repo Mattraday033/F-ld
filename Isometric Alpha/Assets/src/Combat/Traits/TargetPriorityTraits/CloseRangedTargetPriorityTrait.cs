@@ -8,9 +8,9 @@ public class CloseRangedTargetPriorityTrait : TargetPriorityTrait
 {
 	private const string initialName = "Close Ranged";
 	private const string initialTraitDescription = "This creature always attacks the targets that are closest to it.";
-	private const string initialTraitIconName = "Close Ranged";
+	private const IconType initialTraitIcon = IconType.CloseRanged;
 	
-	public CloseRangedTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIconName)
+	public CloseRangedTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		
 	}

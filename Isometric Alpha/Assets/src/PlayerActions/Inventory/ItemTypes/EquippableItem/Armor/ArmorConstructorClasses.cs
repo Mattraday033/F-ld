@@ -6,18 +6,18 @@ using Newtonsoft.Json;
 
 public class OffHandWeapon : Armor
 {
-    private string iconName;
+    private IconType icon;
 
-	public OffHandWeapon(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula, string iconName)  : 
+	public OffHandWeapon(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula, IconType icon)  : 
     base(listID, key, loreDescription, offHandSlotIndex, Constants.tierZero, damageFormula, critFormula) 
     {
-        this.iconName = iconName;
-        worth = DamageCalculator.calculateFormula(getDamageFormula(), worthStatsSource);
+        this.icon = icon;
+        _Worth = DamageCalculator.calculateFormula(getDamageFormula(), worthStatsSource);
     }
 
-    public override string getIconName()
+    public override IconType getIcon()
     {
-        return iconName;
+        return icon;
     }
 
     public override string getInvulnerableFormula()
@@ -42,7 +42,7 @@ public class OffHandWeapon : Armor
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
         
         buildingBlocks.AddRange(base.getDescriptionBuildingBlocks());
 
@@ -53,7 +53,7 @@ public class OffHandWeapon : Armor
 public class OffHandFist : OffHandWeapon
 {
 	public OffHandFist(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula)  : 
-    base(listID, key, loreDescription, damageFormula, critFormula, "FistIcon") 
+    base(listID, key, loreDescription, damageFormula, critFormula, IconType.FistIcon) 
     {
 
     }
@@ -95,16 +95,16 @@ public class Shield : Armor
 	{
 		panel.setObjectBeingDescribed(this);
         
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
 
-        DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(getSlotIconName()));
+        DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(getSlotIcon()));
 
         DescriptionPanel.setText(panel.damageText, getDamageFormulaTotal());
         DescriptionPanel.setText(panel.critRatingText, getCritTotalForDisplay());
-        DescriptionPanel.setText(panel.amountText, getQuantity());
+        DescriptionPanel.setText(panel.amountText, quantity);
         DescriptionPanel.setText(panel.worthText, getWorthForDisplay());
 
-        if(PlayerOOCStateManager.currentActivity == OOCActivity.inUI && 
+        if(PlayerStateManager.currentActivity == CurrentActivity.InUI && 
             AbilityGridSideTab.getDescribableListType() == DescribableList.AllItems)
         {
             DescriptionPanel.disableText(panel.damageText);

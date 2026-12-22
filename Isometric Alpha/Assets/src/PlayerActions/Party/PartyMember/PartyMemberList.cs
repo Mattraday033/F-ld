@@ -65,7 +65,7 @@ public static class PartyMemberList
 
     public static PartyMember getResetPartyMember(string allyName)
     {
-        AbilityList.initialize();
+        CombatActionList.initialize();
 
         switch (allyName)
         {
@@ -74,17 +74,17 @@ public static class PartyMemberList
                 PartyMember carter = new PartyMember(new AllyStats(NPCNameList.carter, normalStat, higherDexterity, normalStat, normalStat));
 
                 carter.stats.combatActionArray = new CombatActionArray(carter.stats, Dexterity.getStartingActions(carter.stats));
-                carter.stats.combatActionArray.equipCombatAction(new Attack(carter.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.lightPickIndex) as Weapon), 0, removeItem: false);
-                carter.stats.equippedItems = new EquippedItems(carter.stats, carterStartingArmor);
+                carter.stats.combatActionArray.equipCombatAction(new Attack(carter.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.lightPickIndex) as Weapon), 0, removeItem: false, skipUIUpdate: true);
+                carter.stats.setEquippedItems(new EquippedItems(carter.stats, carterStartingArmor));
 
                 return carter;
 
             case NPCNameList.gaspar:
                 PartyMember gaspar = new PartyMember(new AllyStats(NPCNameList.gaspar, higherStrength, higherDexterity, normalStat, normalStat));
 
-                gaspar.stats.combatActionArray = new CombatActionArray(gaspar.stats, new CombatAction[] { null, AbilityList.getAbility(gaspar.stats,"d-2-1"), AbilityList.getAbility(gaspar.stats,"s-2-1"), AbilityList.getAbility(gaspar.stats,"s-2-1"), null, null, null, null, AbilityList.getAbility(gaspar.stats, "d-2-2"), null, null, null });
-                gaspar.stats.combatActionArray.equipCombatAction(new Attack(gaspar.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.whipIndex) as Weapon), 0, removeItem: false);
-                gaspar.stats.equippedItems = new EquippedItems(gaspar.stats, gasparStartingArmor);
+                gaspar.stats.combatActionArray = new CombatActionArray(gaspar.stats, new CombatAction[] { null, CombatActionList.getCombatAction(gaspar.stats,"d-2-1"), CombatActionList.getCombatAction(gaspar.stats,"s-2-1"), CombatActionList.getCombatAction(gaspar.stats,"s-2-1"), null, null, null, null, CombatActionList.getCombatAction(gaspar.stats, "d-2-2"), null, null, null });
+                gaspar.stats.combatActionArray.equipCombatAction(new Attack(gaspar.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.whipIndex) as Weapon), 0, removeItem: false, skipUIUpdate: true);
+                gaspar.stats.setEquippedItems(new EquippedItems(gaspar.stats, gasparStartingArmor));
                 gaspar.stats.setLevel(Constants.sizeTwo);
 
                 return gaspar;
@@ -94,7 +94,7 @@ public static class PartyMemberList
                 PartyMember nandor = new PartyMember(new AllyStats(NPCNameList.nandor, normalStat, normalStat, higherWisdom, normalStat));
 
                 nandor.stats.combatActionArray = new CombatActionArray(nandor.stats, Wisdom.getStartingActions(nandor.stats));
-                nandor.stats.equippedItems = new EquippedItems(nandor.stats, nandorStartingArmor);
+                nandor.stats.setEquippedItems(new EquippedItems(nandor.stats, nandorStartingArmor));
 
                 return nandor;
                 
@@ -103,8 +103,8 @@ public static class PartyMemberList
                 PartyMember thatch = new PartyMember(new AllyStats(NPCNameList.thatch, higherStrength, normalStat, normalStat, normalStat));
 
                 thatch.stats.combatActionArray = new CombatActionArray(thatch.stats, Strength.getStartingActions(thatch.stats));
-                thatch.stats.combatActionArray.equipCombatAction(new Attack(thatch.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.cudgelIndex) as Weapon), 0, removeItem: false);
-                thatch.stats.equippedItems = new EquippedItems(thatch.stats, thatchStartingArmor);
+                thatch.stats.combatActionArray.equipCombatAction(new Attack(thatch.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.cudgelIndex) as Weapon), 0, removeItem: false, skipUIUpdate: true);
+                thatch.stats.setEquippedItems(new EquippedItems(thatch.stats, thatchStartingArmor));
 
                 return thatch;
 
@@ -113,8 +113,8 @@ public static class PartyMemberList
                 PartyMember weft = new PartyMember(new AllyStats(NPCNameList.weft, normalStat, normalStat, normalStat, higherCharisma));
 
                 weft.stats.combatActionArray = new CombatActionArray(weft.stats, Charisma.getStartingActions(weft.stats));
-                weft.stats.combatActionArray.equipCombatAction(new Attack(weft.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.sharpRockIndex) as Weapon), 0, removeItem: false);
-                weft.stats.equippedItems = new EquippedItems(weft.stats, weftStartingArmor);
+                weft.stats.combatActionArray.equipCombatAction(new Attack(weft.stats, ItemList.getItem(ItemList.weaponsListIndex, ItemList.sharpRockIndex) as Weapon), 0, removeItem: false, skipUIUpdate: true);
+                weft.stats.setEquippedItems(new EquippedItems(weft.stats, weftStartingArmor));
 
                 return weft;
         }
@@ -145,6 +145,6 @@ public static class PartyMemberList
 
     public static bool characterIsPartyMember(string name)
     {
-        return !getResetPartyMember(name).getName().Equals(biffName);
+        return !getResetPartyMember(name).uniqueName.Equals(biffName);
     }
 }

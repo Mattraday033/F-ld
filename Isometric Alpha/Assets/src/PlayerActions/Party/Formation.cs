@@ -77,7 +77,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
             AllyStats existing = grid[coords];
 
             if (existing != null &&
-            existing.getName().Contains(PartyManager.playerMarker))
+            existing.uniqueName.Contains(PartyManager.playerMarker))
             {
                 return;
             }
@@ -103,7 +103,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
             AllyStats existing = grid[coords];
 
             if (existing != null &&
-            existing.getName().Contains(PartyManager.playerMarker))
+            existing.uniqueName.Contains(PartyManager.playerMarker))
             {
                 return;
             }
@@ -159,7 +159,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
             State.formation.isInParty(partyMember))
         {
             return State.formation.grid.FirstOrDefault(x => x.Value.Equals(partyMember)).Key;
-        } else if(partyMember.getName().Contains(PartyManager.playerMarker))
+        } else if(partyMember.uniqueName.Contains(PartyManager.playerMarker))
         {
             return new GridCoords(AllyStats.defaultStartingRow, AllyStats.defaultStartingCol);
         }
@@ -186,7 +186,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
 
     public void removePartyMember(string partyMemberName)
     {
-        grid.Remove(State.formation.grid.FirstOrDefault(x => x.Value.getName().Equals(partyMemberName)).Key);
+        grid.Remove(State.formation.grid.FirstOrDefault(x => x.Value.uniqueName.Equals(partyMemberName)).Key);
     }
 
     public void removeCharacter(AllyStats characterToRemove)
@@ -203,7 +203,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
 
         foreach (KeyValuePair<GridCoords, AllyStats> entry in grid)
         {
-            if (entry.Value != null && entry.Value.removableFromFormation())
+            if (entry.Value != null && entry.Value.removableFromFormation)
             {
                 coordsToClear.Add(entry.Key);
             }
@@ -232,7 +232,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
     {
         foreach (AllyStats ally in this)
         {
-            if(ally != null && ally.getName().Equals(name))
+            if(ally != null && ally.uniqueName.Equals(name))
             {
                 return true;
             }
@@ -299,10 +299,8 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
         return clone;
     }
 
-    public string getName()
-    {
-        return PartyManager.getPlayerStats().getName() + "'s Formation";
-    }
+    public string displayName { get { return PartyManager.getPlayerStats().displayName + "'s Formation"; } }
+    public string uniqueName { get { return PartyManager.getPlayerStats().uniqueName + "'s Formation"; } }
 
     public delegate int HighestDelegateInt<T>(T t);
 
@@ -312,9 +310,16 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
 
         foreach (AllyStats ally in grid.Values)
         {
-            if (ally != null && getStat(ally) > highest)
+            if (ally == null)
             {
-                highest = getStat(ally);
+                continue;
+            }
+
+            int stat = getStat(ally);
+
+            if (stat > highest)
+            {
+                highest = stat;
             }
         }
 
@@ -323,27 +328,27 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
 
     public int getTotalStrength()
     {
-        return Helpers.sum<AllyStats>(grid.Values, t => t.getStrength());
+        return Helpers.sum<AllyStats>(grid.Values, t => t.totalStrength);
     }
 
     public int getTotalDexterity()
     {
-        return Helpers.sum<AllyStats>(grid.Values, t => t.getDexterity());
+        return Helpers.sum<AllyStats>(grid.Values, t => t.totalDexterity);
     }
 
     public int getTotalWisdom()
     {
-        return Helpers.sum<AllyStats>(grid.Values, t => t.getWisdom());
+        return Helpers.sum<AllyStats>(grid.Values, t => t.totalWisdom);
     }
 
     public int getTotalCharisma()
     {
-        return Helpers.sum<AllyStats>(grid.Values, t => t.getCharisma());
+        return Helpers.sum<AllyStats>(grid.Values, t => t.totalCharisma);
     }
 
     public int getTotalBonusVolleyAccuracy()
     {
-        return Helpers.sum<AllyStats>(grid.Values, t => t.getBonusVolleyAccuracy());
+        return Helpers.sum<AllyStats>(grid.Values, t => t.bonusVolleyAccuracy);
     }
 
     public int getHighestLevel()
@@ -352,9 +357,9 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
 
         foreach (AllyStats stats in this)
         {
-            if (stats != null && stats.getLevel() > highest)
+            if (stats != null && stats.level > highest)
             {
-                highest = stats.getLevel();
+                highest = stats.level;
             }
         }
 
@@ -369,7 +374,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
         {
             if (stats != null)
             {
-                allCombatActionArrays.Add(stats.getActionArray());
+                allCombatActionArrays.Add(stats.actionArray);
             }
         }
 
@@ -410,10 +415,7 @@ public class Formation : ICloneable, IDescribable, IDescribableInBlocks, IEnumer
 
     //IDescribable Methods
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {

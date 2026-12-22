@@ -72,7 +72,7 @@ public abstract class PopUpButton : MonoBehaviour
 	{
 		if (getCurrentPopUpGameObject() != null && !(getCurrentPopUpGameObject() is null))
 		{
-			DestroyImmediate(getCurrentPopUpGameObject());
+			Destroy(getCurrentPopUpGameObject());
 			EscapeStack.removeTopObjectFromStack();
 		}
 		else
@@ -84,22 +84,16 @@ public abstract class PopUpButton : MonoBehaviour
 
 		if(shouldReturnToWalkingMode())
 		{
-			PlayerOOCStateManager.setCurrentActivity(OOCActivity.walking);
+			PlayerStateManager.setCurrentActivity(CurrentActivity.Walking);
 		}
 	}
 	
 	public virtual bool shouldReturnToWalkingMode()
 	{ 
-        if (OverallUIManager.currentScreenManager == null && OverallUIManager.currentScreenManager is null && 
+        return OverallUIManager.currentScreenManager == null && OverallUIManager.currentScreenManager is null && 
             EscapeStack.getEscapableObjectsCount() == 0 && !TutorialSequence.currentlyInTutorialSequence() && 
-            PlayerOOCStateManager.currentActivity != OOCActivity.Defeat)
-		{
-			//Helpers.debugNullCheck("OverallUIManager.currentScreen", OverallUIManager.currentScreen);
-			return true;
-		} else
-		{
-			return false; 
-		}
+            PlayerStateManager.currentActivity != CurrentActivity.Defeat && 
+            PlayerStateManager.currentActivity != CurrentActivity.MainMenu;
 	}
 	
 	public static string getPopUpPrefabName(PopUpType type)
@@ -124,9 +118,6 @@ public abstract class PopUpButton : MonoBehaviour
 			case PopUpType.HoverPanel:
 				return PrefabNames.hoverPanelPopUpWindow;
 
-			case PopUpType.LevelUp:
-				return PrefabNames.levelUpPopUpWindow;
-
             case PopUpType.CharacterCreation:
                 return PrefabNames.characterCreationPopUpWindow;
 
@@ -139,9 +130,6 @@ public abstract class PopUpButton : MonoBehaviour
             case PopUpType.GameOver:
                 return PrefabNames.gameOverPopUpWindow;
 
-            case PopUpType.Tutorial:
-                return PrefabNames.tutorialPopUpWindow;
-			
             case PopUpType.Notification:
                 return PrefabNames.notificationPopUpWindow;
 				

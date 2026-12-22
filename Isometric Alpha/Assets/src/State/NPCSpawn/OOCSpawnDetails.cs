@@ -1,97 +1,145 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-
-public abstract class OOCSpawnDetails
+public class OOCSpawnDetails: IAppearanceSource
 {
-
-    public const string gameObjectNameSuffix = "'s GameObject";
-    private const string gameObjectPlaceHolderName = "PlaceHolder GameObject";
-    protected const string noTutorialTargetHash = Constants.emptyString;
-
-    public string tutorialTargetHash = "";
-
-    protected bool useRubbleColor;
-
-    public string npcName;
+    public string displayName;
+    public int index;
     public Vector3Int cellCoords;
-
-    private IAppearance appearance;
-
-    protected Color tint = Color.white;
-    protected float offset = 0f;
+    public Vector3Int[] extraSpaces = new Vector3Int[0];
+    protected Facing facing;
     protected bool ignoresSecretDoors;
-    protected QuestStepActivationScript script;
+    protected Dictionary<Type, IExtraSpawnBehaviour> aestheticSpawnBehaviours = new();
+    protected Dictionary<Type, IExtraSpawnBehaviour> universalSpawnBehaviours = new();
+    protected ActivationListenerSpawnBehaviour activationListenerSpawnBehaviour = new();
 
-    public OOCSpawnDetails( 
-                            string npcName = "",
+    private IAppearance _Appearance;
+    public IAppearance appearance { get { return _Appearance; } }
+
+    //spawn details sharing an displayName are told apart by their index, which is appended to form the key their dialogue, spawn params and GameObject are found by
+    public virtual string uniqueName { get { return index == 0 ? displayName : displayName + index; } }
+
+    public virtual SpawnParams spawnParams { get { return SpawnParamsList.getSpawnParams(AreaManager.locationName, uniqueName); } }
+    protected virtual string tag { get { return LayerAndTagManager.untaggedTag; } }
+    protected virtual int layer { get { return LayerAndTagManager.defaultLayer; } }
+
+    public virtual bool spawnsOnSecretDoorActivation { get { return false; } }
+
+    public virtual string prefabName { get { return PrefabNames.creaturePrefab; } }
+
+    public virtual Vector3 localScale { get { return Vector3.one; } }
+
+    public virtual Transform parent { 
+                                        get { 
+                                                if(appearance.withScale) 
+                                                { 
+                                                    return AreaManager.getNPCParentWithScale(); 
+                                                } else 
+                                                { 
+                                                    return AreaManager.getNPCParentWithoutScale(); 
+                                                } 
+                                            } 
+                                    }
+
+                            // ,
+                            // List<IExtraSpawnBehaviour> universalSpawnBehaviours = null,
+                            // List<IExtraSpawnBehaviour> aestheticSpawnBehaviours = null
+
+    public OOCSpawnDetails( string displayName = "",
                             IAppearance appearance = null,
                             Vector3Int cellCoords = new Vector3Int(),
+                            Facing facing = Facing.Random,
                             string tutorialTargetHash = "",
-                            float offset = 0f,
                             bool ignoresSecretDoors = false,
-                            QuestStepActivationScript script = null)
+                            Vector3Int[] extraSpaces = null,
+                            float colliderOffset = -2f,
+                            int index = 0
+                            )
     {
-        this.npcName = npcName;
-        this.appearance = appearance ?? new SpriteDescription();
+        this.displayName = displayName;
+        this.index = index;
+        this._Appearance = appearance ?? Costume.getDefaultCostume();
         this.cellCoords = cellCoords;
-        this.offset = offset;
         this.ignoresSecretDoors = ignoresSecretDoors;
-        this.script = script;
+        this.facing = facing;
 
-        if(tutorialTargetHash == null)
+        if(extraSpaces != null)
         {
-            this.tutorialTargetHash = "";
-        } else
-        {
-            this.tutorialTargetHash = tutorialTargetHash;
+            this.extraSpaces = extraSpaces;
         }
-    }
 
-    public virtual string getPrefabName()
-    {
-        return null;
-    }
-
-    protected virtual void setScript(IQuestActivationObject questActivationObject)
-    {
-        questActivationObject.setScript(script);
-    }
-
-    public virtual Transform getParent()
-    {
-        if(appearance.withScale)
+        if(!string.IsNullOrEmpty(tutorialTargetHash))
         {
-            return AreaManager.getNPCParentWithScale();
+            aestheticSpawnBehaviours[typeof(TutorialTargetSpawnBehaviour)] = new TutorialTargetSpawnBehaviour(tutorialTargetHash);
         }
-        else
+
+        if(colliderOffset >= -1f && colliderOffset <= 1f)
         {
-            return AreaManager.getNPCParentWithoutScale();
+            universalSpawnBehaviours[typeof(TilemapOffsetSpawnBehaviour)] = new TilemapOffsetSpawnBehaviour(colliderOffset);
         }
+
+        // this.universalSpawnBehaviours = universalSpawnBehaviours ?? new List<IExtraSpawnBehaviour>();
+        // this.aestheticSpawnBehaviours = aestheticSpawnBehaviours ?? new List<IExtraSpawnBehaviour>();
     }
 
-    public virtual bool spawnsOnSecretDoorActivation()
-    {
-        return false;
-    }
+    //when true, every extra space gets the full prefab, appearance and aesthetic behaviours instead of an invisible Extra Space
+    protected virtual bool extraSpacesAreVisible { get { return false; } }
 
-    public virtual SpawnParams getSpawnParams()
+    public List<GameObject> spawnInteractables()
     {
-        return SpawnParamsList.getSpawnParams(AreaManager.locationName, npcName);
-    }
+        GameObject main = spawnVisible(cellCoords);
+        List<GameObject> allInteractables = new List<GameObject>() { main };
 
-    public bool hasTutorialTargetHash()
-    {
-        return tutorialTargetHash != null && tutorialTargetHash.Length > 0;
-    }
-
-    public virtual void setGameObjectName(GameObject gameObject)
-    {
-        if (npcName.Length > 0)
+        foreach(Vector3Int cell in extraSpaces)
         {
-            gameObject.name = npcName + gameObjectNameSuffix;
+            GameObject extraSpace = extraSpacesAreVisible ? spawnVisible(cell, extra: true) : generateBlankPrefab(cell, PrefabNames.extraSpace, extra: true);
+            allInteractables.Add(extraSpace);
+        }
+
+        // setIgnoresSecretDoors(interactable);
+
+        foreach(GameObject interactable in allInteractables)
+        {
+            ActivationListener listener = activationListenerSpawnBehaviour.addBehaviour(interactable) as ActivationListener;
+            listener.index = index;
+            activationListenerSpawnBehaviour.applyActivationRequirements(listener);
+
+            foreach(IExtraSpawnBehaviour behaviour in universalSpawnBehaviours.Values)
+            {
+                Component component = behaviour.addBehaviour(interactable);
+                INameSource nameSource = component as INameSource;
+
+                listener.nameSource = nameSource ?? listener.nameSource;
+                behaviour.applyActivationRequirements(listener);
+            }
+
+            interactable.layer = layer;
+            interactable.tag = tag;
+        }
+        
+        // Canvas.ForceUpdateCanvases();
+
+        return allInteractables;
+    }
+
+    public const string gameObjectNameSuffix = "'s GameObject";
+    public const string extraSpaceNameSuffix = "'s Extra Space GameObject";
+    private const string gameObjectPlaceHolderName = "PlaceHolder GameObject";
+
+    public void setGameObjectName(GameObject gameObject, bool extra = false)
+    {
+        if (displayName.Length > 0)
+        {
+            if(extra)
+            {
+                gameObject.name = uniqueName + extraSpaceNameSuffix;
+            } else
+            {
+                gameObject.name = uniqueName + gameObjectNameSuffix;
+            }
         }
         else
         {
@@ -99,442 +147,583 @@ public abstract class OOCSpawnDetails
         }
     }
 
-    public virtual void spawnActions(GameObject interactable)
+    private GameObject spawnVisible(Vector3Int cell, bool extra = false)
     {
-        appearance.applyAppearance(interactable.GetComponent<SpriteLayerRendererList>());
+        GameObject visible = generateBlankPrefab(cell, prefabName, extra);
 
-        applyOffset(interactable);
+        //the same idle the animation manager settles on, so a creature doesn't spawn relaxed in a hostile area or facing the wrong way
+        appearance.applyAppearance(visible.GetComponent<SpriteLayerRendererList>(), CreatureAnimationManager.getDefaultIdle(facing), updateColors: true);
 
-        setIgnoresSecretDoors(interactable);
-    }
-
-    protected virtual void applyOffset(GameObject interactable)
-    {
-        if(offset == 0f)
+        foreach(IExtraSpawnBehaviour behaviour in aestheticSpawnBehaviours.Values)
         {
-            return;
+            behaviour.addBehaviour(visible);
         }
 
-        Vector3 currentPosition = interactable.transform.position;
-
-        currentPosition.y -= offset;
-        Collider2D collider2D = interactable.GetComponent<Collider2D>();
-
-        if(collider2D != null)
-        {
-            collider2D.offset += new Vector2(0f, offset);
-        }
-
-        interactable.transform.position = currentPosition;
+        return visible;
     }
 
-    protected virtual void setIgnoresSecretDoors(GameObject interactable)
+    //extra decides the GameObject's name, so a visible extra space is still skipped when looking up the main GameObject by name
+    private GameObject generateBlankPrefab(Vector3Int cell, string prefabToLoad, bool extra = false)
     {
-        NameTagGenerator nameTagGenerator = interactable.GetComponent<NameTagGenerator>();
+        GameObject blank = GameObject.Instantiate(Resources.Load<GameObject>(prefabToLoad), parent);
+        setGameObjectName(blank, extra);
+        blank.transform.localScale = localScale;
 
-        if(nameTagGenerator != null && ignoresSecretDoors)
-        {
-            nameTagGenerator.setToIgnoreSecretDoors();
-        }
+        setBlankPrefabPosition(cell, blank.transform);
+        GameObjectUtil.updateGameObjectPosition(blank);
+
+        return blank;
     }
 
-    public static void addTutorialTargetComponent(GameObject gameObject, string tutorialTargetHash)
+    protected virtual void setBlankPrefabPosition(Vector3Int cell, Transform transform)
     {
-        SpriteRenderer spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
-        addTutorialTargetComponent(gameObject, spriteRenderer, tutorialTargetHash);
+        transform.position = AreaManager.getMasterGrid().GetCellCenterWorld(cell);
     }
-
-    public static void addTutorialTargetComponent(GameObject gameObject, SpriteRenderer spriteRenderer, string tutorialTargetHash, IRevealable revealable = null)
-    {
-        if(gameObject == null || gameObject.transform == null)
-        {
-            return;
-        }
-
-        if(gameObject.GetComponent<RectTransform>() == null)
-        {
-            gameObject.AddComponent<RectTransform>();
-        }
-
-        GameObject template = new GameObject("Target Rect");
-
-        GameObject targetRect = GameObject.Instantiate(template, gameObject.transform);
-
-        GameObject.Destroy(template);
-
-        RectTransform rectTransform = targetRect.AddComponent<RectTransform>();
-
-        rectTransform.anchorMin = Vector2Int.zero;
-        rectTransform.anchorMax = Vector2Int.one;
-        rectTransform.pivot = new Vector2(.5f, .5f);
-
-        rectTransform.offsetMin = Vector2Int.zero;
-        rectTransform.offsetMax = Vector2Int.zero;
-
-        Helpers.updateColliderPosition(targetRect);
-
-        TutorialSequenceStepTargetSprite targetSprite = targetRect.AddComponent<TutorialSequenceStepTargetSprite>();
-        targetSprite.tutorialHash = tutorialTargetHash;
-
-        targetSprite.spriteRenderer = spriteRenderer;
-        targetSprite.revealable = revealable;
-    }
-
-    public static void addTutorialTargetComponent(ITutorialSequenceTarget target, string tutorialTargetHash)
-    {
-        target.setTutorialHash(tutorialTargetHash);
-        target.getGameObject().AddComponent<RectTransform>();
-    }
-
-    protected static void addNameTagGenerator(GameObject targetObject, INameSource nameSource, bool cunningTarget = false)
-    {
-        NameTagGenerator nameTagGenerator;
-        
-        if(cunningTarget) 
-        {
-            nameTagGenerator = targetObject.GetComponent<CunningNameTagGenerator>();
-        } else
-        {
-            nameTagGenerator = targetObject.GetComponent<NameTagGenerator>();
-        }
-
-        nameTagGenerator.nameSource = nameSource;
-    }
-
 }
 
-public interface IQuestActivationObject
+public class CunningObjectSpawnDetails : OOCSpawnDetails
 {
-    public void setScript(QuestStepActivationScript script);
-}
+    //the index identifies the cunning object itself, not a variant of its name
+    public override string uniqueName { get { return displayName; } }
 
-public class TutorialColliderSpawnDetails : OOCSpawnDetails
-{
-
-    public string tutorialKey;
-    public string seenFlagName;
-    public StartSpawningAllTrueFlagList startSpawningFlagList;
-    public int monsterDefeatKeyIndex;
-    public bool alwaysSpawn;
-
-    public TutorialColliderSpawnDetails(Vector3Int cellCoords, string tutorialKey, string seenFlagName, StartSpawningAllTrueFlagList startSpawningFlagList = null, bool alwaysSpawn = false, IAppearance appearance = null) :
-    base(appearance: appearance, cellCoords: cellCoords)
-    {
-        this.tutorialKey = tutorialKey;
-        this.seenFlagName = seenFlagName;
-        this.startSpawningFlagList = startSpawningFlagList ?? new StartSpawningAllTrueFlagList();
-        this.monsterDefeatKeyIndex = -1;
-        this.alwaysSpawn = alwaysSpawn;
-    }
-
-    public override string getPrefabName()
-    {
-        return PrefabNames.tutorialCollider;
-    }
-
-    public override Transform getParent()
-    {
-        return AreaManager.getNonTransitionColliderParent();
-    }
-
-    public override void spawnActions(GameObject tutorialColliderGameObject)
-    {
-        if (shouldNotSpawn())
-        {
-            GameObject.DestroyImmediate(tutorialColliderGameObject);
-            return;
-        }
-
-        TutorialTriggerCollider tutorialCollider = tutorialColliderGameObject.GetComponent<TutorialTriggerCollider>();
-        tutorialCollider.tutorialSequenceKey = tutorialKey;
-    }
-
-    private bool shouldNotSpawn()
-    {
-        if(alwaysSpawn)
-        {
-            return false;
-        }
-
-        return TutorialFlags.getFlag(seenFlagName) ||
-                (startSpawningFlagList != null && !startSpawningFlagList.evaluateFlags())
-                || (monsterDefeatKeyIndex >= 0 && !MonsterDefeatKeysList.monsterIsDefeated(monsterDefeatKeyIndex));
-    }
-
-}
-
-public abstract class CunningObjectSpawnDetails : OOCSpawnDetails
-{
-    public Facing startFacing;
-    public Facing endFacing;
-    public CunningObjectSpriteCategory category;
-    public int index;
+    protected override int layer { get { return LayerAndTagManager.cunningableObjectLayer; } }
 
     public CunningObjectSpawnDetails(int index,
-                                     Vector3Int cellCoords, 
-                                     Facing startFacing, 
-                                     CunningObjectSpriteCategory category, 
-                                     Facing endFacing = Facing.Random, 
-                                     string tutorialTargetHash = null,
-                                     QuestStepActivationScript script = null,
-                                     IAppearance appearance = null) :
-    base(category.ToString(), appearance: appearance, cellCoords: cellCoords, tutorialTargetHash: tutorialTargetHash, script: script)
-    {
-        this.index = index;
-
-        this.startFacing = startFacing;
-
-        if(endFacing == Facing.Random)
-        {
-            this.endFacing = startFacing;
-        } 
-        else
-        {
-            this.endFacing = endFacing;
-        }
-
-        this.category = category;
-    }
-
-    public override void spawnActions(GameObject gameObject)
-    {
-        CunningObject cunningObject = gameObject.GetComponent<CunningObject>();
-
-        spawnActions(cunningObject);
-    }
-
-    public abstract void spawnActions(CunningObject cunningObject);
-
-}
-
-public class CunningBlockerSpawnDetails : CunningObjectSpawnDetails
-{
-
-    private List<ObstacleSpawnDetails> allBlockerSpawnDetails;
-
-    public CunningBlockerSpawnDetails(int index, 
-                                        Vector3Int cellCoords, 
-                                        Facing startFacing,
-                                        CunningObjectSpriteCategory category, 
-                                        List<ObstacleSpawnDetails> allBlockerSpawnDetails = null, 
-                                        ObstacleSpawnDetails blockerSpawnDetails = null, 
-                                        Facing endFacing = Facing.Random, 
-                                        QuestStepActivationScript script = null, 
+                                        Vector3Int cellCoords,
+                                        CunningObjectSpriteCategory category,
+                                        CunningAction cunningAction,
+                                        QuestStepActivationScript script = null,
                                         string tutorialTargetHash = null,
-                                        IAppearance appearance = null) :
-    base(index, cellCoords, startFacing, category, endFacing: endFacing, tutorialTargetHash: tutorialTargetHash, script: script, appearance: appearance)
+                                        int linkedIndex = CunningObject.noLinkedIndex) :
+    base(category.ToString(), appearance: new CunningObjectAppearance(index, category), cellCoords: cellCoords, tutorialTargetHash: tutorialTargetHash, index: index)
     {
-        if(allBlockerSpawnDetails == null)
-        {
-            this.allBlockerSpawnDetails = new List<ObstacleSpawnDetails>();
-        } else
-        {
-            this.allBlockerSpawnDetails = allBlockerSpawnDetails;
-        }
+        aestheticSpawnBehaviours[typeof(NPCMouseHoverSpawnBehaviour)] = new NPCMouseHoverSpawnBehaviour();
 
-        if(blockerSpawnDetails != null)
-        {
-            this.allBlockerSpawnDetails.Add(blockerSpawnDetails);
-        }
+        universalSpawnBehaviours[typeof(CunningObjectSpawnBehaviour)] = new CunningObjectSpawnBehaviour(index, cunningAction, category, script, linkedIndex);
     }
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.cunningBlocker;
-    }
-
-    // public override void spawnActions(GameObject cunningBlocker)
-    // {
-    //     base.spawnActions(cunningBlocker);
-
-
-    // }
-
-    public override void spawnActions(CunningObject cunningObject)
-    {
-        CunningBlocker cunningBlocker = cunningObject as CunningBlocker;
-
-        cunningBlocker.index = index;
-
-        cunningBlocker.build(startFacing,endFacing, category);
-        cunningBlocker.script = script;
-
-        addNameTagGenerator(cunningBlocker.gameObject, cunningBlocker, cunningTarget: true);
-
-        List<GameObject> blockers = buildBlockers(cunningBlocker, allBlockerSpawnDetails);
-
-        foreach(GameObject blocker in blockers)
-        {
-            blocker.SetActive(getSpawnParams().canSpawn(npcName));
-        }
-
-        if (hasTutorialTargetHash())
-        {
-            addTutorialTargetComponent(cunningBlocker.gameObject, cunningBlocker.spriteRenderer, tutorialTargetHash, cunningBlocker);
-        }
-    }
-
-    protected static List<GameObject> buildBlockers(CunningBlocker cunningBlocker, List<ObstacleSpawnDetails> blockerSpawnDetails)
-    {
-        List<GameObject> blockers = new List<GameObject>();            
-
-        foreach (ObstacleSpawnDetails details in blockerSpawnDetails)
-        {
-            GameObject blocker = SpawnInfoManager.spawnInteractable(details);
-            cunningBlocker.addBlocker(blocker.GetComponent<Obstacle>(), details.cellCoords);
-            SpawnInfoManager.addGameObject(blocker);
-            blockers.Add(blocker);
-        }
-
-        cunningBlocker.setBlockerStatus();
-
-        return blockers;
-    }
-}
-
-public class LinkedCunningBlockerSpawnDetails : CunningBlockerSpawnDetails
-{
-
-    private int linkedIndex;
-
-    public LinkedCunningBlockerSpawnDetails(int index, 
-                                            Vector3Int cellCoords, 
-                                            Facing startFacing, 
-                                            Facing endFacing, 
-                                            CunningObjectSpriteCategory category, 
-                                            List<ObstacleSpawnDetails> allBlockerSpawnDetails, 
-                                            int linkedIndex,
-                                            string tutorialTargetHash = null,
-                                            IAppearance appearance = null) :
-    base(index, cellCoords, startFacing, category, allBlockerSpawnDetails, endFacing: endFacing, tutorialTargetHash: tutorialTargetHash, appearance: appearance)
-    {
-        this.linkedIndex = linkedIndex;
-    }
-
-    public override void spawnActions(CunningObject cunningObject)
-    {
-        GameObject gameObject = cunningObject.gameObject;
-
-        LinkedCunningBlocker linkedBlocker = gameObject.AddComponent<LinkedCunningBlocker>();
-        linkedBlocker.spriteRenderer = cunningObject.spriteRenderer;
-        linkedBlocker.linkedIndex = linkedIndex;
-
-        addNameTagGenerator(gameObject, linkedBlocker, cunningTarget: true);
-
-        GameObject.Destroy(cunningObject);
-
-        base.spawnActions(linkedBlocker);
-    }
-}
-
-public class DoubleCunningBlockerSpawnDetails : CunningBlockerSpawnDetails
-{
-
-    private List<ObstacleSpawnDetails> deactivatedBlockerSpawnDetails;
-
-    public DoubleCunningBlockerSpawnDetails(int index, 
-                                            Vector3Int cellCoords, 
-                                            Facing startFacing, 
-                                            Facing endFacing, 
-                                            CunningObjectSpriteCategory category, 
-                                            List<ObstacleSpawnDetails> activatedBlockerSpawnDetails, 
-                                            List<ObstacleSpawnDetails> deactivatedBlockerSpawnDetails,
-                                            IAppearance appearance = null) :
-    base(index, cellCoords, startFacing, category, activatedBlockerSpawnDetails, endFacing: endFacing, appearance: appearance)
-    {
-        this.deactivatedBlockerSpawnDetails = deactivatedBlockerSpawnDetails;
-    }
-
-    public override void spawnActions(CunningObject cunningObject)
-    {
-        GameObject gameObject = cunningObject.gameObject;
-
-        DoubleCunningBlocker doubleBlocker = gameObject.AddComponent<DoubleCunningBlocker>();
-        doubleBlocker.spriteRenderer = cunningObject.spriteRenderer;
-
-        addNameTagGenerator(gameObject, doubleBlocker, cunningTarget: true);
-
-        GameObject.Destroy(cunningObject);
-
-        base.spawnActions(doubleBlocker);
-
-        buildBlockers(doubleBlocker, deactivatedBlockerSpawnDetails);
-    }
 }
 
 public class ObstacleSpawnDetails : OOCSpawnDetails
 {
+    protected override int layer { get { return LayerAndTagManager.objectLayer; } }
 
-    public ObstacleSpawnDetails(string npcName, 
-                                Vector3Int cellCoords, 
-                                bool ignoresSecretDoors = true,
-                                IAppearance appearance = null) :
-    base(npcName, appearance: appearance, cellCoords: cellCoords, ignoresSecretDoors: ignoresSecretDoors)
+    private KeyValuePair<ActivationDesignatorType, ActivationCategory>[] activationRequirements;
+
+    //children override obstacleSpawnParams instead, so the cunning check below always runs first
+    public sealed override SpawnParams spawnParams
     {
-        
-    }
-
-    public override string getPrefabName()
-    {
-        return PrefabNames.oocObstacle;
-    }
-
-    // public override void spawnActions(GameObject interactable)
-    // {
-    //     base.spawnActions(interactable);
-
-    //     Obstacle obstacle = interactable.GetComponent<Obstacle>();
-    //     obstacle.setObstacleName(npcName);
-
-    //     spawnActions(interactable.GetComponent<SpriteRenderer>());
-    // }
-
-    // public override void spawnActions(SpriteRenderer spriteRenderer)
-    // {
-    //     if (spriteRenderer == null)
-    //     {
-    //         return;
-    //     }
-
-    //     base.spawnActions(spriteRenderer);
-
-    //     spriteRenderer.sprite = Helpers.loadSpriteFromResources(getSpriteName());
-
-    //     if(sortingLayerInfo != null)
-    //     {
-    //         sortingLayerInfo.setRendererSortingLayer(spriteRenderer);
-    //     }
-
-    //     spriteRenderer.flipX = flipSprite();
-    // }
-
-    protected override void setIgnoresSecretDoors(GameObject interactable)
-    {
-        Obstacle obstacle = interactable.GetComponent<Obstacle>();
-
-        if(obstacle != null && ignoresSecretDoors)
+        get
         {
-            obstacle.setToIgnoreSecretDoors();
+            if(deactivatedByCunningObject())
+            {
+                return new NeverSpawnParams();
+            }
+
+            return obstacleSpawnParams;
         }
     }
 
+    protected virtual SpawnParams obstacleSpawnParams { get { return base.spawnParams; } }
+
+    public ObstacleSpawnDetails(string displayName,
+                                Vector3Int cellCoords,
+                                Facing facing = Facing.Random,
+                                bool ignoresSecretDoors = true,
+                                IAppearance appearance = null,
+                                int index = 0,
+                                KeyValuePair<ActivationDesignatorType, ActivationCategory>[] activationRequirements = null) :
+    base(displayName, facing: facing, appearance: appearance, cellCoords: cellCoords, ignoresSecretDoors: ignoresSecretDoors, index: index)
+    {
+        this.activationRequirements = activationRequirements ?? new KeyValuePair<ActivationDesignatorType, ActivationCategory>[0];
+
+        universalSpawnBehaviours[typeof(ObstacleSpawnBehaviour)] = new ObstacleSpawnBehaviour(uniqueName, ignoresSecretDoors, this.activationRequirements);
+    }
+
+    private bool deactivatedByCunningObject()
+    {
+        if(Array.IndexOf(activationRequirements, ActivationRequirementList.cunningByIndex) < 0)
+        {
+            return false;
+        }
+
+        return TrapAndButtonStateManager.contains(CunningObject.generateKey(AreaManager.locationName, index));
+    }
+
+}
+
+public class NPCSpawnDetails : OOCSpawnDetails, IDialogueSource
+{
+    protected override string tag { get { return LayerAndTagManager.npcTag; } }
+    protected override int layer { get { return LayerAndTagManager.npcLayer; } }
+
+    public virtual Dialogue dialogue
+    {
+        get
+        {
+            return DialogueList.getDialogue(AreaManager.locationName, uniqueName);
+        }
+    }
+
+    public NPCSpawnDetails( string displayName,
+                            Vector3Int cellCoords,
+                            Facing facing = Facing.Random,
+                            Vector3Int[] extraSpaces = null,
+                            SpeakAtStartScript speakAtStartScript = null,
+                            CharacterAnimationType animationType = CharacterAnimationType.None,
+                            string tutorialTargetHash = "",
+                            bool ignoresSecretDoors = true,
+                            bool sleepingDialogueIntro = false,
+                            IAppearance appearance = null,
+                            float colliderOffset = -2f,
+                            int index = 0) :
+    base(displayName, facing: facing, appearance: appearance, cellCoords: cellCoords, tutorialTargetHash: tutorialTargetHash, ignoresSecretDoors: ignoresSecretDoors, extraSpaces: extraSpaces, colliderOffset: colliderOffset, index: index)
+    {
+        aestheticSpawnBehaviours[typeof(AnimationManagerSpawnBehaviour)] = new AnimationManagerSpawnBehaviour(this, facing, animationType);
+        aestheticSpawnBehaviours[typeof(NPCMouseHoverSpawnBehaviour)] = new NPCMouseHoverSpawnBehaviour();
+        aestheticSpawnBehaviours[typeof(OverHeadIconManagerSpawnBehaviour)] = new OverHeadIconManagerSpawnBehaviour();
+
+        universalSpawnBehaviours[typeof(DialogueTriggerSpawnBehaviour)] = new DialogueTriggerSpawnBehaviour(uniqueName,
+                                                                            dialogueSource: this,
+                                                                            AudioClipList.getDialogueIntroSFXLogic(displayName, sleepingDialogueIntro),
+                                                                            speakAtStartScript: speakAtStartScript);
+
+        if(PartyMemberList.characterIsPartyMember(displayName))
+        {
+            //the NPC stands aside once the party member it plays is following the player instead
+            activationListenerSpawnBehaviour = new ActivationListenerSpawnBehaviour(new KeyValuePair<ActivationDesignatorType, ActivationCategory>[]
+            {
+                ActivationRequirementList.joinedFormationByName
+            });
+        }
+    }
+}
+
+public class RestStopAndShopkeeperSpawnDetails : NPCSpawnDetails
+{
+
+    public RestStopAndShopkeeperSpawnDetails(string displayName,
+                                             Vector3Int cellCoords,
+                                             Vector3Int[] extraSpaces = null,
+                                             bool ignoresSecretDoors = true, 
+                                             Facing facing = Facing.Random, 
+                                             bool isShopkeeper = false,
+                                             bool isRestStop = false,
+                                             IAppearance appearance = null,
+                                             float colliderOffset = -2f,
+                                             int index = 0) :
+    base(displayName, cellCoords, facing: facing, extraSpaces: extraSpaces, ignoresSecretDoors: ignoresSecretDoors, appearance: appearance, colliderOffset: colliderOffset, index: index)
+    {
+        if(isShopkeeper)
+        {
+            universalSpawnBehaviours[typeof(ShopkeeperSpawnBehaviour)] = new ShopkeeperSpawnBehaviour(displayName);
+        }
+
+        if(isRestStop)
+        {
+            universalSpawnBehaviours[typeof(RestStopSpawnBehaviour)] = new RestStopSpawnBehaviour();
+        }
+    }
+}
+
+public enum Axis { DescendingX = 0, DescendingY = 1}
+
+public enum GateSpriteLayout { Single, PerCell }
+
+public delegate bool ObservableDelegate();
+
+//spawn details that stretch from cellCoords along an axis, with the remaining cells filled by extra spaces
+public class AxisSpawnDetails : NPCSpawnDetails
+{
+    private GateSpriteLayout layout;
+
+    protected override bool extraSpacesAreVisible { get { return layout == GateSpriteLayout.PerCell; } }
+
+    public AxisSpawnDetails(IAppearance appearance,
+                            string displayName,
+                            int index = 0,
+                            Vector3Int cellCoords = default,
+                            int size = 1,
+                            Axis axis = Axis.DescendingX,
+                            string tutorialTargetHash = "",
+                            GateSpriteLayout layout = GateSpriteLayout.Single) :
+    base(displayName, cellCoords, extraSpaces: generateExtraSpaces(cellCoords, size, axis), appearance: appearance, tutorialTargetHash: tutorialTargetHash, index: index)
+    {
+        this.layout = layout;
+
+        if(layout == GateSpriteLayout.Single && aestheticSpawnBehaviours.ContainsKey(typeof(AnimationManagerSpawnBehaviour)))
+        {
+            aestheticSpawnBehaviours.Remove(typeof(AnimationManagerSpawnBehaviour));
+        }
+    }
+
+    private static Vector3Int[] generateExtraSpaces(Vector3Int cellCoords, int size, Axis axis)
+    {
+        List<Vector3Int> extraSpaces = new List<Vector3Int>();
+
+        for (int index = 1; index < size; index++)
+        {
+            Vector3Int currentCell = cellCoords;
+
+            if (axis == Axis.DescendingX)
+            {
+                currentCell.x -= index;
+            }
+            else if (axis == Axis.DescendingY)
+            {
+                currentCell.y -= index;
+            }
+
+            extraSpaces.Add(currentCell);
+        }
+
+        return extraSpaces.ToArray();
+    }
+}
+
+public class GateSpawnDetails : AxisSpawnDetails
+{
+    protected Dictionary<string, int> statDifficulties = new Dictionary<string, int>();
+
+    public GateSpawnDetails(IAppearance appearance,
+                            string displayName,
+                            int index = 0,
+                            Vector3Int cellCoords = default,
+                            int size = 1,
+                            Axis axis = Axis.DescendingX,
+                            string tutorialTargetHash = "",
+                            KeyValuePair<string, int> statDifficulty = new KeyValuePair<string, int>(),
+                            GateSpriteLayout layout = GateSpriteLayout.Single) :
+    base(appearance, displayName, index, cellCoords, size, axis, tutorialTargetHash, layout)
+    {
+        universalSpawnBehaviours[typeof(GateSpawnBehaviour)] = new GateSpawnBehaviour(uniqueName);
+
+        if(statDifficulty.Key != null && statDifficulty.Key.Length > 0)
+        {
+            statDifficulties.Add(statDifficulty.Key, statDifficulty.Value);
+        }
+    }
+}
+
+//a gate that the buttons of an OnOffButtonLogicScript open and close again, so its state is kept with the traps instead of the opened gates
+public class TemporaryGateSpawnDetails : GateSpawnDetails
+{
+    //the buttons find their gates by index, so even the first gate carries its index in its key
+    public override string uniqueName { get { return displayName + index; } }
+
+    //the temporary gates in an area all share the dialogue registered under their displayName
+    public override Dialogue dialogue
+    {
+        get
+        {
+            return DialogueList.getDialogue(AreaManager.locationName, displayName);
+        }
+    }
+
+    public TemporaryGateSpawnDetails(IAppearance appearance,
+                                    string displayName,
+                                    int index = 0,
+                                    Vector3Int cellCoords = default,
+                                    int size = 1,
+                                    Axis axis = Axis.DescendingX) :
+    base(appearance, displayName, index, cellCoords, size, axis)
+    {
+        aestheticSpawnBehaviours[typeof(NPCMouseHoverSpawnBehaviour)] = new TemporaryGateMouseHoverSpawnBehaviour();
+
+        universalSpawnBehaviours[typeof(GateSpawnBehaviour)] = new TemporaryGateSpawnBehaviour(uniqueName);
+    }
+}
+
+public class LadderSpawnDetails : NPCSpawnDetails
+{
+    public const float offsetY = .1f;
+    public const bool doNotFlipX = false;
+
+    public override Dialogue dialogue
+    {
+        get
+        {
+            return Ladder.getDialogue();
+        }
+    }
+
+    public Ladder ladder;
+
+    public LadderSpawnDetails(Vector3Int cellCoords, Ladder ladder, IAppearance appearance = null, float colliderOffset = -2f, int index = 0) :
+    base(NPCNameList.ladder, cellCoords, appearance: appearance, colliderOffset: colliderOffset, index: index)
+    {
+        this.ladder = ladder;
+    }
+
+}
+
+public class NonDialogueNPCSpawnDetails : NPCSpawnDetails
+{
+    public override SpawnParams spawnParams { 
+                                                get 
+                                                { 
+                                                    InteractableSpawnParams _SpawnParams = SpawnParamsList.getSpawnParams(AreaManager.locationName, uniqueName);
+
+                                                    if(_SpawnParams.startSpawningFlagList.flags.Length == 0 && 
+                                                        _SpawnParams.stopSpawningFlagList.flags.Length == 0)
+                                                    {
+                                                        return new NeverSpawnParams();
+                                                    } else
+                                                    {
+                                                        return _SpawnParams;
+                                                    }
+                                                }
+                                            }
+
+    public NonDialogueNPCSpawnDetails(string displayName,
+                                        Vector3Int cellCoords,
+                                        Facing facing = Facing.Random,
+                                        bool ignoresSecretDoors = true,
+                                        CharacterAnimationType animationType = CharacterAnimationType.None,
+                                        IAppearance appearance = null,
+                                        float colliderOffset = -2f,
+                                        int index = 0) :
+    base(displayName, cellCoords, facing, ignoresSecretDoors: ignoresSecretDoors, animationType: animationType, appearance: appearance, colliderOffset: colliderOffset, index: index)
+    {
+        universalSpawnBehaviours[typeof(DialogueTriggerSpawnBehaviour)] = new DialogueTriggerSpawnBehaviour(uniqueName);
+    }
+}
+
+public class VaultableObjectSpawnDetails : NPCSpawnDetails
+{
+
+    public VaultableObjectSpawnDetails(string displayName,
+                                        Vector3Int cellCoords,
+                                        VaultableObject vaultableObject,
+                                        string tutorialTargetHash = "",
+                                        IAppearance appearance = null,
+                                        float colliderOffset = -2f,
+                                        int index = 0) :
+    base(displayName,
+         cellCoords,
+         tutorialTargetHash: tutorialTargetHash,
+         appearance: appearance,
+         colliderOffset: colliderOffset,
+         index: index)
+    {
+        DialogueTriggerSpawnBehaviour dialogueTriggerSpawnBehaviour = universalSpawnBehaviours[typeof(DialogueTriggerSpawnBehaviour)] as DialogueTriggerSpawnBehaviour;
+        dialogueTriggerSpawnBehaviour.dialogueSource = vaultableObject;
+    }
+
+}
+
+
+public class HorseSpawnDetails : NPCSpawnDetails
+{
+    public HorseSpawnDetails(string displayName,
+                                Vector3Int cellCoords, 
+                                Facing facing,
+                                Vector3Int[] extraSpaces = null,
+                                SpeakAtStartScript speakAtStartScript = null,
+                                CharacterAnimationType animationType = CharacterAnimationType.None, 
+                                bool ignoresSecretDoors = true,
+                                IAppearance appearance = null,
+                                float colliderOffset = -2f,
+                                int index = 0) :
+    base(displayName, cellCoords, facing: facing, extraSpaces: generateRumpExtraSpace(extraSpaces ?? new Vector3Int[0], cellCoords, facing),
+            speakAtStartScript: speakAtStartScript, ignoresSecretDoors: ignoresSecretDoors, animationType: animationType, appearance: appearance, colliderOffset: colliderOffset, index: index)
+    {
+
+    }
+
+    private static Vector3Int[] generateRumpExtraSpace(Vector3Int[] extraSpaces, Vector3Int cellCoords, Facing facing)
+    {
+        Vector3Int rumpSpace;
+
+        switch(facing)
+        {
+            case Facing.NorthEast:
+                rumpSpace = cellCoords + MovementManager.distance1TileSouthWestGrid;
+                break;
+            case Facing.NorthWest:
+                rumpSpace = cellCoords + MovementManager.distance1TileSouthEastGrid;
+                break;
+            case Facing.SouthEast:
+                rumpSpace = cellCoords + MovementManager.distance1TileNorthWestGrid;
+                break;
+            default:
+                rumpSpace = cellCoords + MovementManager.distance1TileNorthEastGrid;
+                break;
+        }
+
+        List<Vector3Int> finalExtraSpaces = new List<Vector3Int>(extraSpaces);
+
+        finalExtraSpaces.Add(rumpSpace);
+
+        return finalExtraSpaces.ToArray();
+    }
+}
+
+public interface IQuestActivationObject
+{
+    public QuestStepActivationScript script
+    {
+        set;
+        get;
+    }
+}
+
+public class ContainerSpawnDetails : OOCSpawnDetails
+{
+    private ContainerType type;
+    protected override int layer { get { return LayerAndTagManager.chestLayer; } }
+    public override Transform parent { get {
+                                                if(type.withScale()) 
+                                                { 
+                                                    return AreaManager.getNPCParentWithScale(); 
+                                                } else 
+                                                { 
+                                                    return AreaManager.getNPCParentWithoutScale(); 
+                                                } 
+                                            }
+                                     }
+
+
+    public ContainerSpawnDetails(int index,
+                             Vector3Int cellCoords,
+                             Facing facing,
+                             ContainerType type,
+                             QuestStepActivationScript script = null,
+                             string secretDoorFlag = null,
+                             IAppearance appearance = null) :
+    base(displayName: generateName(index), facing: facing, appearance: appearance, cellCoords: cellCoords, index: index)
+    {
+        this.type = type;
+
+        aestheticSpawnBehaviours[typeof(AnimationManagerSpawnBehaviour)] = new AnimationManagerSpawnBehaviour(this, facing, hasShadow: false);
+        aestheticSpawnBehaviours[typeof(NPCMouseHoverSpawnBehaviour)] = new NPCMouseHoverSpawnBehaviour();
+        aestheticSpawnBehaviours[typeof(OverHeadIconManagerSpawnBehaviour)] = new OverHeadIconManagerSpawnBehaviour(ignoresSecretDoors: true);
+        universalSpawnBehaviours[typeof(ContainerSpawnBehaviour)] = new ContainerSpawnBehaviour(index, script, secretDoorFlag, type);
+    }
+
+    //generateName already puts the index into the name
+    public override string uniqueName { get { return displayName; } }
+
+    public static string generateName(int index)
+    {
+        return NPCNameList.chest + "-" + index;
+    }
+
+    // public bool isSingleSpriteChest()
+    // {
+    //     return spriteName != null;
+    // }
+
+    // public virtual ContainerType getType()
+    // {
+    //     return type;
+    // }
+
+    // public override void spawnActions(GameObject chestGameObject)
+    // {
+    //     if(isSingleSpriteChest())
+    //     {
+    //         spawnSingleSpriteChest(chestGameObject);
+    //         return;
+    //     }
+
+    //     Container chest = chestGameObject.GetComponent<Container>();
+
+    //     chest.populate(index, facing, getType());
+
+    //     setScript(chest);
+
+    //     chest.setSecretDoorFlag(secretDoorFlag);
+    // }
+
+    // private Sprite getSprite()
+    // {
+    //     if(deadBody)
+    //     {
+    //         string folderPath = EnemyTypeFolderPathList.getEnemyTypeFolderPath(spriteName);
+
+    //         if(weaponless)
+    //         {
+    //             switch(facing)
+    //             {
+    //                 case Facing.NorthEast:
+    //                 case Facing.NorthWest:
+    //                     return SpriteUtil.loadSpriteFromResources(folderPath + CharacterAnimationType.Death_Back_Weaponless);
+    //                 default:
+    //                     return SpriteUtil.loadSpriteFromResources(folderPath + CharacterAnimationType.Death_Front_Weaponless);
+    //             }
+    //         } else
+    //         {
+    //             Sprite[] deathSprites = null;
+
+    //             switch(facing)
+    //             {
+    //                 case Facing.NorthEast:
+    //                 case Facing.NorthWest:
+    //                     deathSprites = Resources.LoadAll<Sprite>(folderPath + CharacterAnimationType.Death_Back);
+    //                     break;
+    //                 default:
+    //                     deathSprites = Resources.LoadAll<Sprite>(folderPath + CharacterAnimationType.Death_Front);
+    //                     break;
+    //             }
+
+    //             if(deathSprites == null || deathSprites.Length <= 0)
+    //             {
+    //                 deathSprites = Resources.LoadAll<Sprite>(folderPath + CharacterAnimationType.Death);
+    //             }
+
+    //             return deathSprites[deathSprites.Length - 1];
+    //         }
+    //     }
+
+    //     return SpriteUtil.loadSpriteFromResources(spriteName);
+    // }
+
+    // private void spawnSingleSpriteChest(GameObject chestGameObject)
+    // {
+    //     Container chest = chestGameObject.GetComponent<Container>();
+
+    //     SingleSpriteChest singleSpriteChest = chestGameObject.AddComponent<SingleSpriteChest>();
+
+    //     // singleSpriteChest.sprite = getSprite();
+    //     singleSpriteChest.chestName = chestName;
+    //     singleSpriteChest.mouseHoverCollider = chest.mouseHoverCollider;
+
+    //     NameTagGenerator nameTagGenerator = chestGameObject.GetComponent<NameTagGenerator>();
+
+    //     if(nameTagGenerator != null)
+    //     {
+    //         nameTagGenerator.nameSource = singleSpriteChest;
+    //     }
+
+    //     if(chest != null)
+    //     {
+    //         GameObject.Destroy(chest);
+    //     }
+
+    //     singleSpriteChest.populate(index, facing, getType());
+
+    //     setScript(singleSpriteChest);
+
+    //     singleSpriteChest.setSecretDoorFlag(secretDoorFlag);
+    // }
 }
 
 public class DeadBodySpawnDetails : ObstacleSpawnDetails
 {
 
-    private Facing facing;
     private bool weaponless;
 
-    public DeadBodySpawnDetails(string npcName, 
+    public DeadBodySpawnDetails(string displayName, 
                                 Vector3Int cellCoords, 
                                 Facing facing = Facing.NorthEast, 
                                 bool ignoresSecretDoors = true, 
                                 bool weaponless = false,
-                                IAppearance appearance = null) :
-    base(npcName, cellCoords, ignoresSecretDoors: ignoresSecretDoors, appearance: appearance)
+                                IAppearance appearance = null,
+                                int index = 0,
+                                KeyValuePair<ActivationDesignatorType, ActivationCategory>[] activationRequirements = null) :
+    base(displayName, cellCoords, facing: facing, ignoresSecretDoors: ignoresSecretDoors, appearance: appearance, index: index, activationRequirements: activationRequirements)
     {
-        this.facing = facing;
         this.weaponless = weaponless;
     }
 
@@ -587,13 +776,17 @@ public class DeadBodySpawnDetails : ObstacleSpawnDetails
 
 public class ObstacleWithSecretDoorFlagSpawnDetails : ObstacleSpawnDetails
 {
+    protected override SpawnParams obstacleSpawnParams { get { return new SecretDoorObstacleSpawnParams(secretDoorFlag); } }
+
     protected string secretDoorFlag;
 
-    public ObstacleWithSecretDoorFlagSpawnDetails(  string npcName, 
+    public ObstacleWithSecretDoorFlagSpawnDetails(  string displayName, 
                                                     Vector3Int cellCoords, 
-                                                    string secretDoorFlag = "", 
-                                                    IAppearance appearance = null) :
-    base(npcName, cellCoords, appearance: appearance)
+                                                    string secretDoorFlag = "",
+                                                    IAppearance appearance = null,
+                                                    int index = 0,
+                                                    KeyValuePair<ActivationDesignatorType, ActivationCategory>[] activationRequirements = null) :
+    base(displayName, cellCoords, appearance: appearance, index: index, activationRequirements: activationRequirements)
     {
         this.secretDoorFlag = secretDoorFlag;
     }
@@ -613,15 +806,10 @@ public class ObstacleWithSecretDoorFlagSpawnDetails : ObstacleSpawnDetails
         // }
     }
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.oocObstacle;
-    }
-
-    public override SpawnParams getSpawnParams()
-    {
-        return new SecretDoorObstacleSpawnParams(secretDoorFlag);
-    }
+    // public override string getPrefabName()
+    // {
+    //     return PrefabNames.oocObstacle;
+    // }
 
     // public override void spawnActions(GameObject interactable)
     // {
@@ -629,7 +817,7 @@ public class ObstacleWithSecretDoorFlagSpawnDetails : ObstacleSpawnDetails
 
     //     ObstacleWithSecretDoorFlag obstacle = interactable.AddComponent<ObstacleWithSecretDoorFlag>();
 
-    //     obstacle.setObstacleName(npcName);
+    //     obstacle.setObstacleName(displayName);
     //     obstacle.secretDoorFlag = secretDoorFlag;
 
     //     setOffset(interactable.transform);
@@ -659,31 +847,33 @@ public class ObstacleWithSecretDoorFlagSpawnDetails : ObstacleSpawnDetails
 
 public class Wave : ObstacleWithSecretDoorFlagSpawnDetails 
 {
-    public Wave(string npcName, 
+    public Wave(string displayName, 
                 Vector3Int cellCoords, 
                 string secretDoorFlag = "",
-                IAppearance appearance = null) :
-    base(npcName, cellCoords, secretDoorFlag: secretDoorFlag, appearance: appearance)
+                IAppearance appearance = null,
+                int index = 0,
+                KeyValuePair<ActivationDesignatorType, ActivationCategory>[] activationRequirements = null) :
+    base(displayName, cellCoords, secretDoorFlag: secretDoorFlag, appearance: appearance, index: index, activationRequirements: activationRequirements)
     {
     }
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.wave;
-    }
+    // public override string getPrefabName()
+    // {
+    //     return PrefabNames.wave;
+    // }
 
-    public override void spawnActions(GameObject interactable)
-    {
-        ObstacleWithSecretDoorFlag obstacle = interactable.AddComponent<ObstacleWithSecretDoorFlag>();
+    // public override void spawnActions(GameObject interactable)
+    // {
+    //     ObstacleWithSecretDoorFlag obstacle = interactable.AddComponent<ObstacleWithSecretDoorFlag>();
 
-        obstacle.setObstacleName(npcName);
-        obstacle.secretDoorFlag = secretDoorFlag;
+    //     obstacle.setObstacleName(displayName);
+    //     obstacle.secretDoorFlag = secretDoorFlag;
 
-        setOffset(interactable.transform);
+    //     setOffset(interactable.transform);
 
-        spawnActions(interactable.GetComponent<Tilemap>());
-        spawnActions(interactable.GetComponent<TilemapRenderer>());
-    }
+    //     spawnActions(interactable.GetComponent<Tilemap>());
+    //     spawnActions(interactable.GetComponent<TilemapRenderer>());
+    // }
 
     public virtual void spawnActions(Tilemap tilemap)
     {
@@ -702,28 +892,42 @@ public class Wave : ObstacleWithSecretDoorFlagSpawnDetails
     }
 }
 
+//the index is the index of the cunning object that raises and lowers the spike
 public class SpikeSpawnDetails : ObstacleSpawnDetails
 {
+    public readonly bool raisedWhenCranked;
 
     public SpikeSpawnDetails(Vector3Int cellCoords,
-                            IAppearance appearance = null) :
-    base(NPCNameList.spike, cellCoords, appearance: appearance)
+                            IAppearance appearance = null,
+                            int index = 0,
+                            bool raisedWhenCranked = false) :
+    base(NPCNameList.spike, cellCoords, appearance: appearance, index: index)
     {
+        this.raisedWhenCranked = raisedWhenCranked;
+
+        universalSpawnBehaviours[typeof(ObstacleSpawnBehaviour)] = new SpikeSpawnBehaviour(uniqueName, index, raisedWhenCranked);
     }
 
-    public override string getPrefabName()
+    public bool isRaised()
     {
-        return PrefabNames.spikes;
+        return Spike.isRaised(TrapAndButtonStateManager.contains(CunningObject.generateKey(AreaManager.locationName, index)), raisedWhenCranked);
     }
+
+    // public override string getPrefabName()
+    // {
+    //     return PrefabNames.spikes;
+    // }
 
 }
 
 public class RubbleObstacleSpawnDetails : ObstacleSpawnDetails
 {
-    public RubbleObstacleSpawnDetails(string npcName, 
+    public RubbleObstacleSpawnDetails(string displayName, 
                                         Vector3Int cellCoords,
-                                        IAppearance appearance = null) :
-    base(npcName, cellCoords, appearance: appearance)
+                                        IAppearance appearance = null,
+                                        int index = 0,
+                                        KeyValuePair<ActivationDesignatorType, ActivationCategory>[] activationRequirements = null) :
+    base(displayName, cellCoords, appearance: appearance, index: index, activationRequirements: activationRequirements)
     {
     }
 }
@@ -731,55 +935,31 @@ public class RubbleObstacleSpawnDetails : ObstacleSpawnDetails
 public class ButtonSpawnDetails : OOCSpawnDetails
 {
 
-    private int index;
     private int weight;
     private int charismaRequirement;
 
-    public ButtonSpawnDetails(Vector3Int cellCoords, 
-                                int index = 0, 
-                                int weight = 1, 
-                                int charismaRequirement = 1, 
-                                string tutorialTargetHash = null,
-                                IAppearance appearance = null) :
-    base(NPCNameList.button, appearance: appearance, cellCoords: cellCoords, offset: Constants.onTableHeightOffset*-3, ignoresSecretDoors: true)
+    public override Transform parent { get { return AreaManager.getNPCParentWithScale(); } }
+
+    public override string uniqueName { get { return displayName; } }
+
+    private const float buttonColliderOffset = -0.15f;
+
+    public ButtonSpawnDetails(Vector3Int cellCoords,
+                                int index = 0,
+                                int weight = 1,
+                                int charismaRequirement = 1,
+                                string tutorialTargetHash = "",
+                                IAppearance appearance = null,
+                                string secretDoorFlag = null) :
+    base(NPCNameList.button, appearance: appearance ?? SpriteDescriptionList.buttonUpStone, cellCoords: cellCoords, ignoresSecretDoors: true, tutorialTargetHash: tutorialTargetHash, colliderOffset: buttonColliderOffset, index: index)
     {
-        this.index = index;
         this.weight = weight;
         this.charismaRequirement = charismaRequirement;
-        this.tutorialTargetHash = tutorialTargetHash;
-    }
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.floorButton;
-    }
+        aestheticSpawnBehaviours[typeof(NPCMouseHoverSpawnBehaviour)] = new NPCMouseHoverSpawnBehaviour();
+        aestheticSpawnBehaviours[typeof(OverHeadIconManagerSpawnBehaviour)] = new OverHeadIconManagerSpawnBehaviour(ignoresSecretDoors: true);
 
-    public override void spawnActions(GameObject button)
-    {
-        base.spawnActions(button);
-
-        if (hasTutorialTargetHash())
-        {
-            SpriteRenderer spriteRenderer = button.GetComponent<SpriteRenderer>();
-
-            addTutorialTargetComponent(button, spriteRenderer, tutorialTargetHash);
-        }
-
-        spawnActions(button.GetComponent<FloorButton>());
-    }
-
-    public virtual void spawnActions(FloorButton floorButton)
-    {
-        floorButton.index = index;
-        floorButton.weight = weight;
-        floorButton.charismaRequirement = charismaRequirement;
-
-        floorButton.setSprite(Constants.indexZero);
-
-        floorButton.transform.position = new Vector3(floorButton.transform.position.x, floorButton.transform.position.y, 0f);
-
-        NPCMouseHover mouseHover = floorButton.transform.GetComponentInChildren<NPCMouseHover>();
-        Helpers.updatePolygonCollider(mouseHover.spriteRenderer, mouseHover.polygonCollider2D);
+        universalSpawnBehaviours[typeof(FloorButtonSpawnBehaviour)] = new FloorButtonSpawnBehaviour(index, weight, charismaRequirement, secretDoorFlag);
     }
 
 }
@@ -792,1071 +972,327 @@ public class HiddenButtonSpawnDetails : ButtonSpawnDetails
                                     string secretDoorFlag, 
                                     int index = 0,
                                     IAppearance appearance = null) :
-    base(cellCoords, index: index, appearance: appearance)
+    base(cellCoords, index: index, appearance: appearance, secretDoorFlag: secretDoorFlag)
     {
         this.secretDoorFlag = secretDoorFlag;
     }
 
-    public override void spawnActions(GameObject button)
-    {
-        base.spawnActions(button);
-
-        if(!SecretDoorFlags.secretDoorHasBeenDiscovered(secretDoorFlag))
-        {
-            button.SetActive(false);
-        }
-    }
-
-    public override void spawnActions(FloorButton floorButton)
-    {
-        base.spawnActions(floorButton);
-        floorButton.secretDoorFlag = secretDoorFlag;
-
-    }
-}
-
-
-
-public class NPCSpawnDetails : OOCSpawnDetails
-{
-
-    public const string extraSpaceNameSuffix = "'s Extra Space GameObject";
-
-    public Vector3Int[] extraSpaces = new Vector3Int[0];
-    public Dialogue dialogue;
-    public SpeakAtStartScript speakAtStartScript;
-
-    public bool sleepingDialogueIntro;
-
-    public NPCSpawnDetails( string npcName, 
-                            Vector3Int cellCoords, 
-                            string areaName = null,
-                            SortingLayerInfo sortingLayerInfo = null,
-                            float offset = 0f, 
-                            Vector3Int[] extraSpaces = null,
-                            SpeakAtStartScript speakAtStartScript = null,
-                            string tutorialTargetHash = "",
-                            bool ignoresSecretDoors = true,
-                            bool sleepingDialogueIntro = false,
-                            QuestStepActivationScript script = null,
-                            IAppearance appearance = null) :
-    base(npcName, appearance: appearance, cellCoords: cellCoords, tutorialTargetHash: tutorialTargetHash, offset: offset, ignoresSecretDoors: ignoresSecretDoors, script: script)
-    {
-        if(areaName == null)
-        {
-            this.dialogue = getDialogue();
-        } else
-        {
-            this.dialogue = getDialogue(areaName);
-        }
-
-        if(sortingLayerInfo != null && offset == 0f)
-        {
-            this.offset = Constants.onTableHeightOffset;
-        }
-
-        if(extraSpaces != null)
-        {
-            this.extraSpaces = extraSpaces;
-        }
-
-        this.speakAtStartScript = speakAtStartScript;
-        this.sleepingDialogueIntro = sleepingDialogueIntro;
-    }
-
-    public Dialogue getDialogue()
-    {
-        return getDialogue(Constants.emptyString);
-    }
-
-    public virtual Dialogue getDialogue(string areaName)
-    {
-        return DialogueList.getDialogue(areaName, npcName);
-    }
-
-    public virtual bool interactable()
-    {
-        return dialogue != null;
-    }
-
-    public override string getPrefabName()
-    {
-        return PrefabNames.NPC;
-    }
-
-    public PlaySFXLogic getDialogueIntroSFXLogic()
-    {
-        return AudioClipList.getDialogueIntroSFXLogic(npcName, sleepingDialogueIntro);
-    }
-
-    public override void spawnActions(GameObject npc)
-    {
-        base.spawnActions(npc);
-
-        DialogueTrigger dialogueTrigger = npc.GetComponent<DialogueTrigger>();
-
-        if(dialogueTrigger == null)
-        {
-            return;
-        }
-
-        if (interactable())
-        {
-            dialogueTrigger.dialogue = dialogue;
-            dialogueTrigger.speakAtStartScript = speakAtStartScript;
-        }
-        else
-        {
-            dialogueTrigger.dialogue = new Dialogue(npcName, npc);
-        }
-
-        spawnActions(dialogueTrigger);
-    }
-
-    public virtual void spawnActions(DialogueTrigger mainTrigger)
-    {
-        List<GameObject> listOfExtraSpaces = new List<GameObject>();
-
-        int index = 0;
-        foreach (Vector3Int extraSpace in extraSpaces)
-        {
-            GameObject extraSpaceGameObject = GameObject.Instantiate(Resources.Load<GameObject>(PrefabNames.npcExtraSpace), getParent());
-
-            extraSpaceGameObject.name = npcName + extraSpaceNameSuffix + " #" + (index + 1);
-
-            DialogueTriggerLink linkTrigger = extraSpaceGameObject.GetComponent<DialogueTriggerLink>();
-
-            linkTrigger.linkedDialogue = mainTrigger;
-
-            extraSpaceGameObject.transform.position = AreaManager.getMasterGrid().GetCellCenterWorld(extraSpace);
-
-            Helpers.updateColliderPosition(extraSpaceGameObject);
-
-            SpawnInfoManager.addGameObject(extraSpaceGameObject);
-
-            listOfExtraSpaces.Add(extraSpaceGameObject);
-
-            index++;
-        }
-
-        mainTrigger.introAudioClipLogic = getDialogueIntroSFXLogic();
-
-        mainTrigger.extraSpaces = listOfExtraSpaces.ToArray();
-    }
-}
-
-public class NPCWithAnimationsSpawnDetails : NPCSpawnDetails
-{
-
-    private string animationName;
-    protected Facing facing;
-    private CharacterAnimationType animationType;
-
-    public NPCWithAnimationsSpawnDetails(string npcName,
-                                         Vector3Int cellCoords, 
-                                         string areaName = "", 
-                                         string animationName = null,
-                                         Facing facing = Facing.Random,
-                                         Vector3Int[] extraSpaces = null,
-                                         SpeakAtStartScript speakAtStartScript = null,
-                                         CharacterAnimationType animationType = CharacterAnimationType.None,
-                                         bool ignoresSecretDoors = true,
-                                         float offset = 0f,
-                                         SortingLayerInfo sortingLayerInfo = null,
-                                         bool sleepingDialogueIntro = false,
-                                         IAppearance appearance = null) :
-    base(npcName, cellCoords, areaName, extraSpaces: extraSpaces, speakAtStartScript: speakAtStartScript, ignoresSecretDoors: ignoresSecretDoors, offset: offset, sortingLayerInfo: sortingLayerInfo, sleepingDialogueIntro: sleepingDialogueIntro, appearance: appearance)
-    {
-        if(animationName == null)
-        {
-            this.animationName = npcName;
-        } else
-        {
-            this.animationName = animationName;
-        }
-
-        this.facing = facing;
-        this.animationType = animationType;
-    }
-
-    public override Transform getParent()
-    {
-        string npcNameScrubbed = DialogueList.scrubNameOfEndNumbers(npcName);
-
-        if(npcNameScrubbed.Equals(NPCNameList.barricade))
-        {
-            return AreaManager.getNPCParentWithScale();
-        }
-
-        return AreaManager.getNPCParentWithoutScale();
-    }
-
-    public override void spawnActions(GameObject npc)
-    {
-        base.spawnActions(npc);
-
-        spawnActions(npc.GetComponent<AnimationManager>());
-
-        if(PartyMemberList.characterIsPartyMember(npcName))
-        {
-            PartyMemberDespawnListener listener = npc.AddComponent<PartyMemberDespawnListener>();
-
-            listener.partyMemberName = npcName;
-        }
-
-        // npc.transform.localScale = Constants.antiAngleAdjustmentScale;
-    }
-
-    public virtual void spawnActions(AnimationManager animationManager)
-    {
-        // if(animationName == null)
-        // {
-        //     return;
-        // }
-
-        // animationManager.setAnimations(animationName);
-        // animationManager.setFacing(facing);
-        // animationManager.npcName = npcName;
-
-        // if(animationType != CharacterAnimationType.None)
-        // {
-        //     string characterToAnimate = "";
-
-        //     if(animationName != null)
-        //     {
-        //         characterToAnimate = animationName;
-        //     } else
-        //     {
-        //         characterToAnimate = npcName;
-        //     }
-
-        //     animationManager.setCurrentIdle(AnimationManager.getFallBackIdleType(characterToAnimate, animationType));
-        // }
-    }
-}
-
-public class HorseSpawnDetails : NPCWithAnimationsSpawnDetails
-{
-
-    public HorseSpawnDetails(string npcName,
-                                         Vector3Int cellCoords, 
-                                         Facing facing,
-                                         string areaName = "", 
-                                         string animationName = null,
-                                         Vector3Int[] extraSpaces = null,
-                                         SpeakAtStartScript speakAtStartScript = null,
-                                         CharacterAnimationType animationType = CharacterAnimationType.None, 
-                                         bool ignoresSecretDoors = true,
-                                         float offset = 0f,
-                                         IAppearance appearance = null) :
-    base(npcName, cellCoords, areaName, extraSpaces: extraSpaces, speakAtStartScript: speakAtStartScript, ignoresSecretDoors: ignoresSecretDoors, offset: offset, animationName: animationName, facing: facing, animationType: animationType, appearance: appearance)
-    {
-        List<Vector3Int> extraCoords = new List<Vector3Int>();
-
-        if(extraSpaces != null)
-        {
-            extraCoords.AddRange(extraSpaces);
-        }
-
-        extraCoords.Add(getExtraSpace());
-
-        this.extraSpaces = extraCoords.ToArray();
-    }
-
-    private Vector3Int getExtraSpace()
-    {
-        switch(facing)
-        {
-            case Facing.NorthEast:
-                return cellCoords + MovementManager.distance1TileSouthWestGrid;
-            case Facing.NorthWest:
-                return cellCoords + MovementManager.distance1TileSouthEastGrid;
-            case Facing.SouthEast:
-                return cellCoords + MovementManager.distance1TileNorthWestGrid;
-            default:
-                return cellCoords + MovementManager.distance1TileNorthEastGrid;
-        }
-    }
-
-    // public override void spawnActions(GameObject npc)
+    // public override void spawnActions(GameObject button)
     // {
-    //     base.spawnActions(npc);
+    //     base.spawnActions(button);
 
-    //     spawnActions(npc.GetComponent<AnimationManager>());
-
-    //     if(PartyMemberList.characterIsPartyMember(npcName))
+    //     if(!SecretDoorFlags.secretDoorHasBeenDiscovered(secretDoorFlag))
     //     {
-    //         PartyMemberDespawnListener listener = npc.AddComponent<PartyMemberDespawnListener>();
-
-    //         listener.partyMemberName = npcName;
+    //         button.SetActive(false);
     //     }
-
-    //     // npc.transform.localScale = Constants.antiAngleAdjustmentScale;
     // }
 
-    public override void spawnActions(AnimationManager animationManager)
-    {
-        // base.spawnActions(animationManager);
-        
-        // if(animationManager != null)
-        // {
-        //     animationManager.changesFacing = false;
-        //     // animationManager.disableExtras();
-        // }
-    }
+    // public override void spawnActions(FloorButton floorButton)
+    // {
+    //     base.spawnActions(floorButton);
+    //     floorButton.secretDoorFlag = secretDoorFlag;
+
+    // }
 }
 
-public class NonDialogueNPCSpawnDetails : NPCWithAnimationsSpawnDetails
-{
-
-    public NonDialogueNPCSpawnDetails(string npcName,
-                                        Vector3Int cellCoords,
-                                        string animationName = null,
-                                        Facing facing = Facing.Random,
-                                        bool ignoresSecretDoors = true,
-                                        CharacterAnimationType animationType = CharacterAnimationType.None,
-                                        SortingLayerInfo sortingLayerInfo = null,
-                                        IAppearance appearance = null) :
-    base(npcName, cellCoords, "", animationName, facing, ignoresSecretDoors: ignoresSecretDoors, animationType: animationType, sortingLayerInfo: sortingLayerInfo, appearance: appearance)
-    {
-
-    }
-
-    public override Dialogue getDialogue(string areaName)
-    {
-        return null;
-    }
-
-    public override SpawnParams getSpawnParams()
-    {
-        InteractableSpawnParams spawnParams = SpawnParamsList.getSpawnParams(AreaManager.locationName, npcName);
-
-        if(spawnParams.startSpawningFlagList.flags.Length == 0 && 
-            spawnParams.stopSpawningFlagList.flags.Length == 0)
-        {
-            return new NeverSpawnParams();
-        } else
-        {
-            return spawnParams;
-        }
-    }
-}
-
-public class DependantSpawnDetails : NPCWithAnimationsSpawnDetails
+public class DependantSpawnDetails : NPCSpawnDetails
 {
 
     private string parentName;
     private Transform parent;
     private bool normalScale;
 
-    public DependantSpawnDetails(string npcName,
+    public DependantSpawnDetails(string displayName,
                                     Vector3Int cellCoords,
-                                    string areaName,
                                     string parentName,
                                     Facing facing = Facing.Random,
                                     bool normalScale = false,
                                     CharacterAnimationType animationType = CharacterAnimationType.None,
-                                    IAppearance appearance = null) :
-    base(npcName, cellCoords, areaName, facing: facing, animationType: animationType, appearance: appearance)
+                                    IAppearance appearance = null,
+                                    float colliderOffset = -2f,
+                                    int index = 0) :
+    base(displayName, cellCoords, facing: facing, animationType: animationType, appearance: appearance, colliderOffset: colliderOffset, index: index)
     {
         this.parentName = parentName;
         this.normalScale = normalScale;
     }
 
-    public override Transform getParent()
-    {
-        return parent;
-    }
-
-    public override void spawnActions(GameObject npc)
-    {
-        GameObject parentObject = DialogueManager.findNPCGameObject(parentName);
-
-        if(parentObject != null)
-        {
-            parent = parentObject.GetComponent<RectTransform>();
-
-            if(parent == null)
-            {
-                parent = parentObject.AddComponent<RectTransform>();
-            }
-        }
-
-        // Vector3 worldPos = npc.transform.position;
-
-        npc.AddComponent<RectTransform>();
-
-        npc.transform.SetParent(getParent());
-
-        if(normalScale)
-        {
-            npc.transform.localScale = Vector3.one;
-        } else
-        {
-            npc.transform.localScale = Constants.scaleChange;
-        }
-
-        NameTagGenerator nameTagGenerator = npc.GetComponent<NameTagGenerator>();
-
-        nameTagGenerator.getSpriteOutline().normalZPos = -5f;
-
-        // npc.transform.position = worldPos;
-
-        base.spawnActions(npc);
-    }
-
-}
-
-public class GateSpawnDetails : NPCSpawnDetails
-{
-    private bool showSprite;
-    private Axis axis;
-    private Dictionary<string, int> statDifficulties;
-
-    public GateSpawnDetails(string npcName,
-                            Vector3Int cellCoords,
-                            string currentArea,
-                            string spriteName,
-                            string tutorialTargetHash,
-                            bool showSprite,
-                            Axis axis,
-                            Dictionary<string, int> statDifficulties,
-                            bool useRubbleColor,
-                            IAppearance appearance = null) :
-    base(npcName, cellCoords, currentArea, appearance: appearance)
-    {
-        this.tutorialTargetHash = tutorialTargetHash;
-        this.showSprite = showSprite;
-        this.axis = axis;
-        this.statDifficulties = statDifficulties;
-        this.useRubbleColor = useRubbleColor;
-
-        switch(spriteName)
-        {
-            case PrefabNames.portcullis3x1Path:
-                offset = Constants.onTableHeightOffset*5;
-                break;
-            default:
-                break;
-        }
-    }
-
-    // public override bool flipSprite()
+    // public override Transform getParent()
     // {
-    //     switch(spriteName)
-    //     {
-    //         case PrefabNames.portcullis1x1Path:
-    //         case PrefabNames.portcullis2x1Path:
-    //         case PrefabNames.portcullis3x1Path:
-    //             return axis == Axis.DescendingX;
-    //         default:
-    //             return false;
-    //     }
+    //     return parent;
     // }
 
-    public virtual Gate addGate(GameObject gateGameObject)
-    {
-        return gateGameObject.AddComponent<Gate>();
-    }
+    // public override void spawnActions(GameObject npc)
+    // {
+    //     GameObject parentObject = DialogueManager.findNPCGameObject(parentName);
 
-    public override void spawnActions(GameObject gateGameObject)
-    {
-        base.spawnActions(gateGameObject);
+    //     if(parentObject != null)
+    //     {
+    //         parent = parentObject.GetComponent<RectTransform>();
 
-        Gate gate = addGate(gateGameObject);
-        gate.setKey(npcName);
+    //         if(parent == null)
+    //         {
+    //             parent = parentObject.AddComponent<RectTransform>();
+    //         }
+    //     }
 
-        if (hasTutorialTargetHash())
-        {
-            addTutorialTargetComponent(gateGameObject, gate.spriteRenderer, tutorialTargetHash);
-        }
+    //     // Vector3 worldPos = npc.transform.position;
 
-        AnimationManager animationManager = gateGameObject.GetComponent<AnimationManager>();
+    //     npc.AddComponent<RectTransform>();
 
-        if(animationManager != null)
-        {
-            animationManager.disableExtras();
-        }
+    //     // npc.transform.SetParent(getParent());
 
-        // if(flipSprite())
-        // {
-        //     gate.spriteRenderer.flipX = true;
-        // }
-    }
+    //     if(normalScale)
+    //     {
+    //         npc.transform.localScale = Vector3.one;
+    //     } else
+    //     {
+    //         npc.transform.localScale = Constants.scaleChange;
+    //     }
 
-    public override void spawnActions(DialogueTrigger dialogueTrigger)
-    {
-        base.spawnActions(dialogueTrigger);
+    //     NameTagGenerator nameTagGenerator = npc.GetComponent<NameTagGenerator>();
 
-        Dialogue dialogue = dialogueTrigger.dialogue;
+    //     // nameTagGenerator.getSpriteOutline().normalZPos = -5f;
 
-        dialogue.cameraFoci[Constants.indexOne] = dialogueTrigger.gameObject;
+    //     // npc.transform.position = worldPos;
 
-        dialogue.variableSources.Add(new StoryStatRequirementVariableSource(statDifficulties));
-    }
-}
-
-public class GateWithKeySpawnDetails : GateSpawnDetails
-{
-    private GateKeyDetails gateKeyDetails;
-
-    public GateWithKeySpawnDetails(string npcName, Vector3Int cellCoords, string currentArea, string spriteName, bool showSprite, Axis axis, GateKeyDetails gateKeyDetails, bool withScale = true, IAppearance appearance = null) :
-    base(npcName, cellCoords, currentArea, spriteName, noTutorialTargetHash, showSprite, axis, new Dictionary<string, int>(), useRubbleColor: false, appearance: appearance)
-    {
-        this.gateKeyDetails = gateKeyDetails;
-    }
-
-    public override Dialogue getDialogue(string areaName)
-    {
-        return new SingleCharacterDialogue(npcName, InkAssetList.getInkJSON(DialogueKey.GateWithKey));
-    }
-
-    public override void spawnActions(DialogueTrigger dialogueTrigger)
-    {
-        base.spawnActions(dialogueTrigger);
-
-        dialogueTrigger.dialogue.variableSources.Add(gateKeyDetails);
-    }
-}
-
-public class TemporaryGateSpawnDetails : GateSpawnDetails
-{
-    public TemporaryGateSpawnDetails(string npcName, Vector3Int cellCoords, string currentArea, string spriteName, string tutorialTargetHash, Axis axis, Dictionary<string, int> statDifficulties, bool withScale = true, IAppearance appearance = null) :
-    base(npcName, cellCoords, currentArea, spriteName, tutorialTargetHash, true, axis, statDifficulties, useRubbleColor: false, appearance: appearance)
-    {
-
-    }
-
-    public override Dialogue getDialogue(string areaName)
-    {
-        return DialogueList.getDialogue(DialogueList.scrubNameOfEndNumbers(npcName), areaName);
-    }
-
-    public override Gate addGate(GameObject gateGameObject)
-    {
-        return gateGameObject.AddComponent<TemporaryGate>();
-    }
+    //     base.spawnActions(npc);
+    // }
 
 }
 
-public class GateWithHiddenTerrainSpawnDetails : GateSpawnDetails
-{
-    private string hiddenTerrainFlag;
-
-    public GateWithHiddenTerrainSpawnDetails(string npcName, Vector3Int cellCoords, string currentArea, string spriteName, string tutorialTargetHash, Dictionary<string, int> statDifficulties, string hiddenTerrainFlag, Color tint, bool withScale = true, IAppearance appearance = null) :
-    base(npcName, cellCoords, currentArea, spriteName, tutorialTargetHash, true, Axis.DescendingX, statDifficulties, useRubbleColor: false, appearance: appearance)
-    {
-        this.hiddenTerrainFlag = hiddenTerrainFlag;
-        this.tint = tint;
-    }
-
-    public override Dialogue getDialogue(string areaName)
-    {
-        return DialogueList.getDialogue(DialogueList.scrubNameOfEndNumbers(npcName), areaName);
-    }
-
-    public override Gate addGate(GameObject gateGameObject)
-    {
-        GateWithHiddenTerrain gate = gateGameObject.AddComponent<GateWithHiddenTerrain>();
-        gate.hiddenTerrainFlag = hiddenTerrainFlag;
-        NameTagGenerator nameTagGenerator = gateGameObject.GetComponent<NameTagGenerator>();
-
-        nameTagGenerator.nameSource = gate;
-
-        return gate;
-    }
-}
-
-public class RestStopAndShopkeeperSpawnDetails : NPCWithAnimationsSpawnDetails
+public class SecretDoorSpawnDetails : AxisSpawnDetails
 {
 
-    private bool isShopkeeper = false;
-    private bool isRestStop = false;
+    protected override int layer => LayerAndTagManager.observableLayer;
+    protected override string tag => LayerAndTagManager.observableTag;
 
-    public RestStopAndShopkeeperSpawnDetails(string npcName, 
-                                             Vector3Int cellCoords, 
-                                             string areaName, 
-                                             string animationName = null, 
-                                             Vector3Int[] extraSpaces = null, 
-                                             bool ignoresSecretDoors = true, 
-                                             Facing facing = Facing.Random, 
-                                             bool withScale = false,
-                                             bool isShopkeeper = false,
-                                             bool isRestStop = false,
-                                             IAppearance appearance = null) :
-    base(npcName, cellCoords, areaName, animationName: animationName, extraSpaces: extraSpaces, ignoresSecretDoors: ignoresSecretDoors, facing: facing, appearance: appearance)
-    {
-        this.isShopkeeper = isShopkeeper;
-        this.isRestStop = isRestStop;
-    }
-
-    public override bool interactable()
-    {
-        return true;
-    }
-
-    public override void spawnActions(GameObject npc)
-    {
-        base.spawnActions(npc);
-
-        if(isShopkeeper)
-        {
-            Shopkeeper shopkeeper = npc.AddComponent<Shopkeeper>();
-
-            shopkeeper.shopkeeperInventoryKey = npcName;
-        }
-
-        if(isRestStop)
-        {
-            npc.AddComponent<RestStop>();
-        }
-
-    }
-}
-
-public class SecretDoorSpawnDetails : NPCSpawnDetails
-{
-    private SecretDoorInfo secretDoorInfo;
+    protected SecretDoorInfo secretDoorInfo;
     private string terrainSpriteName;
     private ObservableDelegate observable;
+    private QuestStepActivationScript script;
 
-    public SecretDoorSpawnDetails(string npcName, Vector3Int cellCoords, string areaName, SecretDoorInfo secretDoorInfo, string tutorialTargetHash, string spriteName, string terrainSpriteName, ObservableDelegate observable = null, QuestStepActivationScript script = null, bool withScale = true, IAppearance appearance = null) :
-    base(npcName, cellCoords, areaName, script: script, appearance: appearance)
+    //a secret door stops spawning once it has been discovered
+    public override SpawnParams spawnParams { get { return new SecretDoorObstacleSpawnParams(secretDoorInfo.secretDoorKeys); } }
+
+    public override Dialogue dialogue
+    {
+        get
+        {
+            DialogueKey dialogueKey = DialogueKey.SuspiciousWall;
+
+            if(secretDoorInfo != null && secretDoorInfo.customDialogueKey != DialogueKey.NoDialogue)
+            {
+                dialogueKey = secretDoorInfo.customDialogueKey;
+            }
+
+            Dialogue secretDoorDialogue = new Dialogue(new string[] { Constants.emptyString, displayName }, InkAssetList.getInkJSON(dialogueKey));
+
+            if(secretDoorInfo != null)
+            {
+                secretDoorDialogue.variableSources.Add(secretDoorInfo);
+            }
+
+            return secretDoorDialogue;
+        }
+    }
+
+    //every cell of a secret door shows its own sprite, as the old SecretDoorSpawnInfo spawned one door per cell
+    public SecretDoorSpawnDetails(IAppearance appearance,
+                                    string displayName,
+                                    Vector3Int cellCoords,
+                                    SecretDoorInfo secretDoorInfo,
+                                    int size = 1,
+                                    Axis axis = Axis.DescendingX,
+                                    string tutorialTargetHash = "",
+                                    string terrainSpriteName = "",
+                                    ObservableDelegate observable = null,
+                                    QuestStepActivationScript script = null,
+                                    int index = 0,
+                                    GateSpriteLayout layout = GateSpriteLayout.PerCell) :
+    base(appearance, displayName, index, cellCoords, size, axis, tutorialTargetHash, layout)
     {
         this.secretDoorInfo = secretDoorInfo;
-
-        this.tutorialTargetHash = tutorialTargetHash;
         this.terrainSpriteName = terrainSpriteName;
-
-        dialogue = getDialogue(areaName);
-    
         this.observable = observable;
+        this.script = script;
+
+        //a secret door is a static wall: an animation manager would turn it to face the player when spoken to,
+        //and re-applying the appearance on that turn wipes the observed tint
+        aestheticSpawnBehaviours.Remove(typeof(AnimationManagerSpawnBehaviour));
+
+        //secret doors get no mouse hover
+        aestheticSpawnBehaviours.Remove(typeof(NPCMouseHoverSpawnBehaviour));
+
+        //the icon manager outlines on every reveal key press, which would give the door away before it is observed;
+        //ObservableObject handles both the observed outline and hiding the door once it is discovered
+        aestheticSpawnBehaviours.Remove(typeof(OverHeadIconManagerSpawnBehaviour));
+
+        aestheticSpawnBehaviours[typeof(ObservableObjectSpawnBehaviour)] = new ObservableObjectSpawnBehaviour(secretDoorInfo.secretDoorKeys, terrainSpriteName);
     }
 
-    public override Dialogue getDialogue(string areaName)
+    public string getPrimarySecretDoorKey()
     {
-        if(secretDoorInfo != null && secretDoorInfo.customDialogueKey != DialogueKey.NoDialogue)
-        {
-            return new Dialogue(new string[] { Constants.emptyString, NPCNameList.suspiciousWall }, InkAssetList.getInkJSON(secretDoorInfo.customDialogueKey));
-        }
-
-        return new Dialogue(new string[] { Constants.emptyString, NPCNameList.suspiciousWall }, InkAssetList.getInkJSON(DialogueKey.SuspiciousWall));
-    }
-
-    public override bool interactable()
-    {
-        return true;
-    }
-
-    public override string getPrefabName()
-    {
-        return PrefabNames.secretDoor;
-    }
-
-    public override void spawnActions(GameObject secretDoor)
-    {
-        if(secretDoorInfo.hasBeenDiscovered())
-        {
-            GameObject.DestroyImmediate(secretDoor);
-        }
-
-        base.spawnActions(secretDoor);
-
-        ObservableObject observableObject = secretDoor.GetComponent<ObservableObject>();
-
-        observableObject.secretDoorKeys = secretDoorInfo.secretDoorKeys;
-
-        if(terrainSpriteName != null && terrainSpriteName.Length > 0)
-        {
-            observableObject.terrainSprite = Helpers.loadSpriteFromResources(terrainSpriteName);
-        }
-
-        if(hasTutorialTargetHash())
-        {
-            SpriteRenderer spriteRenderer = secretDoor.GetComponent<SpriteRenderer>();
-            addTutorialTargetComponent(secretDoor, spriteRenderer, tutorialTargetHash);
-        }
-
-        if(observable == null || observable())
-        {
-            secretDoor.layer = LayerAndTagManager.observableLayer;
-        } else
-        {
-            secretDoor.layer = LayerAndTagManager.objectLayer;
-        }
-
-        observableObject.script = script;
-    }
-
-    public override void spawnActions(DialogueTrigger dialogueTrigger)
-    {
-        Dialogue dialogue = dialogueTrigger.dialogue;
-
-        dialogue.variableSources.Add(secretDoorInfo);
-
-        dialogueTrigger.introAudioClipLogic = getDialogueIntroSFXLogic();
-    }
-}
-
-public class LadderSpawnDetails : NPCSpawnDetails
-{
-    public const float offsetY = .1f;
-    public const bool doNotFlipX = false;
-
-    public Ladder ladder;
-
-    public LadderSpawnDetails(Vector3Int cellCoords, Ladder ladder, bool withScale = true, IAppearance appearance = null) :
-    base(NPCNameList.ladder, cellCoords, Constants.emptyString, appearance: appearance)
-    {
-        this.ladder = ladder;
-    }
-
-    public override Dialogue getDialogue(string areaName)
-    {
-        return Ladder.getDialogue();
-    }
-
-    public override void spawnActions(GameObject npc)
-    {
-        base.spawnActions(npc);
-
-        AnimationManager animationManager = npc.GetComponent<AnimationManager>();
-
-        if(animationManager != null)
-        {
-            animationManager.disableExtras();
-        }
-    }
-
-    public override void spawnActions(DialogueTrigger mainTrigger)
-    {
-        base.spawnActions(mainTrigger);
-
-        mainTrigger.dialogue.variableSources.Add(ladder);
-
-        SpawnInfoManager.spawnTransitionSpace(ladder.locationName, ladder.destinationName, cellCoords, ladder.facing);
-    }
-}
-
-public class VaultableObjectSpawnDetails : NPCSpawnDetails
-{
-
-    public VaultableObject vaultableObject;
-
-    public VaultableObjectSpawnDetails(string npcName,
-                                        Vector3Int cellCoords,
-                                        VaultableObject vaultableObject,
-                                        string tutorialTargetHash = "",
-                                        bool withScale = true,
-                                        IAppearance appearance = null) :
-    base(npcName,
-         cellCoords,
-         tutorialTargetHash: tutorialTargetHash,
-         appearance: appearance)
-    {
-        this.vaultableObject = vaultableObject;
-        this.dialogue = getDialogue(npcName);
-
-        this.tutorialTargetHash = tutorialTargetHash;
-    }
-
-    public override Dialogue getDialogue(string npcName)
-    {
-        if(vaultableObject == null)
+        if(secretDoorInfo == null || secretDoorInfo.secretDoorKeys.Count == 0)
         {
             return null;
         }
 
-        return vaultableObject.getDialogue(npcName);
+        return secretDoorInfo.secretDoorKeys[0];
     }
 
-    public override bool interactable()
-    {
-        return true;
-    }
 
-    // public override string getSpriteName()
+    // public override bool interactable()
     // {
-    //     if(spriteName != null)
-    //     {
-    //         return spriteName;
-    //     }
-
-    //     switch (vaultableObject.objectName)
-    //     {
-    //         case NPCNameList.barricade:
-    //             return PrefabNames.destroyableBarricade;
-    //         case VaultableObject.barrelName:
-    //             return PrefabNames.vaultableBarrels;
-    //         default:
-    //             return null;
-    //     }
+    //     return true;
     // }
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.vaultableObject;
-    }
+    // public override string getPrefabName()
+    // {
+    //     return PrefabNames.secretDoor;
+    // }
 
-    public override void spawnActions(GameObject gameObject)
-    {
-        base.spawnActions(gameObject);
+    // public override void spawnActions(GameObject secretDoor)
+    // {
+    //     if(secretDoorInfo.hasBeenDiscovered())
+    //     {
+    //         GameObject.Destroy(secretDoor);
+    //     }
 
-        if (hasTutorialTargetHash())
-        {
-            SpriteRenderer spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
-            addTutorialTargetComponent(gameObject, spriteRenderer, tutorialTargetHash);
-        }
+    //     base.spawnActions(secretDoor);
 
-        // setMouseHoverTileMap(getSpriteName(), gameObject.transform);
-    }
+    //     ObservableObject observableObject = secretDoor.GetComponent<ObservableObject>();
 
-    public override void spawnActions(DialogueTrigger dialogueTrigger)
-    {
-        dialogueTrigger.dialogue.variableSources.Add(vaultableObject);
-        
-        dialogueTrigger.introAudioClipLogic = getDialogueIntroSFXLogic();
-    }
+    //     observableObject.secretDoorKeys = secretDoorInfo.secretDoorKeys;
 
+    //     if(terrainSpriteName != null && terrainSpriteName.Length > 0)
+    //     {
+    //         observableObject.terrainSprite = SpriteUtil.loadSpriteFromResources(terrainSpriteName);
+    //     }
+
+    //     if(hasTutorialTargetHash())
+    //     {
+    //         SpriteRenderer spriteRenderer = secretDoor.GetComponent<SpriteRenderer>();
+    //         addTutorialTargetComponent(secretDoor, spriteRenderer, tutorialTargetHash);
+    //     }
+
+    //     if(observable == null || observable())
+    //     {
+    //         secretDoor.layer = LayerAndTagManager.observableLayer;
+    //     } else
+    //     {
+    //         secretDoor.layer = LayerAndTagManager.objectLayer;
+    //     }
+
+    //     // observableObject.script = script;
+    // }
 }
 
-public class VaultableRubbleSpawnDetails : VaultableObjectSpawnDetails
+public class WallPatchSpawnDetails : SecretDoorSpawnDetails
 {
-
-    public VaultableRubbleSpawnDetails(string npcName, Vector3Int cellCoords, int difficulty, int vaultDistance, bool withScale = true, IAppearance appearance = null) :
-    base(npcName, cellCoords, new VaultableObject(difficulty, vaultDistance, VaultableObject.isPlural, VaultableObject.rockName), withScale: withScale, appearance: appearance)
+    public WallPatchSpawnDetails(Vector3Int cellCoords,
+                                    SecretDoorInfo secretDoorInfo,
+                                    int size = 1,
+                                    Axis axis = Axis.DescendingX,
+                                    string tutorialTargetHash = "",
+                                    string terrainSpriteName = "",
+                                    ObservableDelegate observable = null,
+                                    QuestStepActivationScript script = null,
+                                    bool tall = false,
+                                    int index = 0) :
+    base(tall ? SpriteDescriptionList.wallPatchTall : SpriteDescriptionList.wallPatch,
+            NPCNameList.wallPatch,
+            cellCoords,
+            secretDoorInfo,
+            size,
+            axis,
+            tutorialTargetHash,
+            terrainSpriteName,
+            observable,
+            script,
+            index)
     {
-        useRubbleColor = true;
+        secretDoorInfo.description = "*This section of boards holds up the structure's ceiling. Redundancies allow a determined individual to remove some of the boards without collapsing the roof.";
+        secretDoorInfo.searchChoice = "Attempt to make a hole in the wall.*";
+        secretDoorInfo.successDescription = "*After a moment of planning, you understand the safest order to remove the boards.*";
+        secretDoorInfo.successChoice = "Start removing boards.*";
+        secretDoorInfo.failureDescription = "*You are unable to safely remove the boards.*";
+        secretDoorInfo.openDescription = "*The way is open.*";
     }
-
-    // public override string getSpriteName()
-    // {
-    //     return PrefabNames.vaultableRocks;
-    // }
 }
-
 
 public class VaultableOrDestroyableObjectSpawnDetails : VaultableObjectSpawnDetails
 {
 
-    public int index;
+    //the index identifies the vaultable or destroyable object's gate, not a variant of its name
+    public override string uniqueName { get { return displayName; } }
 
-    public VaultableOrDestroyableObjectSpawnDetails(string npcName, Vector3Int cellCoords, VaultableOrDestroyableObject vaultableOrDestroyableObject, int index = 0, bool withScale = true, IAppearance appearance = null) :
-    base(npcName, cellCoords, vaultableOrDestroyableObject, withScale: withScale, appearance: appearance)
+    public VaultableOrDestroyableObjectSpawnDetails(string displayName, Vector3Int cellCoords, VaultableOrDestroyableObject vaultableOrDestroyableObject, int index = 0, IAppearance appearance = null, float colliderOffset = -2f) :
+    base(displayName, cellCoords, vaultableOrDestroyableObject, appearance: appearance, colliderOffset: colliderOffset, index: index)
     {
-        this.index = index;
     }
 
-    public override void spawnActions(GameObject gameObject)
-    {
-        base.spawnActions(gameObject);
+    // public override void spawnActions(GameObject gameObject)
+    // {
+    //     base.spawnActions(gameObject);
 
-        Gate gate = gameObject.AddComponent<Gate>();
+    //     Gate gate = gameObject.AddComponent<Gate>();
 
-        gate.setKey(VaultableOrDestroyableObject.gateKey+index);
-    }
+    //     gate.setKey(VaultableOrDestroyableObject.gateKey+index);
+    // }
 }
-
-public class ChestSpawnDetails : OOCSpawnDetails
-{
-    protected int index;
-    protected Facing facing;
-    protected string secretDoorFlag;
-    private ChestType type;
-
-    // Single sprite chests (e.g. dead bodies)
-    private string chestName;
-    private bool deadBody;
-    private bool weaponless;
-
-    public ChestSpawnDetails(int index,
-                             Vector3Int cellCoords,
-                             Facing facing,
-                             QuestStepActivationScript script = null,
-                             string secretDoorFlag = null,
-                             ChestType type = ChestType.Chest,
-                             string chestName = null,
-                             bool deadBody = false,
-                             bool weaponless = false,
-                             IAppearance appearance = null) :
-    base(npcName: generateName(index), appearance: appearance, cellCoords: cellCoords, script: script)
-    {
-        this.index = index;
-        this.facing = facing;
-        this.secretDoorFlag = secretDoorFlag;
-        this.type = type;
-
-        if(chestName != null)
-        {
-            this.chestName = chestName;
-            this.npcName = chestName;
-        }
-
-        this.deadBody = deadBody;
-        this.weaponless = weaponless;
-    }
-
-    // public bool isSingleSpriteChest()
-    // {
-    //     return spriteName != null;
-    // }
-
-    public override string getPrefabName()
-    {
-        return PrefabNames.chest;
-    }
-
-    public static string generateName(int index)
-    {
-        return NPCNameList.chest + "-" + index;
-    }
-
-    public virtual ChestType getType()
-    {
-        return type;
-    }
-
-    // public override void spawnActions(GameObject chestGameObject)
-    // {
-    //     if(isSingleSpriteChest())
-    //     {
-    //         spawnSingleSpriteChest(chestGameObject);
-    //         return;
-    //     }
-
-    //     Chest chest = chestGameObject.GetComponent<Chest>();
-
-    //     chest.populate(index, facing, getType());
-
-    //     setScript(chest);
-
-    //     chest.setSecretDoorFlag(secretDoorFlag);
-    // }
-
-    // private Sprite getSprite()
-    // {
-    //     if(deadBody)
-    //     {
-    //         string folderPath = EnemyTypeFolderPathList.getEnemyTypeFolderPath(spriteName);
-
-    //         if(weaponless)
-    //         {
-    //             switch(facing)
-    //             {
-    //                 case Facing.NorthEast:
-    //                 case Facing.NorthWest:
-    //                     return Helpers.loadSpriteFromResources(folderPath + CharacterAnimationType.Death_Back_Weaponless);
-    //                 default:
-    //                     return Helpers.loadSpriteFromResources(folderPath + CharacterAnimationType.Death_Front_Weaponless);
-    //             }
-    //         } else
-    //         {
-    //             Sprite[] deathSprites = null;
-
-    //             switch(facing)
-    //             {
-    //                 case Facing.NorthEast:
-    //                 case Facing.NorthWest:
-    //                     deathSprites = Resources.LoadAll<Sprite>(folderPath + CharacterAnimationType.Death_Back);
-    //                     break;
-    //                 default:
-    //                     deathSprites = Resources.LoadAll<Sprite>(folderPath + CharacterAnimationType.Death_Front);
-    //                     break;
-    //             }
-
-    //             if(deathSprites == null || deathSprites.Length <= 0)
-    //             {
-    //                 deathSprites = Resources.LoadAll<Sprite>(folderPath + CharacterAnimationType.Death);
-    //             }
-
-    //             return deathSprites[deathSprites.Length - 1];
-    //         }
-    //     }
-
-    //     return Helpers.loadSpriteFromResources(spriteName);
-    // }
-
-    private void spawnSingleSpriteChest(GameObject chestGameObject)
-    {
-        Chest chest = chestGameObject.GetComponent<Chest>();
-
-        SingleSpriteChest singleSpriteChest = chestGameObject.AddComponent<SingleSpriteChest>();
-
-        // singleSpriteChest.sprite = getSprite();
-        singleSpriteChest.chestName = chestName;
-        singleSpriteChest.mouseHoverCollider = chest.mouseHoverCollider;
-
-        NameTagGenerator nameTagGenerator = chestGameObject.GetComponent<NameTagGenerator>();
-
-        if(nameTagGenerator != null)
-        {
-            nameTagGenerator.nameSource = singleSpriteChest;
-        }
-
-        if(chest != null)
-        {
-            GameObject.Destroy(chest);
-        }
-
-        singleSpriteChest.populate(index, facing, getType());
-
-        setScript(singleSpriteChest);
-
-        singleSpriteChest.setSecretDoorFlag(secretDoorFlag);
-    }
-}
-
 
 public class BookSpawnDetails : OOCSpawnDetails
 {
 
     private int bookIndex;
 
-    public BookSpawnDetails(string npcName, Vector3Int cellCoords, int bookIndex, IAppearance appearance = null) :
-    base(npcName, appearance: appearance, cellCoords: cellCoords, ignoresSecretDoors: true)
+    public BookSpawnDetails(string displayName, Vector3Int cellCoords, int bookIndex, IAppearance appearance = null, int index = 0) :
+    base(displayName, appearance: appearance, cellCoords: cellCoords, ignoresSecretDoors: true, index: index)
     {
         this.bookIndex = bookIndex;
     }
 
-    public override string getPrefabName()
-    {
-        return PrefabNames.book;
-    }
+    // public override string getPrefabName()
+    // {
+    //     return PrefabNames.book;
+    // }
 
-    public override void spawnActions(GameObject interactable)
-    {
-        base.spawnActions(interactable);
+    // public override void spawnActions(GameObject interactable)
+    // {
+    //     base.spawnActions(interactable);
 
-        WorldBookInfo bookInfo = interactable.GetComponent<WorldBookInfo>();
+    //     WorldBookInfo bookInfo = interactable.GetComponent<WorldBookInfo>();
 
-        bookInfo.bookIndex = bookIndex;
+    //     bookInfo.bookIndex = bookIndex;
 
-        BookItem book = ItemList.getItem(ItemList.bookListIndex, bookIndex) as BookItem;
+    //     BookItem book = ItemList.getItem(ItemList.bookListIndex, bookIndex) as BookItem;
 
-        StopSpawningFlagList stopSpawningFlagList = new StopSpawningFlagList(book.flagsFlippedWhenRead);
+    //     StopSpawningFlagList stopSpawningFlagList = new StopSpawningFlagList(book.flagsFlippedWhenRead);
 
-        if(book != null && stopSpawningFlagList.evaluateFlags())
-        {
-            interactable.SetActive(false);
-        }
-    }
+    //     if(book != null && stopSpawningFlagList.evaluateFlags())
+    //     {
+    //         interactable.SetActive(false);
+    //     }
+    // }
 }
 
 public class HiddenTerrainSpawnDetails : OOCSpawnDetails
 {
 
+    public override SpawnParams spawnParams { get { return new HiddenTerrainSpawnParams(secretDoorKeys); } }
+    public override bool spawnsOnSecretDoorActivation { get { return true; } }
 
     public List<string> secretDoorKeys = new List<string>();
 
-    protected string areaName;
-    protected string sectionName;
+    //the index picks the hidden terrain prefab, not a variant of its name
+    public override string uniqueName { get { return displayName; } }
 
-    protected string locationName;
+    //spawn details are only spawned in the area they are listed under, so the current location names the prefab's folder
+    public override string prefabName { get { return HiddenTerrainList.getHiddenTerrainFolderPath(index); } }
 
-    protected int index;
-
-    public HiddenTerrainSpawnDetails(string secretDoorKey = null, List<string> secretDoorKeys = null, string locationName = "", int index = 0, bool withScale = true, IAppearance appearance = null) :
-    base(appearance: appearance)
+    public HiddenTerrainSpawnDetails(string secretDoorKey = null, List<string> secretDoorKeys = null, int index = 0) :
+    base(index: index)
     {
         if(secretDoorKey != null)
         {
@@ -1867,99 +1303,363 @@ public class HiddenTerrainSpawnDetails : OOCSpawnDetails
         {
             this.secretDoorKeys.AddRange(secretDoorKeys);
         }
-
-        this.locationName = locationName;
-
-        this.index = index;
-
-        this.areaName = null;
-        this.sectionName = null;
     }
 
-    public HiddenTerrainSpawnDetails(string secretDoorKey = null, List<string> secretDoorKeys = null, string areaName = "", string sectionName = "", int index = 0, IAppearance appearance = null) :
-    base(appearance: appearance)
+    //hidden terrain is laid out like the area's own tilemaps, so it sits with them under the grid
+    public override Transform parent { get { return AreaManager.getGridParent(); } }
+
+    // public override void spawnActions(GameObject interactable)
+    // {
+    //     interactable.transform.localPosition = Vector3.zero;
+
+    //     GameObjectUtil.updateGameObjectPosition(interactable);
+    // }
+
+    protected override void setBlankPrefabPosition(Vector3Int cell, Transform transform)
     {
-
-        if(secretDoorKey != null)
-        {
-            this.secretDoorKeys.Add(secretDoorKey);
-        }
-
-        if(secretDoorKeys != null)
-        {
-            this.secretDoorKeys.AddRange(secretDoorKeys);
-        }
-
-        this.areaName = areaName;
-        this.sectionName = sectionName;
-
-        this.index = index;
-
-        this.locationName = null;
+        transform.localPosition = Vector3.zero;
     }
-
-    public override bool spawnsOnSecretDoorActivation()
-    {
-        return true;
-    }
-
-    public override string getPrefabName()
-    {
-        if (locationName == null)
-        {        
-            return HiddenTerrainList.getHiddenTerrainFolderPath(areaName, sectionName, index);
-        }
-        else
-        {
-            return HiddenTerrainList.getHiddenTerrainFolderPath(locationName, index);
-        }
-    }
-
-    public override SpawnParams getSpawnParams()
-    {
-        return new HiddenTerrainSpawnParams(secretDoorKeys);
-    }
-
-    public override Transform getParent()
-    {
-        return AreaManager.getGridParent();
-    }
-
-    public override void spawnActions(GameObject interactable)
-    {
-        interactable.transform.localPosition = Vector3.zero;
-
-        Helpers.updateColliderPosition(interactable);
-    }
-
 }
-
+ 
 public class HostilityTerrainSpawnDetails : HiddenTerrainSpawnDetails
 {
 
     private const string hostilitySecretDoorFlagPlaceholder = "Hostility-";
 
-    public HostilityTerrainSpawnDetails(string locationName, int index, bool withScale = true, IAppearance appearance = null) :
-    base(hostilitySecretDoorFlagPlaceholder+index, locationName: locationName, index: index, withScale: withScale, appearance: appearance)
-    {
-    }
+    //the area whose hostility decides whether this terrain shows
+    public override SpawnParams spawnParams { get { return new HostilitySpawnParams(AreaManager.locationName); } }
+    public override bool spawnsOnSecretDoorActivation { get { return false; } }
 
-    public override bool spawnsOnSecretDoorActivation()
+    public HostilityTerrainSpawnDetails(int index) :
+    base(hostilitySecretDoorFlagPlaceholder+index, index: index)
     {
-        return false;
-    }
-    public override SpawnParams getSpawnParams()
-    {
-        // HostilitySpawnParams spawnParams = 
-        return new HostilitySpawnParams(locationName);
-
-        // if(!spawnParams.canSpawn(locationName))
-        // {
-        //     return spawnParams;
-        // } else
-        // {
-        //     return null;
-        // }
     }
 
 }
+
+public class TutorialColliderSpawnDetails : OOCSpawnDetails
+{
+
+    public override string prefabName { get { return PrefabNames.tutorialCollider; } }
+    public override Transform parent { get { return AreaManager.getNonTransitionColliderParent(); } }
+    protected override int layer { get { return LayerAndTagManager.tutorialLayer; } }
+
+    public override SpawnParams spawnParams { 
+                                                get
+                                                { 
+                                                    if(!TutorialFlags.getFlag(seenFlagName) && 
+                                                        ((monsterDefeatKeyIndex >= 0 && !MonsterDefeatKeysList.monsterIsDefeated(monsterDefeatKeyIndex)) || monsterDefeatKeyIndex < 0))
+                                                    {
+                                                        return new InteractableSpawnParams(startSpawningFlagList);
+                                                    } else
+                                                    {
+                                                        return new NeverSpawnParams();           
+                                                    }
+                                                }
+                                            }
+
+    private string seenFlagName;
+    private StartSpawningAllTrueFlagList startSpawningFlagList;
+    private int monsterDefeatKeyIndex;
+
+    public TutorialColliderSpawnDetails(Vector3Int cellCoords, 
+                                        string tutorialKey, 
+                                        string seenFlagName, 
+                                        StartSpawningAllTrueFlagList startSpawningFlagList = null,
+                                        int index = 0) :
+    base(cellCoords: cellCoords, index: index)
+    {
+        universalSpawnBehaviours[typeof(TutorialTriggerColliderSpawnBehaviour)] = new TutorialTriggerColliderSpawnBehaviour(tutorialKey);
+
+        this.seenFlagName = seenFlagName;
+        this.startSpawningFlagList = startSpawningFlagList ?? new StartSpawningAllTrueFlagList();
+        this.monsterDefeatKeyIndex = -1;
+    }
+}
+
+//a party member following the player, spawned on the player's cell and facing the way the player faces
+public class PartyMemberTrainSpawnDetails : OOCSpawnDetails
+{
+    protected override int layer { get { return LayerAndTagManager.trainLayer; } }
+
+    public override Transform parent { get { return AreaManager.getPlayerParent(); } }
+
+    public override Vector3 localScale { get { return Constants.scaleChange; } }
+
+    public override string uniqueName { get { return partyMember.uniqueName; } }
+
+    //followers are created by PartyMemberTrainManager rather than an area's spawn list, so their NPC spawn params do not apply
+    public override SpawnParams spawnParams { get { return new InteractableSpawnParams(); } }
+
+    public readonly PartyMember partyMember;
+    public readonly int placeInTrain;
+
+    public PartyMemberTrainSpawnDetails(PartyMember partyMember, int placeInTrain) :
+    base(partyMember.displayName,
+         appearance: partyMember.stats.appearance,
+         cellCoords: PlayerMovement.getInstance().getCell(),
+         facing: State.playerFacing.getFacing(),
+         ignoresSecretDoors: true)
+    {
+        this.partyMember = partyMember;
+        this.placeInTrain = placeInTrain;
+
+        //the stats are the appearance source, so a change of equipment shows on the follower
+        aestheticSpawnBehaviours[typeof(AnimationManagerSpawnBehaviour)] = new AnimationManagerSpawnBehaviour(partyMember.stats, facing);
+
+        universalSpawnBehaviours[typeof(PartyMemberMovementSpawnBehaviour)] = new PartyMemberMovementSpawnBehaviour(partyMember, placeInTrain);
+    }
+}
+
+//a party member left standing on a cell by the Leadership skill, facing the way the player faces
+public class PlacedPartyMemberSpawnDetails : OOCSpawnDetails
+{
+    //the party member tag keeps it from being talked to like the NPC it shares a layer with
+    protected override string tag { get { return LayerAndTagManager.partyMemberTag; } }
+    protected override int layer { get { return LayerAndTagManager.npcLayer; } }
+
+    public override string uniqueName { get { return partyMember.uniqueName; } }
+
+    //placed party members are created by PartyMemberPlacer rather than an area's spawn list, so their NPC spawn params do not apply
+    public override SpawnParams spawnParams { get { return new InteractableSpawnParams(); } }
+
+    public readonly PartyMember partyMember;
+
+    public PlacedPartyMemberSpawnDetails(PartyMember partyMember, Vector3Int cellCoords) :
+    base(partyMember.displayName,
+         appearance: partyMember.stats.appearance,
+         cellCoords: cellCoords,
+         facing: State.playerFacing.getFacing(),
+         tutorialTargetHash: TutorialSequenceList.placedCharacterTargetHash)
+    {
+        this.partyMember = partyMember;
+
+        aestheticSpawnBehaviours[typeof(AnimationManagerSpawnBehaviour)] = new AnimationManagerSpawnBehaviour(partyMember.stats, facing);
+        aestheticSpawnBehaviours[typeof(NPCMouseHoverSpawnBehaviour)] = new PlacedPartyMemberMouseHoverSpawnBehaviour();
+        //the spawn params under this name belong to the party member's NPC, so the icon manager must not check them
+        aestheticSpawnBehaviours[typeof(OverHeadIconManagerSpawnBehaviour)] = new OverHeadIconManagerSpawnBehaviour(ignoresSecretDoors: true);
+
+        universalSpawnBehaviours[typeof(PlacedPartyMemberSpawnBehaviour)] = new PlacedPartyMemberSpawnBehaviour(partyMember);
+    }
+}
+
+// public class GateWithKeySpawnDetails : GateSpawnDetails
+// {
+//     public GateWithKeySpawnDetails(string displayName, Vector3Int cellCoords, string currentArea, bool showSprite, Axis axis, GateKeyDetails gateKeyDetails, IAppearance appearance = null) :
+//     base(displayName, cellCoords, currentArea, noTutorialTargetHash, showSprite, axis, new Dictionary<string, int>(), appearance: appearance,
+//          gateSpawnBehaviour: new GateWithKeySpawnBehaviour(displayName, noTutorialTargetHash, new Dictionary<string, int>(), gateKeyDetails))
+//     {
+//     }
+
+//     public override Dialogue getDialogue(string areaName)
+//     {
+//         return new SingleCharacterDialogue(displayName, InkAssetList.getInkJSON(DialogueKey.GateWithKey));
+//     }
+// }
+
+// public class GateWithKeySpawnBehaviour : GateSpawnBehaviour
+// {
+//     private GateKeyDetails gateKeyDetails;
+
+//     public GateWithKeySpawnBehaviour(string gateKey, string tutorialTargetHash, Dictionary<string, int> statDifficulties, GateKeyDetails gateKeyDetails) :
+//     base(gateKey, tutorialTargetHash, statDifficulties)
+//     {
+//         this.gateKeyDetails = gateKeyDetails;
+//     }
+
+//     protected override void addDialogueBehaviour(GameObject gateGameObject)
+//     {
+//         base.addDialogueBehaviour(gateGameObject);
+
+//         if (dialogue == null)
+//         {
+//             return;
+//         }
+
+//         dialogue.variableSources.Add(gateKeyDetails);
+//     }
+// }
+
+// public class GateWithHiddenTerrainSpawnDetails : GateSpawnDetails
+// {
+//     public GateWithHiddenTerrainSpawnDetails(string displayName, Vector3Int cellCoords, string currentArea, string spriteName, string tutorialTargetHash, Dictionary<string, int> statDifficulties, string hiddenTerrainFlag, IAppearance appearance = null) :
+//     base(displayName, cellCoords, currentArea, spriteName, tutorialTargetHash, true, Axis.DescendingX, statDifficulties, appearance: appearance,
+//          gateSpawnBehaviour: new GateWithHiddenTerrainSpawnBehaviour(displayName, tutorialTargetHash, statDifficulties, hiddenTerrainFlag))
+//     {
+//     }
+
+//     public override Dialogue getDialogue(string areaName)
+//     {
+//         return DialogueList.getDialogue(DialogueList.scrubNameOfEndNumbers(displayName), areaName);
+//     }
+// }
+
+// public class GateWithHiddenTerrainSpawnBehaviour : GateSpawnBehaviour
+// {
+//     private string hiddenTerrainFlag;
+
+//     public GateWithHiddenTerrainSpawnBehaviour(string gateKey, string tutorialTargetHash, Dictionary<string, int> statDifficulties, string hiddenTerrainFlag) :
+//     base(gateKey, tutorialTargetHash, statDifficulties)
+//     {
+//         this.hiddenTerrainFlag = hiddenTerrainFlag;
+//     }
+
+//     protected override Gate addGate(GameObject gateGameObject)
+//     {
+//         GateWithHiddenTerrain gate = gateGameObject.AddComponent<GateWithHiddenTerrain>();
+//         gate.hiddenTerrainFlag = hiddenTerrainFlag;
+//         NameTagGenerator nameTagGenerator = gateGameObject.GetComponent<NameTagGenerator>();
+
+//         nameTagGenerator.nameSource = gate;
+
+//         return gate;
+//     }
+// }
+
+/// <summary>
+///  Moved GateSpawnInfo Child Classes to here safe keeping
+/// </summary>
+
+// public class GateWithHiddenTerrainSpawnInfo : GateSpawnInfo
+// {
+//     private string hiddenTerrainFlag;
+
+//     public GateWithHiddenTerrainSpawnInfo(int gateIndex, string displayName, string currentArea, string spriteName, Vector3Int startCell, string hiddenTerrainFlag, KeyValuePair<string, int> statDifficulty) :
+//     base(gateIndex, displayName, currentArea, startCell, spriteName, statDifficulty: statDifficulty)
+//     {
+//         this.hiddenTerrainFlag = hiddenTerrainFlag;        
+//     }
+
+//     public override GateSpawnDetails createSpawnDetails(Vector3Int currentCell, int index)
+//     {
+//         return new GateWithHiddenTerrainSpawnDetails(getGateName(), currentCell, currentArea, getSpriteName(axis, index), tutorialTargetHash, statDifficulties, hiddenTerrainFlag);
+//     }
+
+// }
+
+
+// public class GateKeyDetails : IStoryVariableSource
+// {
+
+//     public string description = "";
+//     public string keyName = "";
+
+//     public string hostileAreaName = "";
+//     public string hostilityScriptKey = "";
+
+//     public GateKeyDetails(string description, string keyName)
+//     {
+//         this.description = description;
+//         this.keyName = keyName;
+//     }
+
+//     public GateKeyDetails(string description, string keyName, string hostilityScriptKey, string hostileAreaName)
+//     {
+//         this.description = description;
+//         this.keyName = keyName;
+
+//         this.hostilityScriptKey = hostilityScriptKey;
+//         this.hostileAreaName = hostileAreaName;
+//     }
+
+//     public Story addVariables(Story story)
+//     {
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.description, description);
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.keyName, keyName);
+
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.hostileAreaName, hostileAreaName);
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.hostilityScriptKey, hostilityScriptKey);
+  
+//         return story;
+//     }
+
+// }
+
+// public class GateWithKeySpawnInfo : GateSpawnInfo
+// {
+//     private GateKeyDetails gateKeyDetails;
+
+//     public GateWithKeySpawnInfo(int gateIndex, string displayName, string currentArea, string spriteName, Vector3Int startCell, int size, Axis axis, GateKeyDetails gateKeyDetails) :
+//     base(gateIndex, displayName, currentArea, startCell, spriteName, size, axis)
+//     {
+//         this.gateKeyDetails = gateKeyDetails;
+//     }
+
+//     public override GateSpawnDetails createSpawnDetails(Vector3Int currentCell, int index)
+//     {
+//         return new GateWithKeySpawnDetails(getGateName(), currentCell, currentArea, getSpriteName(axis, index), //skewed(),  
+//         indexHasSprite(spriteName, index), axis, gateKeyDetails);
+//     }
+// }
+
+// public class GateWithHiddenTerrainSpawnInfo : GateSpawnInfo
+// {
+//     private string hiddenTerrainFlag;
+
+//     public GateWithHiddenTerrainSpawnInfo(int gateIndex, string displayName, string currentArea, string spriteName, Vector3Int startCell, string hiddenTerrainFlag, KeyValuePair<string, int> statDifficulty) :
+//     base(gateIndex, displayName, currentArea, startCell, spriteName, statDifficulty: statDifficulty)
+//     {
+//         this.hiddenTerrainFlag = hiddenTerrainFlag;        
+//     }
+
+//     public override GateSpawnDetails createSpawnDetails(Vector3Int currentCell, int index)
+//     {
+//         return new GateWithHiddenTerrainSpawnDetails(getGateName(), currentCell, currentArea, getSpriteName(axis, index), tutorialTargetHash, statDifficulties, hiddenTerrainFlag);
+//     }
+
+// }
+
+
+// public class GateKeyDetails : IStoryVariableSource
+// {
+
+//     public string description = "";
+//     public string keyName = "";
+
+//     public string hostileAreaName = "";
+//     public string hostilityScriptKey = "";
+
+//     public GateKeyDetails(string description, string keyName)
+//     {
+//         this.description = description;
+//         this.keyName = keyName;
+//     }
+
+//     public GateKeyDetails(string description, string keyName, string hostilityScriptKey, string hostileAreaName)
+//     {
+//         this.description = description;
+//         this.keyName = keyName;
+
+//         this.hostilityScriptKey = hostilityScriptKey;
+//         this.hostileAreaName = hostileAreaName;
+//     }
+
+//     public Story addVariables(Story story)
+//     {
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.description, description);
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.keyName, keyName);
+
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.hostileAreaName, hostileAreaName);
+//         story = InkVariableNameList.setStoryVariable(story, InkVariableNameList.hostilityScriptKey, hostilityScriptKey);
+  
+//         return story;
+//     }
+
+// }
+
+// public class GateWithKeySpawnInfo : GateSpawnInfo
+// {
+//     private GateKeyDetails gateKeyDetails;
+
+//     public GateWithKeySpawnInfo(int gateIndex, string displayName, string currentArea, string spriteName, Vector3Int startCell, int size, Axis axis, GateKeyDetails gateKeyDetails) :
+//     base(gateIndex, displayName, currentArea, startCell, spriteName, size, axis)
+//     {
+//         this.gateKeyDetails = gateKeyDetails;
+//     }
+
+//     public override GateSpawnDetails createSpawnDetails(Vector3Int currentCell, int index)
+//     {
+//         return new GateWithKeySpawnDetails(getGateName(), currentCell, currentArea, getSpriteName(axis, index), //skewed(),  
+//         indexHasSprite(spriteName, index), axis, gateKeyDetails);
+//     }
+// }

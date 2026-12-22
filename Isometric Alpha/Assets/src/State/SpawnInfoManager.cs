@@ -7,18 +7,28 @@ public static class SpawnInfoManager
 {
 
     public static SaveBlueprint lastSaveBlueprint;
-    public static List<GameObject> allSpawnedObjects;
 
+    public static bool wipingSlate;
 
     [RuntimeInitializeOnLoadMethod]
-    private static void initializeSpawnInfoManager()
+    private static void init()
     {
         lastSaveBlueprint = null;
-        allSpawnedObjects = null;
+        wipingSlate = false;
         AreaManager.OnAreaSpawn.AddListener(spawnDetails);
         SecretDoorFlags.OnSecretDoorDiscovery.AddListener(spawnHiddenTerrain);
         LoadSaveFile.OnLoadReadBlueprint.AddListener(readSaveBlueprint);
     }
+
+    private static void wipeSlate()
+    {
+        wipingSlate = true;
+
+        EventList.DestroyAllSpawnedGameObjects.Invoke();
+
+        wipingSlate = false;
+    }
+
 
     private static void readSaveBlueprint(SaveBlueprint blueprint)
     {
@@ -36,62 +46,33 @@ public static class SpawnInfoManager
         }
     }
 
-    public static bool wipingSlate = false;
-
-    private static void wipeSlate()
-    {
-        wipingSlate = true;
-
-        if (allSpawnedObjects == null)
-        {
-            return;
-        }
-
-        foreach (GameObject spawnedObject in allSpawnedObjects)
-        {
-            if (spawnedObject == null)
-            {
-                continue;
-            }
-
-            GameObject.DestroyImmediate(spawnedObject);
-        }
-
-        wipingSlate = false;
-    }
-
     public static void spawnDetails()
     {
         wipeSlate();
 
-        allSpawnedObjects = new List<GameObject>();
+        spawnBackground();
 
-        allSpawnedObjects.AddRange(spawnBackground());
+        spawnPlayer();
 
-        allSpawnedObjects.AddRange(spawnPlayer());
+        //cunning objects and spikes read their state as they spawn, so the defaults have to be in place first
+        setDefaultTrapStates();
 
-        allSpawnedObjects.AddRange(spawnAllInteractables());
+        spawnAllInteractables();
 
         spawnAllTransitions();
 
-        // allSpawnedObjects.AddRange(instantiateAllAxisSpawnDetails());
+        //needs the player to be standing in the area, and has to come before the train so it can leave the placed party members out
+        PartyMemberPlacer.restorePlacedPartyMembers();
 
-        // PartyMemberTrainManager.createPartyMemberTrain();
+        PartyMemberTrainManager.createPartyMemberTrain();
 
         // performButtonScriptStartingAction();
 
-        // spawnAllMonsters();
+        spawnAllMonsters();
 
         // TrapAndButtonStateManager.setTrapsAndButtons();
 
-        if(lastSaveBlueprint != null)
-        {
-            // PartyMemberPlacer.placeAllPartyMembers();
-            lastSaveBlueprint = null;
-        } else if(TrapAndButtonStateManager.trapKeyCount() <= 0)
-        {
-            // setDefaultTrapStates();
-        }
+        lastSaveBlueprint = null;
     }
 
     private static void setDefaultTrapStates()
@@ -100,7 +81,7 @@ public static class SpawnInfoManager
 
         foreach(KeyValuePair<string, bool> kvp in defaultTrapStates)
         {
-            TrapAndButtonStateManager.setKey(kvp.Key, kvp.Value);
+            TrapAndButtonStateManager.setDefault(kvp.Key, kvp.Value);
         }
     }
 
@@ -114,16 +95,12 @@ public static class SpawnInfoManager
         }
     }
 
-    public static void addGameObject(GameObject spawnedObject)
-    {
-        allSpawnedObjects.Add(spawnedObject);
-    }
-
     private static List<GameObject> spawnBackground()
     {
         List<GameObject> spawnedObjects = new List<GameObject>();
 
         GameObject background = GameObject.Instantiate(Resources.Load<GameObject>(AreaManager.locationName), AreaManager.getGridParent());
+        ActivationListenerSpawnBehaviour.addActivationListener(background);
         spawnedObjects.Add(background);
 
         return spawnedObjects;
@@ -134,8 +111,9 @@ public static class SpawnInfoManager
         List<GameObject> spawnedObjects = new List<GameObject>();
 
         Transform player = GameObject.Instantiate(Resources.Load<GameObject>(PrefabNames.playerPrefab), AreaManager.getPlayerParent()).transform;
+        ActivationListenerSpawnBehaviour.addActivationListener(player.gameObject);
 
-        NewAnimationManager animationManager = player.GetComponent<NewAnimationManager>();
+        CreatureAnimationManager animationManager = player.GetComponent<CreatureAnimationManager>();
 
         if (AreaManager.saveBlueprint != null)
         {
@@ -147,9 +125,10 @@ public static class SpawnInfoManager
             player.position = AreaManager.getMasterGrid().GetCellCenterWorld(getDefaultCell());
         }
 
-        animationManager.setCostumeSource(PartyManager.getPlayerStats(), CharacterAnimationType.OOC_Idle_Front);
+        animationManager.characterFacing = State.playerFacing;
+        animationManager.setAppearanceSource(PartyManager.getPlayerStats());
 
-        Helpers.updateGameObjectPosition(player);
+        GameObjectUtil.updateGameObjectPosition(player);
 
         spawnedObjects.Add(player.gameObject);
 
@@ -163,16 +142,19 @@ public static class SpawnInfoManager
 
         foreach (OOCSpawnDetails details in oocSpawnDetailsList)
         {
-            SpawnParams spawnParams = details.getSpawnParams();
+            SpawnParams spawnParams = details.spawnParams;
 
-            GameObject interactable = spawnInteractable(details);
+            List<GameObject> interactables = details.spawnInteractables();
 
-            if (spawnParams != null && interactable != null && !spawnParams.canSpawn(details.npcName))
+            if (spawnParams != null && !spawnParams.canSpawn(details.uniqueName))
             {
-                interactable.SetActive(false);
+                foreach(GameObject interactable in interactables)
+                {
+                    interactable.SetActive(false);
+                }
             }
 
-            spawnedObjects.Add(interactable);
+            spawnedObjects.AddRange(interactables);
         }
 
         return spawnedObjects;
@@ -184,7 +166,7 @@ public static class SpawnInfoManager
 
         foreach (OOCSpawnDetails details in oocSpawnDetailsList)
         {
-            if(!details.spawnsOnSecretDoorActivation())
+            if(!details.spawnsOnSecretDoorActivation)
             {
                 continue;
             } 
@@ -193,31 +175,26 @@ public static class SpawnInfoManager
 
             if (hiddenTerrainDetails.secretDoorKeys.Contains(secretDoorFlag))
             {
-                GameObject spawnedObject = spawnInteractable(details);
-                allSpawnedObjects.Add(spawnedObject);
+                details.spawnInteractables();
                 return;
             }
         }
     }
 
-    public static GameObject spawnInteractable(OOCSpawnDetails details)
-    {
-        GameObject interactable = GameObject.Instantiate(Resources.Load<GameObject>(details.getPrefabName()), details.getParent());
+    // public static GameObject spawnInteractable(OOCSpawnDetails details)
+    // {
+    //     GameObject interactable = GameObject.Instantiate(Resources.Load<GameObject>(details.prefabName), details.parent);
 
-        Canvas.ForceUpdateCanvases();
+    //     Canvas.ForceUpdateCanvases();
 
-        Transform transform = interactable.transform;
+    //     Transform transform = interactable.transform;
 
-        transform.position = AreaManager.getMasterGrid().GetCellCenterWorld(details.cellCoords);
+    //     transform.position = AreaManager.getMasterGrid().GetCellCenterWorld(details.cellCoords);
 
-        Helpers.updateGameObjectPosition(interactable);
+    //     GameObjectUtil.updateGameObjectPosition(interactable);
 
-        details.setGameObjectName(interactable);
-
-        details.spawnActions(interactable);
-
-        return interactable;
-    }
+    //     return interactable;
+    // }
 
     private static void spawnAllTransitions()
     {
@@ -243,41 +220,38 @@ public static class SpawnInfoManager
     public static TransitionSpace spawnTransitionSpace(Transition transition)
     {
         GameObject transitionGameObject = GameObject.Instantiate(Resources.Load<GameObject>(PrefabNames.transitionSpace), AreaManager.getTransitionParent());
+        ActivationListenerSpawnBehaviour.addActivationListener(transitionGameObject);
         TransitionSpace transitionSpace = transitionGameObject.GetComponent<TransitionSpace>();
 
         transitionSpace.setTransition(transition);
 
         transitionGameObject.transform.position = AreaManager.getMasterGrid().GetCellCenterWorld(transition.cellCoords);
 
-        addGameObject(transitionGameObject);
-
         return transitionSpace;
     }
 
     private static List<GameObject> instantiateAllAxisSpawnDetails()
     {
-        List<AxisSpawnInfo> listOfSpawnInfo = new List<AxisSpawnInfo>();
+        // List<AxisSpawnInfo> listOfSpawnInfo = new List<AxisSpawnInfo>();
 
-        listOfSpawnInfo.AddRange(GateSpawnInfoList.getGateSpawnInfo(AreaManager.locationName));
-        listOfSpawnInfo.AddRange(SecretDoorSpawnInfoList.getSecretDoorSpawnDetails(AreaManager.locationName));
-        listOfSpawnInfo.AddRange(TutorialColliderSpawnDetailsList.getTutorialColliderSpawnDetails(AreaManager.locationName));
+        // listOfSpawnInfo.AddRange(TutorialColliderSpawnDetailsList.getTutorialColliderSpawnDetails(AreaManager.locationName));
 
         List<GameObject> spawnedObjects = new List<GameObject>();
 
-        foreach (AxisSpawnInfo spawnInfo in listOfSpawnInfo)
-        {
-            if(!spawnInfo.shouldSpawn())
-            {
-                continue;
-            }
+        // foreach (AxisSpawnInfo spawnInfo in listOfSpawnInfo)
+        // {
+        //     if(!spawnInfo.shouldSpawn())
+        //     {
+        //         continue;
+        //     }
 
-            List<OOCSpawnDetails> allSpawnsAlongAxis = spawnInfo.getSpawnDetails();
+        //     List<OOCSpawnDetails> allSpawnsAlongAxis = spawnInfo.getSpawnDetails();
 
-            foreach (OOCSpawnDetails spawnDetails in allSpawnsAlongAxis)
-            {
-                spawnedObjects.Add(spawnInteractable(spawnDetails));
-            }
-        }
+        //     foreach (OOCSpawnDetails spawnDetails in allSpawnsAlongAxis)
+        //     {
+        //         spawnedObjects.Add(spawnInteractable(spawnDetails));
+        //     }
+        // }
 
         return spawnedObjects;
     }
@@ -291,50 +265,32 @@ public static class SpawnInfoManager
 
         List<MonsterSpawnDetails> monsterDetailsList = MonsterSpawnDetailsList.getMonsterSpawnDetails();
 
-        int index = 0;
         foreach (MonsterSpawnDetails details in monsterDetailsList)
         {
-            spawnMonster(details, index);
-
-            index++;
+            spawnMonster(details);
         }
     }
 
-    public static Transform spawnMonster(MonsterSpawnDetails details, int index)
+    //the details carry the monster's pack index, and their spawn behaviours add and set up its EnemyMovement
+    public static Transform spawnMonster(MonsterSpawnDetails details)
     {
-        GameObject monsterGameObject = GameObject.Instantiate(Resources.Load<GameObject>(details.getPrefabName()), details.getParent());
+        GameObject monsterGameObject = details.spawnInteractables()[0];
         EnemyMovement monsterMovement = monsterGameObject.GetComponent<EnemyMovement>();
-
-        monsterMovement.setMonsterPackIndex(index);
-
-        details.spawnActions(monsterGameObject);
-
-        InteractableSpawnParams spawnParams = SpawnParamsList.getMonsterSpawnParams(AreaManager.locationName, index.ToString());
 
         string key = MonsterDefeatKeysList.generateMonsterDefeatKey(monsterMovement.getMonsterPackIndex());
 
-        if (!spawnParams.canSpawn(key))
+        if (!details.spawnParams.canSpawn(key))
         {
             monsterMovement.setToDefeatedMode();
-        } 
-
-        details.spawnActions(monsterMovement);
+        }
 
         if (lastSaveBlueprint != null)
         {
-            if (lastSaveBlueprint.monsterLocations.Length > index)
+            if (lastSaveBlueprint.monsterLocations.Length > details.index)
             {
-                monsterMovement.setFromWrapper(lastSaveBlueprint.monsterLocations[index]);
+                monsterMovement.setFromWrapper(lastSaveBlueprint.monsterLocations[details.index]);
             }
         }
-        else
-        {   
-            Vector3 newPos = AreaManager.getMasterGrid().GetCellCenterWorld(details.cellCoords);
-            newPos.z = Helpers.calculateColliderZPosition(details.cellCoords);
-            monsterGameObject.transform.position = newPos;
-        }
-
-        addGameObject(monsterGameObject);
 
         return monsterGameObject.transform;
     }

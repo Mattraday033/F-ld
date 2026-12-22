@@ -30,7 +30,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
 
             if (actionInSlot != null)
             {
-                return OverallUIManager.getCurrentActionArray().getActionInSlot(combatActionSlotIndex).getSourceItem() as EquippableItem;
+                return OverallUIManager.getCurrentActionArray().getActionInSlot(combatActionSlotIndex).sourceItem as EquippableItem;
             }
             else
             {
@@ -75,7 +75,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
                 setToFilledAndUnusable(currentAttackIndex);
             }
 
-            DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(getItemInSlot().getIconName()));
+            DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(getItemInSlot().getIcon()));
         }
 
         if (!item.isUnequippable())
@@ -92,13 +92,13 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
     {
         if (isFilled())
         {
-            if (getItemInSlot().getSubtype().Equals(Weapon.subtype))
+            if (getItemInSlot().subtype.Equals(Weapon.subtypeName))
             {
-                DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(getItemInSlot().getIconName()));
+                DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(getItemInSlot().getIcon()));
             }
             else
             {
-                DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(getItemInSlot().getSlotIconName()));
+                DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(getItemInSlot().getSlotIcon()));
             }
         }
     }
@@ -159,7 +159,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
 
         if (getItemInSlot() != null && getItemInSlot().getSlotID() == Armor.offHandSlotIndex)
         {
-            DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(getItemInSlot().getIconName()));
+            DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(getItemInSlot().getIcon()));
         }
 
         boxCollider.enabled = true;
@@ -183,7 +183,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
 
         if (getItemInSlot() != null && getItemInSlot().getSlotID() == Armor.offHandSlotIndex)
         {
-            DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(getItemInSlot().getIconName()));
+            DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(getItemInSlot().getIcon()));
         }
 
         boxCollider.enabled = true;
@@ -242,7 +242,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
     public void setToJunk()
     {
         slotType = DragDrogItemSlotType.Junk;
-        DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(IconList.junkIconName));
+        DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(IconType.Junk));
 
         setHoverMessage(HoverMessageList.getMessage(HoverMessageList.junkSlotKey));
     }
@@ -250,7 +250,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
     public void setToInventory()
     {
         slotType = DragDrogItemSlotType.Inventory;
-        DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(IconList.amountIconName));
+        DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(IconType.Amount));
 
         setHoverMessage(HoverMessageList.getMessage(HoverMessageList.toInvSlotKey));
     }
@@ -269,7 +269,7 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
 
         if ((usableItem) != null)
         {
-            OverallUIManager.getCurrentPartyMember().getActionArray().unequipCombatAction(usableItem.getKey());
+            OverallUIManager.getCurrentPartyMember().actionArray.unequipCombatAction(usableItem.getKey());
         }
     }
 
@@ -288,11 +288,11 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
     {
         if (slotIndex >= Armor.offHandSlotIndex && slotIndex <= Armor.trinketSlotIndex)
         {
-            DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(Armor.getSlotIconName(slotIndex)));
+            DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(Armor.getSlotIcon(slotIndex)));
         }
         else if (slotIndex >= Weapon.mainHandSlotIndex)
         {
-            DescriptionPanel.setImage(iconImage, Helpers.loadSpriteFromResources(Weapon.mainHandSlotIconName));
+            DescriptionPanel.setImage(iconImage, IconSpriteList.getSprite(IconType.MainHandSlot));
         }
     }
 
@@ -351,8 +351,8 @@ public class EquipmentDisplayEditorSlot : SlotIconHover
     public override void OnPointerEnter(PointerEventData eventData)
     {
         if (((hoverText != null && hoverText.Length > 0) || isFilled()) && 
-            (PlayerOOCStateManager.currentActivity == OOCActivity.inUI || 
-            PlayerOOCStateManager.currentActivity == OOCActivity.inShopUI) &&
+            (PlayerStateManager.currentActivity == CurrentActivity.InUI || 
+            PlayerStateManager.currentActivity == CurrentActivity.InShopUI) &&
              !InspectNode.inspecting)
         {
             MouseHoverManager.startCoroutine(this, MouseHoverManager.waitToHandleDescriptionPanel(this, MouseHoverManager.shouldSpawnHoverIcon));

@@ -39,20 +39,29 @@ public abstract class ButtonLogicScript
         }
     }
 
+    //the frame the scripts were last evaluated in, so the final step's OnStepFinished and OnMoveFinished only evaluate once
+    private static int lastEvaluatedFrame = -1;
+
     [RuntimeInitializeOnLoadMethod]
     private static void initializeUnityEvent()
     {
         OnButtonDataRequest = new UnityEvent<ButtonLogicScript>();
+        lastEvaluatedFrame = -1;
 
-        MovementManager.OnMoveFinished.AddListener(evaluateAllScriptsInLocation);        
+        //OnStepFinished evaluates after every step, since OnMoveFinished now only fires once a mover stops.
+        //OnMoveFinished is still needed for the places that invoke it by hand, like a movable object snapping back
+        MovementManager.OnStepFinished.AddListener(evaluateAllScriptsInLocation);
+        MovementManager.OnMoveFinished.AddListener(evaluateAllScriptsInLocation);
     }
 
     public static void evaluateAllScriptsInLocation(int movementIndex)
     {
-        if(movementIndex != Constants.indexZero)
+        if(movementIndex != Constants.indexZero || Time.frameCount == lastEvaluatedFrame)
         {
             return;
         }
+
+        lastEvaluatedFrame = Time.frameCount;
 
         List<ButtonLogicScript> scriptList = ButtonScriptList.getButtonScripts(AreaManager.locationName);
 
@@ -134,28 +143,18 @@ public class OnOffButtonLogicScript : ButtonLogicScript
 
     private Dictionary<int, int[]> gatesPerButton;
     private Dictionary<int, bool> released;
-    private int[] gatesOpenAtStart;
 
-    public OnOffButtonLogicScript(string gateKey, Dictionary<int, int[]> gatesPerButton, int[] gatesOpenAtStart)
+    //the gates that start open are listed in TrapStateList, where they can't override a loaded save
+    public OnOffButtonLogicScript(string gateKey, Dictionary<int, int[]> gatesPerButton)
     {
         this.gateKey = gateKey;
         this.gatesPerButton = gatesPerButton;
-        this.gatesOpenAtStart = gatesOpenAtStart;
 
         released = new Dictionary<int, bool>();
 
         foreach (KeyValuePair<int, int[]> kvp in gatesPerButton)
         {
             released.Add(kvp.Key, true);
-        }
-    }
-
-    public override void startingAction()
-    {
-        foreach (int gateIndex in gatesOpenAtStart)
-        {
-            string fullKey = AreaManager.locationName + gateKey + gateIndex;
-            TrapAndButtonStateManager.setKey(fullKey, true);           
         }
     }
 
@@ -178,7 +177,7 @@ public class OnOffButtonLogicScript : ButtonLogicScript
     {
         foreach (int gateIndex in gatesPerButton[lastPressedButtonIndex])
         {
-            string fullKey = AreaManager.locationName + gateKey + gateIndex;
+            string fullKey = TemporaryGate.generateKey(AreaManager.locationName, gateKey, gateIndex);
             bool activated = TrapAndButtonStateManager.contains(fullKey);
 
             TrapAndButtonStateManager.setKey(fullKey, !activated);
@@ -252,39 +251,39 @@ public class ButtonOrderLogicScript : ButtonLogicScript
 
     public override void startingAction()
     {
-        monstersToSpawn = MonsterSpawnDetailsList.getMonsterSpawnDetails();
-        obstacles = new List<Obstacle>();
+        // monstersToSpawn = MonsterSpawnDetailsList.getMonsterSpawnDetails();
+        // obstacles = new List<Obstacle>();
 
-        foreach(ObstacleSpawnDetails spawnDetails in obstacleSpawnDetails)
-        {
-            GameObject gameObject = SpawnInfoManager.spawnInteractable(spawnDetails);
-            Obstacle obstacle = gameObject.GetComponent<Obstacle>();
+        // foreach(ObstacleSpawnDetails spawnDetails in obstacleSpawnDetails)
+        // {
+        //     GameObject gameObject = SpawnInfoManager.spawnInteractable(spawnDetails);
+        //     Obstacle obstacle = gameObject.GetComponent<Obstacle>();
 
-            if(obstacle.spriteRenderer.color.Equals(Color.white))
-            {
-                obstacle.spriteRenderer.color = tint;
-            }
+        //     if(obstacle.spriteRenderer.color.Equals(Color.white))
+        //     {
+        //         obstacle.spriteRenderer.color = tint;
+        //     }
 
-            obstacle.setToDown();
+        //     obstacle.setToDown();
 
-            SpawnInfoManager.addGameObject(gameObject);
+        //     SpawnInfoManager.addGameObject(gameObject);
 
-            obstacles.Add(obstacle);
-        }
+        //     obstacles.Add(obstacle);
+        // }
 
-        if(SpawnInfoManager.lastSaveBlueprint == null)
-        {
-            for(int index = 0; index < monstersToSpawn.Count; index++)
-            {
-                MonsterDefeatKeysList.setDefeatKey(MonsterDefeatKeysList.generateMonsterDefeatKey(index), true);
-            }
-        } else if(PuzzleFlags.currentPuzzleIndex > 0)
-        {
-            for(int index = 0; index < PuzzleFlags.currentPuzzleIndex; index++)
-            {
-                obstacles[index].setToUp();
-            }
-        }
+        // if(SpawnInfoManager.lastSaveBlueprint == null)
+        // {
+        //     for(int index = 0; index < monstersToSpawn.Count; index++)
+        //     {
+        //         MonsterDefeatKeysList.setDefeatKey(MonsterDefeatKeysList.generateMonsterDefeatKey(index), true);
+        //     }
+        // } else if(PuzzleFlags.currentPuzzleIndex > 0)
+        // {
+        //     for(int index = 0; index < PuzzleFlags.currentPuzzleIndex; index++)
+        //     {
+        //         obstacles[index].setToUp();
+        //     }
+        // }
     }
 
     public override void getFloorButtonStatus(FloorButton floorButton)
@@ -347,19 +346,19 @@ public class ButtonOrderLogicScript : ButtonLogicScript
 
     private void spawnMonster()
     {
-        for(int index = 0; index < monstersToSpawn.Count; index++)
-        {
-            if(!MonsterDefeatKeysList.monsterIsDefeated(MonsterDefeatKeysList.generateMonsterDefeatKey(index)))
-            {
-                continue;
-            }
+        // for(int index = 0; index < monstersToSpawn.Count; index++)
+        // {
+        //     if(!MonsterDefeatKeysList.monsterIsDefeated(MonsterDefeatKeysList.generateMonsterDefeatKey(index)))
+        //     {
+        //         continue;
+        //     }
 
-            MonsterDefeatKeysList.setDefeatKey(MonsterDefeatKeysList.generateMonsterDefeatKey(index), false);
+        //     MonsterDefeatKeysList.setDefeatKey(MonsterDefeatKeysList.generateMonsterDefeatKey(index), false);
 
-            Transform monster = SpawnInfoManager.spawnMonster(monstersToSpawn[index], index);
+        //     Transform monster = SpawnInfoManager.spawnMonster(monstersToSpawn[index], index);
 
-            MovementManager.replaceMovementTracker(monster.GetComponent<EnemyMovement>());
-        }
+        //     MovementManager.replaceMovementTracker(monster.GetComponent<EnemyMovement>());
+        // }
     }
 
 }

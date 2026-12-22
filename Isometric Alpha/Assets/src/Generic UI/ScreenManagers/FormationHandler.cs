@@ -35,7 +35,7 @@ public class FormationHandler : ScreenManager, IPartyEditor, ICounter
         {
             if(index >= partyMembers.Count)
             {
-                portraitPanels[index].iconPanel.sprite = Helpers.loadSpriteFromResources(PrefabNames.blankTexture);
+                portraitPanels[index].iconPanel.sprite = SpriteUtil.loadSpriteFromResources(PrefabNames.blankTexture);
                 portraitPanels[index].setObjectBeingDescribed(null);
             } else
             {
@@ -44,7 +44,7 @@ public class FormationHandler : ScreenManager, IPartyEditor, ICounter
                     continue;
                 }
 
-                portraitPanels[index].iconPanel.sprite = PartyMember.getPortrait(partyMembers[index].getName());
+                portraitPanels[index].iconPanel.sprite = PartyMember.getPortrait(partyMembers[index].uniqueName);
                 portraitPanels[index].setObjectBeingDescribed(partyMembers[index]);
             }
         }
@@ -85,10 +85,7 @@ public class FormationHandler : ScreenManager, IPartyEditor, ICounter
 
     //ICounter Methods
 
-    private void OnEnable()
-    {
-        addListeners();
-    }
+    //the listeners are added once, by ScreenManager.Awake. Adding them again each time the screen was switched on doubled them
 
     private void OnDestroy()
     {
@@ -96,17 +93,28 @@ public class FormationHandler : ScreenManager, IPartyEditor, ICounter
         MouseHoverManager.destroyMouseHoverBase();
     }
 
+    protected override void cleanUpToHide()
+    {
+        base.cleanUpToHide();
+
+        //a portrait that was being hovered never hears the pointer leave once it is switched off, so what its hover turned on is turned off here
+        foreach (PartyGridSection section in GetComponentsInChildren<PartyGridSection>(true))
+        {
+            section.clearHover();
+        }
+    }
+
     public override void addListeners()
     {
         base.addListeners();
 
-        PlayerOOCStateManager.OnStateChangeFromInUI.AddListener(MouseHoverManager.destroyMouseHoverBase);
+        PlayerStateManager.OnStateChangeFromInUI.AddListener(MouseHoverManager.destroyMouseHoverBase);
     }
     public override void removeListeners()
     {
         base.removeListeners();
         
-        PlayerOOCStateManager.OnStateChangeFromInUI.RemoveListener(MouseHoverManager.destroyMouseHoverBase);
+        PlayerStateManager.OnStateChangeFromInUI.RemoveListener(MouseHoverManager.destroyMouseHoverBase);
     }
 
     public override void updateCounter()

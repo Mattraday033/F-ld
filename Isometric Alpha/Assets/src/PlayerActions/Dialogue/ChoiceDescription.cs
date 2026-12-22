@@ -19,7 +19,10 @@ public class ChoiceDescription : IDescribable
 		this.choiceKey = choiceKey;
 	}
 
-	public string getName()
+	public string displayName { get { return getChoiceName(); } }
+	public string uniqueName { get { return getChoiceName(); } }
+
+	private string getChoiceName()
 	{
 		if (nameContentsSubstringMaxLength < contents.Length)
 		{
@@ -31,10 +34,7 @@ public class ChoiceDescription : IDescribable
 		}
 	}
 
-	public bool ineligible()
-	{
-		return ChoiceManager.hasBeenChosenBefore(choiceKey);
-	}
+	public bool ineligible => ChoiceManager.hasBeenChosenBefore(choiceKey);
 
 	public GameObject getRowType(RowType rowType)
 	{

@@ -47,10 +47,10 @@ public class HoverIconDescriptionPanel : TutorialSequenceStepWindow
         }else if (alwaysTop || boxAlwaysOnTop)
         {
             direction = ArrowDirection.Top;
-        } else if(Flags.isInNewGameMode())
+        } else if(PlayerStateManager.inMainMenu())
         {
             direction = ArrowDirection.Bottom;
-        } else if(PlayerOOCStateManager.currentActivity == OOCActivity.inShopUI)
+        } else if(PlayerStateManager.currentActivity == CurrentActivity.InShopUI)
         {
             direction = ArrowDirection.Right;
         } else
@@ -94,7 +94,7 @@ public class HoverIconDescriptionPanel : TutorialSequenceStepWindow
             layout = horiLayout;
         } else
         {
-            if(CostIcon.forceVerticalLayoutDescriptionPanels)
+            if(ExuberanceIcon.forceVerticalLayoutDescriptionPanels)
             {
                 layout = descPanelWindow.gameObject.AddComponent<VerticalLayoutGroup>();
             } else
@@ -236,7 +236,7 @@ public class HoverIconDescriptionPanel : TutorialSequenceStepWindow
             transform.localScale = Constants.flippedXScale;
         }
 
-        Helpers.updateGameObjectPosition(gameObject);
+        GameObjectUtil.updateGameObjectPosition(gameObject);
     }
 
     private void setPadding()

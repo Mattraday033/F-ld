@@ -28,15 +28,19 @@ public class SkillIndicator : MonoBehaviour
 
     #region Awake/OnEnable/OnDisable
 
-    private void Awake()
-    {        
+    public void Awake()
+    {
+        frontSelectorTwo.Awake();
         frontSelectorTwo.loops = true;
-        frontSelectorTwo.setAnimations(EffectAnimationType.FrontSelector2);
+        frontSelectorTwo.animationData = AnimationDataList.frontSelector2;
+        frontSelectorTwo.startAnimation();
 
+        backSelectorTwo.Awake();
         backSelectorTwo.loops = true;
-        backSelectorTwo.setAnimations(EffectAnimationType.BackSelector2);
+        backSelectorTwo.animationData = AnimationDataList.backSelector2;
+        backSelectorTwo.startAnimation();
 
-        mouseHoverCollider.enabled = PlayerOOCStateManager.currentActivity != OOCActivity.inTutorialSequence;
+        mouseHoverCollider.enabled = PlayerStateManager.currentActivity != CurrentActivity.InTutorialSequence;
     }
 
     private void OnEnable()
@@ -77,7 +81,7 @@ public class SkillIndicator : MonoBehaviour
 	
     public void updateColliderPosition()
     {
-        Helpers.updateColliderPosition(tileMapGameObject);
+        GameObjectUtil.updateGameObjectPosition(tileMapGameObject);
     }
 
     public void setColor(Color color)
@@ -95,13 +99,42 @@ public class SkillIndicator : MonoBehaviour
         spriteRenderer.color = new Color(color.r, color.g, color.b, ColorList.hoverSelectorAlpha);
     }
 
+    public void setSelectorTwoColor(EffectAnimationManager selectorTwo, Color newColor)
+    {
+        if(selectorTwo.rendererList == null)
+        {
+            return;
+        }
+
+        foreach(SpriteLayer layer in EnumUtil.CharacterSpriteLayers)
+        {
+            selectorTwo.rendererList[layer].color = newColor;
+        }
+    }
+
+    //setSelectorTwoColor gives every layer the same color, so the body layer speaks for all of them
+    public Color getSelectorTwoColor(EffectAnimationManager selectorTwo)
+    {
+        if(selectorTwo.rendererList == null)
+        {
+            return Color.clear;
+        }
+
+        return selectorTwo.rendererList[SpriteLayer.Body].color;
+    }
+
+    private Color getColorWithTransparency()
+    {
+        return new Color(color.r, color.g, color.b, ColorList.hoverSelectorAlpha);
+    }
+
     public void setToTargetFoundSelector()
     {
         backSelector.color = Color.clear;
         frontSelector.color = Color.clear;
 
-        backSelectorTwo.spriteRenderer.color = color;
-        frontSelectorTwo.spriteRenderer.color = color;
+        setSelectorTwoColor(backSelectorTwo, color);
+        setSelectorTwoColor(frontSelectorTwo, color);
     }
 
     public void setToNoTargetFoundSelector()
@@ -109,8 +142,8 @@ public class SkillIndicator : MonoBehaviour
         setColorWithTransparency(backSelector);
         setColorWithTransparency(frontSelector);
 
-        backSelectorTwo.spriteRenderer.color = Color.clear;
-        frontSelectorTwo.spriteRenderer.color = Color.clear;
+        setSelectorTwoColor(backSelectorTwo, Color.clear);
+        setSelectorTwoColor(frontSelectorTwo, Color.clear);
     }
 
     public void OnMouseEnter()
@@ -121,8 +154,8 @@ public class SkillIndicator : MonoBehaviour
 
             setColor(Color.green);
             setToTargetFoundSelector();
-            setColorWithTransparency(backSelectorTwo.spriteRenderer);
-            setColorWithTransparency(frontSelectorTwo.spriteRenderer);
+            setSelectorTwoColor(backSelectorTwo, getColorWithTransparency());
+            setSelectorTwoColor(frontSelectorTwo, getColorWithTransparency());
         }
     }
 

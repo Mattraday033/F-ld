@@ -41,7 +41,7 @@ public class WrittenGlossaryEntry : GlossaryEntry, IDescribableInBlocks
 	{
 		List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
 		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Text, getDescription()));
 
@@ -56,26 +56,21 @@ public class WrittenGlossaryEntry : GlossaryEntry, IDescribableInBlocks
 
 public class StatGlossaryEntry: WrittenGlossaryEntry
 {
-    private string iconName;
+    private IconType icon;
 
-	public StatGlossaryEntry(string title, string category, string journalDescription):
+	//the title is shown to the player, so it stays text; the icon is named separately
+	public StatGlossaryEntry(string title, string category, string journalDescription, IconType icon):
     base(title, category, journalDescription)
 	{
-		this.iconName = title;
-	}
-
-	public StatGlossaryEntry(string title, string category, string journalDescription, string iconName):
-    base(title, category, journalDescription)
-	{
-		this.iconName = iconName;
+		this.icon = icon;
 	}
 
 	public override void describeSelfRow(DescriptionPanel panel)
 	{
 		panel.setObjectBeingDescribed(this);
 
-		DescriptionPanel.setText(panel.nameText, getName());
-        DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(iconName));
+		DescriptionPanel.setText(panel.nameText, displayName);
+        DescriptionPanel.setImage(panel.iconPanel, IconSpriteList.getSprite(icon));
         
         if(panel.iconBackgroundPanel != null)
         {

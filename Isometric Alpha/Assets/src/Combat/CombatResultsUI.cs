@@ -40,6 +40,15 @@ public class CombatResultsUI : PopUpWindow
         AudioManager.playAudioClipAsSingleton(SFXType.Win);
 
         setTitleText();
+
+        //The combat activity is frozen once the fight is won or lost, so the results screen takes its keys
+        //through an overlay rather than an activity.
+        PlayerStateManager.addInputOverlay(InputOverlay.CombatResults);
+    }
+
+    private void OnDestroy()
+    {
+        PlayerStateManager.removeInputOverlay(InputOverlay.CombatResults);
     }
 
     private void setTitleText()
@@ -61,21 +70,19 @@ public class CombatResultsUI : PopUpWindow
 	void Update()
 	{
 		KeyPressManager.updateKeyBools();
+    }
 
-        if(InspectNode.inspecting)
+    //Called by the CombatResults overlay's actions (select, both accept keys, deselect and settings).
+    //Inspecting adds its own overlay on top, which turns these off.
+    public void acceptFromKey()
+    {
+        if(KeyPressManager.handlingPrimaryKeyPress)
         {
             return;
         }
 
-		if ((Input.GetKey(KeyBindingList.combatSelectKey.getCurrentKeyCode()) || 
-                Input.GetKey(KeyBindingList.acceptKey.getCurrentKeyCode()) || 
-                Input.GetKey(KeyBindingList.acceptInputKey.getCurrentKeyCode())
-                || KeyBindingList.settingsScreenOrBackKeyPressed())
-			&& !KeyPressManager.handlingPrimaryKeyPress)
-		{
-			acceptButtonPress();
-			KeyPressManager.handlingPrimaryKeyPress = true;
-		}
+        acceptButtonPress();
+        KeyPressManager.handlingPrimaryKeyPress = true;
     }
 
     public void displayDrops(EnemyPackInfo packInfo)
@@ -158,7 +165,7 @@ public class CombatResults : IDescribable, IDescribableInBlocks
             {
                 int regen = Strength.getCurrentRegenerationAmount(ally);
 
-                blocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(ally.getName().Replace(PartyManager.playerMarker, "") + " heals " + regen + " health."));
+                blocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(ally.displayName + " heals " + regen + " health."));
             }
         }
 
@@ -167,15 +174,10 @@ public class CombatResults : IDescribable, IDescribableInBlocks
 
     #region IDescribable
 
-    public string getName()
-    {
-        return "Combat Results";
-    }
+    public string displayName { get { return "Combat Results"; } }
+    public string uniqueName { get { return "Combat Results"; } }
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 	public GameObject getRowType(RowType rowType)
     {
         return null;
@@ -239,7 +241,7 @@ public class CombatResults : IDescribable, IDescribableInBlocks
     {
         List<DescriptionPanelBuildingBlock> blocks = new List<DescriptionPanelBuildingBlock>();
 
-        blocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+        blocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
         blocks.AddRange(getRegenerationDescription());
 

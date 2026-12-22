@@ -20,7 +20,7 @@ public class BombardmentTargetPriorityTrait: TargetPriorityTrait
 {
 	private const string initialName = "Bombardment";
 	private const string initialTraitDescription = "This creature attacks randomly, sometimes missing it's target.";
-	private const string initialTraitIconName = "Bombardment";
+	private const IconType initialTraitIcon = IconType.Bombardment;
 	
 	private int guaranteedHitChance;
 	private int numberOfTiles;
@@ -29,7 +29,7 @@ public class BombardmentTargetPriorityTrait: TargetPriorityTrait
 	private const bool miss = false;
 	
 	public BombardmentTargetPriorityTrait(int guaranteedHitChance, int numberOfTiles):
-		base(initialName, initialTraitDescription, initialTraitIconName)
+		base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		this.guaranteedHitChance = guaranteedHitChance;
 		this.numberOfTiles = numberOfTiles;

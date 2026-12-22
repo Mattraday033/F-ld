@@ -6,28 +6,27 @@ using UnityEngine;
 [System.Serializable]
 public class QuestItem: EssentialItem,IJSONConvertable
 {
-	public const string typeIconName = "Quest Item";
-	public const string subtype = "Quest";
+	public const string subtypeName = "Quest";
 	private int questID;
 	
-	public QuestItem(ItemListID listId, string key, string loreDescription, int ID): base(listId, key, loreDescription, subtype) 
+	public QuestItem(ItemListID listId, string key, string loreDescription, int ID): base(listId, key, loreDescription, subtypeName) 
 	{
 		questID = ID;
 	}
 	
-	public QuestItem(ItemListID listId, string key, string loreDescription, int ID, int quantity): base(listId, key, loreDescription, subtype, quantity) 
+	public QuestItem(ItemListID listId, string key, string loreDescription, int ID, int quantity): base(listId, key, loreDescription, subtypeName, quantity) 
 	{
 		questID = ID;
 	}
 	
-	public QuestItem(ItemListID listId, string key, string loreDescription, int worth, int ID, int quantity): base(listId, key, loreDescription, subtype, worth, quantity) 
+	public QuestItem(ItemListID listId, string key, string loreDescription, int worth, int ID, int quantity): base(listId, key, loreDescription, subtypeName, worth, quantity) 
 	{
 		questID = ID;
 	}
 	
-	public override string getTypeIconName()
+	public override IconType getTypeIcon()
 	{
-		return typeIconName;
+		return IconType.QuestItem;
 	}
 	
 	public int getQuestID(){

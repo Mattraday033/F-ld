@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +25,7 @@ public class SaveHandler : ScreenManager, IEscapable
     public const string autoSave2Name = "Autosave 2";
     public const string autoSave3Name = "Autosave 3";
 	public const string quickSaveName = "Quicksave";
+	private const float quickSaveCooldownSeconds = 5f;
 
 	public const string cleanSlateSaveName = "cleanSlateSave";
 
@@ -36,6 +38,8 @@ public class SaveHandler : ScreenManager, IEscapable
     public SaveBlueprint currentSaveFile;
 
 	private static SaveHandler instance;
+
+	private static bool quickSaveOnCooldown;
 
 	private static void deselectCurrentGameObject(IDescribable blueprint)
 	{
@@ -59,7 +63,7 @@ public class SaveHandler : ScreenManager, IEscapable
 
 		instance = this;
 
-		if(Flags.isInNewGameMode())
+		if(PlayerStateManager.inMainMenu())
         {
             OverallUIManager.setCurrentScreenType(this);
         }
@@ -75,7 +79,7 @@ public class SaveHandler : ScreenManager, IEscapable
             }
 		}
 
-        saveButton.gameObject.SetActive(!Flags.isInNewGameMode() && !CombatStateManager.inCombat);
+        saveButton.gameObject.SetActive(!PlayerStateManager.inMainMenu() && !CombatStateManager.inCombat);
 
         base.Awake();
 
@@ -87,15 +91,55 @@ public class SaveHandler : ScreenManager, IEscapable
         //Empty On Purpose
     }
 
-	void Update()
-	{
-		KeyPressManager.updateKeyBools();
+    private void OnEnable()
+    {
+        //only the copy that is on screen answers as the save screen, so one that has been hidden gives the name up in OnDisable
+        instance = this;
+    }
 
-		if (Input.GetKey(KeyBindingList.acceptInputKey.getCurrentKeyCode()) && !KeyPressManager.handlingPrimaryKeyPress)
-		{
-			KeyPressManager.handlingPrimaryKeyPress = true;
-			saveButtonPress();
-		}
+    //the things Awake sets on a copy that was just made, set again for the prebuilt copy each time it is shown
+    protected override void prepareToShow()
+    {
+        //a copy hidden by its canvas is never switched off and on, so OnEnable doesn't do this for it
+        instance = this;
+
+        saveButton.gameObject.SetActive(!PlayerStateManager.inMainMenu() && !CombatStateManager.inCombat);
+
+        currentSaveFile = null;
+        saveNameField.text = "";
+
+        setSaveButtonInteractibility();
+    }
+
+    protected override void cleanUpToHide()
+    {
+        base.cleanUpToHide();
+
+        deselectSaveNameField();
+    }
+
+    //a copy hidden by its canvas stays switched on, so what OnDisable does as the screen goes is done here instead
+    protected override void cleanUpToHideByCanvas()
+    {
+        base.cleanUpToHideByCanvas();
+
+        deselectSaveNameField();
+
+        hideRedCloseButton();
+
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
+
+    //the screen keys check for a selected name field before they open anything, and a hidden one would still count as selected
+    private void deselectSaveNameField()
+    {
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == saveNameField.gameObject)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 
 	public static bool saveNameFieldIsSelected()
@@ -115,7 +159,7 @@ public class SaveHandler : ScreenManager, IEscapable
 
 	public static bool cannotSaveInCurrentState()
 	{
-		return Flags.getFlag(FlagNameList.newGameFlagName) || CombatStateManager.inCombat;
+		return PlayerStateManager.inMainMenu() || CombatStateManager.inCombat;
 	}
 
     public void removeInvalidFileNameCharacter()
@@ -200,7 +244,7 @@ public class SaveHandler : ScreenManager, IEscapable
 	{
 		if(saveNameField.text.Length <= 0 || 
 			saveNameField.text.Length > saveNameCharacterLimit || 
-            Flags.isInNewGameMode())
+            PlayerStateManager.inMainMenu())
 		{
 			return;
 		}
@@ -212,6 +256,16 @@ public class SaveHandler : ScreenManager, IEscapable
         {
             save(saveNameField.text); 
         }
+	}
+
+    public static void acceptInputFieldContents()
+	{
+        if(instance == null)
+        {
+            return;
+        }
+
+        instance.saveButtonPress();
 	}
 
 	private static string determineCurrentAutosaveName()
@@ -241,18 +295,29 @@ public class SaveHandler : ScreenManager, IEscapable
 
 		foreach(SaveBlueprint autosaveBlueprint in autosaveBlueprints)
 		{
-			if(Math.Abs(autosaveBlueprint.getNumber()) < Math.Abs(oldestAutosave.getNumber()))
+			if(Math.Abs(autosaveBlueprint.number) < Math.Abs(oldestAutosave.number))
 			{
 				oldestAutosave = autosaveBlueprint;
             }
 		}
 
-        return oldestAutosave.getName();
+        return oldestAutosave.uniqueName;
 	}
 
     public static void autosave(Transition transition)
     {
-        if(transition == null || !transition.allowAutosave)
+        if(transition == null)
+        {
+            return;
+        }
+
+        if(transition.autosaveInPlace)
+        {
+            autosaveInPlace();
+            return;
+        }
+
+        if(!transition.allowAutosave)
         {
             return;
         }
@@ -260,13 +325,25 @@ public class SaveHandler : ScreenManager, IEscapable
         autosave(transition.getPositionOnSaveMultiplier(), transition.playerSpawnDirection.getOpposingFacing());
     }
 
-    public static void autosave(Vector3Int cellCoords, Facing facing)
+    //keeps the cell and facing the blueprint takes from the player as they stand
+    public static void autosaveInPlace()
+    {
+        createSave(buildAutosaveBlueprint());
+    }
+
+    //autosaves are numbered below zero, so they sort apart from the player's own saves
+    private static SaveBlueprint buildAutosaveBlueprint()
     {
 		int saveNumber = getHighestSaveNumber() + 1;
 
         saveNumber *= -1;
 
-		SaveBlueprint blueprint = SaveBlueprint.build(determineCurrentAutosaveName(), saveNumber);
+		return SaveBlueprint.build(determineCurrentAutosaveName(), saveNumber);
+    }
+
+    public static void autosave(Vector3Int cellCoords, Facing facing)
+    {
+		SaveBlueprint blueprint = buildAutosaveBlueprint();
 
         Vector3Int currentTransitionCell = MovementManager.getPlayerCell();
 
@@ -343,9 +420,9 @@ public class SaveHandler : ScreenManager, IEscapable
         {
 			foreach (KeyValuePair<string, SaveBlueprint> kvp in saveGameList)
 			{
-				if (kvp.Value.getNumber() > saveNumber)
+				if (kvp.Value.number > saveNumber)
 				{
-					saveNumber = kvp.Value.getNumber();
+					saveNumber = kvp.Value.number;
 				}
 			}
         }
@@ -355,9 +432,31 @@ public class SaveHandler : ScreenManager, IEscapable
 
 	public static void quickSave()
 	{
+		if (quickSaveOnCooldown)
+		{
+			return;
+		}
+
 		SaveBlueprint quicksave = save(quickSaveName + " " + getNextQuickSaveNumber());
 
 		NotificationManager.spawnQuickSaveNotification(quicksave);
+
+		//Hosted on the FadeToBlackManager because it survives scene loads; a host destroyed mid-wait
+		//would leave the cooldown flag set for the rest of the session.
+		FadeToBlackManager cooldownHost = FadeToBlackManager.getInstance();
+
+		if (cooldownHost != null)
+		{
+			quickSaveOnCooldown = true;
+			cooldownHost.StartCoroutine(waitForQuickSaveCooldown());
+		}
+	}
+
+	private static IEnumerator waitForQuickSaveCooldown()
+	{
+		yield return new WaitForSecondsRealtime(quickSaveCooldownSeconds);
+
+		quickSaveOnCooldown = false;
 	}
 
 	public static int getNextQuickSaveNumber()
@@ -372,7 +471,7 @@ public class SaveHandler : ScreenManager, IEscapable
 		{
 			foreach (KeyValuePair<string, SaveBlueprint> kvp in saveGameList)
 			{
-				if (kvp.Value.getName().Contains(quickSaveName))
+				if (kvp.Value.uniqueName.Contains(quickSaveName))
 				{
 					quickSaveNumber++;
 				}
@@ -406,11 +505,33 @@ public class SaveHandler : ScreenManager, IEscapable
 	{
 		string json = JsonConvert.SerializeObject(blueprint);
 
-		File.WriteAllText(PrefabNames.savesFolder + blueprint.saveName + Constants.jsonFileExtension, json);
+		string saveFilePath = PrefabNames.savesFolder + blueprint.saveName + Constants.jsonFileExtension;
+
+		File.WriteAllText(saveFilePath, json);
+
+		if (HeadlessLogger.IsHeadless)
+		{
+			HeadlessLogger.LogEvent("Save.Written", "name", blueprint.saveName, "type", getSaveTypeForLog(blueprint), "file", saveFilePath);
+		}
 
 		createSavedGameList();
 
         OnSaveCreated.Invoke(blueprint);
+	}
+
+	private static string getSaveTypeForLog(SaveBlueprint blueprint)
+	{
+		if (blueprint.isAutosave())
+		{
+			return "autosave";
+		}
+
+		if (blueprint.saveName.StartsWith(quickSaveName))
+		{
+			return "quicksave";
+		}
+
+		return "manual";
 	}
 
 	public static SaveBlueprint getCleanSlateSave()
@@ -430,7 +551,7 @@ public class SaveHandler : ScreenManager, IEscapable
 			return;
 		}
 
-    	SaveBlueprint topSave = saveGameList.Values.OrderByDescending(blueprint => blueprint.getNumber()).First();
+    	SaveBlueprint topSave = saveGameList.Values.OrderByDescending(blueprint => blueprint.number).First();
 
 		new LoadSaveFile(topSave).execute();
 	}	
@@ -531,7 +652,7 @@ public class SaveHandler : ScreenManager, IEscapable
 			{
 				SaveBlueprint currentListedBlueprint = (SaveBlueprint) listOfBlueprints[blueprintIndex];
 
-				if(blueprint.getNumber() < currentListedBlueprint.getNumber())
+				if(blueprint.number < currentListedBlueprint.number)
 				{
 					break;
 				}
@@ -548,11 +669,20 @@ public class SaveHandler : ScreenManager, IEscapable
 
     public void handleEscapePress()
 	{
-		if (Flags.isInNewGameMode() && OverallUIManager.UIParentPanel && gameObject)
+		if (PlayerStateManager.inMainMenu() && OverallUIManager.UIParentPanel && gameObject)
 		{
             AudioManager.playChangeScreenSFX();
             OverallUIManager.UIParentPanel.SetActive(false);
-            Destroy(gameObject);
+
+            //the start menu's prebuilt copy is kept for the next time the screen is opened
+            if (isPrebuilt)
+            {
+                PrebuiltScreenManager.hide(this);
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
 		} else if(CombatStateManager.inCombat && CombatStateManager.whoseTurn != WhoseTurn.Lost)
         {
             EscapeStack.removeTopObjectFromStack();
@@ -598,7 +728,18 @@ public class SaveHandler : ScreenManager, IEscapable
 
     private void OnDisable()
     {
-        if(Flags.isInNewGameMode() && redCloseButton != null)
+        hideRedCloseButton();
+
+        if(instance == this)
+        {
+            instance = null;
+        }
+    }
+
+    //the start menu's close button belongs to the screen, and goes when it does
+    private void hideRedCloseButton()
+    {
+        if(PlayerStateManager.inMainMenu() && redCloseButton != null)
         {
             redCloseButton.SetActive(false);
         }
@@ -630,6 +771,7 @@ public class SaveHandler : ScreenManager, IEscapable
         saveGameList = new Dictionary<string, SaveBlueprint>();
         createSavedGameList();
         instance = null;
+        quickSaveOnCooldown = false;
 
         LoadSaveFile.OnLoadResetData.AddListener(createSavedGameListSkipInvoke);
 		OnSaveCreated.AddListener(deselectCurrentGameObject);

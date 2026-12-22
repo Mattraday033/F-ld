@@ -7,9 +7,9 @@ public class ChaoticTargetPriorityTrait : TargetPriorityTrait
 {
 	public const string initialName = "Chaotic";
 	public const string initialTraitDescription = "This creature chooses it's targets at random. Ignores summons.";
-	public const string initialTraitIconName = "Dice";
+	public const IconType initialTraitIcon = IconType.Dice;
 	
-	public ChaoticTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIconName)
+	public ChaoticTargetPriorityTrait(): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		
 	}
@@ -25,7 +25,7 @@ public class ChaoticTargetPriorityTrait : TargetPriorityTrait
 		
         foreach(Stats stats in listOfTargets)
         {
-            if(stats != null && stats.isAlive() && stats.mandatoryTargetForTargetingType(this))
+            if(stats != null && stats.isAlive && stats.mandatoryTargetForTargetingType(this))
             {
                 return stats;
             }
@@ -49,7 +49,7 @@ public class ChaoticTargetPriorityTrait : TargetPriorityTrait
 
 		foreach(Stats target in listOfTargets)
 		{
-			if(!target.isSummon())
+			if(!target.isSummon)
 			{
 				newListOfTargets.Add(target);
 			}
@@ -64,7 +64,7 @@ public class NonMasterChaoticTargetPriorityTrait : TargetPriorityTrait
 	public NonMasterChaoticTargetPriorityTrait(): 
     base( ChaoticTargetPriorityTrait.initialName,
           ChaoticTargetPriorityTrait.initialTraitDescription,
-          ChaoticTargetPriorityTrait.initialTraitIconName)
+          ChaoticTargetPriorityTrait.initialTraitIcon)
 	{
 		
 	}
@@ -91,7 +91,7 @@ public class NonMasterChaoticTargetPriorityTrait : TargetPriorityTrait
 
 		foreach(Stats target in listOfTargets)
 		{
-			if(target != null && target.isSummon() || target.isMinion())
+			if(target != null && target.isSummon || target.isMinion)
 			{
 				newListOfTargets.Add(target);
 			}

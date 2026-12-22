@@ -1,0 +1,306 @@
+Sprites/Icons/Companion Icons/BouncingBlade
+Sprites/Icons/Companion Icons/Lashings
+Sprites/Icons/Companion Icons/OnYourFeet
+Sprites/Icons/Companion Icons/Push
+Sprites/Icons/Companion Icons/Trip
+Sprites/Icons/Enemy Icons/Acid Vomit
+Sprites/Icons/Enemy Icons/Arrow Barrage
+Sprites/Icons/Enemy Icons/Axe
+Sprites/Icons/Enemy Icons/Axe Swing
+Sprites/Icons/Enemy Icons/Back Line
+Sprites/Icons/Enemy Icons/Bombardment
+Sprites/Icons/Enemy Icons/BoulderRoll
+Sprites/Icons/Enemy Icons/Bullet
+Sprites/Icons/Enemy Icons/Charge
+Sprites/Icons/Enemy Icons/Claw
+Sprites/Icons/Enemy Icons/Clockwise
+Sprites/Icons/Enemy Icons/Close Ranged
+Sprites/Icons/Enemy Icons/Colony Crush
+Sprites/Icons/Enemy Icons/Coordinate
+Sprites/Icons/Enemy Icons/DeathFumes
+Sprites/Icons/Enemy Icons/DiveBomb
+Sprites/Icons/Enemy Icons/Egg
+Sprites/Icons/Enemy Icons/Evolve
+Sprites/Icons/Enemy Icons/Feed
+Sprites/Icons/Enemy Icons/Flurry
+Sprites/Icons/Enemy Icons/Front Line
+Sprites/Icons/Enemy Icons/Gut
+Sprites/Icons/Enemy Icons/Hammer
+Sprites/Icons/Enemy Icons/Harmless
+Sprites/Icons/Enemy Icons/Immobile
+Sprites/Icons/Enemy Icons/Javelin Throw
+Sprites/Icons/Enemy Icons/Protected
+Sprites/Icons/Enemy Icons/Restorative
+Sprites/Icons/Enemy Icons/Roasted
+Sprites/Icons/Enemy Icons/Shielded
+Sprites/Icons/Enemy Icons/Shore Up
+Sprites/Icons/Enemy Icons/Skewer
+Sprites/Icons/Enemy Icons/Slam
+Sprites/Icons/Enemy Icons/Slash
+Sprites/Icons/Enemy Icons/Spear Thrust
+Sprites/Icons/Enemy Icons/Splits
+Sprites/Icons/Enemy Icons/Squad Strike
+Sprites/Icons/Enemy Icons/Stomp
+Sprites/Icons/Enemy Icons/Support
+Sprites/Icons/Enemy Icons/Trample
+Sprites/Icons/Enemy Icons/Volatile
+Sprites/Icons/Enemy Icons/Wallop
+Sprites/Icons/IconsWithVisibleNames/Barrage
+Sprites/Icons/IconsWithVisibleNames/Cunning
+Sprites/Icons/IconsWithVisibleNames/Intimidate
+Sprites/Icons/IconsWithVisibleNames/Observation
+Sprites/Icons/Player Icons/AbilityMenuIconLine
+Sprites/Icons/Player Icons/AbilityMenuSpriteMask
+Sprites/Icons/Player Icons/Ancient Claw
+Sprites/Icons/Player Icons/Avert Blame
+Sprites/Icons/Player Icons/Bandages
+Sprites/Icons/Player Icons/Battle Meditation
+Sprites/Icons/Player Icons/Bloodlust
+Sprites/Icons/Player Icons/BronzeBar
+Sprites/Icons/Player Icons/BronzeSpear
+Sprites/Icons/Player Icons/Cape
+Sprites/Icons/Player Icons/Chain
+Sprites/Icons/Player Icons/Chew
+Sprites/Icons/Player Icons/Chokehold
+Sprites/Icons/Player Icons/Circle
+Sprites/Icons/Player Icons/Collar
+Sprites/Icons/Player Icons/Collective Punishment
+Sprites/Icons/Player Icons/Cripple
+Sprites/Icons/Player Icons/Crown
+Sprites/Icons/Player Icons/Crushing Blow
+Sprites/Icons/Player Icons/Cudgel
+Sprites/Icons/Player Icons/CurvedDagger
+Sprites/Icons/Player Icons/Default
+Sprites/Icons/Player Icons/Demoralize
+Sprites/Icons/Player Icons/Devastating Criticals
+Sprites/Icons/Player Icons/Double Strike
+Sprites/Icons/Player Icons/Execute
+Sprites/Icons/Player Icons/Explosion
+Sprites/Icons/Player Icons/FistIcon
+Sprites/Icons/Player Icons/FryingPan
+Sprites/Icons/Player Icons/Get Back!
+Sprites/Icons/Player Icons/GreaterFistIcon
+Sprites/Icons/Player Icons/Half Hand Stance
+Sprites/Icons/Player Icons/HoofIt
+Sprites/Icons/Player Icons/ImprovedFistIcon
+Sprites/Icons/Player Icons/Isolate
+Sprites/Icons/Player Icons/Lay Bare
+Sprites/Icons/Player Icons/Letter Opener
+Sprites/Icons/Player Icons/MakeItBleed
+Sprites/Icons/Player Icons/Mallet
+Sprites/Icons/Player Icons/Meat
+Sprites/Icons/Player Icons/OneHandedPick
+Sprites/Icons/Player Icons/Plank
+Sprites/Icons/Player Icons/Power Slam
+Sprites/Icons/Player Icons/Predation
+Sprites/Icons/Player Icons/ProperFood
+Sprites/Icons/Player Icons/Rally
+Sprites/Icons/Player Icons/Rations
+Sprites/Icons/Player Icons/ResizedArrowIcon
+Sprites/Icons/Player Icons/Rip Apart
+Sprites/Icons/Player Icons/Rock Cake
+Sprites/Icons/Player Icons/RuinousFistIcon
+Sprites/Icons/Player Icons/SendFlying
+Sprites/Icons/Player Icons/SharpRock
+Sprites/Icons/Player Icons/Shiv
+Sprites/Icons/Player Icons/Skill_TwoWeapons
+Sprites/Icons/Player Icons/Small Coin Purse
+Sprites/Icons/Player Icons/SmokeBomb
+Sprites/Icons/Player Icons/Smooth Circle
+Sprites/Icons/Player Icons/Staff
+Sprites/Icons/Player Icons/Swap
+Sprites/Icons/Player Icons/Tea
+Sprites/Icons/Player Icons/Thinblade
+Sprites/Icons/Player Icons/Throat Jab
+Sprites/Icons/Player Icons/Twice Slice
+Sprites/Icons/Player Icons/TwoHandedPick
+Sprites/Icons/Player Icons/Victimize
+Sprites/Icons/Player Icons/Waylay
+Sprites/Icons/Player Icons/Whip
+Sprites/Icons/Player Icons/WickedKnife
+Sprites/Icons/Player Icons/WornBow
+Sprites/Icons/Trait Icons/Afraid
+Sprites/Icons/Trait Icons/Blocker
+Sprites/Icons/Trait Icons/Blue Shield
+Sprites/Icons/Trait Icons/Bristle Bomb
+Sprites/Icons/Trait Icons/Bristled
+Sprites/Icons/Trait Icons/Carter-ZOI-Icon
+Sprites/Icons/Trait Icons/Cave Madness
+Sprites/Icons/Trait Icons/Charged
+Sprites/Icons/Trait Icons/Chew Buzz
+Sprites/Icons/Trait Icons/CleverInfluence
+Sprites/Icons/Trait Icons/Cohesion
+Sprites/Icons/Trait Icons/Coordinated
+Sprites/Icons/Trait Icons/Dice
+Sprites/Icons/Trait Icons/Empty
+Sprites/Icons/Trait Icons/ExitStrategy
+Sprites/Icons/Trait Icons/Flense
+Sprites/Icons/Trait Icons/Fodder
+Sprites/Icons/Trait Icons/Gaspar-ZOI-Icon
+Sprites/Icons/Trait Icons/Green Leaf
+Sprites/Icons/Trait Icons/Indomitable
+Sprites/Icons/Trait Icons/Influential Strength
+Sprites/Icons/Trait Icons/InitmidatingPressence
+Sprites/Icons/Trait Icons/Large
+Sprites/Icons/Trait Icons/Nandor-ZOI-Icon
+Sprites/Icons/Trait Icons/Observing
+Sprites/Icons/Trait Icons/PersistentInfluence
+Sprites/Icons/Trait Icons/Predatory
+Sprites/Icons/Trait Icons/Red Knife
+Sprites/Icons/Trait Icons/Rile
+Sprites/Icons/Trait Icons/Signaling
+Sprites/Icons/Trait Icons/Stalwart Influence
+Sprites/Icons/Trait Icons/Stand Together
+Sprites/Icons/Trait Icons/Stonewall
+Sprites/Icons/Trait Icons/Summoned
+Sprites/Icons/Trait Icons/Territorial
+Sprites/Icons/Trait Icons/Thatch-ZOI-Icon
+Sprites/Icons/Trait Icons/UpsideTheHead
+Sprites/Icons/Trait Icons/WearyHeart
+Sprites/Icons/Trait Icons/Weft-ZOI-Icon
+Sprites/Icons/Trait Icons/Yellow Thorn
+Sprites/Icons/Trait Icons/ZOI-Icon
+Sprites/Icons/UI/Checkbox Icons/Setting Box Empty
+Sprites/Icons/UI/Checkbox Icons/Setting Box Full
+Sprites/Icons/UI/Checkbox Icons/check-box2d
+Sprites/Icons/UI/ItemTypeIcons/Armor
+Sprites/Icons/UI/ItemTypeIcons/Book
+Sprites/Icons/UI/ItemTypeIcons/Healing Item
+Sprites/Icons/UI/ItemTypeIcons/Key
+Sprites/Icons/UI/ItemTypeIcons/Quest Item
+Sprites/Icons/UI/ItemTypeIcons/Treasure
+Sprites/Icons/UI/ItemTypeIcons/Usable Item
+Sprites/Icons/UI/Map/Misc/Nest
+Sprites/Icons/UI/Map/Plants/Forest 1
+Sprites/Icons/UI/Map/Rocks/Cave 1
+Sprites/Icons/UI/Map/Rocks/Cave 2
+Sprites/Icons/UI/Map/Rocks/CaveClearing
+Sprites/Icons/UI/Map/Rocks/DarkMountains
+Sprites/Icons/UI/Map/Rocks/GreyMountains
+Sprites/Icons/UI/Map/Rocks/LargeDarkRock
+Sprites/Icons/UI/Map/Rocks/LargeYellowRock
+Sprites/Icons/UI/Map/Rocks/Mountain_With_Trees
+Sprites/Icons/UI/Map/Rocks/Pit
+Sprites/Icons/UI/Map/Rocks/RockySpikes
+Sprites/Icons/UI/Map/Rocks/YellowMountains
+Sprites/Icons/UI/Map/Structures/Bridge NESW
+Sprites/Icons/UI/Map/Structures/Camp 1
+Sprites/Icons/UI/Map/Structures/Camp 2
+Sprites/Icons/UI/Map/Structures/GratedWell
+Sprites/Icons/UI/Map/Structures/House 1
+Sprites/Icons/UI/Map/Structures/House 2
+Sprites/Icons/UI/Map/Structures/House 3
+Sprites/Icons/UI/Map/Structures/House 4
+Sprites/Icons/UI/Map/Structures/House 5
+Sprites/Icons/UI/Map/Structures/Mine 1
+Sprites/Icons/UI/Map/Structures/Mine 2
+Sprites/Icons/UI/Map/Structures/RoundTower 1
+Sprites/Icons/UI/Map/Structures/Ruins 1
+Sprites/Icons/UI/Map/Structures/SquareTower 1
+Sprites/Icons/UI/Map/Structures/SquareTower 2
+Sprites/Icons/UI/Map/Structures/Stairs Up
+Sprites/Icons/UI/Map/Structures/Supplies 1
+Sprites/Icons/UI/Map/TileFloorImages/Dark_Dirt
+Sprites/Icons/UI/Map/TileFloorImages/Grass
+Sprites/Icons/UI/Map/TileFloorImages/Red_Dirt
+Sprites/Icons/UI/Map/TileFloorImages/Sand
+Sprites/Icons/UI/Map/TileFloorImages/Snow
+Sprites/Icons/UI/Map/TileFloorImages/Water
+Sprites/Icons/UI/Map/Water/Lake 1
+Sprites/Icons/UI/Map/Water/Waterfall
+Sprites/Icons/UI/MissingSprite/MissingSprite
+Sprites/Icons/UI/Pointer Arrows/Alert
+Sprites/Icons/UI/Pointer Arrows/Fast Travel Blocked
+Sprites/Icons/UI/Pointer Arrows/Fast Travel Indicator
+Sprites/Icons/UI/Pointer Arrows/Flower
+Sprites/Icons/UI/Pointer Arrows/QuestObjectiveStar
+Sprites/Icons/UI/Pointer Arrows/Skull
+Sprites/Icons/UI/Pointer Arrows/UIArrowBottom
+Sprites/Icons/UI/Pointer Arrows/UIArrowBottomLeft
+Sprites/Icons/UI/Pointer Arrows/UIArrowBottomRight
+Sprites/Icons/UI/Pointer Arrows/UIArrowLeft
+Sprites/Icons/UI/Pointer Arrows/UIArrowRight
+Sprites/Icons/UI/Pointer Arrows/UIArrowTop
+Sprites/Icons/UI/Pointer Arrows/UIArrowTopLeft
+Sprites/Icons/UI/Pointer Arrows/UIArrowTopRight
+Sprites/Icons/UI/Screen Symbols/Hostile
+Sprites/Icons/UI/Screen Symbols/Inventory
+Sprites/Icons/UI/Screen Symbols/Journal
+Sprites/Icons/UI/Screen Symbols/Party
+Sprites/Icons/UI/Screen Symbols/Peace
+Sprites/Icons/UI/Screen Symbols/Save
+Sprites/Icons/UI/Screen Symbols/Settings
+Sprites/Icons/UI/Screen Symbols/Stats
+Sprites/Icons/UI/Screen Symbols/Warning
+Sprites/Icons/UI/Screen Symbols/World
+Sprites/Icons/UI/SlotIcons/Body Slot
+Sprites/Icons/UI/SlotIcons/Feet Slot
+Sprites/Icons/UI/SlotIcons/Hands Slot
+Sprites/Icons/UI/SlotIcons/Head Slot
+Sprites/Icons/UI/SlotIcons/Main Hand Slot
+Sprites/Icons/UI/SlotIcons/Off Hand Slot
+Sprites/Icons/UI/SlotIcons/One Handed
+Sprites/Icons/UI/SlotIcons/Trinket Slot
+Sprites/Icons/UI/SlotIcons/Two Handed
+Sprites/Icons/UI/SlotIcons/Weapon Slots
+Sprites/Icons/UI/Stat Symbols/Amount
+Sprites/Icons/UI/Stat Symbols/Armor Penetration
+Sprites/Icons/UI/Stat Symbols/Armor Score
+Sprites/Icons/UI/Stat Symbols/Armor Shred
+Sprites/Icons/UI/Stat Symbols/Bonus Health
+Sprites/Icons/UI/Stat Symbols/Charisma
+Sprites/Icons/UI/Stat Symbols/Cooldown
+Sprites/Icons/UI/Stat Symbols/Crit
+Sprites/Icons/UI/Stat Symbols/Crit Damage Multiplier
+Sprites/Icons/UI/Stat Symbols/Damage
+Sprites/Icons/UI/Stat Symbols/Dexterity
+Sprites/Icons/UI/Stat Symbols/Discount
+Sprites/Icons/UI/Stat Symbols/Duration
+Sprites/Icons/UI/Stat Symbols/Equal
+Sprites/Icons/UI/Stat Symbols/Gold Multiplier
+Sprites/Icons/UI/Stat Symbols/Healing Boost
+Sprites/Icons/UI/Stat Symbols/Health
+Sprites/Icons/UI/Stat Symbols/Invulnerability
+Sprites/Icons/UI/Stat Symbols/Junk
+Sprites/Icons/UI/Stat Symbols/Leadership
+Sprites/Icons/UI/Stat Symbols/Level
+Sprites/Icons/UI/Stat Symbols/Locked Slot Lock
+Sprites/Icons/UI/Stat Symbols/Mandatory Target
+Sprites/Icons/UI/Stat Symbols/Mandatory Target Small
+Sprites/Icons/UI/Stat Symbols/Master
+Sprites/Icons/UI/Stat Symbols/Master Small
+Sprites/Icons/UI/Stat Symbols/Mental Resist
+Sprites/Icons/UI/Stat Symbols/Minion
+Sprites/Icons/UI/Stat Symbols/Minion Small
+Sprites/Icons/UI/Stat Symbols/Minus
+Sprites/Icons/UI/Stat Symbols/No Action Required
+Sprites/Icons/UI/Stat Symbols/Party Actions
+Sprites/Icons/UI/Stat Symbols/Party Slots
+Sprites/Icons/UI/Stat Symbols/Passive Slots
+Sprites/Icons/UI/Stat Symbols/Pencil
+Sprites/Icons/UI/Stat Symbols/Plus
+Sprites/Icons/UI/Stat Symbols/Range
+Sprites/Icons/UI/Stat Symbols/Regeneration
+Sprites/Icons/UI/Stat Symbols/Rest Point
+Sprites/Icons/UI/Stat Symbols/Retreat Chance
+Sprites/Icons/UI/Stat Symbols/Shop
+Sprites/Icons/UI/Stat Symbols/Slots
+Sprites/Icons/UI/Stat Symbols/Stance
+Sprites/Icons/UI/Stat Symbols/Stance Weapon
+Sprites/Icons/UI/Stat Symbols/Starting Exuberances
+Sprites/Icons/UI/Stat Symbols/Strength
+Sprites/Icons/UI/Stat Symbols/Stunned
+Sprites/Icons/UI/Stat Symbols/Stunned Small
+Sprites/Icons/UI/Stat Symbols/Surprise Round Damage
+Sprites/Icons/UI/Stat Symbols/Surprise Round Duration
+Sprites/Icons/UI/Stat Symbols/Synergy
+Sprites/Icons/UI/Stat Symbols/Total Party Gold
+Sprites/Icons/UI/Stat Symbols/Type
+Sprites/Icons/UI/Stat Symbols/Volley
+Sprites/Icons/UI/Stat Symbols/Vulnerability
+Sprites/Icons/UI/Stat Symbols/Waves
+Sprites/Icons/UI/Stat Symbols/Wisdom
+Sprites/Icons/UI/Stat Symbols/Worth
+Sprites/Icons/UI/Stat Symbols/Wound Resist
+Sprites/Icons/UI/Stat Symbols/XP
+Sprites/Icons/UI/Stat Symbols/Zone of Influence

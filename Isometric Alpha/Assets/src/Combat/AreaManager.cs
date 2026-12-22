@@ -55,9 +55,13 @@ public class AreaManager : MonoBehaviour
 
     public static void changeArea(string newArea)
     {
+        string previousArea = locationName;
+
         locationName = newArea;
 
         instance.Awake();
+
+        HeadlessLogger.LogEvent("Area.Changed", "from", previousArea, "to", newArea);
     }
 
     public void Awake()
@@ -190,10 +194,8 @@ public class AreaDescription : IDescribable
         this.areaName = areaName;
     }
 
-    public string getName()
-    {
-        return areaName;
-    }
+    public string displayName { get { return areaName; } }
+    public string uniqueName { get { return areaName; } }
 
     public void describeSelfFull(DescriptionPanel panel)
     {
@@ -243,10 +245,7 @@ public class AreaDescription : IDescribable
         return null;
     }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
     public void setUpDecisionPanel(IDecisionPanel descisionPanel)
     {
         //empty on purpose

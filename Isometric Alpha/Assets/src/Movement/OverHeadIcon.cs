@@ -101,8 +101,7 @@ public class OverHeadIcon : SlotIconHover
 
                     if(!iconManager.hasIcon(OverHeadIconType.Shopkeeper))
                     {
-                        DestroyImmediate(gameObject);
-                        iconManager.removeAllDestroyedIcons();
+                        iconManager.destroyIcon(type);
                     } else
                     {
                         roundCounter.enabled = false;
@@ -155,23 +154,23 @@ public class OverHeadIcon : SlotIconHover
         switch(type)
         {
             case OverHeadIconType.Intimidate:
-                iconImage.sprite = Helpers.loadSpriteFromResources(IconList.intimidateIconName);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.Intimidate);
                 hoverMessageKey = source.getIntimidatedDescriptionKey();
                 break;
             case OverHeadIconType.Cunning:
-                iconImage.sprite = Helpers.loadSpriteFromResources(IconList.cunningIconName);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.Cunning);
                 hoverMessageKey = HoverMessageList.distractedKey;
                 break;
             case OverHeadIconType.Retreat:
-                iconImage.sprite = Helpers.loadSpriteFromResources(IconList.retreatChanceIconName);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.RetreatChance);
                 hoverMessageKey = HoverMessageList.evadedKey;
                 break;
             case OverHeadIconType.Shopkeeper:
-                iconImage.sprite = Helpers.loadSpriteFromResources(IconList.shopIcon);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.Shop);
                 hoverMessageKey = HoverMessageList.shopkeeperIconKey;
                 break;
             case OverHeadIconType.RestStop:
-                iconImage.sprite = Helpers.loadSpriteFromResources(IconList.restPointIcon);
+                iconImage.sprite = IconSpriteList.getSprite(IconType.RestPoint);
                 hoverMessageKey = HoverMessageList.restPointCharacterKey;
                 break;
             default:

@@ -7,33 +7,50 @@ using UnityEngine;
 
 public class Ability: CombatAction, IJSONConvertable
 {
-	private int requiredStatLevel = 1;
+
+    #region Constants
+	public const string sourceAbilityElementName = "sourceAbility";
+    #endregion
+
+    #region Stat Requirements
+	private int _RequiredStatLevel = 1;
+	public override int requiredStatLevel => _RequiredStatLevel;
+
 	public string statKey = "";
-	
-	private string key;
-	
+	private PrimaryStat requiredStat = PrimaryStat.None;
+
+    #endregion
+
+    #region Name/Key/Description
+	private string _Key;
+	public override string key => _Key;
 	private string name;
-	
-	private string iconName;
-	
-	protected string useDescription;
+	public override string displayName { get { return name; } }
+	public override string uniqueName { get { return _Key; } }
 
-	private string loreDescription;
-	
+	private string _LoreDescription;
+
+	public override string loreDescription
+	{
+		get
+		{
+			if(_LoreDescription.Length <= 0)
+			{
+				return "";
+			}
+
+			return "<i>" + _LoreDescription + "</i>";
+		}
+	}
+
+    #endregion
+
+    #region Damage/Crit
 	private string damageFormula;
-	
 	private string critFormula;
-	
-	private SelectorTemplate rangeTemplate;
-	
-	private int maximumSlots;
-	
-	private int maximumCooldown;
-	
-	public EnemyStats spawnType;
+	#endregion
 
-    public bool selfTargeting;
-    public bool targetsOnlyAllies;
+    #region Bools
     
     private bool _OnlyUsableDuringSurpriseRound; 
     public override bool onlyUsableDuringSurpriseRound
@@ -45,154 +62,180 @@ public class Ability: CombatAction, IJSONConvertable
         }
     }
 
-	private Trait appliedTrait;
+    public override bool meetsStatRequirement
+    {
+        get
+        {
+            if ((statKey.Length <= 0 && requiredStat == PrimaryStat.None) || requiredStatLevel < 0)
+            {
+                return true;
+            }
 
-	private ActionCostType[] costTypes = new ActionCostType[] { ActionCostType.None };
-    private int[] actionCosts = new int[] { 0 };
+            int currentStat = 0;
 
-    private CombatAnimationType animationType;
-    private EffectAnimationType effectAnimationType;
+            if (statKey.Length <= 0)
+            {
+                switch(requiredStat)
+                {
+                    case PrimaryStat.Strength:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalStrength;
+                        break;
+                    case PrimaryStat.Dexterity:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalDexterity;
+                        break;
+                    case PrimaryStat.Wisdom:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalWisdom;
+                        break;
+                    case PrimaryStat.Charisma:
+                        currentStat = OverallUIManager.getCurrentPartyMember().totalCharisma;
+                        break;
+                }
 
-    public Ability(CombatActionSettings settings) :
-    base(null, SelectorFactory.buildByTemplate(settings.targetParams.rangeTemplate))
+                return requiredStatLevel <= currentStat;
+            }
+
+            char statKeyChar = statKey[0];
+
+            switch(statKeyChar)
+            {
+                case CombatActionList.levelKeyChar:
+                    currentStat = OverallUIManager.getCurrentPartyMember().level;
+                    break;
+                case CombatActionList.strengthKeyChar:
+                    currentStat = OverallUIManager.getCurrentPartyMember().totalStrength;
+                    break;
+                case CombatActionList.dexterityKeyChar:
+                    currentStat = OverallUIManager.getCurrentPartyMember().totalDexterity;
+                    break;
+                case CombatActionList.wisdomKeyChar:
+                    currentStat = OverallUIManager.getCurrentPartyMember().totalWisdom;
+                    break;
+                case CombatActionList.charismaKeyChar:
+                    currentStat = OverallUIManager.getCurrentPartyMember().totalCharisma;
+                    break;
+            }
+
+            return requiredStatLevel <= currentStat;
+        }
+    }
+
+
+    #endregion
+
+    #region Animations
+
+    public override EffectAnimationType effectAnimationType
+    {
+        get
+        {
+            if(_EffectAnimationType != EffectAnimationType.Default)
+            {
+                return _EffectAnimationType ;
+            }
+
+            if(healsTarget)
+            {
+                return EffectAnimationType.Healing;
+            }
+
+            if(appliedTrait != null && appliedTrait.isDebuff())
+            {
+                return EffectAnimationType.Negative;
+            }
+
+            if(appliedTrait != null && appliedTrait.isBuff())
+            {
+                return EffectAnimationType.Positive;
+            }
+
+            return EffectAnimationType.Slash;
+        }
+    }
+
+    #endregion
+
+	private int _MaximumSlots;
+
+    public Ability(CombatActionSettings settings, 
+                    Catalog<IQueuingUnit> queuingUnits = null, 
+                    List<ActivationLogic> activationLogics = null, 
+                    List<TargetingLogic> targetingLogics = null,
+                    CombatAction followUpAction = null,
+                    int repetitions = 0) :
+    base(null,
+        queuingUnits,
+        activationLogics,
+        targetingLogics,
+        followUpAction)
     {
         applySettings(settings);
+
+        addRepetitions(repetitions);
+    }
+
+    public Ability addRepetitions(int reps)
+    {
+        if(reps <= 0)
+        {
+            return this;
+        }
+
+        setFollowUpAction(null);
+
+        //copied before the chain is built, so it has no follow ups of its own
+        Ability repetition = (Ability) clone();
+        repetition.clearActionCosts();
+        repetition.selectorLogicModule = new UseFirstCombatActionSelectorLogicModule(rangeTemplate);
+
+        Ability current = this;
+
+        for(int i = 0; i < reps; i++)
+        {
+            //setFollowUpAction copies what it's given, so each link is a separate copy
+            current.setFollowUpAction(repetition);
+            current = (Ability) current.followUpAction;
+        }
+
+        return this;
     }
 
 	public override void applySettings(CombatActionSettings settings)
 	{
-		key = settings.key;
-		
+		_Key = settings.key;
+
 		name = settings.descriptionParams.name;
-		useDescription = settings.descriptionParams.useDescription;
-		loreDescription = settings.descriptionParams.loreDescription;
-		iconName = settings.descriptionParams.iconName;
+		useDescriptionLogicModule = settings.descriptionParams.useDescriptionLogicModule != null ? settings.descriptionParams.useDescriptionLogicModule : new ConstructedUseDescription(this);
+		_LoreDescription = settings.descriptionParams.loreDescription;
+		icon = settings.descriptionParams.icon;
 
 		damageFormula = settings.damageParams.damageFormula;
 		critFormula = settings.damageParams.critFormula;
 		cannotDealDamage = settings.damageParams.cannotDealDamage;
+        critLogic = settings.damageParams.critLogic;
 
-        rangeTemplate = settings.targetParams.rangeTemplate;
-
-        selfTargeting = settings.targetParams.selfTargeting;
-        targetsOnlyAllies = settings.targetParams.targetsOnlyAllies;
-
-		maximumSlots = settings.frequencyParams.maximumSlots;
-		maximumCooldown = settings.frequencyParams.maximumCooldown;
+		_MaximumSlots = settings.frequencyParams.maximumSlots;
+		_MaximumCooldown = settings.frequencyParams.maximumCooldown;
 		_OnlyUsableDuringSurpriseRound = settings.frequencyParams.onlyUsableDuringSurpriseRound;
 
-		costTypes = settings.costParams.costTypes;
-		actionCosts = settings.costParams.actionCosts;
+		setCosts(settings.costParams.costs);
 
-        animationType = settings.animationParams.animationType;
-        effectAnimationType = settings.animationParams.effectAnimationType;
-        useSpecialAttackAnimation = settings.animationParams.useSpecialAttackAnimation;
+        _RequiresAnAction = settings.costParams.requiresAnAction;
 
-        appliedTrait = settings.appliedTrait;
-    }
+        _EffectAnimationType = settings.animationParams.effectAnimationType;
+        _ActivationAnimationType = settings.animationParams.activationAnimationType;
 
+        requiredStat = settings.requirementParams.requiredStat;
+        _RequiredStatLevel = settings.requirementParams.statRequirement;
 
-	public override string getName()
-	{
-		return name;
-	}
-	
-	public override string getIconName()
-	{
-		return iconName;
-	}
-	
-	public override string getKey()
-	{
-		return key;
-	}
-	
-	public override string getUseDescription()
-	{
-        if(getAppliedTrait() != null)
-        {
-            if(useDescription.Length <= 0)
-            {
-                return getAppliedTrait().getApplicationDescription();
-            } else
-            {
-                return useDescription + " " + getAppliedTrait().getApplicationDescription();
-            }
-        } else
-        {
-		    return useDescription;
-        }
-	}
-	
-	public string getLoreDescription()
-	{
-        if(loreDescription.Length <= 0)
-        {
-            return "";
-        }
+        _AppliedTrait = settings.traitParams.appliedTrait;
 
-		return "<i>" + loreDescription + "</i>";
-	}
-
-	public override void setCooldownToMax()
-	{
-        setCooldownRemaining(getMaximumCooldown());
-	}
-	
-	public override int getMaximumCooldown()
-	{
-		return maximumCooldown;
-	}
-	
-	public override string getRangeTitle()
-	{
-		return rangeTemplate.ToFriendlyString();
-	}
-
-    public override int[] getActionCosts()
-    {
-        return actionCosts;
-    }
-
-    public override ActionCostType[] getActionCostTypes()
-    {
-        return costTypes;
+        base.applySettings(settings);
     }
 
     //convertToJson is for save files, you will never need to save an actions coords so actor/target coords are not saved
     public override string convertToJson()
     {
-        return "{sourceAbility\":\"" + getKey() + "\",\"CombatActionSaveType\":\"" + getSaveType() + "}";
-    }
-	
-    public override CombatAnimationType getCombatAnimationType()
-    {
-        return CombatAnimationType.Effect;
-    }
-
-    public override string getEffectAnimationType()
-    {
-        if(effectAnimationType != EffectAnimationType.Default)
-        {
-            return effectAnimationType.ToString();
-        }
-
-        if(healsTarget())
-        {
-            return EffectAnimationType.Healing.ToString();
-        }
-
-        if(getAppliedTrait() != null && getAppliedTrait().isDebuff())
-        {
-            return EffectAnimationType.Negative.ToString();
-        }
-
-        if(getAppliedTrait() != null && getAppliedTrait().isBuff())
-        {
-            return EffectAnimationType.Positive.ToString();
-        }
-
-        return EffectAnimationType.Slash.ToString();
+        return "{\"" + sourceAbilityElementName + "\":\"" + key + "\"}";
     }
 
 	public override string getDamageFormula()
@@ -212,12 +255,12 @@ public class Ability: CombatAction, IJSONConvertable
 			return Constants.zeroRating;
 		}
 
-        return DamageCalculator.combineFormulas(gatherAllNonActionFormulas(a => a.getDamageFormula()), "+" + getActorStats().getBonusAbilityDamage());
+        return DamageCalculator.combineFormulas(gatherAllNonActionFormulas(a => a.getDamageFormula()), "+" + actorStats.bonusAbilityDamage);
     }
 
     protected override string gatherAllNonActionFormulas(FormulaDelegate<StatBoostSource> getFormula)
     {
-        string allStats = getAllOfOneStatFormula<StatBoostSource>(getStatSource().getAllStatBoosts(), t => getFormula(t));
+        string allStats = getAllOfOneStatFormula<StatBoostSource>(getStatSource().allStatBoosts, t => getFormula(t));
 
         AllyStats statSource = getStatSource() as AllyStats;
 
@@ -241,179 +284,66 @@ public class Ability: CombatAction, IJSONConvertable
         return critFormula;
 	}
 	
-	public override SelectorTemplate getRangeTemplate()
-	{
-		return rangeTemplate;
-	}
+	public override int maximumSlots => _MaximumSlots;
 	
-	public override int getMaximumSlots()
-	{
-		return maximumSlots;
-	}
-	
-    public override void setActor(Stats actor)
-    {
-        base.setActor(actor);
+	public override string displayType => CombatActionList.abilityActionTypeName;
 
-        if(appliedTrait != null && actor != null)
-        {
-            appliedTrait.traitApplier = actor;
-        }
-    }
-
-	public override Trait getAppliedTrait()
-	{
-		if (appliedTrait == null)
-		{
-			return null;
-		}
-		else
-		{
-			return appliedTrait.clone();	
-		}
-	}
-	
-	public override bool isSelfTargeting()
-	{
-		return selfTargeting;
-	}
-	
-    public override bool targetsAllySection()
-    {
-        return targetsOnlyAllies;
-    }
-
-	public override string getDisplayType()
-	{
-		return AbilityList.abilityActionTypeName;
-	}
-
-	public override Item getSourceItem()
-	{
-		return null;
-	}
-
-	public override int getSaveType()
-	{
-		return (int) CombatActionSaveType.Ability;
-	}
-	
-	public override int getRequiredStatLevel()
-	{
-		//returns -1 if it doesn't require a stat level
-		return requiredStatLevel;
-	}
-	
 	public void setStatRequirements(string statKey)
 	{
 		this.statKey = statKey;
-		this.requiredStatLevel = int.Parse(statKey.Split("-")[1]);
+		_RequiredStatLevel = int.Parse(statKey.Split("-")[1]);
 	}
 
     public virtual void setAppliedTrait(Trait trait)
     {
-        appliedTrait = trait;
+        _AppliedTrait = trait;
     }
 
     //IDescribable Methods
 
-    public override GameObject getRowType(RowType rowType)
-	{
-		string rowTypeName = "";
-		
-		switch(rowType)
-		{
-			case RowType.Standard:
-				rowTypeName = PrefabNames.actionRow;
-				break;
-			case RowType.AbilityEditor:
-				rowTypeName = PrefabNames.actionEditorRow;
-				break;
-			default:
-				return base.getRowType(rowType);
-		}
-		
-		return Resources.Load<GameObject>(rowTypeName);
-	}
-	
 	public override void describeSelfRow(DescriptionPanel panel)
 	{
 		base.describeSelfRow(panel);
 		
 		panel.setObjectBeingDescribed(this);
 		
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
 
         DescriptionPanel.setText(panel.statText, "" + getRequiredStatLevelForDisplay());
 
         addSlotsTextToRow(panel);
 	}
 	
-	public override bool ineligible()
+	public override bool ineligible
 	{
-		//Debug.LogError("Checking if " + getName() + " is ineligible");
+		get
+		{
+			//Debug.LogError("Checking if " + uniqueName + " is ineligible");
 
-		if (CombatStateManager.inCombat)
-		{
-			if(getActorStats().isStunned())
+			if (CombatStateManager.inCombat)
 			{
-                return true;
-            } else
+				if(actorStats.isStunned)
+				{
+	                return true;
+	            } else
+				{
+	                return false;
+	            }
+			}
+			else
 			{
-                return false;
-            }
-		}
-		else
-		{
-            return !meetsStatRequirement();
+	            return !meetsStatRequirement;
+			}
 		}
 	}
-
-    public override bool meetsStatRequirement()
-    {
-        if (statKey.Length <= 0 || getRequiredStatLevel() < 0)
-        {
-            return true;
-        }
-
-        int currentStat = 0;
-
-        char statKeyChar = statKey[0];
-
-        switch(statKeyChar)
-        {
-            case AbilityList.levelKeyChar:
-                currentStat = OverallUIManager.getCurrentPartyMember().getLevel();
-                break;
-            case AbilityList.strengthKeyChar:
-                currentStat = OverallUIManager.getCurrentPartyMember().getStrength();
-                break;
-            case AbilityList.dexterityKeyChar:
-                currentStat = OverallUIManager.getCurrentPartyMember().getDexterity();
-                break;
-            case AbilityList.wisdomKeyChar:
-                currentStat = OverallUIManager.getCurrentPartyMember().getWisdom();
-                break;
-            case AbilityList.charismaKeyChar:
-                currentStat = OverallUIManager.getCurrentPartyMember().getCharisma();
-                break;
-        }
-
-        return getRequiredStatLevel() <= currentStat;
-    }
 
     public override List<DescriptionPanelBuildingBlock> getDescriptionBuildingBlocks()
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = base.getDescriptionBuildingBlocks();
 
-        if(getCostDescription().Length > 0)
+        if (loreDescription.Length > 0)
         {
-            buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getCostDescription()));
-        }
-
-        if (getLoreDescription().Length > 0)
-        {
-            buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getLoreDescription()));
+            buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(loreDescription));
         }
 
         return buildingBlocks;
@@ -423,9 +353,9 @@ public class Ability: CombatAction, IJSONConvertable
     {
         List<IDescribable> relatedDescribables = base.getRelatedDescribables();
 
-        foreach(ActionCostType costType in costTypes)
+        foreach(CombatActionCost cost in costs)
         {
-            Trait costTrait = costType.getCostTrait();
+            Trait costTrait = cost.costType.getCostTrait();
 
             if(costTrait != null)
             {
@@ -437,32 +367,7 @@ public class Ability: CombatAction, IJSONConvertable
         return relatedDescribables;
     }
 
-    public string getCostDescription()
-    {
-        string costDescription = "";
-
-        if(costTypes.Contains(ActionCostType.None))
-        {
-            return costDescription;
-        }
-
-        for(int i = 0; i < costTypes.Length; i++)
-        {
-            costDescription += costTypes[i].getCostDescription(actionCosts[i]);
-
-            if(i < costTypes.Length-1)
-            {
-                costDescription += "\n";
-            }
-        }
-
-        return costDescription;
-    }
-
     //ISortable Methods
 
-    public override int getLevel()
-    {
-		return requiredStatLevel;
-    }
+    public override int level => _RequiredStatLevel;
 }

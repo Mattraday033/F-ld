@@ -5,12 +5,11 @@ using UnityEngine;
 
 public class BookItem : UsableItem
 {
-	public const string typeIconName = "Book";
-	public const string subtype = "Book";
+	public const string subtypeName = "Book";
 	
 	public const int bookWorth = 5;
 	public const string bookUseDescription = "Use this book by dragging it onto a Party Member to read it's contents.";
-	public const string bookIconName = "Book";
+	public const IconType bookIcon = IconType.Book;
 	
 	public int index;
 	public string questName;
@@ -20,14 +19,14 @@ public class BookItem : UsableItem
 	public BookPopUpButton bookPopUpButton;
 
     public BookItem(ItemListID listID, string key, string loreDescription, int index): 
-    base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+    base(listID, key, loreDescription, bookUseDescription, subtypeName, bookIcon, bookWorth) 
 	{
 		this.index = index;
 
 		this.bookPopUpButton = new BookPopUpButton();
     }
 
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead): base(listID, key, loreDescription, bookUseDescription, subtypeName, bookIcon, bookWorth) 
 	{
 		this.index = index;
 		this.flagsFlippedWhenRead = flagsFlippedWhenRead;
@@ -35,7 +34,7 @@ public class BookItem : UsableItem
         this.bookPopUpButton = new BookPopUpButton();
     }
 
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtypeName, bookIcon, bookWorth) 
 	{
 		this.index = index;
 		this.questName = questName;
@@ -44,7 +43,7 @@ public class BookItem : UsableItem
         this.bookPopUpButton = new BookPopUpButton();
     }
 
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName): base(listID, key, loreDescription, bookUseDescription, subtypeName, bookIcon, bookWorth) 
 	{
 		this.index = index;
 		this.flagsFlippedWhenRead = flagsFlippedWhenRead;
@@ -54,7 +53,7 @@ public class BookItem : UsableItem
         this.bookPopUpButton = new BookPopUpButton();
     }
 	
-	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName, int quantity): base(listID, key, loreDescription, bookUseDescription, subtype, bookIconName, bookWorth, quantity) 
+	public BookItem(ItemListID listID, string key, string loreDescription, int index, string[] flagsFlippedWhenRead, string questName, string questStepName, int quantity): base(listID, key, loreDescription, bookUseDescription, subtypeName, bookIcon, bookWorth, quantity) 
 	{
 		this.index = index;
 		this.flagsFlippedWhenRead = flagsFlippedWhenRead;
@@ -64,7 +63,7 @@ public class BookItem : UsableItem
         this.bookPopUpButton = new BookPopUpButton();
     }
 
-    public void use(Stats target, bool giveCopyOfBook, OOCActivity previousActivity, GameObject bookGameObject)
+    public void use(Stats target, bool giveCopyOfBook, CurrentActivity previousActivity, GameObject bookGameObject)
     {
         setQuestStepOnRead();
         
@@ -79,12 +78,12 @@ public class BookItem : UsableItem
 
         setQuestStepOnRead();
 
-		if(PlayerOOCStateManager.currentActivity != OOCActivity.inUI)
+		if(PlayerStateManager.currentActivity != CurrentActivity.InUI)
 		{
-			Debug.LogError("PlayerOOCStateManager.currentActivity not inUI as expected. PlayerOOCStateManager.currentActivity = " + PlayerOOCStateManager.currentActivity.ToString());
+			Debug.LogError("PlayerStateManager.currentActivity not InUI as expected. PlayerStateManager.currentActivity = " + PlayerStateManager.currentActivity.ToString());
 		}
 
-        bookPopUpButton.spawnPopUp(this, false, OOCActivity.inUI, null);
+        bookPopUpButton.spawnPopUp(this, false, CurrentActivity.InUI, null);
     }
 	
 	public override bool infiniteUses()
@@ -173,14 +172,14 @@ public class BookItem : UsableItem
 		return output;
 	}
 
-	public override string getTypeIconName()
+	public override IconType getTypeIcon()
 	{
-		return typeIconName;
+		return IconType.Book;
 	}
 
-	public override string getIconName()
+	public override IconType getIcon()
 	{
-		return getTypeIconName();
+		return getTypeIcon();
 	}
 
 	//IDescribable methods
@@ -203,10 +202,7 @@ public class DialogueBookItem : BookItem
         
     }
 
-    public override string getName()
-    {
-        return "Transcript";
-    }
+    public override string displayName { get { return "Transcript"; } }
 
     public override bool startAtTop()
     {
@@ -215,7 +211,7 @@ public class DialogueBookItem : BookItem
 
     public override void use(Stats target)
 	{
-        bookPopUpButton.spawnPopUp(this, false, OOCActivity.walking, null);
+        bookPopUpButton.spawnPopUp(this, false, CurrentActivity.Walking, null);
     }
 
 	//IDescribable methods
@@ -227,7 +223,7 @@ public class DialogueBookItem : BookItem
             return;
         }
 
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
 
         BookPopUpWindow.disableDefaultContentsRow();
 

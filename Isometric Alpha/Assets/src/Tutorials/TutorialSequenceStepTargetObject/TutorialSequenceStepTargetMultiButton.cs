@@ -48,6 +48,12 @@ public class TutorialSequenceStepTargetMultiButton : TutorialSequenceStepTargetU
 
 	public override void assignToTutorialSequence(TutorialSequenceStep tutorialSequenceStep)
 	{
+		//a button inside the prebuilt map window is still listening while the map is hidden
+		if (!onScreen())
+		{
+			return;
+		}
+
 		if (tutorialSequenceStep.isTutorialTarget(getTutorialHash()))
 		{
 			PopUpScreenBlockerManager.destroyPopUpScreenBlocker();
@@ -79,7 +85,7 @@ public class TutorialSequenceStepTargetMultiButton : TutorialSequenceStepTargetU
 
         if(skip)
         {
-            PlayerOOCStateManager.OnLeavingTutorialSequenceState.AddListener(unhighlight);
+            PlayerStateManager.OnLeavingTutorialSequenceState.AddListener(unhighlight);
         }
 	}
 
@@ -94,7 +100,7 @@ public class TutorialSequenceStepTargetMultiButton : TutorialSequenceStepTargetU
 			button.interactable = true;
 		}
 
-        PlayerOOCStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
+        PlayerStateManager.OnLeavingTutorialSequenceState.RemoveListener(unhighlight);
 	}
 
 	public Button getFilledButton()

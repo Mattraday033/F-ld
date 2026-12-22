@@ -23,6 +23,9 @@ public static class LayerAndTagManager
 	public readonly static int movableObjectBlockerLayer = LayerMask.NameToLayer("MovableObjectBlocker");
     public readonly static int UILayer = LayerMask.NameToLayer("UI");
 	public readonly static int observableLayer = LayerMask.NameToLayer("Observable");
+    public readonly static int mouseHoverLayer = LayerMask.NameToLayer("MouseHover");
+	//no camera in the scene draws this layer, so FlattenedFade's capture cameras are the only ones that see what's on it
+	public readonly static int flattenedFadeLayer = LayerMask.NameToLayer("FlattenedFade");
 
 	public const string groundSortingLayerName = "Ground";	
     public const string firstSortingLayerName = "First";
@@ -31,9 +34,11 @@ public static class LayerAndTagManager
 	public const string fourthSortingLayerName = "Fourth";
 	public const string fifthSortingLayerName = "Fifth";
 	public const string sixthSortingLayerName = "Sixth";
+	public const string thirteenthSortingLayerName = "Thirteenth";
     public const string mapSortingLayerName = "Map";
     public const string tutorialSequenceWindowSortingLayerName = "Tutorial Sequence Window";
 
+    public const string untaggedTag = "Untagged";
 	public const string playerTag = "Player";
 	public const string enemyTag = "Enemy";
 	public const string npcTag = "NPC";
@@ -65,6 +70,7 @@ public static class LayerAndTagManager
     public readonly static LayerMask terrainLayerMask = initializeTerrainLayerMask();
 	public readonly static LayerMask moveableObjectLayerMask = initializemoveableObjectLayerMask();
 	public readonly static LayerMask uiLayerMask = initializeUILayerMask();
+	public readonly static LayerMask mouseHoverMask = initializeMouseHoverLayerMask();
 
 
 	public readonly static LayerMask blocksPlayerMovementLayerMask = initializeBlocksPlayerMovementLayerMask();
@@ -144,6 +150,15 @@ public static class LayerAndTagManager
         return uiLayerMask;
 	}
 
+	private static LayerMask initializeMouseHoverLayerMask()
+	{
+		LayerMask mouseHoverLayerMask = new LayerMask();
+        mouseHoverLayerMask |= (1 << mouseHoverLayer);
+
+        return mouseHoverLayerMask;
+	}
+
+
 	private static LayerMask initializeBlocksPlayerMovementLayerMask()
 	{
 		LayerMask blocksPlayerMovementLayerMask = new LayerMask();
@@ -204,6 +219,7 @@ public static class LayerAndTagManager
         blocksCunningLayerMask |= (1 << openableDoorLayer);
 		blocksCunningLayerMask |= (1 << enemyLayer);
         blocksCunningLayerMask |= (1 << observableLayer);
+        blocksCunningLayerMask |= (1 << chestLayer);
 
         return blocksCunningLayerMask;
 	}
@@ -219,6 +235,7 @@ public static class LayerAndTagManager
         blocksIntimidateLayerMask |= (1 << openableDoorLayer);
 		blocksIntimidateLayerMask |= (1 << enemyLayer);
         blocksIntimidateLayerMask |= (1 << observableLayer);
+        blocksIntimidateLayerMask |= (1 << chestLayer);
 
         return blocksIntimidateLayerMask;
 	}
@@ -238,6 +255,7 @@ public static class LayerAndTagManager
         blocksObservationLayerMask |= (1 << objectLayer);
         blocksObservationLayerMask |= (1 << cunningableObjectLayer);
         blocksObservationLayerMask |= (1 << openableDoorLayer);
+        blocksObservationLayerMask |= (1 << chestLayer);
         return blocksObservationLayerMask;
     }
 

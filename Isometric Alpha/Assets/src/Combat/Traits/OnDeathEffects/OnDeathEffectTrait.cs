@@ -9,8 +9,8 @@ public class OnDeathEffectTrait : Trait
 	public bool deleteIfIsDead {private get; set;}
     private bool usedEffect = false;
 	
-	public OnDeathEffectTrait(string traitName, string traitDescription, string iconName, string abilityKey, TargetPriorityTrait targetPriority, TraitType traitType = TraitType.OnDeath):
-	base(traitName, traitType, traitDescription, iconName)
+	public OnDeathEffectTrait(string traitName, string traitDescription, IconType icon, string abilityKey, TargetPriorityTrait targetPriority, TraitType traitType = TraitType.OnDeath):
+	base(traitName, traitType, traitDescription, icon)
 	{
 		this.abilityKey = abilityKey;
 		this.targetPriority = targetPriority;
@@ -23,14 +23,14 @@ public class OnDeathEffectTrait : Trait
             return;
         }
 
-		CombatAction actionOnDeath = AbilityList.enemyAbilityDictionary[abilityKey].clone();
-		actionOnDeath.setActor(actor);
+		CombatAction actionOnDeath = CombatActionList.enemyAbilityDictionary[abilityKey].clone();
+		actionOnDeath.actorStats = actor;
         actor.inOnDeathEffect = true;
-		Selector actionSelector = SelectorFactory.buildByTemplate(actionOnDeath.getRangeTemplate());
+		Selector actionSelector = SelectorFactory.buildByTemplate(actionOnDeath.rangeTemplate);
 		
 		List<Stats> listOfTargets;
 		
-		if(actor.shouldTargetEnemy())
+		if(actor.shouldTargetEnemy)
 		{
 			listOfTargets = CombatGrid.getAllAliveEnemyCombatants();
 		} else
@@ -38,12 +38,11 @@ public class OnDeathEffectTrait : Trait
 			listOfTargets = CombatGrid.getAllAliveAllyCombatants();
 		}
 		
-		if(actionOnDeath.isSelfTargeting())
+		if(actionOnDeath.selfTargeting)
 		{
-			actionOnDeath.setSelector(actionOnDeath.getTargetSelector());
 			if (actor.positions.Count > 0)
 			{
-				actionOnDeath.getSelector().setToLocation(GridCoords.sum(actor.positions[0], GridCoords.getDefaultCoords()));
+				actionOnDeath.selector.setToLocation(GridCoords.sum(actor.positions[0], GridCoords.getDefaultCoords()));
 			}
 			//actionOnDeath.setTargetCoords(actor.position);
 		} else
@@ -55,7 +54,7 @@ public class OnDeathEffectTrait : Trait
                 return;
             }
 
-			actionOnDeath.setSelector(targetSelector.clone());
+			// actionOnDeath.selector = targetSelector.clone();
 		}
 		
 		CombatActionManager.addOnDeathCombatAction(actionOnDeath);

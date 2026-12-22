@@ -8,7 +8,7 @@ public class AddStatPoint : IDecision
 
     public string getMessage()
     {
-        return "Are you sure you want to raise "+targetStats.getName().Replace(PartyManager.playerMarker,"")+"'s " + PrimaryStatIncreaseButton.currentButton.getStatName() + " by 1? This is permanent and costs 1000 Experience Points.";
+        return "Are you sure you want to raise "+targetStats.displayName+"'s " + PrimaryStatIncreaseButton.currentButton.getStatName() + " by 1? This is permanent and costs 1000 Experience Points.";
     }
 
 	public AddStatPoint(Stats targetStats)
@@ -18,20 +18,18 @@ public class AddStatPoint : IDecision
 
     public void execute()
     {
-        string currentStatSymbol = PrimaryStatIncreaseButton.currentButton.getStatName();
-
-        switch (currentStatSymbol)
+        switch (PrimaryStatIncreaseButton.currentButton.getPrimaryPrimaryStat())
         {
-                case IconList.strengthIconName:
+                case PrimaryStat.Strength:
                     targetStats.incrementStrength();
                     break;
-                case IconList.dexterityIconName:
+                case PrimaryStat.Dexterity:
                     targetStats.incrementDexterity();
                     break;
-                case IconList.wisdomIconName:
+                case PrimaryStat.Wisdom:
                     targetStats.incrementWisdom();
                     break;
-                case IconList.charismaIconName:
+                case PrimaryStat.Charisma:
                     targetStats.incrementCharisma();
                     break;
         }
@@ -48,7 +46,7 @@ public class AddStatPoint : IDecision
             TutorialSequence.startTutorialSequence(TutorialSequenceList.addingAbilitiesTutorialSequenceKey);
         } 
         else if(!TutorialFlags.getFlag(TutorialSequenceList.companionSpecificAbilitiesTutorialSeenFlag) && 
-                    !targetStats.getName().Contains(PartyManager.playerMarker) && targetStats.getLevel() >= Constants.sizeThree)
+                    !targetStats.uniqueName.Contains(PartyManager.playerMarker) && targetStats.level >= Constants.sizeThree)
         {
             if(AbilityGridSideTab.getDescribableListType() == DescribableList.CharacterSpecificAbilities)
             {

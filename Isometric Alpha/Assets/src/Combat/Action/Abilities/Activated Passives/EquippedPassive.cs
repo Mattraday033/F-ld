@@ -10,118 +10,35 @@ public class EquippedPassive : Ability
 	private const string personalRangeTitle = "Personal";
 
 	private List<Trait> relatedTraits = new List<Trait>();
+	public override List<Trait> nonAppliedRelatedTraits => relatedTraits;
+	public override Trait appliedTraitForDescription => null;
 
+	public override bool unactivatable => true;
+	public override bool autoApply => appliedTrait != null;
+	public override bool canBePlacedInPassiveSlot => true;
+
+	public override string type => "Equipped Passive";
+	public override string displayType => CombatActionList.equippedPassiveActionTypeName;
+	public override string rangeTitle => personalRangeTitle;
 	public EquippedPassive(CombatActionSettings settings) :
 	base(settings)
 	{
-
+        if(givesExuberancesAtStart) useDescriptionLogicModule = new StartingExuberanceUseDescription(this);
 	}
 
 	public override void applySettings(CombatActionSettings settings)
 	{
-		if (settings.appliedTrait != null)
+		Trait appliedTrait = settings.traitParams.appliedTrait;
+
+		if (appliedTrait != null)
 		{
-			settings.descriptionParams = DescriptionParams.build(settings.appliedTrait.getName(), iconName: settings.appliedTrait.getIconName(), useDescription: settings.appliedTrait.getDescription());
+			settings.descriptionParams = DescriptionParams.build(appliedTrait.displayName, appliedTrait.getIcon(), useDescriptionLogicModule: new EquippedPassiveUseDescription(this));
 			settings.frequencyParams = FrequencyParams.build(mustBeUnique, noCooldown);
 		}
 
-		if (settings.relatedTraits != null)
-		{
-			relatedTraits.AddRange(settings.relatedTraits);
-		}
+		relatedTraits.AddRange(settings.traitParams.relatedTraits);
 
 		base.applySettings(settings);
-	}
-
-	public override string getDisplayType()
-	{
-		return AbilityList.equippedPassiveActionTypeName;
-	}
-
-	public override string getRangeTitle()
-	{
-		return personalRangeTitle;
-	}
-
-	public override bool unactivatable()
-	{
-		return true;
-	}
-
-	public override bool autoApply()
-	{
-		return true;
-	}
-
-	public override List<Trait> getNonAppliedRelatedTraits()
-	{
-		return relatedTraits;
-	}
-
-	public override Trait getAppliedTraitForDescription()
-	{
-		return null;
-	}
-
-    public override bool canBePlacedInPassiveSlot()
-    {
-        return true;
-    }
-
-    public override GameObject getDescriptionPanelFull(PanelType panelType)
-    {
-        string panelTypeName = "";
-
-        switch (panelType)
-        {
-            case PanelType.CombatHover:
-                panelTypeName = PrefabNames.harmlessCombatActionHoverDescriptionPanel;
-                break;
-            case PanelType.AbilityEditor:
-            case PanelType.Standard:
-                panelTypeName = PrefabNames.noDamageCombatActionDescPanelFull;
-                break;
-            case PanelType.GlossaryDescription:
-                panelTypeName = PrefabNames.perkDescriptionPanelFull;
-                break;
-            default:
-                return base.getDescriptionPanelFull(panelType);
-        }
-
-        return DescriptionPanel.getDescriptionPanel(panelTypeName);
-    }
-
-	public override GameObject getRowType(RowType rowType)
-	{
-		string rowTypeName = "";
-
-		switch (rowType)
-		{
-			case RowType.LevelUp:
-				rowTypeName = PrefabNames.noDamageCombatActionDescPanelRow;
-				break;
-			default:
-				return base.getRowType(rowType);
-		}
-
-		return DescriptionPanel.getDescriptionPanel(rowTypeName);
-	}
-
-	public override string getUseDescription()
-    {
-        if(getAppliedTrait() == null)
-        {
-            Debug.LogError("Null applied Trait in Equipped Passive: " + getName());
-        }
-
-        return "Applies the " + getAppliedTrait().getName() + " Trait at the start of Combat to whoever equips this Ability to their Action Wheel.";
-    }
-
-	//ISortable Methods
-
-	public override string getType()
-	{
-		return "Equipped Passive";
 	}
 
 	//IDescribableInBlocks methods
@@ -129,13 +46,13 @@ public class EquippedPassive : Ability
 	{
 		List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
-		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getUseDescription()));
+		buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(useDescription));
 
-		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+		buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: icon));
 
         buildingBlocks.AddRange(getStatBoostDescriptionBuildingBlocks(getStatSource(), this));
 
@@ -146,9 +63,9 @@ public class EquippedPassive : Ability
     {
         List<IDescribable> relatedDescribables = base.getRelatedDescribables();
 
-        if(getAppliedTrait() != null)
+        if(appliedTrait != null)
         {
-            relatedDescribables.Add(getAppliedTrait());
+            relatedDescribables.Add(appliedTrait);
         }
 
         return relatedDescribables;

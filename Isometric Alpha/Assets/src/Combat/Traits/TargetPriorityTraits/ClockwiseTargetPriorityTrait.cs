@@ -8,11 +8,11 @@ public class ClockwiseTargetPriorityTrait : TargetPriorityTrait
 {
 	private const string initialName = "Clockwise";
 	private const string initialTraitDescription = "This creature chooses it's targets in a cycle in the clockwise direction.";
-	private const string initialTraitIconName = "Clockwise";
+	private const IconType initialTraitIcon = IconType.Clockwise;
 	
 	public GridCoords[] positions;
 	
-	public ClockwiseTargetPriorityTrait(GridCoords[] positions): base(initialName, initialTraitDescription, initialTraitIconName)
+	public ClockwiseTargetPriorityTrait(GridCoords[] positions): base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		this.positions = positions;
 	}

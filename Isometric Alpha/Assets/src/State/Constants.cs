@@ -4,8 +4,9 @@ using UnityEngine;
 
 public static class Constants
 {
-    public readonly static Vector3 scaleChange = new Vector3(0.987758756f,1.15740716f);
-    public readonly static Vector3 reverseScaleChange = new Vector3(1.012393f,0.864000201f);
+    //z stays 1 so the sprite layers keep the local z offsets that order them
+    public readonly static Vector3 scaleChange = new Vector3(0.987758756f,1.15740716f,1f);
+    public readonly static Vector3 reverseScaleChange = new Vector3(1.012393f,0.864000201f,1f);
 
 	public const string jsonFileExtension = ".json";
     public const string jsonFileExtensionWithoutPeriod = "json";
@@ -125,6 +126,8 @@ public static class Constants
     public const string femaleMarker = " (F)";
     public const string maleMarker = " (M)";
 
+    public const float thirtyPercentPerSquareMoved = .3f;
+
     #region Creature Amounts
     public const int oneCreature = 1;
     public const int twoCreatures = 2;
@@ -192,6 +195,7 @@ public static class Constants
 
     public const float shadow256x256OutlineSize = 8f;
     public const float shadow512x512OutlineSize = 4f;
+    public const float combatantOutlineSize = 2f;
 
     #endregion
 
@@ -205,6 +209,15 @@ public static class Constants
 
     public const float falseFloatToBool = 0f;
     public const float trueFloatToBool = 1f;
+
+    #endregion
+
+    #region Exuberance Text Embeds
+
+    public const string redKnifeTextEmbed = "<sprite=\"Exuberance Icons\" name=\"RedKnife\">";
+    public const string blueShieldTextEmbed = "<sprite=\"Exuberance Icons\" name=\"BlueShield\">";
+    public const string yellowThornTextEmbed = "<sprite=\"Exuberance Icons\" name=\"YellowThorn\">";
+    public const string greenLeafTextEmbed = "<sprite=\"Exuberance Icons\" name=\"GreenLeaf\">";
 
     #endregion
 }

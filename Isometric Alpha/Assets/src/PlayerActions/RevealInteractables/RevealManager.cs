@@ -7,7 +7,10 @@ using UnityEngine.EventSystems;
 public interface IRevealable : INameSource, IPointerEnterHandler,
 	IPointerExitHandler
 {
-    public SpriteOutline getSpriteOutline();
+    public SpriteLayerRendererList rendererList
+    {
+        get;
+    }
     
 	public void createListeners();
 
@@ -24,12 +27,11 @@ public static class IRevealableExtensions
 {
     public static void revealBasedOnStateChange(this IRevealable revealable)
     {
-        if(PlayerOOCStateManager.currentActivity == OOCActivity.walking && 
-            RevealManager.currentlyRevealed && 
-            INonRevealableNameSource.nameSourceIsRevealable(revealable))
+        if(PlayerStateManager.currentActivity == CurrentActivity.Walking &&
+            RevealManager.currentlyRevealed)
         {
-            revealable.getSpriteOutline().createOutline(revealable.getRevealColor());
-        } else if(PlayerOOCStateManager.currentActivity != OOCActivity.walking)
+            revealable.onReveal(true);
+        } else if(PlayerStateManager.currentActivity != CurrentActivity.Walking)
         {
             revealable.onReveal(false);
         }

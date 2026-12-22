@@ -22,11 +22,6 @@ public class MovableObjectMovement : EnemyMovement
         //prevents setting linked stats
     }
 
-    public override SpriteRenderer getSpriteRenderer()
-    {
-        return spriteRenderer;
-    }
-
     public override void determineDirection()
     {
         if (MovementManager.getCellWorld(PlayerMovement.getInstance().endingPosition) == MovementTracker.getCurrentCell(this))
@@ -57,16 +52,14 @@ public class MovableObjectMovement : EnemyMovement
         //Empty on purpose
     }
 
-    public override string getName()
-    {
-        return MonsterNameList.movableObject;
-    }
+    public override string displayName { get { return MonsterNameList.movableObject; } }
+    public override string uniqueName { get { return MonsterNameList.movableObject; } }
 
 	public override List<DescriptionPanelBuildingBlock> getDescriptionBuildingBlocks()
 	{
 		List<DescriptionPanelBuildingBlock> blocks = new List<DescriptionPanelBuildingBlock>();
 
-		blocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+		blocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
 		return blocks;
 	}

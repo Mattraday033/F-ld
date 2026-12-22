@@ -32,7 +32,7 @@ public class OOCUIManager : MonoBehaviour, IQuestListSource, ICounter
     private static void initializeOOCUIManager()
     {
         instance = null;
-        PlayerOOCStateManager.OnStateChangeToWalking.AddListener(updateOOCUI);
+        PlayerStateManager.OnStateChangeToWalking.AddListener(updateOOCUI);
     }
 
     public static void updateCharacterLevelUpCounter()
@@ -72,7 +72,7 @@ public class OOCUIManager : MonoBehaviour, IQuestListSource, ICounter
 
     public void updateUI()
     {
-        if (Flags.isInNewGameMode() || CombatStateManager.inCombat || gameObject == null)
+        if (PlayerStateManager.inMainMenu() || CombatStateManager.inCombat || gameObject == null)
         {
             disableOOCUI();
             return;
@@ -95,7 +95,7 @@ public class OOCUIManager : MonoBehaviour, IQuestListSource, ICounter
             return;
         }
 
-        skillIconHover.iconImage.sprite = Helpers.loadSpriteFromResources(State.currentSkillType.ToString());
+        skillIconHover.iconImage.sprite = IconSpriteList.getSprite(State.currentSkillType.getIcon());
 
         switch(State.currentSkillType)
         {
@@ -132,7 +132,7 @@ public class OOCUIManager : MonoBehaviour, IQuestListSource, ICounter
 
     public void enableOOCUI()
     {
-        if(oocUIParent == null || oocUIParent is null || PlayerOOCStateManager.currentActivity == OOCActivity.Defeat)
+        if(oocUIParent == null || oocUIParent is null || PlayerStateManager.currentActivity == CurrentActivity.Defeat)
         {
             return;
         }

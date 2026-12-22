@@ -11,12 +11,11 @@ public class CombatTraitColliderDisabler : MonoBehaviour, IPointerEnterHandler, 
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        switch(CombatStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingAbility:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
             case CurrentActivity.Finished:
                 OnCombatTraitHoverEnter.Invoke();
                 break;
@@ -27,12 +26,11 @@ public class CombatTraitColliderDisabler : MonoBehaviour, IPointerEnterHandler, 
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        switch(CombatStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
             case CurrentActivity.ChoosingActor:
             case CurrentActivity.ChoosingAbility:
             case CurrentActivity.ChoosingLocation:
-            case CurrentActivity.ChoosingTertiary:
             case CurrentActivity.Finished:
                 OnCombatTraitHoverExit.Invoke();
                 break;

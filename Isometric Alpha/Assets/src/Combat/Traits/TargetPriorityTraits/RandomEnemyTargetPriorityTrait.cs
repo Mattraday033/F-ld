@@ -6,7 +6,7 @@ public class RandomEnemyTargetPriorityTrait : TargetPriorityTrait
 {
 
     public RandomEnemyTargetPriorityTrait() : 
-    base("","","") //used when name/description/icon/background color are overridden, like with BufferTargetPriorityTrait
+    base("","",IconType.NoIcon) //used when name/description/icon/background color are overridden, like with BufferTargetPriorityTrait
     {
 
     }
@@ -31,7 +31,7 @@ public class RandomEnemyBesidesSelfTargetPriorityTrait : TargetPriorityTrait
 {
 
     public RandomEnemyBesidesSelfTargetPriorityTrait() : 
-    base("","","") //used when name/description/icon/background color are overridden, like with BufferTargetPriorityTrait
+    base("","",IconType.NoIcon) //used when name/description/icon/background color are overridden, like with BufferTargetPriorityTrait
     {
 
     }

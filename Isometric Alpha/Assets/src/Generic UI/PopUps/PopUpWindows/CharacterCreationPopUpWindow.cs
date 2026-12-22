@@ -84,23 +84,28 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
         populate();
         AudioManager.playChangeScreenSFX();
+
+        HeadlessLogger.LogEvent("CharacterCreation.Opened");
     }
 
-    void Update() //here for Key Input
+    void Update()
     {
         KeyPressManager.updateKeyBools();
-
-        if ((Input.GetKey(KeyCode.Escape) || Input.GetKey(KeyCode.Return)) && !KeyPressManager.handlingPrimaryKeyPress && inNameInputField())
-        {
-            KeyPressManager.handlingPrimaryKeyPress = true;
-
-            handleESCPress();
-        }
     }
 
-    private void handleESCPress()
+    //The settings (Esc) and accept-input (Return) keys leave the name field; the MainMenu actions call this.
+    //Returns whether the field was focused.
+    public static bool deselectNameFieldFromKey()
     {
+        if (KeyPressManager.handlingPrimaryKeyPress || !inNameInputField())
+        {
+            return false;
+        }
+
+        KeyPressManager.handlingPrimaryKeyPress = true;
         EventSystem.current.SetSelectedGameObject(null);
+
+        return true;
     }
 
     public void selectNameField()
@@ -123,20 +128,22 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         switch (currentPrimaryStatPage)
         {
             case PrimaryStat.Strength:
-                currentStats.strength = currentStats.getStrength() + 1;
+                currentStats.strength = currentStats.totalStrength + 1;
                 break;
             case PrimaryStat.Dexterity:
-                currentStats.dexterity = currentStats.getDexterity() + 1;
+                currentStats.dexterity = currentStats.totalDexterity + 1;
                 break;
             case PrimaryStat.Wisdom:
-                currentStats.wisdom = currentStats.getWisdom() + 1;
+                currentStats.wisdom = currentStats.totalWisdom + 1;
                 break;
             default:
-                currentStats.charisma = currentStats.getCharisma() + 1;
+                currentStats.charisma = currentStats.totalCharisma + 1;
                 break;
         }
 
         populate();
+
+        HeadlessLogger.LogEvent("CharacterCreation.StatIncreased", "stat", currentPrimaryStatPage, "pointsLeft", pointsToSpend);
     }
 
     public void decrementStat()
@@ -147,16 +154,16 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         switch (currentPrimaryStatPage)
         {
             case PrimaryStat.Strength:
-                currentStats.strength = currentStats.getStrength() - 1;
+                currentStats.strength = currentStats.totalStrength - 1;
                 break;
             case PrimaryStat.Dexterity:
-                currentStats.dexterity = currentStats.getDexterity() - 1;
+                currentStats.dexterity = currentStats.totalDexterity - 1;
                 break;
             case PrimaryStat.Wisdom:
-                currentStats.wisdom = currentStats.getWisdom() - 1;
+                currentStats.wisdom = currentStats.totalWisdom - 1;
                 break;
             default:
-                currentStats.charisma = currentStats.getCharisma() - 1;
+                currentStats.charisma = currentStats.totalCharisma - 1;
                 break;
         }
 
@@ -191,7 +198,7 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         showPageDetails();
 
         statIcon.setHoverMessage(currentPrimaryStatPage.ToString(), HoverMessageList.getMessage(currentPrimaryStatPage.ToString()));
-        statIcon.iconImage.sprite = Helpers.loadSpriteFromResources(currentPrimaryStatPage.ToString());
+        statIcon.iconImage.sprite = IconSpriteList.getSprite(currentPrimaryStatPage.getIcon());
 
         primaryStatsPanel.updateStatsPanel(currentStats);
 
@@ -235,7 +242,7 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
     public int getStatAmount()
     {
-        int[] statsAsArray = currentStats.getStatsAsArray();
+        int[] statsAsArray = currentStats.statsAsArray;
 
         return statsAsArray[(int) currentPrimaryStatPage];
     }
@@ -256,6 +263,9 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         }
 
         isFadingToMonologue = true;
+
+        HeadlessLogger.LogEvent("CharacterCreation.Accepted", "name", nameField.text, "pointsLeft", pointsToSpend);
+
         StartCoroutine(fadeOutThenStartMonologue());
     }
 
@@ -296,7 +306,7 @@ public class CharacterCreationPopUpWindow : PopUpWindow
             name = SaveDefaultValues.defaultPlayerName;
         }
 
-        PartyMember player = new PartyMember(new AllyStats(name + PartyManager.playerMarker, currentStats.getStrength(), currentStats.getDexterity(), currentStats.getWisdom(), currentStats.getCharisma()));
+        PartyMember player = new PartyMember(new AllyStats(name + PartyManager.playerMarker, currentStats.totalStrength, currentStats.totalDexterity, currentStats.totalWisdom, currentStats.totalCharisma));
         player.canJoinParty = true;
         player.stats.combatActionArray = new CombatActionArray(player.stats, getStartingActions(player.stats));
 
@@ -312,13 +322,16 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         startingFlags[Flags.getStatTutorialFlag(player.stats)] = true;
         cleanSaveBlueprint.currentFlags = JsonConvert.SerializeObject(startingFlags, Formatting.Indented);
 
-        LoadSaveFile loadSaveFile = new LoadSaveFile(cleanSaveBlueprint, OOCActivity.inDialogue, showMonologueFirst: true);
+        LoadSaveFile loadSaveFile = new LoadSaveFile(cleanSaveBlueprint, CurrentActivity.InDialogue, showMonologueFirst: true);
+
+        HeadlessLogger.LogEvent("NewGame.Started", "player", name);
+
         loadSaveFile.execute();
     }
 
     public static CombatAction[] getStartingActions(AllyStats stats)
     {
-        PrimaryStat chosenStat = stats.getHighestPrimaryStats()[0];
+        PrimaryStat chosenStat = stats.highestPrimaryStats[0];
 
         switch (chosenStat)
         {
@@ -406,12 +419,12 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
     private Sprite getSprite()
     {
-        return Helpers.loadSpriteFromResources(EnemyTypeFolderPathList.getEnemyTypeFolderPath(portraitSpriteNameList[spriteNameIndex])+characterSpriteExampleName);
+        return SpriteUtil.loadSpriteFromResources(EnemyTypeFolderPathList.getEnemyTypeFolderPath(portraitSpriteNameList[spriteNameIndex])+characterSpriteExampleName);
     }
 
     private Sprite getPortrait()
     {
-        return Helpers.loadSpriteFromResources(PrefabNames.portraitFolder + portraitSpriteNameList[portraitNameIndex]);
+        return SpriteUtil.loadSpriteFromResources(PrefabNames.portraitFolder + portraitSpriteNameList[portraitNameIndex]);
     }
 
     public void incrementSpriteIndex()

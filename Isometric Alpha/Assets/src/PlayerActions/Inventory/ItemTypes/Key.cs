@@ -6,23 +6,22 @@ using UnityEngine;
 [System.Serializable]
 public class Key: EssentialItem, IJSONConvertable
 {
-	public const string typeIconName = "Key";
-	public const string subtype = "Key";
+	public const string subtypeName = "Key";
 	private int ID;
 	
-	public Key(ItemListID listId, string key, string loreDescription, int ID): base(listId, key, loreDescription, subtype) 
+	public Key(ItemListID listId, string key, string loreDescription, int ID): base(listId, key, loreDescription, subtypeName) 
 	{
 		this.ID = ID;
 	}
 	
-	public Key(ItemListID listId, string key, string loreDescription, int worth, int ID, int quantity): base(listId, key, loreDescription, subtype, worth, quantity) 
+	public Key(ItemListID listId, string key, string loreDescription, int worth, int ID, int quantity): base(listId, key, loreDescription, subtypeName, worth, quantity) 
 	{
 		this.ID = ID;
 	}
 	
- 	public override string getTypeIconName()
+ 	public override IconType getTypeIcon()
 	{
-		return typeIconName;
+		return IconType.Key;
 	}
 	
 	public override int getID()

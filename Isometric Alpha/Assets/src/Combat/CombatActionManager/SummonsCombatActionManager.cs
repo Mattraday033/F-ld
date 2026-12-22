@@ -10,8 +10,6 @@ public class SummonsCombatActionManager : MonoBehaviour
 	public static List<CombatAction> enemySummonsCombatActionQueue = new List<CombatAction>();
 	public static List<CombatAction> alliedSummonsCombatActionQueue = new List<CombatAction>();
 	
-	public CombatAction volleyCombatAction;
-
 	public void updateSummonedCombatActions()
 	{
 		List<Stats> listOfSummonedAllies = CombatGrid.getAllAliveSummonedAllies();
@@ -32,29 +30,29 @@ public class SummonsCombatActionManager : MonoBehaviour
 	{
 		foreach(VolleyParticipantStats summon in listOfSummons)
 		{	
-			if(summon.isPartOfVolley())
+			if(summon.isPartOfVolley)
 			{
 				continue; 
 			}
 			
-			CombatAction summonCombatAction = summon.getCombatAction();
+			CombatAction summonCombatAction = summon.combatAction;
 
 			if (summon.positions.Count > 0)
 			{
-				summonCombatAction.setActor(summon);
+				summonCombatAction.actorStats = summon;
 			}
 
-			Selector selector = summonCombatAction.getTargetSelector();
+			Selector selector = summonCombatAction.selector;
 			
 			if(selector == null)
 			{
 				continue;
 			}
 			
-			summonCombatAction.setSelector(selector);
+			// summonCombatAction.selector = selector;
 			//summonCombatAction.setTargetCoords(new GridCoords(selector.currentRow, selector.currentCol));
 			
-			summonCombatAction.queueingAction();
+			summonCombatAction.performAllQueuingUnits();
 			
 			if(alliedSide)
 			{
@@ -65,40 +63,42 @@ public class SummonsCombatActionManager : MonoBehaviour
 			}
 		}
 		
-		if(Helpers.hasQuality<VolleyParticipantStats>(listOfSummons, s => s.isPartOfVolley()))
-		{
-			VolleyAbility newVolleyAbility = constructVolleyCombatAction(alliedSide);
-		
-			if(newVolleyAbility != null)
-			{
-				//newVolleyAbility.printAllActorCoords();
-				
-				if(alliedSide)
-				{
-					alliedSummonsCombatActionQueue.Add(newVolleyAbility);
-				} else
-				{
-					enemySummonsCombatActionQueue.Add(newVolleyAbility);
-				}
-				
-			}
-		}
+		//uses deprecated combat actions (VolleyAbility), see Assets/src/DepricatedCombatActions
+		// if(Helpers.hasQuality<VolleyParticipantStats>(listOfSummons, s => s.isPartOfVolley))
+		// {
+		// 	VolleyAbility newVolleyAbility = constructVolleyCombatAction(alliedSide);
+
+		// 	if(newVolleyAbility != null)
+		// 	{
+		// 		//newVolleyAbility.printAllActorCoords();
+
+		// 		if(alliedSide)
+		// 		{
+		// 			alliedSummonsCombatActionQueue.Add(newVolleyAbility);
+		// 		} else
+		// 		{
+		// 			enemySummonsCombatActionQueue.Add(newVolleyAbility);
+		// 		}
+
+		// 	}
+		// }
 	}
-	
-	
-	public VolleyAbility constructVolleyCombatAction(bool alliedSide)
-	{
-		VolleyAbility newVolleyAbility = new VolleyAbility(alliedSide);
-		Selector selector = newVolleyAbility.getTargetSelector();
-		
-		if(selector == null)
-		{
-			return null;
-		}
-		
-		newVolleyAbility.setSelector(selector);
-		//newVolleyAbility.setTargetCoords(selector.getCoords());
-		
-		return newVolleyAbility;
-	}
+
+
+	//uses deprecated combat actions (VolleyAbility), see Assets/src/DepricatedCombatActions
+	// public VolleyAbility constructVolleyCombatAction(bool alliedSide)
+	// {
+	// 	VolleyAbility newVolleyAbility = new VolleyAbility(alliedSide);
+	// 	Selector selector = newVolleyAbility.selector;
+
+	// 	if(selector == null)
+	// 	{
+	// 		return null;
+	// 	}
+
+	// 	newVolleyAbility.selector = selector;
+	// 	//newVolleyAbility.setTargetCoords(selector.getCoords());
+
+	// 	return newVolleyAbility;
+	// }
 }

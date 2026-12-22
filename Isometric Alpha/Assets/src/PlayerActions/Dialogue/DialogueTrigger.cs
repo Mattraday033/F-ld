@@ -4,14 +4,43 @@ using UnityEngine;
 
 public interface INameSource
 {
-    public string getName();
+    //shown to the player, so it never carries indexes or underscores
+    public string displayName { get; }
+
+    //used for dictionary look ups, so it may carry indexes and underscores
+    public string uniqueName { get; }
+
+    private static int currentKey = 0;
+
+    //hands out a key no earlier call has, for sources that need a unique number
+    public static int getCurrentKey()
+    {
+        return currentKey++;
+    }
 }
 
 public static class NameSourceExtensions
 {
+    //strips the index, trailing separators and underscores a uniqueName can carry
+    public static string toNPCName(string uniqueName)
+    {
+        if(string.IsNullOrEmpty(uniqueName))
+        {
+            return Constants.emptyString;
+        }
+
+        return DialogueList.scrubNameOfEndNumbers(uniqueName).TrimEnd('-', '_', ' ').Replace('_', ' ');
+    }
+
+    //turns an enum name such as MattockRack into Mattock Rack
+    public static string splitCamelCase(string camelCase)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(camelCase, "(?<=[a-z])(?=[A-Z])", " ");
+    }
+
     public static bool hasGenericName(this INameSource source)
     {
-        switch(DialogueList.scrubNameOfEndNumbers(source.getName()))
+        switch(source.displayName)
         {
             //inanimate object
             case NPCNameList.chest:
@@ -23,6 +52,8 @@ public static class NameSourceExtensions
             case NPCNameList.statue:
             case NPCNameList.rubble:
             case NPCNameList.awkwardRubble:
+            case NPCNameList.ancientPortcullis:
+            case NPCNameList.button:
 
             //occupation
             case NPCNameList.guard:
@@ -39,20 +70,75 @@ public static class NameSourceExtensions
 
 public interface IDialogueParticipant: INameSource
 {
-    public Dialogue getDialogue();
+    public Dialogue dialogue { get; }
+}
+
+public interface IDialogueSource
+{
+    public Dialogue dialogue { get; }
 }
 
 public class DialogueTrigger : MonoBehaviour, IDialogueParticipant
 {
 
-    public Dialogue dialogue;
+    //set by the spawn details, which tell NPCs sharing a name apart by their index
+    private string _UniqueName = "";
+    public string uniqueName
+    {
+        get
+        {
+            return _UniqueName;
+        }
+        set
+        {
+            _UniqueName = value;
+            setNPCName();
+        }
+    }
+
+    private string _NPCName = "";
+    public string displayName { get { return _NPCName; } }
+
+    private IDialogueSource _DialogueSource;
+    public IDialogueSource dialogueSource
+    {
+        set
+        {
+           _DialogueSource = value;
+           setNPCName();
+        }
+    }
+
+    //the dialogue's speaker name wins over the uniqueName when there is one
+    private void setNPCName()
+    {
+        Dialogue currentDialogue = dialogue;
+
+        if(currentDialogue == null)
+        {
+            _NPCName = NameSourceExtensions.toNPCName(_UniqueName);
+        } else
+        {
+            _NPCName = NameSourceExtensions.toNPCName(currentDialogue.getName());
+        }
+    }
+    public Dialogue dialogue { get { 
+                                        if(_DialogueSource != null)
+                                        {
+                                            return _DialogueSource.dialogue;
+                                        } else
+                                        {
+                                            return null;
+                                        }
+                                    }
+                             }
     public SpeakAtStartScript speakAtStartScript;
 
     public PlaySFXLogic introAudioClipLogic;
 
-    public AnimationManager animationManager;
+    public CreatureAnimationManager animationManager;
 
-    public GameObject[] extraSpaces;
+    // public GameObject[] extraSpaces;
 
     public virtual void Start()
     {
@@ -61,11 +147,6 @@ public class DialogueTrigger : MonoBehaviour, IDialogueParticipant
             speakAtStartScript.dialogueTrigger = this;
             speakAtStartScript.runScript();
         }
-    }
-
-    public virtual Dialogue getDialogue()
-    {
-        return dialogue;
     }
 
     public virtual void triggerDialogue()
@@ -82,7 +163,7 @@ public class DialogueTrigger : MonoBehaviour, IDialogueParticipant
             return;
         }
 
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.inDialogue);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.InDialogue);
         
         setFacing();
 
@@ -106,49 +187,22 @@ public class DialogueTrigger : MonoBehaviour, IDialogueParticipant
             return;
         }
 
-        switch(State.playerFacing.getFacing())
-        {
-            case Facing.NorthEast:
-                animationManager.playSouthWestOOCIdle();
-                break;
-            case Facing.NorthWest:
-                animationManager.playSouthEastOOCIdle();
-                break;
-            case Facing.SouthEast:
-                animationManager.playNorthWestOOCIdle();
-                break;
-            default:
-                animationManager.playNorthEastOOCIdle();
-                break;
-        }
-    }
-
-    public string getName()
-    {
-        return getDialogue().getName();
+        animationManager.characterFacing.currentFacing = State.playerFacing.getOpposingFacing();
     }
 
     private void OnEnable()
     {
-        setExtraSpacesActive(true);
+        EventList.SetActiveByNameChannel.Invoke(ActivationCategory.Dialogue, uniqueName, true);
+
+        if(animationManager == null)
+        {
+            animationManager = GetComponent<CreatureAnimationManager>();
+        }
     }
 
     private void OnDisable()
     {
-        setExtraSpacesActive(false);
-    }
-
-    private void setExtraSpacesActive(bool status)
-    {
-        foreach(GameObject extraSpace in extraSpaces)
-        {
-            if(extraSpace == null)
-            {
-                continue;
-            }
-
-            extraSpace.SetActive(status);
-        }
+        EventList.SetActiveByNameChannel.Invoke(ActivationCategory.Dialogue, uniqueName, false);
     }
 
 }

@@ -21,6 +21,8 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
     public Transform levelParent;
     public Transform descriptionParent;
 
+    public CostIconArea costIconArea;
+
     public Image backgroundImage;
     public Image interiorImage;
 
@@ -54,7 +56,7 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
             return;
         }
 
-        if(InspectNode.inspecting || CombatStateManager.currentActivity == CurrentActivity.Tutorial)
+        if(InspectNode.inspecting || PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence)
         {
             backgroundImage.color = ColorList.grey25;
             interiorImage.enabled = true;
@@ -65,6 +67,13 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         }
     }
 
+    public override void buildDescriptionPanel(IDescribableInBlocks blockOrigin, BlockFormat format, List<DescriptionPanelBuildingBlock> buildingBlocks)
+    {
+        base.buildDescriptionPanel(blockOrigin, format, buildingBlocks);
+
+        createCostIcons(blockOrigin);
+    }
+
     public override Transform getParent(DescriptionPanelBuildingBlock block)
     {
         switch (block.type)
@@ -72,11 +81,11 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
             case DescriptionPanelBuildingBlockType.Name:
                 return nameParent;
             case DescriptionPanelBuildingBlockType.Text:
-                switch (block.iconName)
+                switch (block.icon)
                 {
-                    case IconList.healthIconName:
+                    case IconType.Health:
                         return rowParent;
-                    case IconList.levelIconName:
+                    case IconType.Level:
                         return levelParent;
                     default:
                         return base.getParent(block);
@@ -90,27 +99,25 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         return base.getParent(block);
     }
 
-    public override DescriptionPanelRow buildRow(DescriptionPanelBuildingBlock block)
+    //a full parent only takes the (in)vulnerability row. Adding the row would take the parent past maxChildren, hence >=
+    protected override bool shouldSkipBlock(DescriptionPanelBuildingBlock block, Transform blockParent)
     {
-        DescriptionPanelRow row = base.buildRow(block);
-
-        if (row == null)
+        if(maxChildren <= 0 || blockParent.childCount < maxChildren)
         {
-            return null;
+            return false;
         }
 
-        if(maxChildren > 0 && row.transform.parent.childCount > maxChildren)
-        {
-            if(block.getIcon() == null || 
-                (CombatStateManager.inCombat && !block.getIcon().name.Equals(IconList.vulnerableIconName)) || 
-                (!CombatStateManager.inCombat && !block.getIcon().name.Equals(IconList.invulnerableIconName)))
-            {
-                Destroy(row.gameObject);
-                return null;
-            }
-        }
+        return block.icon == IconType.NoIcon ||
+                (CombatStateManager.inCombat && block.icon != IconType.Vulnerability) ||
+                (!CombatStateManager.inCombat && block.icon != IconType.Invulnerability);
+    }
 
-        if (setNamePivot && block.type == DescriptionPanelBuildingBlockType.Name)
+    protected override void applyBlockToRow(DescriptionPanelRow row, DescriptionPanelBuildingBlock block, bool newRow)
+    {
+        base.applyBlockToRow(row, block, newRow);
+
+        //the pivot only needs setting once, and setting it toggles the row to settle its position
+        if (newRow && setNamePivot && block.type == DescriptionPanelBuildingBlockType.Name)
         {
             setPivotY(row.gameObject, namePivotY);
         }
@@ -119,12 +126,13 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         //     setPivotY(row.gameObject, typePivotY);
         // }
 
-        if(block.iconName != null && block.iconName.Equals(IconList.healthIconName))
+        if(block.icon == IconType.Health)
         {
             DescriptionPanel.setTextAutoSize(row.descriptionText, true);
         }
 
-        if(block.type == DescriptionPanelBuildingBlockType.Name && (blockOrigin as Stats != null || blockOrigin as PartyMember != null))
+        //none of this changes between fills, and re-setting the margin would make the text regenerate
+        if(newRow && block.type == DescriptionPanelBuildingBlockType.Name && (blockOrigin as Stats != null || blockOrigin as PartyMember != null))
         {
             DescriptionPanel.setTextFontSize(row.descriptionText, nameFontSize);
             row.transform.SetAsLastSibling();
@@ -138,8 +146,6 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         {
             moreInfoNode.SetActive(true);
         }
-
-        return row;
     }
 
     private void setPivotY(GameObject rowObject, float newPivot)
@@ -148,7 +154,7 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         rectTransform.pivot = new Vector2(rectTransform.pivot.x, newPivot);
         rectTransform.localPosition = Vector3.zero;
 
-        Helpers.updateGameObjectPosition(rowObject);
+        GameObjectUtil.updateGameObjectPosition(rowObject);
     }
 
     public override void activateInspectNode()
@@ -167,6 +173,17 @@ public class CombatDescriptionPanelBuilder : DescriptionPanelBuilder
         {
             inspectNode.SetActive(false);
         }
+    }
+
+    private void createCostIcons(IDescribableInBlocks blockOrigin)
+    {
+        ICostSource costSource = blockOrigin as ICostSource;
+        
+        if(costSource == null || costSource.costs.Count <= 0 || 
+            costIconArea == null) return;
+        
+        costIconArea.gameObject.SetActive(true);
+        costIconArea.createCostIcons(costSource.costs);
     }
     
 }

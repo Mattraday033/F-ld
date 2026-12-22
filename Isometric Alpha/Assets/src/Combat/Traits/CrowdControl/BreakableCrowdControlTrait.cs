@@ -8,20 +8,20 @@ public class BreakableCrowdControlTrait: CrowdControlTrait
 {
 	public readonly static UnityEvent<string> OnApplyingBreakableCrowdControl = new UnityEvent<string>();
 
-    public BreakableCrowdControlTrait(string traitName, TraitType traitType, string traitDescription, string iconName):
-	base(traitName, traitType, traitDescription, iconName)
+    public BreakableCrowdControlTrait(string traitName, TraitType traitType, string traitDescription, IconType icon):
+	base(traitName, traitType, traitDescription, icon)
 	{
 		OnApplyingBreakableCrowdControl.AddListener(breakCrowdControl);
     }
 
     public override void onApplication()
     {
-		OnApplyingBreakableCrowdControl.Invoke(getName());
+		OnApplyingBreakableCrowdControl.Invoke(uniqueName);
     }
 
     private void breakCrowdControl(string appliedCrowdControlTraitName)
 	{
-		if(appliedCrowdControlTraitName.Equals(getName()) && getTraitHolder() != null)
+		if(appliedCrowdControlTraitName.Equals(uniqueName) && getTraitHolder() != null)
 		{
 			getTraitHolder().removeTrait(this);
 			OnApplyingBreakableCrowdControl.RemoveListener(breakCrowdControl);

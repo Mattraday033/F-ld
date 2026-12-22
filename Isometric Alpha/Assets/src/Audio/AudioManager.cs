@@ -135,9 +135,34 @@ public class AudioManager : MonoBehaviour
             }
 
             _SFXVolumePlayerSetting = value;
+            setAmbienceSourceVolume(ambienceVolumePlayerSetting);
         }
     }
     public const float sfxMufflePercent = .7f;
+
+    public static float ambienceVolumePlayerSetting
+    {
+        get => sfxVolumePlayerSetting * ambienceMufflePercent;
+    }
+    public const float ambienceMufflePercent = .6f;
+
+    public static void setAmbienceSourceVolume(float volumePercent)
+    {
+        if(instance == null || instance.ambienceSource == null)
+        {
+            return;
+        }
+
+        if(volumePercent < 0)
+        {
+            volumePercent = 0f;
+        } else if(volumePercent > 1f)
+        {
+            volumePercent = 1f;
+        }
+
+        instance.ambienceSource.volume = volumePercent;
+    }
 
     public static float _VoiceVolumePlayerSetting;
     public static float voiceVolumePlayerSetting
@@ -282,7 +307,7 @@ public class AudioManager : MonoBehaviour
         instance = this;
         instance.musicSource.volume = getVolumeByType(VolumeType.Music);
 
-        if(Flags.isInNewGameMode())
+        if(PlayerStateManager.inMainMenu())
         {
             addMusicFade();
             setCurrentMusic(SFXType.CampOverworld);
@@ -533,7 +558,7 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
-        instance.ambienceSource.volume = sfxVolumePlayerSetting * .6f;
+        setAmbienceSourceVolume(ambienceVolumePlayerSetting);
         instance.ambienceSource.clip = AudioClipList.getAudioClip(currentAmbience);
         instance.ambienceSource.Play();
     }
@@ -755,14 +780,14 @@ public static class AudioClipList
         return audioClips.getAsset(sfxType);
     }
 
-    public static PlaySFXLogic getDialogueIntroSFXLogic(string npcName, bool sleeping = false)
+    public static PlaySFXLogic getDialogueIntroSFXLogic(string displayName = "", bool sleeping = false)
     {
         if(sleeping)
         {
             return () => AudioManager.playAudioClipAsSingleton(getAudioClip(SFXType.Snoring), VolumeType.Voice);
         }
 
-        switch(DialogueList.scrubNameOfEndNumbers(npcName))
+        switch(DialogueList.scrubNameOfEndNumbers(displayName))
         {
             case NPCNameList.barrels:
             case NPCNameList.crates:
@@ -792,7 +817,7 @@ public static class AudioClipList
             case NPCNameList.unstablePillar:
             case NPCNameList.toppledStatue:
             case NPCNameList.vaultableGap:
-            case ItemSpriteList.rockCakeSprite:
+            case NPCNameList.rockCake:
                 return () => AudioManager.playAudioClipAsSingleton(getAudioClip(SFXType.RockIntro), VolumeType.Voice);
             case NPCNameList.slate:
                 return () => { };

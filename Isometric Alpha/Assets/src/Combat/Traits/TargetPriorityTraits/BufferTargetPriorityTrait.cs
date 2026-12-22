@@ -6,7 +6,7 @@ public class BufferTargetPriorityTrait : TargetPriorityTrait
 {
 	private const string initialName = "Support";
 	private const string initialTraitDescription = "This creature does not attack but aids it's allies in other ways.";
-	private const string initialTraitIconName = "Support";
+	private const IconType initialTraitIcon = IconType.Support;
 
     protected override Stats traitHolder
     {
@@ -23,7 +23,7 @@ public class BufferTargetPriorityTrait : TargetPriorityTrait
 	private TargetPriorityTrait targetPriorityTrait;
 
 	public BufferTargetPriorityTrait(TargetPriorityTrait targetPriorityTrait): 
-	base(initialName, initialTraitDescription, initialTraitIconName)
+	base(initialName, initialTraitDescription, initialTraitIcon)
 	{
 		this.targetPriorityTrait = targetPriorityTrait;
 	}

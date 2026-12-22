@@ -7,6 +7,41 @@ public class SlotIconImage : Image
 {
     public SlotIconHover parentIcon;
 
+    //item art drawn to sit inside a bubble, rather than fill the slot like a UI symbol
+    private readonly static IconType[] iconsInBubble = new IconType[]
+    {
+        IconType.Chew,
+
+        IconType.Bandages,
+        IconType.BronzeBar,
+        IconType.BronzeSpear,
+        IconType.Cape,
+        IconType.Cudgel,
+        IconType.CurvedDagger,
+        IconType.FryingPan,
+        IconType.Mallet,
+        IconType.Meat,
+        IconType.OneHandedPick,
+        IconType.Plank,
+        IconType.ProperFood,
+        IconType.Rations,
+        IconType.RockCake,
+        IconType.SharpRock,
+        IconType.Shiv,
+        IconType.SmallCoinPurse,
+        IconType.SmokeBomb,
+        IconType.Staff,
+        IconType.Tea,
+        IconType.Thinblade,
+        IconType.TwoHandedPick,
+        IconType.Whip,
+        IconType.WickedKnife,
+        IconType.WornBow
+    };
+
+    //the sprites' names, since a slot is handed a Sprite rather than the IconType it came from. Built on first use
+    private static HashSet<string> spriteNamesInBubble;
+
     public void setSprite(Sprite newSprite)
     {
         sprite = newSprite;
@@ -22,40 +57,17 @@ public class SlotIconImage : Image
 
     public static bool spriteNameShouldBeInBubble(string spriteName)
     {
-        switch(spriteName)
+        if(spriteNamesInBubble == null)
         {
-            case StatSourceNameList.chewKey:
+            spriteNamesInBubble = new HashSet<string>();
 
-
-            case ItemSpriteList.bandagesSprite:
-            case ItemSpriteList.bronzeBarSprite:
-            case ItemSpriteList.bronzeSpearSprite:
-            case ItemSpriteList.capeSprite:
-            case ItemSpriteList.cudgelSprite:
-            case ItemSpriteList.curvedDaggerSprite:
-            case ItemSpriteList.fryingPanSprite:
-            case ItemSpriteList.malletSprite:
-            case ItemSpriteList.meatSprite:
-            case ItemSpriteList.oneHandedPickSprite:
-            case ItemSpriteList.plankSprite:
-            case ItemSpriteList.properFoodSprite:
-            case ItemSpriteList.rationsSprite:
-            case ItemSpriteList.rockCakeSprite:
-            case ItemSpriteList.sharpRockSprite:
-            case ItemSpriteList.shivSprite:
-            case ItemSpriteList.smallCoinPurseSprite:
-            case ItemSpriteList.smokeBombSprite:
-            case ItemSpriteList.staffSprite:
-            case ItemSpriteList.teaSprite:
-            case ItemSpriteList.thinbladeSprite:
-            case ItemSpriteList.twoHandedPickSprite:
-            case ItemSpriteList.whipSprite:
-            case ItemSpriteList.wickedKnifeSprite:
-            case ItemSpriteList.wornBowSprite:
-                return true;
-            default:
-                return false;
+            foreach(IconType icon in iconsInBubble)
+            {
+                spriteNamesInBubble.Add(IconSpriteList.getFileName(icon));
+            }
         }
+
+        return spriteNamesInBubble.Contains(spriteName);
     }
 
 }

@@ -16,20 +16,10 @@ public abstract class EquippableItem : Item, IJSONConvertable
     public const string trinketSlotText = "Trinket";
     public const string mainHandSlotText = "Main Hand";
 
-    public const string offHandSlotIconName = "Off Hand Slot";
-    public const string headSlotIconName = "Head Slot";
-    public const string bodySlotIconName = "Body Slot";
-    public const string handsSlotIconName = "Hands Slot";
-    public const string feetSlotIconName = "Feet Slot";
-    public const string trinketSlotIconName = "Trinket Slot";
-    public const string mainHandSlotIconName = "Main Hand Slot";
-    public const string twoHandedSlotIconName = "Two Handed";
-    public const string oneHandedSlotIconName = "One Handed";
-
-    public const string type = "Equip";
+    public const string typeName = "Equip";
 
     public EquippableItem(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, string subtype, int worth = 0) : 
-    base(listId, key, loreDescription, damageFormula, critFormula, type, subtype, worth)
+    base(listId, key, loreDescription, damageFormula, critFormula, typeName, subtype, worth)
     {
         
     }
@@ -67,8 +57,8 @@ public abstract class EquippableItem : Item, IJSONConvertable
             return base.isEquipped(target);
         }
 
-        if (target.getEquippedItems().getItemInSlot(getSlotID()) != null &&
-            String.Equals(getKey(), target.getEquippedItems().getItemInSlot(getSlotID()).getKey(), StringComparison.OrdinalIgnoreCase))
+        if (target.equippedItems.getItemInSlot(getSlotID()) != null &&
+            String.Equals(getKey(), target.equippedItems.getItemInSlot(getSlotID()).getKey(), StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
@@ -82,7 +72,7 @@ public abstract class EquippableItem : Item, IJSONConvertable
 
         // if (panel.slotIconPanel != null && !(panel.slotIconPanel is null))
         // {
-        //     panel.slotIconPanel.sprite = Helpers.loadSpriteFromResources(getSlotIconName());
+        //     panel.slotIconPanel.sprite = IconSpriteList.getSprite(getSlotIcon());
         // }
 
         // if (panel.slotIconBackgroundPanel != null && !(panel.slotIconBackgroundPanel is null))
@@ -151,18 +141,18 @@ public abstract class EquippableItem : Item, IJSONConvertable
         }
     }
 
-    public abstract string getIconName();
+    public abstract IconType getIcon();
     public override List<DescriptionPanelBuildingBlock> getDescriptionBuildingBlocks()
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getWorthBlock(getWorthForDisplay()));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getLoreDescription()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getSlotIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getSlotIcon()));
 
         return buildingBlocks;
     }

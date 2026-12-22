@@ -13,16 +13,7 @@ public class InventoryScreen : ScreenManager, ICounter
     public Image characterSprite;
 
     //ICounter methods
-    private void OnEnable()
-    {
-        // updateCounter();
-        addListeners();
-    }
-
-    private void OnDisable()
-    {
-        removeListeners();
-    }
+    //the listeners are added once, by ScreenManager.Awake
 
     private void OnDestroy()
     {
@@ -31,8 +22,8 @@ public class InventoryScreen : ScreenManager, ICounter
 
     public override void updateCounter()
     {
-        playerNameText.text = currentPartyMember.getName().Replace(PartyManager.playerMarker, "");
-        characterSprite.sprite = PartyMember.getPortrait(currentPartyMember.getName());
+        playerNameText.text = currentPartyMember.displayName;
+        characterSprite.sprite = PartyMember.getPortrait(currentPartyMember.uniqueName);
         characterSprite.gameObject.SetActive(true);
         partyGoldText.text = Purse.getCoinsInPurseForDisplay();
     }

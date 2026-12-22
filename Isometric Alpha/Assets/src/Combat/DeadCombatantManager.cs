@@ -21,6 +21,9 @@ public class DeadCombatantManager : MonoBehaviour
 		getInstance().removeDeadCombatantCombatActions(EnemyCombatActionManager.enemyCombatActionQueue);
         getInstance().removeDeadCombatantCombatActions(EnemyCombatActionManager.slowedEnemyCombatActionQueue);
         getInstance().removeDeadCombatantCombatActions(CombatActionManager.lockedInCombatActionQueue);
+
+        
+		ZoneOfInfluenceManager.FullZOITraitRewrite.Invoke();
 	}
 	
 	public void cleanUpAllDeadCombatants()
@@ -32,11 +35,11 @@ public class DeadCombatantManager : MonoBehaviour
         {
             Stats currentCombatant = listOfCombatants[i];
 
-            if (currentCombatant.isDead())
+            if (currentCombatant.isDead)
             {
                 deadCombatantList.Add(currentCombatant);
 
-                if (currentCombatant.isMinion())
+                if (currentCombatant.isMinion)
                 {
                     EnemyCombatActionManager.applyLinkDamage();
                 }
@@ -54,9 +57,9 @@ public class DeadCombatantManager : MonoBehaviour
 		for(int actionIndex = 0; actionIndex < actionQueue.Count; actionIndex++)
 		{
 			CombatAction action = actionQueue[actionIndex];
-			if (!action.multiActorAction() &&
-				(!CombatGrid.combatantExistsAtCoords(action.getActorCoords(), out Stats combatant) ||
-				!combatant.isAlive()))
+			if (!action.multiActorAction &&
+				(!CombatGrid.tryGetCombatantAt(action.actorCoords, out Combatant combatant) ||
+				!combatant.stats.isAlive))
 			{
 				actionQueue.RemoveAt(actionIndex);
 				actionIndex--;

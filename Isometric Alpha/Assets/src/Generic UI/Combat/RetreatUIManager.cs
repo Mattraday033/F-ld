@@ -38,26 +38,11 @@ public class RetreatUIManager : SlotIconHover
         setRetreatChanceDisplay();
     }
 
-    void Update()
-    {
-        if (CombatStateManager.currentActivity == CurrentActivity.Retreating)
-        {
-            KeyPressManager.updateKeyBools();
-
-            if (KeyBindingList.settingsScreenOrBackKeyPressed() && !KeyPressManager.handlingPrimaryKeyPress)
-            {
-                EscapeStack.handleEscapePress();
-
-                CombatStateManager.setCurrentActivity(CurrentActivity.ChoosingActor);
-
-                KeyPressManager.handlingPrimaryKeyPress = true;
-            }
-        }
-    }
+    //The back and settings keys while Retreating are PlayerInputList.retreatingDeselect and retreatingOpenSettings.
 
     public void setCurrentActivityToRetreating()
     {
-        CombatStateManager.setCurrentActivity(CurrentActivity.Retreating);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.Retreating);
     }
 
     private void setRetreatChanceDisplay()
@@ -91,7 +76,7 @@ public class RetreatUIManager : SlotIconHover
             return;
         }
 
-        if (CombatStateManager.currentActivity == CurrentActivity.ChoosingActor)
+        if (PlayerStateManager.currentActivity == CurrentActivity.ChoosingActor)
         {
             getInstance().retreatButton.interactable = true;
         }

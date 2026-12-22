@@ -32,6 +32,7 @@ public static class StatSourceNameList
     public const string bufferKey = "Buffer";
     public const string healerKey = "Healer";
     public const string singleTargetBuffKey = "Single Target Buff";
+    public const string placeholderKey = "Placeholder";
 
     // Creature type traits
     public const string masterKey = "Master";

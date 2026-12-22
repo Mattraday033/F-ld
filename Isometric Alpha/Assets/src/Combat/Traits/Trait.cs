@@ -43,7 +43,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
 
     private bool immobile = false;
 
-    private string iconName;
+    private IconType icon;
 
     private string loreDescription;
     #endregion
@@ -56,8 +56,8 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
     public Trait(string traitName, 
                  TraitType traitType, 
                  string traitDescription = "", 
-                 string iconName = "",
-                 bool immobile = false, 
+                 IconType icon = IconType.NoIcon,
+                 bool immobile = false,
                  bool pacifistic = false,
                  bool permanent = true,
                  int roundsLeft = Constants.oneRoundDuration,
@@ -67,7 +67,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
         this.traitType = traitType;
         this.traitDescription = traitDescription;
         this.loreDescription = loreDescription;
-        this.iconName = iconName;
+        this.icon = icon;
 
         this.roundsLeft = roundsLeft;
         this.maxRoundsLeft = roundsLeft;
@@ -134,14 +134,14 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
         return "Permanent";
     }
 
-    public virtual string getIconName()
+    public virtual IconType getIcon()
     {
-        return iconName;
+        return icon;
     }
 
     public Sprite getIconSprite()
     {
-        return Helpers.loadSpriteFromResources(getIconName());
+        return IconSpriteList.getSprite(getIcon());
     }
 
     public virtual bool isMandatoryTarget()
@@ -348,7 +348,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
 
     public virtual bool dealTickDownDamage()
     {
-        if (getTraitHolder() == null || getTraitHolder().isDead())
+        if (getTraitHolder() == null || getTraitHolder().isDead)
         {
             return false;
         }
@@ -366,7 +366,7 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
                                              getTickDownDamage(),
                                              CombatGrid.getPositionAt(holderCoords),
                                              DamageNumberPopup.getDirectionByTargetCoords(holderCoords),
-                                             CombatAnimationManager.getInstance().damageNumberCanvas,
+                                             AnimationTracker.getInstance().damageNumberCanvas,
                                              false,
                                              false,
                                              traitTickDownDamageFrameDelay);
@@ -458,15 +458,15 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
         return allTraitTypesGlossaryEntries;
     }
 
-    public virtual void setIdleAnimationOnApplication(AnimationManager animationManager)
-    {
-        //empty on purpose
-    }
+    // public virtual void setIdleAnimationOnApplication(AnimationManager animationManager)
+    // {
+    //     //empty on purpose
+    // }
 
-    public virtual void setIdleAnimationOnRemoval(AnimationManager animationManager)
-    {
-        //empty on purpose
-    }
+    // public virtual void setIdleAnimationOnRemoval(AnimationManager animationManager)
+    // {
+    //     //empty on purpose
+    // }
 
     //ICloneable methods
     public object Clone()
@@ -490,15 +490,10 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
 
     #region IDescribable methods
 
-    public override string getName()
-    {
-        return traitName;
-    }
+    public override string displayName { get { return traitName; } }
+    public override string uniqueName { get { return traitName; } }
 
-    public bool ineligible()
-    {
-        return false;
-    }
+    public bool ineligible => false;
 
     public virtual GameObject getRowType(RowType rowType)
     {
@@ -531,10 +526,10 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
     {
         panel.setObjectBeingDescribed(this);
 
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
         DescriptionPanel.setText(panel.useDescriptionText, traitDescription);
         DescriptionPanel.setText(panel.timerText, getRoundsLeftForDisplay());
-        DescriptionPanel.setText(panel.typeText, getType());
+        DescriptionPanel.setText(panel.typeText, type);
 
         DescriptionPanel.setImage(panel.iconPanel, getIconSprite());
     }
@@ -544,6 +539,9 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
         panel.setObjectBeingDescribed(this);
 
         DescriptionPanel.setImage(panel.iconPanel, getIconSprite());
+
+        //a reused row may have shown a stackable trait's count. StackableTrait sets its own after this
+        DescriptionPanel.setText(panel.amountText, "");
     }
 
     public void setUpDecisionPanel(IDecisionPanel descisionPanel)
@@ -573,9 +571,9 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
     {
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getTraitTypeBlock(getType(), HoverMessageList.traitTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getTraitTypeBlock(type, HoverMessageList.traitTypePrefix + type));
 
         buildingBlocks.AddRange(getStatBoostDescriptionBuildingBlocks(getStatSource(), this));
 
@@ -589,31 +587,31 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getDescription()));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: getIcon()));
 
         if(preventsCombatAction())
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.stunnedIcon));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Stunned));
         }
 
         if(isMandatoryTarget())
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.mandatoryTargetIcon));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.MandatoryTarget));
         }
 
 
         // if(TraitList.minion.Equals(this))
         // {
-        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.minionIcon));
+        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Minion));
         // }
         // if(TraitList.master.Equals(this))
         // {
-        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.masterIcon));
+        //     buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Master));
         // }
 
         if(traitType == TraitType.Stance)
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.stanceIconName));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.Stance));
         }
 
         return buildingBlocks;
@@ -626,48 +624,54 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
     #endregion
 
     #region ISortable
-    public int getQuantity()
+    public int quantity => getNumberOfStacks();
+    public int worth
     {
-        return getNumberOfStacks();
-    }
-    public int getWorth()
-    {
-        throw new NotImplementedException("Traits cannot be sorted by Worth");
-    }
-
-    public string getType()
-    {
-        switch(traitType)
+        get
         {
-            case TraitType.InteractionBuff:
-            case TraitType.InteractionDebuff:
-            case TraitType.Interaction:
-                return TraitList.interactionName;
-            case TraitType.FoeType:
-                return TraitList.foeTypeName;
-            case TraitType.Stance:
-            case TraitType.EquippedPassive:
-                return TraitList.equippedPassiveName;
-            case TraitType.OnDeath:
-                return TraitList.onDeathName;
-            case TraitType.TargetPriority:
-                return TraitList.targetPriorityName;
-            default:
-                return traitType.ToString();
+            throw new NotImplementedException("Traits cannot be sorted by Worth");
         }
     }
 
-    public string getSubtype()
+    public string type
     {
-        return getType();
+        get
+        {
+            switch(traitType)
+            {
+                case TraitType.InteractionBuff:
+                case TraitType.InteractionDebuff:
+                case TraitType.Interaction:
+                    return TraitList.interactionName;
+                case TraitType.FoeType:
+                    return TraitList.foeTypeName;
+                case TraitType.Stance:
+                case TraitType.EquippedPassive:
+                    return TraitList.equippedPassiveName;
+                case TraitType.OnDeath:
+                    return TraitList.onDeathName;
+                case TraitType.TargetPriority:
+                    return TraitList.targetPriorityName;
+                default:
+                    return traitType.ToString();
+            }
+        }
     }
-    public int getLevel()
+
+    public string subtype => type;
+    public int level
     {
-        throw new NotImplementedException("Traits cannot be sorted by Level");
+        get
+        {
+            throw new NotImplementedException("Traits cannot be sorted by Level");
+        }
     }
-    public int getNumber()
+    public int number
     {
-        throw new NotImplementedException("Traits cannot be sorted by Number");
+        get
+        {
+            throw new NotImplementedException("Traits cannot be sorted by Number");
+        }
     }
 	#endregion
     
@@ -680,17 +684,17 @@ public class Trait : StatBoostSource, ICloneable, IDescribable, IDescribableInBl
             return false;
         }
 
-        return other.getName().Equals(getName());
+        return other.uniqueName.Equals(uniqueName);
     }
 
     public override int GetHashCode()
     {
-        return getName().GetHashCode();
+        return uniqueName.GetHashCode();
     }
 
     public string getApplicationDescription()
     {
-        return "Applies the " + getName() + " Trait to all targets.";
+        return "Applies the " + displayName + " Trait to all targets.";
     }
 
 }

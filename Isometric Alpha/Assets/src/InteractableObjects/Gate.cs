@@ -8,23 +8,34 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
     protected bool playSFX = false;
 
     private string gateKey;
-    public string hoverName;
+    public string uniqueName { get { return gateKey; } }
 
-    public SpriteRenderer spriteRenderer;
-    public SpriteOutline outline;
+    private string _NPCName = "";
+    public string displayName { get { return _NPCName; } }
+
+    public string hoverName;
+    public string hiddenTerrainFlag;    
+
+    [SerializeField]
+    private SpriteLayerRendererList _RendererList;
+    public SpriteLayerRendererList rendererList
+    {
+        get
+        {
+            return _RendererList;
+        }
+    }
 
     protected virtual void Awake()
     {
-        outline = new SpriteOutline();
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        outline.setSpriteRenderer(spriteRenderer);
-
+        _RendererList = GetComponent<SpriteLayerRendererList>();
         playSFX = !GateAndChestManager.hasBeenOpened(getGateKey());
     }
 
     public void setKey(string gateKey)
     {
         this.gateKey = gateKey;
+        _NPCName = NameSourceExtensions.toNPCName(gateKey);
 
         checkGateStatus();
     }
@@ -33,17 +44,18 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
     {
         if (GateAndChestManager.hasBeenOpened(getGateKey()))
         {
-            if(PlayerOOCStateManager.currentActivity == OOCActivity.inFade)
+            if(PlayerStateManager.currentActivity == CurrentActivity.InFade)
             {
                 playSFX = false;
                 
-            } else if(playSFX )
+            } else if(playSFX)
             {
                 playSFX = false;
                 playOpeningAudioClip();
             }
 
             gameObject.SetActive(false);
+            SecretDoorFlags.addSecretDoorFlag(hiddenTerrainFlag);
         }
     }
 
@@ -54,7 +66,7 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
             return;
         }
 
-        AudioManager.playAudioClipAsSingleton(getSFXType(getName()));
+        AudioManager.playAudioClipAsSingleton(getSFXType(uniqueName));
     }
 
     private static SFXType getSFXType(string gateKey)
@@ -68,11 +80,6 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
             default:
                 return SFXType.GateOpen;
         }
-    }
-
-    public string getName()
-    {
-        return gateKey;
     }
 
     public string getGateKey()
@@ -92,31 +99,37 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
 
 	//IRevealable interface methods
 
-    public SpriteOutline getSpriteOutline()
-    {
-        return outline;
-    }
-
+	//An extra space of a multi-cell gate is the blank Extra Space prefab, which has no SpriteLayerRendererList
+	//and so nothing to outline. It still listens for OnGateKeyAdd, which is what turns its collider off when
+	//the gate opens.
 	public virtual void createListeners()
 	{
-        RevealManager.OnReveal.AddListener(onReveal);
+        if(rendererList != null)
+        {
+            RevealManager.OnReveal.AddListener(onReveal);
+        }
+
         GateAndChestManager.OnGateKeyAdd.AddListener(checkGateStatus);
 	}
 
 	public virtual void destroyListeners()
 	{
-		RevealManager.OnReveal.RemoveListener(onReveal);
+        if(rendererList != null)
+        {
+		    RevealManager.OnReveal.RemoveListener(onReveal);
+        }
+
         GateAndChestManager.OnGateKeyAdd.RemoveListener(checkGateStatus);
 	}
 
 	public void onReveal(bool toggleReveal)
 	{
-        if(toggleReveal && !spriteRenderer.color.Equals(Color.clear))
+        if(toggleReveal && !rendererList[SpriteLayer.Body].color.Equals(Color.clear))
         {
-            outline.createOutline(getRevealColor());
+            rendererList.createOutline(getRevealColor());
         } else
         {
-            outline.removeOutline();
+            rendererList.removeOutline();
         }
 	}
 
@@ -133,13 +146,13 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
 
 	public void OnPointerEnter(PointerEventData eventData)
 	{
-        switch(PlayerOOCStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
-            case OOCActivity.walking:
-            case OOCActivity.inChestUI:
-            case OOCActivity.cunning:
-            case OOCActivity.intimidating:
-            case OOCActivity.observing:
+            case CurrentActivity.Walking:
+            case CurrentActivity.InChestUI:
+            case CurrentActivity.Cunning:
+            case CurrentActivity.Intimidating:
+            case CurrentActivity.Observing:
                 break;
             default:
                 return;
@@ -149,7 +162,7 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
 
 		if (!RevealManager.currentlyRevealed)
 		{
-            outline.createOutline(getRevealColor());
+            rendererList.createOutline(getRevealColor());
 			createHoverTag();
 		}
 	}
@@ -158,13 +171,13 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
 	{
         PlayerObject.restoreButtonPrompt();
 
-        switch(PlayerOOCStateManager.currentActivity)
+        switch(PlayerStateManager.currentActivity)
         {
-            case OOCActivity.walking:
-            case OOCActivity.inChestUI:
-            case OOCActivity.cunning:
-            case OOCActivity.intimidating:
-            case OOCActivity.observing:
+            case CurrentActivity.Walking:
+            case CurrentActivity.InChestUI:
+            case CurrentActivity.Cunning:
+            case CurrentActivity.Intimidating:
+            case CurrentActivity.Observing:
                 break;
             default:
                 return;
@@ -172,7 +185,7 @@ public class Gate : MonoBehaviour, IRevealable, INameSource
 
 		if (!RevealManager.currentlyRevealed)
 		{
-			outline.removeOutline();
+			rendererList.removeOutline();
 		}
 
 		MouseHoverManager.destroyMouseHoverBase();

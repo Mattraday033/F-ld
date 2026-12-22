@@ -4,6 +4,13 @@ using System.Linq;
 using UnityEngine;
 using System;
 
+public enum CombatGridSection
+{
+    Both,
+    EnemySide,
+    AllySide
+}
+
 [System.Serializable]
 public class Selector : ICloneable
 {
@@ -25,6 +32,8 @@ public class Selector : ICloneable
             return _Visible;
         }
     }
+
+    public CombatGridSection visibleSection = CombatGridSection.Both;
 
 	public bool selfTargeting = false;
 	
@@ -89,7 +98,7 @@ public class Selector : ICloneable
 		return new GridCoords(rect.y, rect.x);
 	}
 	
-	public GridCoords[] getAllSelectorCoords(bool includeIllegalCoords = false)
+	public GridCoords[] getAllSelectorCoords()
 	{
 		List<GridCoords> allSelectorCoords = new List<GridCoords>();
 		
@@ -99,21 +108,22 @@ public class Selector : ICloneable
             {
                 if(spaces[row,col])
                 {
-                    GridCoords currentGridCoord = new GridCoords(rect.y + row, rect.x + col);
-                
-                    if(includeIllegalCoords || 
-                        !((getCoords().isWithinEnemySection() && !currentGridCoord.isWithinEnemySection()) || 
-                        (getCoords().isWithinAllySection() && !currentGridCoord.isWithinAllySection())))
-                    {
-                        allSelectorCoords.Add(currentGridCoord);
-                    }
+                    allSelectorCoords.Add(new GridCoords(rect.y + row, rect.x + col));
                 }
             }
 		}
 
-		return allSelectorCoords.ToArray();
+        switch(visibleSection)
+        {
+            case CombatGridSection.EnemySide:
+                return allSelectorCoords.Where(c => CombatGrid.positionIsOnEnemySide(c)).ToArray();
+            case CombatGridSection.AllySide:
+                return allSelectorCoords.Where(c => CombatGrid.positionIsOnAlliedSide(c)).ToArray();
+            default:
+		        return allSelectorCoords.ToArray();
+        }
 	}
-	
+
 	public override bool Equals(object obj)
 	{
 		Selector other = (Selector) obj;
@@ -211,69 +221,75 @@ public class Selector : ICloneable
 		return getCoords().isWithinAllySection();
 	}
 	
+	//every GameObject of a combatant carries the same tag, so the one on the cell will do
 	public bool hasAtLeastOneTarget(string[] tagCriteria)
 	{
-		List<Stats> allTargets = getAllTargets();
-
         List<Stats> targetsQueuedToMove = new List<Stats>();
 
-		foreach (Stats stats in allTargets)
+		foreach (Combatant combatant in getAllTargets())
 		{
-            if(stats == null)
+            Stats stats = combatant.stats;
+
+			bool queuedToMove = RepositionChainLookup.isQueuedToMove(stats);
+
+			if (GameObjectUtil.tagMatchesCriteria(combatant.gameObject, tagCriteria) && !queuedToMove)
+			{
+				return true;
+			} else if(queuedToMove)
+            {
+                targetsQueuedToMove.Add(stats);
+            }
+		}
+
+        highlightRepositionClones(targetsQueuedToMove);
+
+        return false;
+	}
+
+    //a target queued to move is drawn by the placeholder at the end of its chain, which is what gets highlighted
+    private static void highlightRepositionClones(List<Stats> targetsQueuedToMove)
+    {
+        foreach(Stats target in targetsQueuedToMove)
+        {
+            if(!RepositionChainLookup.tryGetFinalPlaceholder(target, out Stats finalPlaceholder))
             {
                 continue;
             }
 
-			GameObject combatSprite = stats.combatSprite;
+            Combatant placeholder = finalPlaceholder.getCombatant();
 
-			if (Helpers.tagMatchesCriteria(combatSprite, tagCriteria) && !stats.queuedToMove())
-			{
-				return true;
-			} else if(stats.queuedToMove())
+            if(placeholder != null && placeholder.hover != null)
             {
-                targetsQueuedToMove.Add(stats);
+                placeholder.hover.createOutlineAndStartFade();
             }
-		}
-
-        foreach(Stats target in targetsQueuedToMove)
-        {
-            CombatantHover hover = target.repositionClone.combatSprite.GetComponent<CombatantHover>();
-
-            hover.createOutlineAndStartFade();
         }
+    }
 
-        return false;
-	}
-	
 	public bool hasAtLeastOneLivingTarget(string[] tagCriteria)
 	{
-		List<Stats> allTargets = getAllTargets();
         List<Stats> targetsQueuedToMove = new List<Stats>();
 
-		foreach (Stats stats in allTargets)
+		foreach (Combatant combatant in getAllTargets())
 		{
-			if (stats.isDead())
+            Stats stats = combatant.stats;
+
+			if (stats.isDead)
 			{
 				continue;
 			}
 
-			GameObject combatSprite = stats.combatSprite;
+			bool queuedToMove = RepositionChainLookup.isQueuedToMove(stats);
 
-			if (Helpers.tagMatchesCriteria(combatSprite, tagCriteria) && !stats.queuedToMove())
+			if (GameObjectUtil.tagMatchesCriteria(combatant.gameObject, tagCriteria) && !queuedToMove)
 			{
 				return true;
-			}else if(stats.queuedToMove())
+			}else if(queuedToMove)
             {
                 targetsQueuedToMove.Add(stats);
             }
 		}
 
-        foreach(Stats target in targetsQueuedToMove)
-        {
-            CombatantHover hover = target.repositionClone.combatSprite.GetComponent<CombatantHover>();
-
-            hover.createOutlineAndStartFade();
-        }
+        highlightRepositionClones(targetsQueuedToMove);
 
 		return false;
 	}
@@ -284,9 +300,9 @@ public class Selector : ICloneable
 
 		foreach (GridCoords targetTileCoord in targetTileCoords)
 		{
-			if (CombatGrid.combatantExistsAtCoords(targetTileCoord, out Stats targetCombatant) &&
-                    Helpers.hasQuality<Trait>(targetCombatant.traitContainer, t => t.isMandatoryTarget()) &&
-                    !targetCombatant.queuedToMove())
+			if (CombatGrid.tryGetCombatantAt(targetTileCoord, out Combatant targetCombatant) &&
+                    Helpers.hasQuality<Trait>(targetCombatant.stats.traitContainer, t => t.isMandatoryTarget()) &&
+                    !RepositionChainLookup.isQueuedToMove(targetCombatant.stats))
 			{
 				return true;
 			}
@@ -310,14 +326,15 @@ public class Selector : ICloneable
 		return getCoords();
 	}
 
-	public List<Stats> getAllTargets()
+	//one entry per selector cell with a Combatant on it, so a multi cell combatant appears once per cell it covers
+	public List<Combatant> getAllTargets()
 	{
         GridCoords[] targetTileCoords = getAllSelectorCoords();
-        List<Stats> allActionTargets = new List<Stats>();
+        List<Combatant> allActionTargets = new List<Combatant>();
 
         foreach (GridCoords targetTileCoord in targetTileCoords)
         {
-			if(CombatGrid.combatantExistsAtCoords(targetTileCoord, out Stats target))
+			if(CombatGrid.tryGetCombatantAt(targetTileCoord, out Combatant target))
 			{
                 allActionTargets.Add(target);
             }
@@ -326,27 +343,38 @@ public class Selector : ICloneable
 		return allActionTargets;
     }
 
-    public List<Stats> getAllPreviewTargetClones()
+    //one entry per Combatant, no matter how many of the selector's cells it covers
+    public List<Combatant> getAllUniqueTargets()
     {
-        List<Stats> allActionTargets = getAllTargets();
-		List<Stats> cloneTargets = new List<Stats>();
+        //the value is how many of the selector's cells the Combatant covers
+        Dictionary<Combatant, int> uniqueTargets = new Dictionary<Combatant, int>();
 
-        foreach (Stats target in allActionTargets)
+        foreach (GridCoords coord in getAllSelectorCoords())
         {
-			cloneTargets.Add(target.getPreviewClone());
+            if(!CombatGrid.tryGetCombatantAt(coord, out Combatant target))
+            {
+                continue;
+            }
+
+            uniqueTargets.TryGetValue(target, out int cellsCovered);
+            uniqueTargets[target] = cellsCovered + 1;
         }
 
-        return cloneTargets;
+        return uniqueTargets.Keys.ToList();
+    }
+
+    public List<Stats> getAllPreviewTargetClones()
+    {
+        return getAllTargets().Select(c => c.stats.getPreviewClone()).ToList();
     }
 
     public int countHealthBarOccurances(HealthBarManager healthBar)
     {
-        List<Stats> allActionTargets = getAllTargets();
         int healthBarOccurances = 0;
 
-        foreach (Stats target in allActionTargets)
+        foreach (Combatant target in getAllTargets())
         {
-			if(target.healthBarManager == healthBar)
+			if(target.primaryHealthBar == healthBar)
             {
                 healthBarOccurances++;
             }
@@ -366,7 +394,7 @@ public class Selector : ICloneable
         Color color = Color.white;
 
         if(CombatStateManager.inCombat && 
-            CombatStateManager.currentActivity == CurrentActivity.Tutorial &&
+            PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence &&
             template != SelectorTemplate.PlayerCursor)
         {
             switch(TutorialSequenceStep.getCurrentTutorialSelectorState())
@@ -391,14 +419,11 @@ public class Selector : ICloneable
                 color = Color.white;
             } else
             {
-                switch(CombatStateManager.currentActivity)
+                switch(PlayerStateManager.currentActivity)
                 {
                     case CurrentActivity.ChoosingAbility:
                     case CurrentActivity.ChoosingLocation:
                         color = ColorList.intimidateIndicatorOrange;
-                        break;
-                    case CurrentActivity.ChoosingTertiary:
-                        color = Color.yellow;
                         break;
                 }
             }
@@ -418,12 +443,12 @@ public class Selector : ICloneable
 		
 		foreach(GridCoords coords in allSelectorCoords)
 		{
-			if(CombatGrid.combatantExistsAtCoords(coords, out Stats target))
+			if(!CombatGrid.tryGetCombatantAt(coords, out Combatant target))
 			{
-				return false;
+				continue;
 			}
 
-			if(Helpers.hasQuality<Trait>(target.traitContainer, t => t.isImmobile())) 
+			if(Helpers.hasQuality<Trait>(target.stats.traitContainer, t => t.isImmobile()))
 			{
 				return true;
 			}

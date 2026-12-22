@@ -6,16 +6,16 @@ using UnityEngine.Events;
 public class CategoryType : IJournalCategory, IDescribable
 {
     private DescribableList listType;
+    private string _NPCName;
 
     public CategoryType(DescribableList listType)
     {
         this.listType = listType;
+        this._NPCName = NameSourceExtensions.splitCamelCase(listType.ToString());
     }
 
-    public string getName()
-    {
-        return listType.ToString();
-    }
+    public string displayName { get { return _NPCName; } }
+    public string uniqueName { get { return listType.ToString(); } }
 
     public List<IDescribable> getSubcategories()
     {
@@ -24,10 +24,7 @@ public class CategoryType : IJournalCategory, IDescribable
 
     #region IDescribable
 
-	public bool ineligible()
-    {
-        return false;
-    }
+	public bool ineligible => false;
 
     public GameObject getRowType(RowType rowType)
     {
@@ -56,12 +53,12 @@ public class CategoryType : IJournalCategory, IDescribable
 
 	public void describeSelfFull(DescriptionPanel panel)
     {
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
     }
 
 	public void describeSelfRow(DescriptionPanel panel)
     {
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
     }
 
 	public void setUpDecisionPanel(IDecisionPanel descisionPanel)
@@ -104,17 +101,31 @@ public class CategoryTitleListener : UIDescriptionPanelSlot
 
     private void OnDestroy()
     {
+        //this OnDestroy is the one Unity calls, so the base's listeners are taken off from here as well
+        removeListeners();
+
         Tab.OnListRetrieved.RemoveListener(updateCounter);
     }
 
 
     public void updateCounter(DescribableList listType)
     {
+        //every list fetched anywhere in the game comes through here, so a hidden journal would otherwise retitle itself after each one
+        if (hiddenWithItsScreen())
+        {
+            return;
+        }
+
         setPrimaryDescribable(new CategoryType(listType));
     }
 
     public override void updateCounter(IDescribable describable)
     {
+        if (hiddenWithItsScreen())
+        {
+            return;
+        }
+
         IJournalCategory category = describable as IJournalCategory;
 
         if(category == null || !listenForSubcategory)

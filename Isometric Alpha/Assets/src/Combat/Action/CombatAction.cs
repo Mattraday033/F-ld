@@ -5,136 +5,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using System.Linq;
+using System.Text.RegularExpressions;
 
-[System.Serializable]
-public struct GridCoords
-{
-	public readonly static GridCoords incrementNorth = new GridCoords(-1, 0);
-	public readonly static GridCoords incrementNorthEast = new GridCoords(-1, 1);
-	public readonly static GridCoords incrementEast = new GridCoords(0, 1);
-	public readonly static GridCoords incrementSouthEast = new GridCoords(1, 1);
-	public readonly static GridCoords incrementSouth = new GridCoords(1, 0);
-	public readonly static GridCoords incrementSouthWest = new GridCoords(1, -1);
-	public readonly static GridCoords incrementWest = new GridCoords(0, -1);
-	public readonly static GridCoords incrementNorthWest = new GridCoords(-1, -1);
 
-	public readonly static GridCoords[] increments = new GridCoords[]{incrementNorth, incrementNorthEast, incrementEast, incrementSouthEast,
-																incrementSouth, incrementSouthWest, incrementWest, incrementNorthWest};
 
-	public int row;
-	public int col;
-
-	public GridCoords(float r, float c)
-	{
-		row = (int) r;
-		col = (int) c;
-	}
-
-	public GridCoords(int r, int c)
-	{
-		row = r;
-		col = c;
-	}
-
-    public int sum()
-    {
-        return row + col;
-    }
-
-    public static GridCoords sum(GridCoords coords1, GridCoords coords2)
-    {
-        return new GridCoords(coords1.row + coords2.row, coords1.col + coords2.col);
-    }
-
-	public override string ToString()
-	{
-		return "(Row: " + row + ", Col: " + col + ")";
-	}
-
-	public Vector3 toVector3()
-	{
-        return CombatGrid.getPositionAt(row, col);
-	}
-
-	public Vector3Int toVector3Int()
-	{
-		return new Vector3Int(col, row, 0);
-	}
-
-	public override bool Equals(object obj)
-	{
-        GridCoords coords = getDefaultCoords();
-
-        try
-        {
-            coords = (GridCoords) obj;
-        } catch
-        {   
-            return false;
-        }
-
-		return (coords.row == row) && (coords.col == col);
-	}
-
-    public override int GetHashCode()
-    {
-        return (row.ToString() + "," + col.ToString()).GetHashCode();
-    }
-
-	public bool isWithinAllySection()
-	{
-		if (col < CombatGrid.colLeftBounds || col > CombatGrid.colRightBounds)
-		{
-			return false;
-		}
-
-		if (row > CombatGrid.allyRowLowerBounds || row < CombatGrid.allyRowUpperBounds)
-		{
-			return false;
-		}
-
-		return true;
-	}
-
-	public bool isWithinEnemySection()
-	{
-		if (col < CombatGrid.colLeftBounds || col > CombatGrid.colRightBounds)
-		{
-			return false;
-		}
-
-		if (row > CombatGrid.enemyRowLowerBounds || row < CombatGrid.enemyRowUpperBounds)
-		{
-			return false;
-		}
-
-		return true;
-	}
-
-	public GridCoords clone()
-	{
-		return new GridCoords(row, col);
-	}
-
-	public static GridCoords getDefaultCoords()
-	{
-		return new GridCoords(-1, -1);
-	}
-
-	public int distanceTo(GridCoords other)
-	{
-		return Math.Abs(row - other.row) + Math.Abs(col - other.col);
-	}
-}
-
-public enum CombatActionSaveType { Attack = 0, Ability = 1, ItemCombatAction = 2}
-
-public enum CombatAnimationType{ None, Projectile, Effect }
+public enum CombatActionState { NoAction, Calculation, Application, Animation }
 
 //a single thing that the player has selected themself or a party member to do during combat
 //Or a single thing the enemy has elected to do during their turn, typically based on logic explained in their trait descriptions
 [System.Serializable]
-public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertable, IDescribable, ISortable, IDescribableInBlocks
+public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertable, IDescribable, ISortable, IDescribableInBlocks, ICostSource
 {
 
     #region Constants
@@ -143,12 +23,15 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     private const string noCooldownMessage = "No Cooldown";
     private const string harmlessMessage = "Harmless";
     private const string cannotCritMessage = "Cannot Crit";
-    private const int noDamage = -1;
+    protected const int noDamage = -1;
     protected const int singleExuberanceStack = 1;
 
     #endregion
 
     #region Global Variables
+
+    public virtual int level => requiredStatLevel;
+    public virtual int requiredStatLevel => -1;
 
     public virtual bool onlyUsableDuringSurpriseRound
     {
@@ -156,53 +39,524 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         set { }
     }
 
-    public Stats actorStats;
-
-    private Selector _Selector;
-    protected Selector selector
-    {
-        get
-        {
-            return _Selector;
-        }
-        set
-        {
-            _Selector = value;
-        }
-    }
-
-    public int cooldownRemaining { get; private set; } = 0;
-
     public List<GridCoords> previousTargets = new List<GridCoords>();
 
     private Stats previewActor;
     public bool inPreviewMode { get; private set; } = false;
 
     public bool cannotDealDamage;
-    public bool useSpecialAttackAnimation = false;
+
+    #endregion
+
+    #region Boolean Properties
+
+    public virtual bool secondaryCoordsRequiresEmptySpace => false;
+    public virtual bool requiresSecondaryCoords => false;
+    public virtual bool requiresTertiaryCoords => false;
+    public virtual bool resetCoordsWhenChoosingTertiary => false; // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position
+    public virtual bool resetCoordsOnBackOutOfTertiary => false; // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position
+    public virtual bool usableWithoutItemsInInventory => true;
+
+    public bool actorIsPriorityAttacker
+    {
+        get
+        {
+            if (actorCoords.Equals(GridCoords.getDefaultCoords()) || actorStats == null)
+            {
+                return false;
+            }
+
+            return actorStats.isPriorityAttacker;
+        }
+    }
+
+    public bool actorIsLowPriorityAttacker
+    {
+        get
+        {
+            if (actorCoords.Equals(GridCoords.getDefaultCoords()) || actorStats == null)
+            {
+                return false;
+            }
+
+            return actorStats.isPriorityAttacker;
+        }
+    }
+
+    public virtual bool hasRepetitionsRemaining => false;
+    public virtual bool takesAWeaponSlot => false;
+    protected bool _RequiresAnAction = true;
+    public virtual bool requiresAnAction => _RequiresAnAction;
+    public virtual bool unactivatable => false;
+    public virtual bool canBePlacedInActionSlot => true;
+
+    public virtual bool autoApply => false;
+
+    //set from DamageParams in applySettings
+    protected bool _HealsTarget = false;
+    public virtual bool healsTarget => _HealsTarget;
+    public virtual bool targetMustBeDead => false;
+    public virtual bool killsCaster => false;
+    public virtual bool canBePlacedInPassiveSlot => false;
+    public virtual bool needsItemQuantityPanel => false;
+    public virtual bool multiActorAction => false;
+    public virtual bool meetsStatRequirement => true;
+    
+    public bool movesTarget => _QueuingUnits.contains<PushBack>() || (followUpAction != null && followUpAction._QueuingUnits.contains<Reposition>());
+
+    //each trait-removing TargetingLogic used by this action or any action that follows it
+    public List<TargetingLogic> traitRemovingLogics
+    {
+        get
+        {
+            List<TargetingLogic> found = new List<TargetingLogic>();
+
+            for(CombatAction action = this; action != null; action = action.followUpAction)
+            {
+                found.AddRange(action.targetingLogics.Where(l => l.removesTraits));
+            }
+
+            return found;
+        }
+    }
+
+    #endregion
+
+    #region Actor Stats
+
+    private Stats _ActorStats;
+    public virtual Stats actorStats
+    {
+        get
+        {
+            if(hasAssignedActor(out Stats actor))
+            {
+                return actor;
+            }
+
+            return null;
+        }
+        set
+        {
+            _ActorStats = value;
+
+            // if(_ActorStats?.usePlayerTargeting ?? false)
+            // {
+            //     selectorLogicModule?.resetSelector();
+            // }
+
+            giveActorToFollowUpAction();
+        }
+    }
+
+    public bool actorIsAlly => actorStats.positions.Any(p => CombatGrid.positionIsOnAlliedSide(p));
+    public virtual GridCoords actorCoords => actorStats.positions.Count > 0 ? actorStats.positions[0].clone() : GridCoords.getDefaultCoords();
+
+    public bool actorIsSlowed
+    {
+        get
+        {
+            if (actorStats == null)
+            {
+                return false;
+            }
+            else
+            {
+                return actorStats.isSlowed;
+            }
+        }
+    }
+
+    public virtual bool hasAssignedActor(out Stats currentActor)
+    {
+        if (inPreviewMode)
+        {
+            currentActor = previewActor;
+        }
+        else if (_ActorStats != null)
+        {
+            currentActor = _ActorStats;
+        }
+        else if (!CombatStateManager.inCombat)
+        {
+            currentActor = OverallUIManager.getCurrentPartyMember();
+        } else
+        {
+            currentActor = null;
+        }
+
+        return currentActor != null;
+    }
+
+    #endregion
+
+    #region Selector
+
+    protected SelectorLogicModule selectorLogicModule;
+    public bool selfTargeting => !selectorLogicModule.canMoveSelector;
+    public bool requiresTargeting => selectorLogicModule.requiresTargeting;    
+    public virtual bool targetsOnlyAllySection => selectorLogicModule.targetsOnlyAlliedSection;
+    public virtual bool targetsOnlyEmptySpace => selectorLogicModule.targetsOnlyEmptySpace;
+    public Selector selector
+    {
+        get
+        {
+            return selectorLogicModule.selector;
+        } set
+        {
+            selectorLogicModule.selector = value;
+        }
+    }
+    public Selector previewSelector
+    {
+        get
+        {
+            Selector preview = selector.clone();
+
+            preview.setToLocation(selectorLogicModule.selectorStartingCoords);
+
+            return preview;
+        }
+    }
+
+    public void resetSelector() { selectorLogicModule.resetSelector(); }
+
+    public void addPreviousTarget(GridCoords coords)
+    {
+        previousTargets.Add(coords);
+    }
+
+    public GridCoords getPreviousTarget()
+    {
+        GridCoords previousTarget = previousTargets[previousTargets.Count - 1];
+
+        previousTargets.RemoveAt(previousTargets.Count - 1);
+
+        return previousTarget;
+    }
+
+    public SelectorTemplate rangeTemplate => selectorLogicModule.rangeTemplate;
+
+	public virtual string rangeTitle => rangeTemplate.ToFriendlyString();
+
+    #endregion
+
+    #region Selector Assessment Logic 
+
+    public bool selectorIsValid()
+    {
+        return selectorLogicModule.hasValidSelector();
+    }
+
+    #endregion
+
+    #region Targeting Logic
+
+    protected List<TargetingLogic> _TargetingLogics;
+    public List<TargetingLogic> targetingLogics => _TargetingLogics;
+
+    #endregion
+
+    #region Activation Logic
+
+    protected CharacterAnimationType _ActivationAnimationType = CharacterAnimationType.Attack_Normal;
+	public virtual CharacterAnimationType activationAnimationType => _ActivationAnimationType;
+
+    protected List<ActivationLogic> _ActivationLogics;
+    public List<ActivationLogic> activationLogics
+    {
+        get
+        {
+            List<ActivationLogic> finalLogics = new List<ActivationLogic>();
+
+            if(targetingLogics.Count > 0)
+            {
+                finalLogics.Add(ActivationLogicList.activationAnimation);
+            }
+
+            finalLogics.AddRange(_ActivationLogics);
+
+            return finalLogics;
+        }
+    }
+
+    #endregion
+
+    #region Cooldown
+
+    protected int _MaximumCooldown;
+    public virtual int maximumCooldown => _MaximumCooldown;
+
+    public int cooldownRemaining { get; protected set; } = 0;
+
+    public string getMaximumCooldownForDisplay()
+    {
+        if (maximumCooldown - 1 <= 0)
+        {
+            return noCooldownMessage;
+        }
+        else if (maximumCooldown - 1 == 1)
+        {
+            return (maximumCooldown - 1) + " Round";
+        }
+        else
+        {
+            return (maximumCooldown - 1) + " Rounds";
+        }
+    }
+
+    public void setCooldownToMax() { cooldownRemaining = maximumCooldown; }
+
+    public void takeOffCooldown()
+    {
+        cooldownRemaining = 0;
+    }
+
+    public void tickDown()
+    {
+        if (cooldownRemaining > 0)
+        {
+            cooldownRemaining--;
+        }
+    }
+
+    #endregion
+
+    #region Sprite and GameObject
+
+    protected IconType _Icon;
+    public virtual IconType icon
+    {
+        get
+        {
+            return _Icon;
+        }
+        protected set
+        {
+            _Icon = value;
+        }
+    }
+
+    public Sprite iconSprite => IconSpriteList.getSprite(icon);
+
+    #endregion
+
+    #region Key and Descriptions
+
+    public abstract string key { get; }
+
+    protected UseDescriptionLogicModule useDescriptionLogicModule;
+    public string useDescription => useDescriptionLogicModule.useDescription;
+
+    //flavour text shown in italics on the action's description panel; empty for an action with none
+    public virtual string loreDescription => "";
+
+    public abstract string displayType { get; }
+    #endregion
+
+    #region Slots
+
+    public abstract int maximumSlots { get; }
+
+    #endregion
+
+    #region Source Item
+
+    //the item the action comes from, such as an attack's weapon or a usable item. Null for an action with no item, which ignores sets
+    public virtual Item sourceItem
+    {
+        get
+        {
+            return null;
+        }
+        set
+        {
+            //empty on purpose
+        }
+    }
 
     #endregion
 
     #region Constructors
 
-    public CombatAction(Stats actor, Selector selector)
+    //a static action given as followUpAction has to be declared above the action it follows, or it's still null here and
+    //the action is left with no follow up
+    public CombatAction(Stats actor,
+                        Catalog<IQueuingUnit> queuingUnits = null,
+                        List<ActivationLogic> activationLogics = null,
+                        List<TargetingLogic> targetingLogics = null,
+                        CombatAction followUpAction = null)
     {
-        this.actorStats = actor;
-        this.selector = selector;
+        _ActorStats = actor;
+        _ActivationLogics = activationLogics ?? new List<ActivationLogic>();
+        _TargetingLogics = targetingLogics ?? new List<TargetingLogic>();
+
+        //copied, so adding a ChargeActionCost in applySettings can't change a catalog the caller also gave to other actions
+        _QueuingUnits = queuingUnits != null ? new Catalog<IQueuingUnit>(queuingUnits.Values) : new Catalog<IQueuingUnit>();
+
+        setFollowUpAction(followUpAction);
+
+        if(_ActorStats != null)
+        {
+            giveActorToFollowUpAction();
+        }
+    }
+
+    //overrides call this after their own settings, so the costs it checks are already set
+    public virtual void applySettings(CombatActionSettings settings)
+    {
+        _HealsTarget = settings.damageParams.healsTarget;
+
+        if(!canBePlacedInActionSlot)
+        {
+            return;
+        }
+        
+        traitLogic = settings.traitParams.traitLogic;
+
+        //an action with costs has to charge them when it's queued, unless it was given its own ChargeActionCost
+        if(_QueuingUnits.get<ChargeActionCost>().Count == 0 && hasActionCost)
+        {
+            _QueuingUnits.Add(new ChargeActionCost());
+        }
+
+        if(targetingLogics.Count <= 0)
+        {
+            string damageFormula = getDamageFormula();
+
+            if(!string.IsNullOrEmpty(damageFormula) && 
+                !damageFormula.Equals(Constants.zeroRating))
+            {
+                targetingLogics.Add(TargetingLogicList.modifyHealth);
+                
+                if(appliedTrait != null)
+                {
+                    targetingLogics.Add(TargetingLogicList.applyTraitToAllDamaged);
+                }
+            } else if(appliedTrait != null)
+            {
+                targetingLogics.Add(TargetingLogicList.applyTraitToAllTargets);
+            }
+
+        }
+
+        selectorLogicModule = settings.selectorLogicModule;
+
+    }
+
+    #endregion
+
+    #region Queueing Actions
+
+    protected Catalog<IQueuingUnit> _QueuingUnits;
+    public IEnumerable<IQueuingUnit> queuingUnits => _QueuingUnits.Values;
+
+    #endregion
+
+    #region Follow Up Actions
+
+    //actions are the nodes of a doubly linked list. Each node is targeted right after the one before it is queued, and
+    //resolves right after the one before it does. Only the first is ever put in an action queue, so the others don't show in
+    //the action order or use up party actions
+    public CombatAction followUpAction { get; private set; }
+    public CombatAction previousAction { get; private set; }
+
+    //this action and everything after it in the list
+    public IEnumerable<CombatAction> actionChain
+    {
+        get
+        {
+            for(CombatAction action = this; action != null; action = action.followUpAction)
+            {
+                yield return action;
+            }
+        }
+    }
+
+    public CombatAction firstAction
+    {
+        get
+        {
+            CombatAction action = this;
+
+            while(action.previousAction != null)
+            {
+                action = action.previousAction;
+            }
+
+            return action;
+        }
+    }
+
+    public CombatAction lastAction
+    {
+        get
+        {
+            CombatAction action = this;
+
+            while(action.followUpAction != null)
+            {
+                action = action.followUpAction;
+            }
+
+            return action;
+        }
+    }
+
+    //copied, so the same action can be used on its own, or as the follow up of several others.
+    //The only place the two links are made, so they always agree
+    protected void setFollowUpAction(CombatAction followUp)
+    {
+        if(followUp == null)
+        {
+            followUpAction = null;
+            return;
+        }
+
+        if(followUp.hasActionCost)
+        {
+            Debug.LogError("Follow up action " + followUp.key + " has an action cost. Only the first action's cost is checked, so the cost belongs there.");
+        }
+
+        followUpAction = copyFollowUpAction(followUp);
+        followUpAction.previousAction = this;
+    }
+
+    private void giveActorToFollowUpAction()
+    {
+        if(followUpAction != null)
+        {
+            followUpAction.actorStats = _ActorStats;
+        }
+    }
+
+    private static CombatAction copyFollowUpAction(CombatAction followUp)
+    {
+        return followUp.clone();
     }
 
     #endregion
 
     #region Damage/Crit/Armor
 
+    public CritLogic critLogic { get; protected set; } = CritLogicList.rollAgainstCritFormula;
+    public bool rollCrit(Stats target) => critLogic.Invoke(getCritFormulaTotal(), target);
+
     public override string getDamageTotalForDisplay()
     {
-        if (cannotDealDamage || getDamageFormulaTotal() <= 0)
+        if (cannotDealDamage)
         {
             return harmlessMessage;
         }
 
-        return "" + getDamageFormulaTotal();
+        int damageFormulaTotal = getDamageFormulaTotal();
+
+        if (damageFormulaTotal <= 0)
+        {
+            return harmlessMessage;
+        }
+
+        return "" + damageFormulaTotal;
     }
 
     public override string getDamageFormulaForDisplay()
@@ -217,7 +571,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public override int getDamageFormulaTotal()
     {
-        return DamageCalculator.calculateFormula(getFinalDamageFormula(), getActorStats());
+        return DamageCalculator.calculateFormula(getFinalDamageFormula(), actorStats);
     }
 
     public override string getFinalDamageFormula()
@@ -235,10 +589,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         string finalCritFormula = gatherAllNonActionFormulas(a => a.getCritFormula());
         //DamageCalculator.combineFormulas(getCritFormula(), );
 
-        int critChance = DamageCalculator.calculateFormula(finalCritFormula, getStatSource());
-
+        //the crit chance only matters to a preview, so it's only worked out for one
         if (cannotDealDamage || 
-            (inPreviewMode && critChance < DamageCalculator.critAutoSuccessThreshold))
+            (inPreviewMode && DamageCalculator.calculateFormula(finalCritFormula, getStatSource()) < DamageCalculator.critAutoSuccessThreshold))
 		{
 			return Constants.zeroRating;
 		} 
@@ -248,17 +601,19 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public override int getCritFormulaTotal()
     {
-        return DamageCalculator.calculateFormula(getFinalCritFormula(), getActorStats());
+        return DamageCalculator.calculateFormula(getFinalCritFormula(), actorStats);
     }
 
     public override string getCritTotalForDisplay()
     {
-        if (getCritFormulaTotal() <= 0)
+        int critFormulaTotal = getCritFormulaTotal();
+
+        if (critFormulaTotal <= 0)
         {
             return cannotCritMessage;
         }
 
-        return getCritFormulaTotal() + "%";
+        return critFormulaTotal + "%";
     }
 
     public override string getCritFormulaForDisplay()
@@ -273,7 +628,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     protected virtual string gatherAllNonActionFormulas(FormulaDelegate<StatBoostSource> getFormula)
     {
-        string allStats = getAllOfOneStatFormula<StatBoostSource>(getStatSource().getAllStatBoosts(), t => getFormula(t));
+        string allStats = getAllOfOneStatFormula<StatBoostSource>(getStatSource().allStatBoosts, t => getFormula(t));
 
         return DamageCalculator.combineFormulas(getFormula(this), allStats);
     }
@@ -282,767 +637,117 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region Perform Combat Action
 
-    public virtual int findFinalDamage(Stats targetCombatant, bool isCrit)
-    {
-        int baseDamage = getDamageFormulaTotal();
-
-        if (targetCombatant == null || baseDamage == 0)
-        {
-            return -1;
-        }
-
-        Stats actor = getActorStats();
-
-        if (isCrit)
-        {
-            baseDamage = (int)(baseDamage * actor.getCritDamageMultiplier());
-            baseDamage += (int)((float)targetCombatant.getTotalHealth() * actor.getDevastatingCriticalPercentage()); //will return 0f if not a devastatingCritical
-        }
-
-        if (CombatStateManager.isPlayerSurpriseRound())
-        {
-            baseDamage = (int)((float)baseDamage * actor.getSurpriseDamageMultiplier());
-        }
-
-        int finalDamage = 0;
-        
-        if(healsTarget())
-        {
-            finalDamage = targetCombatant.modifyIncomingHealing(baseDamage);
-        } else
-        {
-            finalDamage = targetCombatant.modifyIncomingDamage(baseDamage, actor.getArmorPenetration());
-        }
-
-        return finalDamage;
-    }
-
-    public virtual void performCombatAction() //virtual because some abilities target the ground below their targets, such as GroundEffectAbility
-    {
-        playActivationAnimation();
-
-        performCombatAction(getSelector().getAllTargets());
-    }
-
-    public virtual void performCombatAction(List<Stats> targets)
-    {
-        int projectileNumber = 1;
-
-        Dictionary<Stats, int> skipLog = new Dictionary<Stats, int>();
-
-        foreach (Stats targetCombatant in targets)
-        {
-            int skips = 0;
-
-            if (skipLog.ContainsKey(targetCombatant))
-            {
-                skips = skipLog[targetCombatant];
-                skipLog[targetCombatant]++;
-            }
-            else
-            {
-                skipLog.Add(targetCombatant, 1);
-            }
-
-            projectileNumber += sendProjectileAt(targetCombatant.getPositionToHit(getSelector(), skips), targetCombatant, projectileNumber);
-
-            applyTrait(targetCombatant);
-        }
-    }
+    //only Clone replaces these, so each clone gets catalogs of its own
+    public Catalog<IActionUnit> actionCatalog { get; private set; } = new Catalog<IActionUnit>();
+    public Catalog<IAnimationUnit> animationCatalog { get; private set; } = new Catalog<IAnimationUnit>();
 
     #endregion
 
     #region Animations
 
-    public virtual void playActivationAnimation()
+    #region Animation Effects
+
+    public virtual ScriptOnLanding landingScript => null;
+
+    protected EffectAnimationType _EffectAnimationType = EffectAnimationType.Slash;
+    public virtual EffectAnimationType effectAnimationType
     {
-        if(useSpecialAttackAnimation)
+        get
         {
-            getActorStats().playSpecialAttackAnimation();
-        } else
-        {
-            getActorStats().playAttackAnimation();
+            return _EffectAnimationType;
         }
-    }
-
-    public virtual string getEffectAnimationType()
-    {
-        return EffectAnimationType.Slash.ToString();
-    }
-
-    #region Projectiles and Effects
-
-    public void createEffectAnimation(GridCoords targetCoords)
-    {
-        createEffectAnimation(targetCoords, false, noDamage, healsTarget(), targetMustBeDead());
-    }
-
-    public void createEffectAnimation(GridCoords targetCoords, bool crit, int damageNumber)
-    {
-        createEffectAnimation(targetCoords, crit, damageNumber, healsTarget(), targetMustBeDead());
-    }
-
-    public virtual void createEffectAnimation(GridCoords targetCoords, bool crit, int damageNumber, bool healsTarget, bool targetCanBeDead)
-    {
-        switch (getCombatAnimationType())
+        protected set
         {
-            case CombatAnimationType.None:
-                CombatAnimationManager.loadInvisibleProjectile(getActorCoords(), targetCoords, crit, damageNumber, healsTarget, targetCanBeDead);
-                break;
-            case CombatAnimationType.Projectile:
-                CombatAnimationManager.loadProjectile(getActorCoords(), targetCoords, crit, damageNumber, healsTarget, targetCanBeDead, getLandingScript());
-                break;
-            case CombatAnimationType.Effect:
-                CombatAnimationManager.loadInstantEffect(getEffectAnimationType(), targetCoords, crit, damageNumber, healsTarget, targetCanBeDead, getLandingScript(), getActorCoords());
-                break;
+            _EffectAnimationType = value;
         }
-    }
-
-    public virtual ScriptOnLanding getLandingScript()
-    {
-        return null;
-    }
-
-    public virtual int sendProjectileAt(GridCoords coords, Stats targetCombatant, int projectileNumber)
-    {
-        if (targetCombatant != null && getDamageFormula() != null &&
-            ((!targetMustBeDead() && targetCombatant.isAlive()) || (targetMustBeDead() && !targetCombatant.isAlive())))
-        {
-            bool crit = DamageCalculator.isACrit(getCritFormula(), getName());
-            int finalDamage = findFinalDamage(targetCombatant, crit);
-
-            if (!inPreviewMode)
-            {
-                if (crit && actorIsAlly())
-                {
-                    Exuberances.addExuberance(MultiStackProcType.YellowThorn, singleExuberanceStack);
-                }
-
-                if (healsTarget() && actorIsAlly())
-                {
-                    Exuberances.addExuberance(MultiStackProcType.GreenLeaf, singleExuberanceStack);
-                }
-
-                createEffectAnimation(coords, crit, finalDamage);
-            }
-
-            if (finalDamage >= 0)
-            {
-                targetCombatant.modifyCurrentHealth(finalDamage, healsTarget());
-            } 
-
-            return 1;
-        }
-
-        return 0;
-    }
-
-    public virtual int sendSecondaryProjectileAt(GridCoords coords, Stats targetCombatant, int projectileNumber)
-    {
-        if (targetCombatant != null && getDamageFormula() != null &&
-            ((!targetMustBeDead() && targetCombatant.isAlive()) || (targetMustBeDead() && !targetCombatant.isAlive())))
-        {
-            bool crit = DamageCalculator.isACrit(getCritFormula(), getName());
-            int finalDamage = findFinalDamage(targetCombatant, crit);
-
-            if (finalDamage >= 0)
-            {
-                if (!inPreviewMode)
-                {
-                    if (crit && actorIsAlly())
-                    {
-                        Exuberances.addExuberance(MultiStackProcType.YellowThorn, singleExuberanceStack);
-                    }
-
-                    if (healsTarget() && actorIsAlly())
-                    {
-                        Exuberances.addExuberance(MultiStackProcType.GreenLeaf, singleExuberanceStack);
-                    }
-
-                    createEffectAnimation(coords, crit, finalDamage);
-                }
-
-                targetCombatant.modifyCurrentHealth(finalDamage, healsTarget());
-
-                return 1;
-            }
-        }
-
-        return 0;
-    }
-
-    public int sendProjectileAt(GridCoords coords, Stats targetCombatant, int projectileNumber, bool noDamage)
-    {
-        if (targetCombatant != null && getDamageFormula() != null &&
-            ((!targetMustBeDead() && targetCombatant.isAlive()) || (targetMustBeDead() && !targetCombatant.isAlive())))
-        {
-            bool crit = DamageCalculator.isACrit(getCritFormula(), getName());
-            int finalDamage = findFinalDamage(targetCombatant, crit);
-            
-            targetCombatant.modifyCurrentHealth(finalDamage, healsTarget());
-
-            if (noDamage)
-            {
-                if (!inPreviewMode)
-                {
-                    if (crit)
-                    {
-                        Exuberances.addExuberance(MultiStackProcType.YellowThorn, singleExuberanceStack);
-                    }
-
-                    if (healsTarget() && actorIsAlly())
-                    {
-                        Exuberances.addExuberance(MultiStackProcType.GreenLeaf, singleExuberanceStack);
-                    }
-
-                    createEffectAnimation(coords, crit, finalDamage);
-                }
-
-                return 1;
-            }
-            else if (finalDamage >= 0)
-            {
-                if (!inPreviewMode)
-                {
-                    if (crit && actorIsAlly())
-                    {
-                        Exuberances.addExuberance(MultiStackProcType.YellowThorn, singleExuberanceStack);
-                    }
-
-                    if (healsTarget() && actorIsAlly())
-                    {
-                        Exuberances.addExuberance(MultiStackProcType.GreenLeaf, singleExuberanceStack);
-                    }
-
-                    createEffectAnimation(coords, crit, finalDamage);
-                }
-
-                return 1;
-            }
-        }
-
-        return 0;
-    }
-
-    public int sendProjectileAtSpace(GridCoords coords, int projectileNumber)
-    {
-        if (!inPreviewMode)
-        {
-            createEffectAnimation(coords);
-        }
-
-        return 1;
-    }
-
-    public int sendProjectileAt(GridCoords coords, Stats targetCombatant, int projectileNumber, int predeterminedDamage, bool predeterminedCrit)
-    {
-        if (targetCombatant != null &&
-            ((!targetMustBeDead() && targetCombatant.isAlive()) || (targetMustBeDead() && !targetCombatant.isAlive())))
-        {
-            targetCombatant.modifyCurrentHealth(predeterminedDamage, healsTarget());
-
-            if (predeterminedDamage >= 0 && !inPreviewMode)
-            {
-                if (predeterminedCrit && actorIsAlly())
-                {
-                    Exuberances.addExuberance(MultiStackProcType.YellowThorn, singleExuberanceStack);
-                }
-
-                if (healsTarget() && actorIsAlly())
-                {
-                    Exuberances.addExuberance(MultiStackProcType.GreenLeaf, singleExuberanceStack);
-                }
-
-                createEffectAnimation(coords, predeterminedCrit, predeterminedDamage);
-                return 1;
-            }
-        }
-
-        return 0;
     }
 
     #endregion
-
-    #endregion
-
-    #region Sprite and GameObject
-
-    public virtual string getIconName()
-    {
-        throw new IOException("The base class version of getIconName() was called extraneously");
-    }
-
-
-    public Sprite getIconSprite()
-    {
-        return Helpers.loadSpriteFromResources(getIconName());
-    }
-
-    public virtual void highlightActorSprites()
-    {
-        Stats actorStats = getActorStats();
-
-        if (actorStats != null && !(actorStats is null))
-        {
-            actorStats.setOutline();
-        }
-    }
-
-    public virtual void removeHighlightFromActorSprites()
-    {
-        Stats actorStats = getActorStats();
-
-        if (actorStats != null && !(actorStats is null))
-        {
-            actorStats.removeOutline();
-        }
-
-        SelectorManager.declareSelectors();
-    }
-
-    #endregion
-
-    #region Cooldown
-
-    public virtual int getMaximumCooldown()
-    {
-        return 1;
-    }
-
-    public string getMaximumCooldownForDisplay()
-    {
-        if (getMaximumCooldown() - 1 <= 0)
-        {
-            return noCooldownMessage;
-        }
-        else if (getMaximumCooldown() - 1 == 1)
-        {
-            return (getMaximumCooldown() - 1) + " Round";
-        }
-        else
-        {
-            return (getMaximumCooldown() - 1) + " Rounds";
-        }
-    }
-
-    public virtual int getCooldownRemaining()
-    {
-        return cooldownRemaining;
-    }
-
-    public virtual void setCooldownToMax()
-    {
-        setCooldownRemaining(1);
-
-    }
-
-    public void setCooldownRemaining(int cooldownRemaining)
-    {
-        this.cooldownRemaining = cooldownRemaining;
-    }
-
-    public virtual void takeOffCooldown()
-    {
-        setCooldownRemaining(0);
-    }
-
-    public void tickDown()
-    {
-        if (cooldownRemaining > 0)
-        {
-            setCooldownRemaining(cooldownRemaining - 1);
-        }
-    }
-
-    public virtual CombatAnimationType getCombatAnimationType()
-    {
-        return CombatAnimationType.Effect;
-    }
-
-    #endregion
-
-    #region Targeting and Selector
-
-    public virtual Selector getTargetSelector() //used for finding selectors when enemies are targeting
-    {
-        SelectorManager selectorManager = SelectorManager.getInstance();
-        Stats actor = getActorStats();
-
-        List<Stats> listOfTargets;
-
-        if (actor.shouldTargetEnemy())
-        {
-            listOfTargets = CombatGrid.getAllAliveEnemyCombatants();
-        }
-        else
-        {
-            listOfTargets = CombatGrid.getAllAliveAllyCombatants();
-        }
-
-        if (isSelfTargeting())
-        {
-            Selector selector = SelectorFactory.buildByTemplate(getRangeTemplate());
-            selector.setToLocation(getActorCoords());
-            return selector;
-        }
-
-        return actor.traitContainer.findTargetLocation(SelectorFactory.buildByTemplate(getRangeTemplate()), listOfTargets);
-    }
-
-    public void addPreviousTarget(GridCoords coords)
-    {
-        previousTargets.Add(coords);
-    }
-
-    public GridCoords getPreviousTarget()
-    {
-        GridCoords previousTarget = previousTargets[previousTargets.Count - 1];
-
-        previousTargets.RemoveAt(previousTargets.Count - 1);
-
-        return previousTarget;
-    }
-
-    public virtual Selector getSelector()
-    {
-        return selector;
-    }
-
-    public virtual bool isSelfTargeting()
-    {
-        return false;
-    }
-
-    public virtual GridCoords getSecondaryCoords()
-    {
-        throw new IOException("Base version of getSecondaryCoords() was called erroneously");
-    }
-
-    public virtual void setSecondaryCoords(GridCoords coords)
-    {
-        throw new IOException("Base version of setSecondaryCoords() was called erroneously");
-    }
-
-    public virtual bool secondaryCoordsRequiresEmptySpace()
-    {
-        return false;
-    }
-
-    public virtual bool requiresSecondaryCoords()
-    {
-        return false;
-    }
-    public virtual bool requiresTertiaryCoords()
-    {
-        return false;
-    }
-
-    public virtual bool resetCoordsWhenChoosingTertiary() // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position 
-    {
-        return false;
-    }
-
-    public virtual bool resetCoordsOnBackOutOfTertiary() // if true, when the player backs out of choosing the tertiary target, then the previous selector will snap to it's default position 
-    {
-        return false;
-    }
-
-    public virtual bool targetsAllySection()
-    {
-        return false;
-    }
-
-    public virtual bool targetsOnlyEmptySpace()
-    {
-        return false;
-    }
-
-    public virtual bool tertiaryCoordsRequiresEmptySpace()
-    {
-        throw new IOException("The base class version of tertiaryCoordsRequiresEmptySpace() was called extraneously");
-    }
-
-    public virtual void setTertiaryCoords(GridCoords coords)
-    {
-        throw new IOException("The base class version of setTertiaryCoords() was called extraneously");
-    }
-
-    public virtual Selector getNewRange()
-    {
-        return SelectorFactory.buildByTemplate(getRangeTemplate());
-    }
-
-    public virtual SelectorTemplate getRangeTemplate()
-    {
-        return SelectorTemplate.Single;
-    }
-
-	public virtual string getRangeTitle()
-	{
-		return getRangeTemplate().ToFriendlyString();
-	}
-
-    public virtual void setSelector(Selector selector)
-    {
-        this.selector = selector;
-    }
-
-    public virtual GridCoords getActorCoords()
-    {
-        return actorStats.positions.Count > 0 ? actorStats.positions[0].clone() : GridCoords.getDefaultCoords();
-    }
-
-    protected Stats getActorStats()
-    {
-        if(hasAssignedActor(out Stats actor))
-        {
-            return actor;
-        }
-
-        return null;
-    }
-
-    public virtual bool hasAssignedActor(out Stats currentActor)
-    {
-        if (inPreviewMode)
-        {
-            currentActor = previewActor;
-        }
-        else if (actorStats != null)
-        {
-            currentActor = actorStats;
-        }
-        else if (!CombatStateManager.inCombat)
-        {
-            currentActor = OverallUIManager.getCurrentPartyMember();
-        } else
-        {
-            currentActor = null;
-        }
-
-        return currentActor != null;
-    }
-
-    public virtual GridCoords getTargetCoords()
-    {
-        if (getSelector() != null)
-        {
-            return getSelector().getCoords();
-        }
-        else
-        {
-            return GridCoords.getDefaultCoords();
-        }
-    }
-
-    public Vector3 getTargetPosition()
-    {
-        return CombatGrid.getPositionAt(getTargetCoords());
-    }
-
-    public virtual Vector3 getTertiaryPosition()
-    {
-        throw new IOException("Called base version of getTertiaryPosition");
-    }
-
-    public virtual Selector getTertiarySelector()
-    {
-        Selector tertiarySelector = SelectorFactory.buildByTemplate(SelectorTemplate.Single);
-
-        //if (!tertiaryCoords.Equals(GridCoords.getDefaultCoords()))
-        //{
-        //    tertiarySelector.setToLocation(tertiaryCoords); 
-        //}
- 
-        return tertiarySelector;
-    }
-
-    // public virtual void setActorCoords(GridCoords newPosition)
-    // {
-    //     if (actorStats == null)
-    //     {
-    //         actorStats = CombatGrid.combatantExistsAtCoords(newPosition);
-    //     }
-    //     else
-    //     {
-    //         actorStats.positions = new List<GridCoords> { newPosition };
-    //     }
-    // }
-
-    public virtual void setActor(Stats actor)
-    {
-        this.actorStats = actor;
-    }
 
     #endregion
 
     #region Traits
 
+    protected TraitLogic traitLogic;
+    protected Trait _AppliedTrait;
+
+    public virtual Trait appliedTrait
+    {
+        get
+        {
+            Trait appliedTraitClone = traitLogic != null ? traitLogic(this)?.clone() : _AppliedTrait?.clone();
+
+            if(appliedTraitClone != null)
+            {
+                appliedTraitClone.traitApplier = actorStats;
+                return appliedTraitClone;
+            } else
+            {
+                return null;
+            }
+        }
+    }
+
     //sometimes you want an applied trait, but you don't want to describe it as in the case of activated passives which
     //apply a trait that is basically a copy of their ability description. In this case it would be redundant to describe
-    //both, and in these cases the action should reimplement getAppliedTraitForDescription() to return null or another trait
-    public virtual Trait getAppliedTraitForDescription()
-    {
-        return getAppliedTrait();
-    }
+    //both, and in these cases the action should reimplement appliedTraitForDescription to return null or another trait
+    public virtual Trait appliedTraitForDescription => appliedTrait;
 
     //nonapplied related traits are traits that may be related to an action, but aren't directly applied by it, such as the
     //afraid trait with the activated passive Devastating Criticals. It's applied by a random chance on crit, not applied by the
     //activated passive ability itself.
-    public virtual List<Trait> getNonAppliedRelatedTraits()
-    {
-        return new List<Trait>();
-    }
+    public virtual List<Trait> nonAppliedRelatedTraits => new List<Trait>();
 
     public virtual List<Trait> getTraitsToDescribe()
     {
         List<Trait> listOfTraits = new List<Trait>();
 
-        listOfTraits.AddRange(getNonAppliedRelatedTraits());
+        listOfTraits.AddRange(nonAppliedRelatedTraits);
 
-        if (getAppliedTraitForDescription() != null)
+        if (appliedTraitForDescription != null)
         {
-            listOfTraits.Add(getAppliedTraitForDescription());
+            listOfTraits.Add(appliedTraitForDescription);
         }
 
         return listOfTraits;
-    }
-
-    public virtual Trait getAppliedTrait()
-    {
-        return null;
-    }
-
-    public virtual void applyTrait(Stats target, Trait traitToApply = null)
-    {
-        if(traitToApply == null)
-        {
-            traitToApply = getAppliedTrait();
-        }
-
-        if (target == null || traitToApply == null)
-        {
-            return;
-        }
-
-        if(checkForResistance(target, traitToApply))
-        {
-            foreach (GridCoords targetCoords in target.positions)
-            {
-                DamageNumberPopup.createResistPopUp(targetCoords, CombatGrid.getPositionAt(targetCoords), CombatAnimationManager.getInstance().damageNumberCanvas);
-            }
-            return;
-        }
-
-        traitToApply.traitApplier = getActorStats();
-
-        if (!inPreviewMode && actorIsAlly() && traitToApply.isBuff())
-        {
-            Exuberances.addExuberance(MultiStackProcType.BlueShield, singleExuberanceStack);
-        }
-
-        if (!inPreviewMode && actorIsAlly() && traitToApply.isDebuff())
-        {
-            Exuberances.addExuberance(MultiStackProcType.YellowThorn, singleExuberanceStack);
-        }
-
-        target.addTrait(traitToApply);
-    }
-
-    private bool checkForResistance(Stats target, Trait traitToApply = null)
-    {
-        if(traitToApply == null)
-        {
-            traitToApply = getAppliedTrait();
-        }
-
-        if(!traitToApply.isDebuff())
-        {
-            return false;
-        }
-
-        if(traitToApply.traitType == TraitType.Wound && target.rollAgainstWoundResistance())
-        {
-            return true;
-        } 
-        
-        if(traitToApply.traitType == TraitType.Mental && target.rollAgainstMentalResistance())
-        {
-            return true;
-        } 
-
-        return false;
-    }
-    #endregion
-
-    #region Queueing Actions
-
-    public virtual void queueingAction()
-    {
-	    chargeActorActionCost();
-    }
-
-    public virtual void unqueueingAction()
-    {
-        refundActorActionCost();
-    }
-
-    public virtual void activatingAction()
-    {
-        //empty on purpose
     }
 
     #endregion
 
     #region Action Costs
 
-    public virtual int[] getActionCosts()
+    //what the action costs to use, by cost type. An action with no entries is free.
+    //A cost of 0 is still a cost: the actor must have that cost type's trait, and the cost shows on the action's button
+    private Dictionary<ActionCostType, CombatActionCost> actionCosts = new Dictionary<ActionCostType, CombatActionCost>();
+
+    //a new list each time, in the order the costs were set, so adding to or removing from it doesn't change the action
+    public List<CombatActionCost> costs => actionCosts.Values.ToList();
+
+    public bool hasActionCost => actionCosts.Count > 0;
+
+    //stores a copy of each cost. ActionCostType.None is skipped, as it isn't a cost, and a repeated cost type replaces the earlier one
+    protected void setCosts(IEnumerable<CombatActionCost> newCosts)
     {
-        return new int[] { 0 };
+        foreach (CombatActionCost cost in newCosts)
+        {
+            if (cost == null || cost.costType == ActionCostType.None)
+            {
+                continue;
+            }
+
+            actionCosts[cost.costType] = cost.clone();
+        }
     }
 
-    public virtual ActionCostType[] getActionCostTypes()
+    //makes the action free, such as for a copy used as a follow up, where only the first action's cost is charged
+    protected void clearActionCosts()
     {
-        return new ActionCostType[] { ActionCostType.None };
+        actionCosts.Clear();
     }
 
     #endregion
 
     #region Boolean Getters
-
-    public virtual bool usableWithoutItemsInInventory()
-    {
-        return true;
-    }
-
-    public bool actorIsPriorityAttacker()
-    {
-        if (getActorCoords().Equals(GridCoords.getDefaultCoords()) || getActorStats() == null)
-        {
-            return false;
-        }
-
-        return getActorStats().isPriorityAttacker();
-    }
-
-    public bool actorIsLowPriorityAttacker()
-    {
-        if (getActorCoords().Equals(GridCoords.getDefaultCoords()) || getActorStats() == null)
-        {
-            return false;
-        }
-
-        return getActorStats().isPriorityAttacker();
-    }
-
-    public virtual bool hasRepetitionsRemaining()
-    {
-        return false;
-    }
-    public virtual bool takesAWeaponSlot()
-    {
-        return false;
-    }
 
     public bool hasAvailableSlots(IActionArrayStorage actionArrayStorage)
     {
@@ -1054,143 +759,14 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         return combatActionArray.hasAvailableSlots(this);
     }
 
-    public virtual bool requiresAnAction()
-    {
-        return true;
-    }
-
-    public virtual bool unactivatable()
-    {
-        return false;
-    }
-
-    public virtual bool canBePlacedInActionSlot()
-    {
-        return true;
-    }
-
-    public bool actorIsSlowed()
-    {
-        if (getActorStats() == null)
-        {
-            return false;
-        }
-        else
-        {
-            return getActorStats().isSlowed();
-        }
-    }
-
-    public virtual bool autoApply()
-    {
-        return false;
-    }
-
-    public bool actorIsAlly()
-    {
-        return getActorStats().positions.Any(p => CombatGrid.positionIsOnAlliedSide(p));
-    }
-
-    public virtual bool healsTarget()
-    {
-        return false;
-    }
-
-    public virtual bool targetMustBeDead()
-    {
-        return false;
-    }
-
-    public virtual bool repositionsCaster()
-    {
-        return false;
-    }
-
-    public virtual bool killsCaster()
-    {
-        return false;
-    }
-
-    public virtual bool canBePlacedInPassiveSlot()
-    {
-        return false;
-    }
-
-    public virtual bool needsItemQuantityPanel()
-    {
-        return false;
-    }
-
-    public virtual bool movesTarget()
-    {
-        return false;
-    }
-
-    public virtual bool multiActorAction()
-    {
-        return false;
-    }
-
-    #endregion
-
-    #region Passive Benefits
-
-    public virtual int getRedStacksAtStart()
-    {
-        return 0;
-    }
-
-    public virtual int getBlueStacksAtStart()
-    {
-        return 0;
-    }
-
-    public virtual int getYellowStacksAtStart()
-    {
-        return 0;
-    }
-
-    public virtual int getGreenStacksAtStart()
-    {
-        return 0;
-    }
-
     #endregion
 
     #region Miscellaneous
 
-    public virtual bool actorIsPartOfAction(Stats actor)
-    {
-        if(actor == null)
-        {
-            return false;
-        }
+    //played through CombatActionUtil.playEquipSFX/playUnequipSFX
+    public virtual SFXType equipSFX => SFXType.ActionEquip;
+    public virtual SFXType unequipSFX => SFXType.ActionUnequip;
 
-        return actor.Equals(getActorStats());
-    }
-
-    public virtual void playEquipSFX()
-    {
-        AudioManager.playAudioClipAsSingleton(SFXType.ActionEquip);
-    }
-
-    public virtual void playUnequipSFX()
-    {
-        AudioManager.playAudioClipAsSingleton(SFXType.ActionUnequip);
-    }
-
-
-    public virtual void applySettings(CombatActionSettings settings)
-    {
-        //empty on purpose
-    }
-
-    public abstract string getUseDescription();
-
-    public virtual string getKey()
-    {
-        throw new IOException("The base class version of getKey() was called extraneously");
-    }
 
 	public override bool Equals(object obj)
 	{
@@ -1203,16 +779,16 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
         if(CombatStateManager.inCombat && actorStats != null)
         {
-		    return action.getName().Equals(getName()) && actorStats.Equals(action.actorStats);            
+		    return action.uniqueName.Equals(uniqueName) && actorStats.Equals(action.actorStats);
         } else
         {
-		    return action.getName().Equals(getName());           
+		    return action.uniqueName.Equals(uniqueName);
         }
 	}
 
     public override int GetHashCode()
     {
-        return getName().GetHashCode();
+        return uniqueName.GetHashCode();
     }
 
     public virtual void onAddToAbilityMenu() //for updating things like checking for source item quantity
@@ -1222,52 +798,30 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public void setToPreviewMode()
     {
-        previewActor = getActorStats().clone();
+        previewActor = actorStats.clone();
 
         inPreviewMode = true;
-    }
-
-    public virtual int getSaveType()
-    {
-        throw new IOException("The base class version of getSaveType() was called extraneously");
-    }
-
-    public virtual Item getSourceItem()
-    {
-        return null;
-    }
-
-    public virtual void setSourceItem(Item sourceItem)
-    {
-
-    }
-
-    public abstract string getDisplayType();
-
-    public virtual int getMaximumSlots()
-    {
-        return 1;
     }
 
     public virtual void addSlotsTextToRow(DescriptionPanel panel)
     {
         CombatActionArray combatActionArray = OverallUIManager.getCurrentActionArray();
 
-        if(!ineligible() && getMaximumSlots() > 0 && combatActionArray != null)
+        if(!ineligible && maximumSlots > 0 && combatActionArray != null)
         {
-            DescriptionPanel.setText(panel.slotsUsedText, combatActionArray.getSlotsUsedOnAction(this) + "/" + getMaximumSlots());
+            DescriptionPanel.setText(panel.slotsUsedText, combatActionArray.getSlotsUsedOnAction(this) + "/" + maximumSlots);
         }
     }
 
     public virtual string getMaximumSlotsForDisplay()
     {
-        if (getMaximumSlots() <= 0)
+        if (maximumSlots <= 0)
         {
             return noSlotsRequiredMessage;
         }
         else
         {
-            return getMaximumSlots() + " Slot(s)";
+            return maximumSlots + " Slot(s)";
         }
     }
 
@@ -1276,15 +830,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         return null;
     }
 
-    public virtual int getRequiredStatLevel()
-    {
-        //returns -1 if it doesn't require a stat level
-        return -1;
-    }
-
     public string getRequiredStatLevelForDisplay()
     {
-        int reqLevel = getRequiredStatLevel();
+        int reqLevel = requiredStatLevel;
 
         if(reqLevel < 1)
         {
@@ -1297,6 +845,10 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     //convertToJson is for save files, you will never need to save an actions coords so actor/target coords are not saved
     public abstract string convertToJson();
 
+    //saves written before getSaveType() was retired end each action with a "CombatActionSaveType" tag, sometimes missing
+    //its closing quote. The type is now read from the json itself, so the tag is stripped and ignored
+    private static readonly Regex legacySaveTypeTag = new Regex(",\"CombatActionSaveType\":\"\\d\"?");
+
     public static CombatAction extractFromJson(Stats statsSource, string json)
     {
         if (json == null || json.ToLower().Equals("null"))
@@ -1304,21 +856,23 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
             return null;
         }
 
-        json = json.Replace("\"CombatActionSaveType\":\"0}", "\"CombatActionSaveType\":\"0\"}");
-        json = json.Replace("\"CombatActionSaveType\":\"1}", "\"CombatActionSaveType\":\"1\"}");
-        json = json.Replace("\"CombatActionSaveType\":\"2}", "\"CombatActionSaveType\":\"2\"}");
+        json = legacySaveTypeTag.Replace(json, "");
 
-        string[] kvps = json.Replace("{", "").Replace("}", "").Replace("\"", "").Split(",");
-        int saveType = int.Parse(kvps[kvps.Length - 1].Split(":")[1]);
-
-        switch (saveType)
+        if (json.Contains(Ability.sourceAbilityElementName))
         {
-            case (int)CombatActionSaveType.Attack:
-                return new Attack(statsSource, (Weapon)SaveBlueprint.convertJsonToItem(json));
-            case (int)CombatActionSaveType.Ability:
-                return AbilityList.getAbility(statsSource, kvps[0].Split(":")[1]);
-            case (int)CombatActionSaveType.ItemCombatAction:
-                return new ItemCombatAction(statsSource, (UsableItem)SaveBlueprint.convertJsonToItem(json));
+            //older ability json is missing its opening quote, so it's read by hand rather than as json
+            string abilityKey = json.Replace("{", "").Replace("}", "").Replace("\"", "").Split(":")[1];
+
+            return CombatActionList.getCombatAction(statsSource, abilityKey);
+        }
+
+        //checked by type rather than through getCombatAction, so a weapon always loads as an Attack as it did before
+        switch (SaveBlueprint.convertJsonToItem(json))
+        {
+            case Weapon weapon:
+                return new Attack(statsSource, weapon);
+            case CombatItem combatItem:
+                return new ItemCombatAction(statsSource, combatItem);
             default:
                 return null;
         }
@@ -1346,19 +900,37 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public object Clone()
     {
-        return MemberwiseClone();
+        CombatAction clone = (CombatAction)MemberwiseClone();
+
+        //costs are mutable, so a clone gets its own copies rather than sharing the original's
+        clone.actionCosts = actionCosts.ToDictionary(pair => pair.Key, pair => pair.Value.clone());
+
+        //units belong to the run that made them, so a clone starts with empty catalogs rather than sharing the original's
+        clone.actionCatalog = new Catalog<IActionUnit>();
+        clone.animationCatalog = new Catalog<IAnimationUnit>();
+
+        //same entries in new lists, so adding or removing an entry on a clone leaves the original alone
+        clone._TargetingLogics = new List<TargetingLogic>(_TargetingLogics);
+        clone._QueuingUnits = new Catalog<IQueuingUnit>(_QueuingUnits.Values);
+
+        //clone() gives the clone a module and follow ups of its own. Until then it has none, so setting its actor can't reset
+        //the original's selector or change the actor of the original's follow ups. Nothing comes before it, as the action
+        //before the original still leads to the original
+        clone.selectorLogicModule = null;
+        clone.previousAction = null;
+        clone.followUpAction = null;
+
+        return clone;
     }
 
     public virtual CombatAction clone()
     {
         CombatAction clone = (CombatAction)Clone();
 
-        clone.setActor(actorStats);
+        clone.actorStats = actorStats;
 
-        if (getSelector() != null)
-        {
-            clone.setSelector(getSelector().clone());
-        }
+        //after the actor, since setting that resets the selector
+        clone.selectorLogicModule = selectorLogicModule?.clone(clone);
 
         if (previousTargets != null)
         {
@@ -1370,6 +942,9 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
             }
         }
 
+        //after the actor too, as setting it resets the selectors of the follow ups
+        clone.setFollowUpAction(followUpAction);
+
         return clone;
     }
 
@@ -1377,7 +952,16 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     {
         CombatAction actionClone = clone();
 
-        actionClone.setActor(statsSource);
+        actionClone.actorStats = statsSource;
+
+        return actionClone;
+    }
+
+    public CombatAction clone(Selector newSelector)
+    {
+        CombatAction actionClone = clone();
+
+        actionClone.selectorLogicModule = selectorLogicModule.clone(actionClone, newSelector);
 
         return actionClone;
     }
@@ -1386,30 +970,29 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     #region ISortable
 
-    public virtual int getQuantity()
+    public virtual int quantity => 0;
+    public int worth
     {
-        return 0;
+        get
+        {
+            throw new NotImplementedException("CombatActions cannot be sorted by Worth.");
+        }
     }
-    public int getWorth()
-    {
-        throw new NotImplementedException("CombatActions cannot be sorted by Worth.");
-    }
-    public virtual string getType()
-    {
-        return getDisplayType();
-    }
+    public virtual string type => displayType;
 
-    public string getSubtype()
+    public string subtype
     {
-        throw new NotImplementedException("CombatActions cannot be sorted by Subtype.");
+        get
+        {
+            throw new NotImplementedException("CombatActions cannot be sorted by Subtype.");
+        }
     }
-    public virtual int getLevel()
+    public int number
     {
-        return 1;
-    }
-    public int getNumber()
-    {
-        throw new NotImplementedException("CombatActions cannot be sorted by Number.");
+        get
+        {
+            throw new NotImplementedException("CombatActions cannot be sorted by Number.");
+        }
     }
 
     #endregion
@@ -1418,7 +1001,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public override Stats getStatSource()
     {
-        return getActorStats();
+        return actorStats;
     }
 
     #endregion
@@ -1438,17 +1021,8 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
             case RowType.StatRequirements:
                 rowTypeName = PrefabNames.playerAbilityRow;
                 break;
-            case RowType.CompanionAbilities:
-                rowTypeName = PrefabNames.companionAbilityRow;
-                break;
-            case RowType.AbilityEditor:
-                rowTypeName = PrefabNames.actionEditorRow;
-                break;
             case RowType.CombatActionOrder:
                 rowTypeName = PrefabNames.combatCombatActionOrderRow;
-                break;
-            case RowType.LevelUp:
-                rowTypeName = PrefabNames.actionLevelUpDescriptionPanels;
                 break;
             default:
                 throw new IOException("Incompatible RowType: " + rowType);
@@ -1470,17 +1044,6 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
         {
             case PanelType.Builder:
                 panelTypeName = PrefabNames.descriptionPanelBuilder;
-                break;
-            case PanelType.Combat:
-            case PanelType.CombatHover:
-                panelTypeName = PrefabNames.actionHoverDescriptionPanel;
-                break;
-            case PanelType.Standard:
-            case PanelType.AbilityEditor:
-                panelTypeName = PrefabNames.actionDescPanelFull;
-                break;
-            case PanelType.GlossaryDescription:
-                panelTypeName = PrefabNames.perkDescriptionPanelFull;
                 break;
             default:
                 throw new IOException("Unknown PanelType: " + panelType);
@@ -1505,17 +1068,17 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     {
         panel.setObjectBeingDescribed(this);
 
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
 
         DescriptionPanel.setText(panel.damageText, getDamageTotalForDisplay());
         DescriptionPanel.setText(panel.critRatingText, getCritTotalForDisplay());
-        DescriptionPanel.setText(panel.rangeText, getRangeTitle());
-        DescriptionPanel.setText(panel.typeText, getDisplayType());
+        DescriptionPanel.setText(panel.rangeText, rangeTitle);
+        DescriptionPanel.setText(panel.typeText, displayType);
         DescriptionPanel.setText(panel.amountText, getMaximumSlotsForDisplay());
         DescriptionPanel.setText(panel.timerText, getMaximumCooldownForDisplay());
-        DescriptionPanel.setText(panel.useDescriptionText, getUseDescription());
+        DescriptionPanel.setText(panel.useDescriptionText, useDescription);
 
-        DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(getIconName()));
+        DescriptionPanel.setImage(panel.iconPanel, iconSprite);
 
         /* commented out because apparently getIconBackgroundColor() doesn't exist (was thinking fo traits
 			may implement later
@@ -1529,13 +1092,13 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
     {
         panel.setObjectBeingDescribed(this);
 
-        DescriptionPanel.setText(panel.nameText, getName());
+        DescriptionPanel.setText(panel.nameText, displayName);
 
-        DescriptionPanel.setImage(panel.iconPanel, Helpers.loadSpriteFromResources(getIconName()));
+        DescriptionPanel.setImage(panel.iconPanel, iconSprite);
 
-        if(getActorStats() != null)
+        if(actorStats != null)
         {
-            getActorStats().setHeadSprite(panel);
+            actorStats.setHeadSprite(panel);
         }
     }
 
@@ -1544,21 +1107,19 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     }
 
-    public virtual bool ineligible()
+    public virtual bool ineligible
     {
-        if (CombatStateManager.inCombat && getActorStats().isStunned())
+        get
         {
-            return true;
+            if (CombatStateManager.inCombat && actorStats.isStunned)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
-        else
-        {
-            return false;
-        }
-    }
-
-    public virtual bool meetsStatRequirement()
-    {
-        return true;
     }
 
     public virtual List<IDescribable> getRelatedDescribables()
@@ -1568,23 +1129,7 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
     public bool canPayActionCost(Stats caster)
     {
-        return caster.canPayActionCost(getActionCostTypes(), getActionCosts());
-    }
-
-    public void chargeActorActionCost()
-    {
-        if (!getActionCostTypes().Contains(ActionCostType.None))
-        {
-            getActorStats().payActionCost(getActionCostTypes(), getActionCosts());
-        }
-    }
-
-    public void refundActorActionCost()
-    {
-        if (!getActionCostTypes().Contains(ActionCostType.None))
-        {
-            getActorStats().refundActionCost(getActionCostTypes(), getActionCosts());
-        }
+        return caster.canPayActionCost(this);
     }
 
     public bool buildableWithBlocks()
@@ -1607,21 +1152,21 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
 
         List<DescriptionPanelBuildingBlock> buildingBlocks = new List<DescriptionPanelBuildingBlock>();
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(getName()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getNameBlock(displayName));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(getType(), HoverMessageList.actionTypePrefix + getType()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getActionTypeBlock(type, HoverMessageList.actionTypePrefix + type));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getDamageBlock(getDamageTotalForDisplay(), getDamageFormulaForDisplay()));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getCritBlock(getCritTotalForDisplay(), getCritFormulaForDisplay()));
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(getRangeTitle()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getRangeBlock(rangeTitle));
 
         buildingBlocks.Add(DescriptionPanelBuildingBlock.getCooldownBlock(getMaximumCooldownForDisplay()));
 
-        // if (getAppliedTrait() != null)
+        // if (appliedTrait != null)
         // {
-        //     buildingBlocks.Add(DescriptionPanelBuildingBlock.getDurationBlock(getAppliedTrait().getMaxRoundsLeftForDisplay()));
+        //     buildingBlocks.Add(DescriptionPanelBuildingBlock.getDurationBlock(appliedTrait.getMaxRoundsLeftForDisplay()));
         // }
 
         if (!CombatStateManager.inCombat)
@@ -1629,13 +1174,13 @@ public abstract class CombatAction : StatBoostSource, ICloneable, IJSONConvertab
             buildingBlocks.Add(DescriptionPanelBuildingBlock.getSlotsBlock(getMaximumSlotsForDisplay()));
         }
 
-        buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(getUseDescription()));
+        buildingBlocks.Add(DescriptionPanelBuildingBlock.getDescriptionBlock(useDescription));
 
-        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: getIconName()));
+        buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: icon));
 
-        if(!requiresAnAction())
+        if(!requiresAnAction)
         {
-            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, iconName: IconList.noActionRequiredIconName));
+            buildingBlocks.Add(new DescriptionPanelBuildingBlock(DescriptionPanelBuildingBlockType.Icon, icon: IconType.NoActionRequired));
         }
 
         //buildingBlocks.Add(DescriptionPanelBuildingBlock.getDurationBlock(getCritTotalForDisplay()));

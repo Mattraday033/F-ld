@@ -24,9 +24,9 @@ public class PartyGridSection : GridRow
             if(namePanel != null && nameText != null)
             {
                 namePanel.SetActive(true);
-                nameText.text = descriptionPanel.getObjectBeingDescribed().getName().Replace(PartyManager.playerMarker, "");
+                nameText.text = descriptionPanel.getObjectBeingDescribed().displayName;
 
-                OnPortraitHover.Invoke(descriptionPanel.getObjectBeingDescribed().getName(), true);
+                OnPortraitHover.Invoke(descriptionPanel.getObjectBeingDescribed().uniqueName, true);
             }
         }
     }
@@ -41,6 +41,12 @@ public class PartyGridSection : GridRow
             formationHandler.primaryStatSlot.setPrimaryDescribable(State.formation);
         }
 
+        clearHover();
+    }
+
+    //also called when the party screen is hidden, since a portrait that is switched off mid-hover never gets OnPointerExit
+    public void clearHover()
+    {
         if(namePanel != null && nameText != null)
         {
             namePanel.SetActive(false);

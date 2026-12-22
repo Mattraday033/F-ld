@@ -15,9 +15,13 @@ public class SideScreenButtonManager : MonoBehaviour
 
     public void setCurrentScreenType(ScreenType screenType)
     {
+        EscapeStack.escapeAll();
+
         OverallUIManager.changeScreen(screenType);
         
-        PlayerOOCStateManager.setCurrentActivity(OOCActivity.inUI);
+        PlayerStateManager.setCurrentActivity(CurrentActivity.InUI);
+
+        ScreenOpenProbe.step("setCurrentActivity");
 	}
 
 	public static SideScreenButtonManager getInstance()
