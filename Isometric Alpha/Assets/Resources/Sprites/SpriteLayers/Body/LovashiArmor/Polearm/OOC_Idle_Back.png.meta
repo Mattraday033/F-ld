@@ -11,9 +11,6 @@ TextureImporter:
   - first:
       213: -1388222741185560755
     second: OOC_Idle_Back_2
-  - first:
-      213: 5802419329599263093
-    second: OOC_Idle_Back_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -174,28 +171,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: OOC_Idle_Back_3
-      rect:
-        serializedVersion: 2
-        x: 492
-        y: 0
-        width: 164
-        height: 164
-      alignment: 9
-      pivot: {x: 0.5, y: 0.25}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 571df9243a5568050800000000000000
-      internalID: 5802419329599263093
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -213,7 +188,6 @@ TextureImporter:
       OOC_Idle_Back_0: -5549512374458186981
       OOC_Idle_Back_1: -9096240930502350990
       OOC_Idle_Back_2: -1388222741185560755
-      OOC_Idle_Back_3: 5802419329599263093
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
