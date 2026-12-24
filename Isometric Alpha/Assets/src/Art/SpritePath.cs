@@ -6,6 +6,12 @@
 public enum SpritePath
 {
     NoSprite, // reserved: no asset
+    Body_LovashiArmor_Javelin_Attack_Normal_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Attack_Normal_Back
+    Body_LovashiArmor_Javelin_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Attack_Normal_Front
+    Body_LovashiArmor_Javelin_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Idle_Back
+    Body_LovashiArmor_Javelin_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Idle_Front
+    Body_LovashiArmor_NoWeapon_Attack_Special_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Attack_Special_Back
+    Body_LovashiArmor_NoWeapon_Attack_Special_Front, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Attack_Special_Front
     Body_LovashiArmor_NoWeapon_Death_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Death_Back
     Body_LovashiArmor_NoWeapon_Death_Front, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Death_Front
     Body_LovashiArmor_NoWeapon_OOC_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/OOC_Idle_Back
@@ -14,16 +20,92 @@ public enum SpritePath
     Body_LovashiArmor_NoWeapon_Run_Back_Right, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Run_Back_Right
     Body_LovashiArmor_NoWeapon_Run_Front_Left, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Run_Front_Left
     Body_LovashiArmor_NoWeapon_Run_Front_Right, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Run_Front_Right
-    Body_LovashiArmor_NoWeapon_Special_Attack_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Special_Attack_Back
-    Body_LovashiArmor_NoWeapon_Special_Attack_Front, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Special_Attack_Front
     Body_LovashiArmor_NoWeapon_Wounded_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Wounded_Back
     Body_LovashiArmor_NoWeapon_Wounded_Front, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Wounded_Front
+    Body_LovashiArmor_OneHandedSwing_Attack_Normal_Back, // Sprites/SpriteLayers/Body/LovashiArmor/OneHandedSwing/Attack_Normal_Back
+    Body_LovashiArmor_OneHandedSwing_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/OneHandedSwing/Attack_Normal_Front
+    Body_LovashiArmor_OneHandedWeapon_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/OneHandedWeapon/Idle_Back
+    Body_LovashiArmor_OneHandedWeapon_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/OneHandedWeapon/Idle_Front
+    Body_LovashiArmor_Polearm_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Polearm/Idle_Back
+    Body_LovashiArmor_Polearm_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Polearm/Idle_Front
     Body_LovashiArmor_Polearm_OOC_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Polearm/OOC_Idle_Back
     Body_LovashiArmor_Polearm_OOC_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Polearm/OOC_Idle_Front
+    Body_LovashiArmor_ShieldAxe_Attack_Normal_Back, // Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Attack_Normal_Back
+    Body_LovashiArmor_ShieldAxe_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Attack_Normal_Front
+    Body_LovashiArmor_ShieldAxe_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Idle_Back
+    Body_LovashiArmor_ShieldAxe_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Idle_Front
     Body_LovashiArmor_TwoHandedStab_Attack_Normal_Back, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Attack_Normal_Back
     Body_LovashiArmor_TwoHandedStab_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Attack_Normal_Front
     Body_LovashiArmor_TwoHandedStab_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Idle_Back
     Body_LovashiArmor_TwoHandedStab_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Idle_Front
+    Body_LovashiArmor_TwoHandedSwing_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedSwing/Attack_Normal_Front
+    Body_LovashiArmor_Whip_Attack_Normal_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Whip/Attack_Normal_Back
+    Body_LovashiArmor_Whip_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Whip/Attack_Normal_Front
+    Body_LovashiArmor_Whip_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Whip/Idle_Back
+    Body_LovashiArmor_Whip_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Whip/Idle_Front
+    Cloak_Attack_Normal_Back, // Sprites/SpriteLayers/Cloak/Attack_Normal_Back
+    Cloak_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak/Attack_Normal_Front
+    Cloak_Attack_Normal_FrontExecutioner, // Sprites/SpriteLayers/Cloak/Attack_Normal_Front - Executioner
+    Cloak_Attack_Special_Back, // Sprites/SpriteLayers/Cloak/Attack_Special_Back
+    Cloak_Attack_Special_Front, // Sprites/SpriteLayers/Cloak/Attack_Special_Front
+    Cloak_Death_Front, // Sprites/SpriteLayers/Cloak/Death_Front
+    Cloak_Death_back, // Sprites/SpriteLayers/Cloak/Death_back
+    Cloak_Idle_Back, // Sprites/SpriteLayers/Cloak/Idle_Back
+    Cloak_Idle_Front, // Sprites/SpriteLayers/Cloak/Idle_Front
+    Cloak_OOC_Idle_Back, // Sprites/SpriteLayers/Cloak/OOC_Idle_Back
+    Cloak_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak/OOC_Idle_Front
+    Cloak_Run_Back_Left, // Sprites/SpriteLayers/Cloak/Run_Back_Left
+    Cloak_Run_Back_Right, // Sprites/SpriteLayers/Cloak/Run_Back_Right
+    Cloak_Run_Front_Left, // Sprites/SpriteLayers/Cloak/Run_Front_Left
+    Cloak_Run_Front_Right, // Sprites/SpriteLayers/Cloak/Run_Front_Right
+    Cloak_Wounded_Back, // Sprites/SpriteLayers/Cloak/Wounded_Back
+    Cloak_Wounded_Front, // Sprites/SpriteLayers/Cloak/Wounded_Front
+    Cloak_Back_Cloak_Lovashi_Short_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Attack_Normal_Front
+    Cloak_Back_Cloak_Lovashi_Short_Attack_Special_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Attack_Special_Front
+    Cloak_Back_Cloak_Lovashi_Short_Death_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Death_Front
+    Cloak_Back_Cloak_Lovashi_Short_Idle_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Idle_Front
+    Cloak_Back_Cloak_Lovashi_Short_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/OOC_Idle_Front
+    Cloak_Back_Cloak_Lovashi_Short_Run_Front_Left, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Run_Front_Left
+    Cloak_Back_Cloak_Lovashi_Short_Run_Front_Right, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Run_Front_Right
+    Cloak_Back_Cloak_Lovashi_Short_Wounded_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Wounded_Front
+    Cloak_Back_Quiver_Javelin_Attack_Normal_Back, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Attack_Normal_Back
+    Cloak_Back_Quiver_Javelin_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Attack_Normal_Front
+    Cloak_Back_Quiver_Javelin_Attack_Special_Back, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Attack_Special_Back
+    Cloak_Back_Quiver_Javelin_Attack_Special_Front, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Attack_Special_Front
+    Cloak_Back_Quiver_Javelin_Idle_Front, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Idle_Front
+    Cloak_Back_Quiver_Javelin_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/OOC_Idle_Front
+    Cloak_Back_Quiver_Javelin_Run_Back_Left, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Run_Back_Left
+    Cloak_Back_Quiver_Javelin_Run_Back_Right, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Run_Back_Right
+    Cloak_Back_Quiver_Javelin_Run_Front_Left, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Run_Front_Left
+    Cloak_Back_Quiver_Javelin_Run_Front_Right, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Run_Front_Right
+    Cloak_Back_Quiver_Javelin_Wounded_Front, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Wounded_Front
+    Cloak_Front_Cloak_Lovashi_Short_Attack_Normal_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Attack_Normal_Back
+    Cloak_Front_Cloak_Lovashi_Short_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Attack_Normal_Front
+    Cloak_Front_Cloak_Lovashi_Short_Attack_Special_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Attack_Special_Back
+    Cloak_Front_Cloak_Lovashi_Short_Attack_Special_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Attack_Special_Front
+    Cloak_Front_Cloak_Lovashi_Short_Death_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Death_Back
+    Cloak_Front_Cloak_Lovashi_Short_Death_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Death_Front
+    Cloak_Front_Cloak_Lovashi_Short_Idle_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Idle_Back
+    Cloak_Front_Cloak_Lovashi_Short_Idle_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Idle_Front
+    Cloak_Front_Cloak_Lovashi_Short_OOC_Idle_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/OOC_Idle_Back
+    Cloak_Front_Cloak_Lovashi_Short_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/OOC_Idle_Front
+    Cloak_Front_Cloak_Lovashi_Short_Run_Back_Left, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Run_Back_Left
+    Cloak_Front_Cloak_Lovashi_Short_Run_Back_Right, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Run_Back_Right
+    Cloak_Front_Cloak_Lovashi_Short_Run_Front_Left, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Run_Front_Left
+    Cloak_Front_Cloak_Lovashi_Short_Run_Front_Right, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Run_Front_Right
+    Cloak_Front_Cloak_Lovashi_Short_Wounded_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Wounded_Back
+    Cloak_Front_Cloak_Lovashi_Short_Wounded_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Wounded_Front
+    Cloak_Front_Quiver_Javelin_Attack_Normal_Back, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Attack_Normal_Back
+    Cloak_Front_Quiver_Javelin_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Attack_Normal_Front
+    Cloak_Front_Quiver_Javelin_Attack_Special_Front, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Attack_Special_Front
+    Cloak_Front_Quiver_Javelin_Idle_Back, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Idle_Back
+    Cloak_Front_Quiver_Javelin_Idle_Front, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Idle_Front
+    Cloak_Front_Quiver_Javelin_OOC_Idle_Back, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/OOC_Idle_Back
+    Cloak_Front_Quiver_Javelin_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/OOC_Idle_Front
+    Cloak_Front_Quiver_Javelin_Run_Front_Left, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Run_Front_Left
+    Cloak_Front_Quiver_Javelin_Run_Front_Right, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Run_Front_Right
+    Cloak_Front_Quiver_Javelin_Wounded_Back, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Wounded_Back
+    Cloak_Front_Quiver_Javelin_Wounded_Front, // Sprites/SpriteLayers/Cloak_Front/Quiver_Javelin/Wounded_Front
     Face_Short_Goatee_Back, // Sprites/SpriteLayers/Face/Short_Goatee/Back
     Face_Short_Goatee_Front, // Sprites/SpriteLayers/Face/Short_Goatee/Front
     Face_Short_Goatee_OOC_Idle_Front, // Sprites/SpriteLayers/Face/Short_Goatee/OOC_Idle_Front
@@ -31,6 +113,71 @@ public enum SpritePath
     Hair_Short_Ruffled_Back, // Sprites/SpriteLayers/Hair/Short_Ruffled/Back
     Hair_Short_Ruffled_Front, // Sprites/SpriteLayers/Hair/Short_Ruffled/Front
     Head_Human, // Sprites/SpriteLayers/Head/Human
+    Shield_Back_ShieldAxe_Attack_Normal_Back, // Sprites/SpriteLayers/Shield_Back/ShieldAxe/Attack_Normal_Back
+    Shield_Back_ShieldAxe_Attack_Normal_Front, // Sprites/SpriteLayers/Shield_Back/ShieldAxe/Attack_Normal_Front
+    Shield_Back_ShieldAxe_Attack_Special_Front, // Sprites/SpriteLayers/Shield_Back/ShieldAxe/Attack_Special_Front
+    Shield_Back_ShieldAxe_Idle_Back, // Sprites/SpriteLayers/Shield_Back/ShieldAxe/Idle_Back
+    Shield_Back_ShieldAxe_OOC_Idle_Front, // Sprites/SpriteLayers/Shield_Back/ShieldAxe/OOC_Idle_Front
+    Shield_Back_ShieldAxe_Run_Front_Left, // Sprites/SpriteLayers/Shield_Back/ShieldAxe/Run_Front_Left
+    Shield_Back_ShieldAxe_Run_Front_Right, // Sprites/SpriteLayers/Shield_Back/ShieldAxe/Run_Front_Right
+    Shield_Front_ShieldAxe_Attack_Normal_Back, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/Attack_Normal_Back
+    Shield_Front_ShieldAxe_Attack_Normal_Front, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/Attack_Normal_Front
+    Shield_Front_ShieldAxe_Attack_Special_Back, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/Attack_Special_Back
+    Shield_Front_ShieldAxe_Idle_Back, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/Idle_Back
+    Shield_Front_ShieldAxe_Idle_Front, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/Idle_Front
+    Shield_Front_ShieldAxe_OOC_Idle_Back, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/OOC_Idle_Back
+    Shield_Front_ShieldAxe_Run_Back_Left, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/Run_Back_Left
+    Shield_Front_ShieldAxe_Run_Back_Right, // Sprites/SpriteLayers/Shield_Front/ShieldAxe/Run_Back_Right
+    Weapon_OneHandedSword_Idle_Back, // Sprites/SpriteLayers/Weapon/OneHandedSword/Idle_Back
+    Weapon_Pickaxe_Idle_Back, // Sprites/SpriteLayers/Weapon/Pickaxe/Idle_Back
+    Weapon_Pickaxe_Idle_Front, // Sprites/SpriteLayers/Weapon/Pickaxe/Idle_Front
+    Weapon_TwoHandedAxe_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon/TwoHandedAxe/Attack_Normal_Front
+    Weapon_TwoHandedAxe_Idle_Back, // Sprites/SpriteLayers/Weapon/TwoHandedAxe/Idle_Back
+    Weapon_TwoHandedAxe_Idle_Front, // Sprites/SpriteLayers/Weapon/TwoHandedAxe/Idle_Front
+    Weapon_TwoHandedAxe_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon/TwoHandedAxe/OOC_Idle_Back
+    Weapon_TwoHandedAxe_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon/TwoHandedAxe/OOC_Idle_Front
+    Weapon_Whip_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon/Whip/Attack_Normal_Back
+    Weapon_Whip_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon/Whip/Attack_Normal_Front
+    Weapon_Whip_Idle_Back, // Sprites/SpriteLayers/Weapon/Whip/Idle_Back
+    Weapon_Whip_Idle_Front, // Sprites/SpriteLayers/Weapon/Whip/Idle_Front
+    Weapon_Whip_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon/Whip/OOC_Idle_Back
+    Weapon_Whip_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon/Whip/OOC_Idle_Front
+    Weapon_Back_Club_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/Club/Attack_Normal_Back
+    Weapon_Back_Club_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/Club/Attack_Normal_Front
+    Weapon_Back_Club_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/Club/Idle_Back
+    Weapon_Back_Club_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/Club/Idle_Front
+    Weapon_Back_Javelin_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/Javelin/Attack_Normal_Back
+    Weapon_Back_Javelin_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/Javelin/Attack_Normal_Front
+    Weapon_Back_Javelin_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/Javelin/Idle_Back
+    Weapon_Back_Javelin_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/Javelin/Idle_Front
+    Weapon_Back_Knife_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/Knife/Attack_Normal_Back
+    Weapon_Back_Knife_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/Knife/Attack_Normal_Front
+    Weapon_Back_Knife_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/Knife/Idle_Back
+    Weapon_Back_Knife_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/Knife/Idle_Front
+    Weapon_Back_OneHandedSword_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/OneHandedSword/Attack_Normal_Back
+    Weapon_Back_OneHandedSword_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/OneHandedSword/Attack_Normal_Front
+    Weapon_Back_OneHandedSword_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/OneHandedSword/Idle_Back
+    Weapon_Back_OneHandedSword_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/OneHandedSword/Idle_Front
+    Weapon_Back_Pickaxe_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/Pickaxe/Attack_Normal_Back
+    Weapon_Back_Pickaxe_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/Pickaxe/Attack_Normal_Front
+    Weapon_Back_Pickaxe_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/Pickaxe/Idle_Back
+    Weapon_Back_Pickaxe_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/Pickaxe/Idle_Front
+    Weapon_Back_ShieldAxe_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Attack_Normal_Back
+    Weapon_Back_ShieldAxe_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Attack_Normal_Front
+    Weapon_Back_ShieldAxe_Attack_Special_Front, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Attack_Special_Front
+    Weapon_Back_ShieldAxe_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Idle_Front
+    Weapon_Back_ShieldAxe_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/OOC_Idle_Back
+    Weapon_Back_ShieldAxe_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/OOC_Idle_Front
+    Weapon_Back_ShieldAxe_Run_Back_Left, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Run_Back_Left
+    Weapon_Back_ShieldAxe_Run_Back_Right, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Run_Back_Right
+    Weapon_Back_ShieldAxe_Run_Front_Left, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Run_Front_Left
+    Weapon_Back_ShieldAxe_Run_Front_Right, // Sprites/SpriteLayers/Weapon_Back/ShieldAxe/Run_Front_Right
+    Weapon_Back_SpearGreat_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/SpearGreat/Attack_Normal_Back
+    Weapon_Back_SpearGreat_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/SpearGreat/Attack_Normal_Front
+    Weapon_Back_SpearGreat_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/SpearGreat/Idle_Back
+    Weapon_Back_SpearGreat_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearGreat/Idle_Front
+    Weapon_Back_SpearGreat_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/SpearGreat/OOC_Idle_Back
+    Weapon_Back_SpearGreat_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearGreat/OOC_Idle_Front
     Weapon_Back_SpearSimple_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Attack_Normal_Back
     Weapon_Back_SpearSimple_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Attack_Normal_Front
     Weapon_Back_SpearSimple_Death_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Death_Back
@@ -39,4 +186,36 @@ public enum SpritePath
     Weapon_Back_SpearSimple_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Idle_Front
     Weapon_Back_SpearSimple_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/OOC_Idle_Back
     Weapon_Back_SpearSimple_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/OOC_Idle_Front
+    Weapon_Back_TwoHandedHammer_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/TwoHandedHammer/Attack_Normal_Back
+    Weapon_Back_TwoHandedHammer_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/TwoHandedHammer/Attack_Normal_Front
+    Weapon_Back_TwoHandedHammer_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/TwoHandedHammer/Idle_Back
+    Weapon_Back_TwoHandedHammer_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/TwoHandedHammer/Idle_Front
+    Weapon_Back_TwoHandedHammer_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/TwoHandedHammer/OOC_Idle_Back
+    Weapon_Back_TwoHandedHammer_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/TwoHandedHammer/OOC_Idle_Front
+    Weapon_Front_Club_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Front/Club/Attack_Normal_Back
+    Weapon_Front_Club_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Front/Club/Attack_Normal_Front
+    Weapon_Front_Club_Idle_Front, // Sprites/SpriteLayers/Weapon_Front/Club/Idle_Front
+    Weapon_Front_Javelin_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Front/Javelin/Attack_Normal_Back
+    Weapon_Front_Javelin_Idle_Back, // Sprites/SpriteLayers/Weapon_Front/Javelin/Idle_Back
+    Weapon_Front_Knife_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Front/Knife/Attack_Normal_Front
+    Weapon_Front_OneHandedSword_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Front/OneHandedSword/Attack_Normal_Back
+    Weapon_Front_OneHandedSword_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Front/OneHandedSword/Attack_Normal_Front
+    Weapon_Front_Pickaxe_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Front/Pickaxe/Attack_Normal_Back
+    Weapon_Front_Pickaxe_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Front/Pickaxe/Attack_Normal_Front
+    Weapon_Front_ShieldAxe_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Attack_Normal_Back
+    Weapon_Front_ShieldAxe_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Attack_Normal_Front
+    Weapon_Front_ShieldAxe_Attack_Special_Back, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Attack_Special_Back
+    Weapon_Front_ShieldAxe_Axeman_OOC_Idle_FrontSheet, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Axeman_OOC_Idle_Front Sheet
+    Weapon_Front_ShieldAxe_Idle_Back, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Idle_Back
+    Weapon_Front_ShieldAxe_Idle_Front, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Idle_Front
+    Weapon_Front_ShieldAxe_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/OOC_Idle_Back
+    Weapon_Front_ShieldAxe_Run_Back_Left, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Run_Back_Left
+    Weapon_Front_ShieldAxe_Run_Back_Right, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Run_Back_Right
+    Weapon_Front_ShieldAxe_Run_Front_Left, // Sprites/SpriteLayers/Weapon_Front/ShieldAxe/Run_Front_Left
+    Weapon_Front_SpearGreat_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Front/SpearGreat/Attack_Normal_Back
+    Weapon_Front_SpearGreat_Idle_Back, // Sprites/SpriteLayers/Weapon_Front/SpearGreat/Idle_Back
+    Weapon_Front_SpearGreat_Idle_Front, // Sprites/SpriteLayers/Weapon_Front/SpearGreat/Idle_Front
+    Weapon_Front_TwoHandedHammer_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Front/TwoHandedHammer/Attack_Normal_Back
+    Weapon_Front_TwoHandedHammer_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Front/TwoHandedHammer/Attack_Normal_Front
+    Weapon_Front_TwoHandedHammer_Idle_Front, // Sprites/SpriteLayers/Weapon_Front/TwoHandedHammer/Idle_Front
 }

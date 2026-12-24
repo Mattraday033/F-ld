@@ -46,6 +46,8 @@ public class Attack : CombatAction, IJSONConvertable
         this.selectorLogicModule = mainHandWeapon.selectorLogicModule.clone(this);
 
         useDescriptionLogicModule = new ConstructedUseDescription(this);
+
+        _QueuingUnits.Add(new SetActorWeaponAppearance());
     }
 
 	public override string key => getMainHandWeapon().getKey();

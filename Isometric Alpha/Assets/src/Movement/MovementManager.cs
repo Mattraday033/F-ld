@@ -57,6 +57,13 @@ public class MovementManager : MonoBehaviour
     {
         allMovementTrackers = new List<MovementTracker>();
         currentMovements = new Dictionary<MovementTracker, Coroutine>();
+
+        //a combat left waiting would otherwise fire on the first step in the next area, for an enemy that is gone
+        if (combatWait != null)
+        {
+            combatWait.cancel();
+        }
+
         combatWait = null;
 
         LoadSaveFile.OnLoadResetData.RemoveListener(initializeMovementManager);
@@ -330,12 +337,21 @@ public class MovementManager : MonoBehaviour
                 allMovementTrackers[positionIndex].cancelMovement();
             }
 
-            if (allMovementTrackers[positionIndex].gameObject.activeSelf == true &&
+            //only one combat can be waiting at a time: a second CombatWait would add its own listener and start a second combat
+            if (combatWait == null &&
+                allMovementTrackers[positionIndex].gameObject.activeSelf == true &&
                 cellsAreAdjacent(PlayerMovement.getInstance().endingPosition, allMovementTrackers[positionIndex].endingPosition))
             {
                 combatWait = new CombatWait(allMovementTrackers[positionIndex] as EnemyMovement);
             }
         }
+    }
+
+    //true from the step that reaches an enemy until the combat transition has covered the screen,
+    //so the player can't take another step and change the positions the surprise is worked out from
+    public static bool combatPending()
+    {
+        return combatWait != null || FadeToBlackManager.isMidCombatTransition();
     }
 
     public bool cellsAreAdjacent(Vector3 first, Vector3 second)
@@ -550,7 +566,14 @@ public class CombatWait
     {
         this.enemyMovement = enemyMovement;
 
-        MovementManager.OnMoveFinished.AddListener(prepCombat);
+        //OnStepFinished rather than OnMoveFinished: OnMoveFinished only fires once the player stops, so holding
+        //a direction would let the player walk past the enemy before combat started
+        MovementManager.OnStepFinished.AddListener(prepCombat);
+    }
+
+    public void cancel()
+    {
+        MovementManager.OnStepFinished.RemoveListener(prepCombat);
     }
 
     private void prepCombat(int movementIndex)
@@ -560,10 +583,9 @@ public class CombatWait
             return;
         }
 
-        
-        enemyMovement.prepCombat();
-
+        cancel();
         MovementManager.combatWait = null;
-        MovementManager.OnMoveFinished.RemoveListener(prepCombat);
+
+        enemyMovement.prepCombat();
     }
 }

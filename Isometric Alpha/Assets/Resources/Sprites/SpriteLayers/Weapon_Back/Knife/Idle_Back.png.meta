@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: 8aba02f3d98804b4482479eed5191c87
+guid: cbf9e150284833b46b00db0e713fe6c6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6695671669733577337
-    second: Special_Attack_Back_0
+      213: -5317118704249281167
+    second: Combat_Idle_Back_0
+  - first:
+      213: 7671559944527155372
+    second: Combat_Idle_Back_1
+  - first:
+      213: -3848950175257399393
+    second: Combat_Idle_Back_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,7 +106,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Special_Attack_Back_0
+      name: Combat_Idle_Back_0
       rect:
         serializedVersion: 2
         x: 0
@@ -110,15 +116,59 @@ TextureImporter:
       alignment: 9
       pivot: {x: 0.5, y: 0.25}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 78d22e077123413a0800000000000000
-      internalID: -6695671669733577337
+      spriteID: 175e2a4b5bcc536b0800000000000000
+      internalID: -5317118704249281167
       vertices: []
-      indices:
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Combat_Idle_Back_1
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 0
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca018a6bf1bd67a60800000000000000
+      internalID: 7671559944527155372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Combat_Idle_Back_2
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 0
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9fea9d4538c59ac0800000000000000
+      internalID: -3848950175257399393
+      vertices: []
+      indices: 
       edges: []
       weights: []
     outline: []
@@ -135,7 +185,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Special_Attack_Back_0: -6695671669733577337
+      Combat_Idle_Back_0: -5317118704249281167
+      Combat_Idle_Back_1: 7671559944527155372
+      Combat_Idle_Back_2: -3848950175257399393
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

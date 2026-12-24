@@ -18,7 +18,12 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, IAppearanceSou
     {
         get
         {
-            return Costume.getDefaultCostume();
+            return new Costume  (
+                        bodyType: equippedItems[Armor.bodySlotIndex] != null ? equippedItems[Armor.bodySlotIndex].bodyType : BodyType.LovashiArmor,
+                        facialFeatureType: equippedItems[Armor.headSlotIndex] != null ? equippedItems[Armor.headSlotIndex].facialFeatureType : FacialFeatureType.None, 
+                        hairType: equippedItems[Armor.headSlotIndex] != null ? equippedItems[Armor.headSlotIndex].hairType : HairType.Bald, 
+                        cloakType: equippedItems[Armor.bodySlotIndex] != null ? equippedItems[Armor.bodySlotIndex].cloakType : CloakType.None
+                    );
         }
     }
 

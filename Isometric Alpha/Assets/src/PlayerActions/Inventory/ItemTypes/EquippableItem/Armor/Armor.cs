@@ -24,9 +24,13 @@ public abstract class Armor : EquippableItem, IJSONConvertable
     private int armorTier;
     private int slotID;
 
-	public Armor(ItemListID listID, string key, string loreDescription, int slotID, int armorTier, 
-                                                                                                         string damageFormula = Constants.zeroRating, 
-                                                                                                         string critFormula = Constants.zeroRating) : 
+	public Armor(ItemListID listID, 
+                    string key, 
+                    string loreDescription, 
+                    int slotID, 
+                    int armorTier, 
+                    string damageFormula = Constants.zeroRating, 
+                    string critFormula = Constants.zeroRating) : 
     base(listID, key, loreDescription, damageFormula, critFormula, subtypeName) 
     {
         this.slotID = slotID;

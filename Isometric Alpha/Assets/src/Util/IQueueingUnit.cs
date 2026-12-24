@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 //something an action does when it's queued, undone when it's unqueued.
@@ -12,6 +13,7 @@ public interface IQueuingUnit
     public readonly static Type[] executionOrder =  {
                                                         typeof(ChargeActionCost),
                                                         typeof(ChargeItemUse),
+                                                        typeof(SetActorWeaponAppearance),
                                                         typeof(Reposition),
                                                         typeof(PushBack),
                                                         typeof(GeneratePlaceholder)
@@ -151,5 +153,39 @@ public class ChargeItemUse : IQueuingUnit
     private static bool costsItemUse(Item item)
     {
         return item != null && !item.infiniteUses();
+    }
+}
+
+//the actor takes on the look of the action's source item when it's queued, and goes back to its previous look if it's unqueued.
+//Only allies carry a weapon appearance, so an enemy's action does nothing.
+//Clones of an action share this unit, so each queued action's previous look is kept against that action rather than on the unit.
+//The table holds its actions weakly, so an action that's resolved and never unqueued doesn't keep its entry alive
+public class SetActorWeaponAppearance : IQueuingUnit
+{
+    private readonly ConditionalWeakTable<CombatAction, StrongBox<WeaponAppearanceType>> previousAppearances =
+        new ConditionalWeakTable<CombatAction, StrongBox<WeaponAppearanceType>>();
+
+    public void onQueue(CombatAction action)
+    {
+        if(!(action.actorStats is AllyStats actor) || !(action.sourceItem is EquippableItem item))
+        {
+            return;
+        }
+
+        previousAppearances.Remove(action);
+        previousAppearances.Add(action, new StrongBox<WeaponAppearanceType>(actor.weaponAppearanceType));
+
+        actor.weaponAppearanceType = item.weaponAppearanceType;
+    }
+
+    public void onUnqueue(CombatAction action)
+    {
+        if(!(action.actorStats is AllyStats actor) || !previousAppearances.TryGetValue(action, out StrongBox<WeaponAppearanceType> previous))
+        {
+            return;
+        }
+
+        actor.weaponAppearanceType = previous.Value;
+        previousAppearances.Remove(action);
     }
 }

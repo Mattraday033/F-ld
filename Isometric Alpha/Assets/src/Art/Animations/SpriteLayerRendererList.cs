@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
 public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 {
@@ -35,16 +36,20 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     private SpriteRenderer outlineRenderer;
     [SerializeField]
     private SpriteRenderer shieldBackRenderer;
+    [SerializeField, FormerlySerializedAs("weaponRenderer")]
+    private SpriteRenderer weaponBackRenderer;
     [SerializeField]
-    private SpriteRenderer weaponRenderer;
+    private SpriteRenderer cloakBackRenderer;
     [SerializeField]
     private SpriteRenderer bodyRenderer;
-    [SerializeField]
-    private SpriteRenderer cloakRenderer;
+    [SerializeField, FormerlySerializedAs("cloakRenderer")]
+    private SpriteRenderer cloakFrontRenderer;
     [SerializeField]
     private SpriteRenderer faceRenderer;
     [SerializeField]
     private SpriteRenderer hairRenderer;
+    [SerializeField]
+    private SpriteRenderer weaponFrontRenderer;
     [SerializeField]
     private SpriteRenderer shieldFrontRenderer;
     //optional, and deliberately never falls back to the body: only prefabs that sit in the terrain have one
@@ -69,10 +74,12 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
             [SpriteLayer.Body] = bodyRenderer,
 
             [SpriteLayer.Shield_Back] = orBody(shieldBackRenderer),
-            [SpriteLayer.Weapon_Back] = orBody(weaponRenderer),
-            [SpriteLayer.Cloak_Front] = orBody(cloakRenderer),
+            [SpriteLayer.Weapon_Back] = orBody(weaponBackRenderer),
+            [SpriteLayer.Cloak_Back] = orBody(cloakBackRenderer),
+            [SpriteLayer.Cloak_Front] = orBody(cloakFrontRenderer),
             [SpriteLayer.Face] = orBody(faceRenderer),
             [SpriteLayer.Hair] = orBody(hairRenderer),
+            [SpriteLayer.Weapon_Front] = orBody(weaponFrontRenderer),
             [SpriteLayer.Shield_Front] = orBody(shieldFrontRenderer),
 
             [SpriteLayer.Terrain] = terrainRenderer

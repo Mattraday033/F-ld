@@ -16,6 +16,12 @@ public abstract class EquippableItem : Item, IJSONConvertable
     public const string trinketSlotText = "Trinket";
     public const string mainHandSlotText = "Main Hand";
 
+    public BodyType bodyType { get; protected set; } = BodyType.LovashiArmor;
+    public WeaponAppearanceType weaponAppearanceType { get; protected set; } = WeaponAppearanceType.Unarmed;
+    public FacialFeatureType facialFeatureType { get; protected set; } = FacialFeatureType.None;
+    public HairType hairType { get; protected set; } = HairType.Bald;
+    public CloakType cloakType { get; protected set; } = CloakType.None;
+
     public const string typeName = "Equip";
 
     public EquippableItem(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, string subtype, int worth = 0) : 

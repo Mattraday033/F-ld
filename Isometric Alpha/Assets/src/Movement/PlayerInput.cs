@@ -100,7 +100,8 @@ public class PlayerInput : MonoBehaviour
 
     public static bool handleWASDMovement()
     {
-        if (!canMove())
+        //a held key would otherwise start the next step as soon as the one that reached an enemy finished
+        if (!canMove() || MovementManager.combatPending())
         {
             return false;
         }

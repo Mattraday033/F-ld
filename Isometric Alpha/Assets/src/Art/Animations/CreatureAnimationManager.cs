@@ -177,6 +177,46 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
 
         switch(animationType)
         {
+            case CharacterAnimationType.Death:
+
+                if(characterFacing.facingNorth)
+                {
+                    playAnimation(CharacterAnimationType.Death_Back);
+                } else
+                {
+                    playAnimation(CharacterAnimationType.Death_Front);
+                }
+
+                return;
+
+            case CharacterAnimationType.Death_Back:
+
+                if(currentIdle == CharacterAnimationType.Death_Back)
+                {
+                    appearance.applyAppearance(rendererList, animationType, updateColors: colorsPending);
+                    colorsPending = false;
+                } else
+                {
+                    currentIdle = CharacterAnimationType.Death_Back;
+                    playAnimation(CharacterAnimationType.Wounded_Back);
+                }
+
+                return;
+
+            case CharacterAnimationType.Death_Front:
+
+                if(currentIdle == CharacterAnimationType.Death_Front)
+                {
+                    appearance.applyAppearance(rendererList, animationType, updateColors: colorsPending);
+                    colorsPending = false;
+                } else
+                {
+                    currentIdle = CharacterAnimationType.Death_Front;
+                    playAnimation(CharacterAnimationType.Wounded_Front);
+                }
+
+                return;
+
             case CharacterAnimationType.Run_Back:
             case CharacterAnimationType.Run_Back_Left:
             case CharacterAnimationType.Run_Back_Right:
@@ -220,21 +260,40 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
                 }
                 return;
 
+            //a character with no facing yet is treated as facing the camera
+            case CharacterAnimationType.Wounded:
+
+                if(characterFacing.facingNorth)
+                {
+                    playAnimation(CharacterAnimationType.Wounded_Back);
+                } else
+                {
+                    playAnimation(CharacterAnimationType.Wounded_Front);
+                }
+                return;
+
+            case CharacterAnimationType.Wounded_Front:
+            case CharacterAnimationType.Wounded_Back:
             case CharacterAnimationType.Attack_Special_Front:
             case CharacterAnimationType.Attack_Special_Back:
             case CharacterAnimationType.Attack_Normal_Front:
             case CharacterAnimationType.Attack_Normal_Back:
 
-                AnimationData animationData = appearance.getAnimationData(animationType);
-
-                currentAnimation = StartCoroutine(animationData.animationCoroutine(this));
-
-                AnimationTracker.trackAnimation(key, this);
+                createAnimationCoroutine(animationType);
 
                 return;
             default:
                 return;
         }
+    }
+
+    private void createAnimationCoroutine(CharacterAnimationType animationType)
+    {
+        AnimationData animationData = appearance.getAnimationData(animationType);
+
+        currentAnimation = StartCoroutine(animationData.animationCoroutine(this));
+
+        AnimationTracker.trackAnimation(key, this);
     }
 
     //the idle a character stands in when nothing else is playing: the combat-ready idle in a hostile area and the
@@ -384,17 +443,17 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
 
     public void playSpecialAttackAnimation()
     {
-        //TODO: port AnimationManager.playSpecialAttackAnimation
+        playAnimation(CharacterAnimationType.Attack_Special);
     }
 
     public void playWoundedAnimation()
     {
-        //TODO: port AnimationManager.playWoundedAnimation
+        playAnimation(CharacterAnimationType.Wounded);
     }
 
     public void playDeathAnimation()
     {
-        //TODO: port AnimationManager.playDeathAnimation
+        playAnimation(CharacterAnimationType.Death);
     }
 
     public void setToDefaultIdle()

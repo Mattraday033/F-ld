@@ -121,10 +121,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   outlineRenderer: {fileID: 0}
   shieldBackRenderer: {fileID: 0}
-  weaponRenderer: {fileID: 0}
+  weaponBackRenderer: {fileID: 0}
+  cloakBackRenderer: {fileID: 0}
   bodyRenderer: {fileID: 3060634069565429307}
-  cloakRenderer: {fileID: 0}
+  cloakFrontRenderer: {fileID: 0}
   faceRenderer: {fileID: 0}
   hairRenderer: {fileID: 0}
+  weaponFrontRenderer: {fileID: 0}
   shieldFrontRenderer: {fileID: 0}
   bodyCollider: {fileID: 0}

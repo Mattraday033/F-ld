@@ -289,7 +289,7 @@ public static class ItemList
 		weapons.Add(new Weapon(new WeaponListID(malletIndex), "Mallet", "A large hammer used to beat pitons into rock walls.", "3S + 6", "D", IconType.Mallet, SelectorTemplate.HorizontalOne, 15, isOneHanded, EffectAnimationType.Blunt));
 		weapons.Add(new Weapon(new WeaponListID(lightPickIndex), "Light Pick", "A bronze pick meant to be used in one hand.", "3D + 8", "3D", IconType.OneHandedPick, SelectorTemplate.HorizontalOne, 15, isOneHanded, EffectAnimationType.Pierce));
 		weapons.Add(new Weapon(new WeaponListID(heavyPickIndex), "Heavy Pick", "A large bronze pick meant to be used in two hands.", "4S + 7", "D", IconType.TwoHandedPick, SelectorTemplate.HookOne, 15, isTwoHanded, EffectAnimationType.Pierce));
-		weapons.Add(new Weapon(new WeaponListID(bronzeBarIndex), "Bronze Bar", "A long thin bronze ingot. A bit oxidized, but hefty.", "3S + 8", "D + 2", IconType.BronzeBar, SelectorTemplate.HorizontalThree, 5, isTwoHanded, EffectAnimationType.Blunt));
+		weapons.Add(new Weapon(new WeaponListID(bronzeBarIndex), "Bronze Bar", "A long thin bronze ingot. A bit oxidized, but hefty.", "3S + 8", "D + 2", IconType.BronzeBar, SelectorTemplate.HorizontalThree, 5, isTwoHanded, EffectAnimationType.Blunt,  weaponAppearanceType: WeaponAppearanceType.Knife));
 		weapons.Add(null);
 		weapons.Add(new Fist(new WeaponListID(improvedMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "2W+S+D+4", "W+D+2", IconType.ImprovedFistIcon, SelectorTemplate.VerticalOne));
 		weapons.Add(new Fist(new WeaponListID(greaterMainHandFistIndex), dominantFistKey, "Good old fashioned meat bludgeons.", "3W+S+D+8", "W+D+4", IconType.GreaterFistIcon, SelectorTemplate.BoxOne));

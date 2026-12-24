@@ -211,7 +211,7 @@ public class EnemyStats : Stats
     {
         get
         {
-            return Costume.getDefaultCostume();
+            return Costume.defaultCostume;
         }
     }
 

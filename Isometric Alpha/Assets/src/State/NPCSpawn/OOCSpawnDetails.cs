@@ -61,7 +61,7 @@ public class OOCSpawnDetails: IAppearanceSource
     {
         this.displayName = displayName;
         this.index = index;
-        this._Appearance = appearance ?? Costume.getDefaultCostume();
+        this._Appearance = appearance ?? Costume.defaultCostume;
         this.cellCoords = cellCoords;
         this.ignoresSecretDoors = ignoresSecretDoors;
         this.facing = facing;

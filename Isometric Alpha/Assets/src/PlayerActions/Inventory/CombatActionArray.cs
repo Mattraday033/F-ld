@@ -29,6 +29,35 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     public readonly static UnityEvent OnCombatActionArrayChange = new UnityEvent();
 
+    public WeaponAppearanceType _WeaponAppearanceType = WeaponAppearanceType.None;
+    public WeaponAppearanceType weaponAppearanceType
+    {
+        get
+        {
+            if(_WeaponAppearanceType == WeaponAppearanceType.None)
+            {
+                _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
+            }
+
+            return _WeaponAppearanceType == WeaponAppearanceType.None ? WeaponAppearanceType.Unarmed : _WeaponAppearanceType;
+        }
+        set
+        {
+            _WeaponAppearanceType = value;
+        }
+    }
+
+    private WeaponAppearanceType firstWeaponAppearanceTypeInArray
+    {
+        get
+        {
+            return combatActions.Select(combatAction => combatAction?.sourceItem as Weapon)
+                                .Where(sourceItem => sourceItem != null)
+                                .Select(sourceItem => sourceItem.weaponAppearanceType)
+                                .FirstOrDefault(type => type != WeaponAppearanceType.None);
+        }
+    }
+
     private Stats actor;
     private CombatAction[] combatActions;
 
@@ -128,7 +157,6 @@ public class CombatActionArray : StatBoostSourceCombiner
 
             slotIndex++;
         }
-
     }
 
     public void unequipCombatAction(int slotIndex)
@@ -166,6 +194,12 @@ public class CombatActionArray : StatBoostSourceCombiner
         {
             MouseHoverManager.OnHoverPanelCreation.Invoke();
             OnCombatActionArrayChange.Invoke();
+        }
+
+        //the action that gave the current look is gone, so fall back to the first weapon still equipped
+        if(!combatActions.Any(action => (action?.sourceItem as Weapon)?.weaponAppearanceType == _WeaponAppearanceType))
+        {
+            _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
         }
     }
 

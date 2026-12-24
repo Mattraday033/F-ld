@@ -29,7 +29,8 @@ public class Weapon : EquippableItem, IJSONConvertable
                     int worth, 
                     bool isTwoHanded, 
                     EffectAnimationType effectAnimationType = EffectAnimationType.Slash,
-                    Trait traitToApply = null) :
+                    Trait traitToApply = null,
+                    WeaponAppearanceType weaponAppearanceType = WeaponAppearanceType.Unarmed) :
     base(listId, key, loreDescription, damageFormula, critFormula, subtypeName, worth)
 	{
 		this.isTwoHanded = isTwoHanded;
@@ -37,6 +38,8 @@ public class Weapon : EquippableItem, IJSONConvertable
 		this.rangeTemplate = rangeTemplate;
         this.effectAnimationType = effectAnimationType;
         this.traitToApply = traitToApply;
+
+        this.weaponAppearanceType = weaponAppearanceType;
 
         this.selectorLogicModule = new SelectorLogicModule(rangeTemplate);
 	}

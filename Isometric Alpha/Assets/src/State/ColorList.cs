@@ -291,12 +291,12 @@ public enum SpriteLayer
 {
     Shield_Back,
     Weapon_Back,
-    // Cloak_Back,
+    Cloak_Back,
     Body,
     Cloak_Front,
     Face,
     Hair,
-    // Weapon_Front,
+    Weapon_Front,
     Shield_Front,
     //not part of a character's appearance: drawn inside the player's terrain mask in place of the other layers
     Terrain
@@ -322,11 +322,13 @@ public class ColorReplaceSchema
                 dict = shieldBack;
                 break;
             case SpriteLayer.Weapon_Back:
+            case SpriteLayer.Weapon_Front:
                 dict = weapon;
                 break;
             case SpriteLayer.Body:
                 dict = body;
                 break;
+            case SpriteLayer.Cloak_Back:
             case SpriteLayer.Cloak_Front:
                 dict = cloak;
                 break;

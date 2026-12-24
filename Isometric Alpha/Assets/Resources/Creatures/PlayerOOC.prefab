@@ -242,6 +242,11 @@ PrefabInstance:
       propertyPath: m_SortingLayer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: 1394026875530287461, guid: fb1f1404d90bc934e96f1a2b9b0ca67b,
+        type: 3}
+      propertyPath: m_SortingLayer
+      value: 6
+      objectReference: {fileID: 0}
     - target: {fileID: 2710500209770885916, guid: fb1f1404d90bc934e96f1a2b9b0ca67b,
         type: 3}
       propertyPath: movementTracker
@@ -321,6 +326,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5248190736648152093, guid: fb1f1404d90bc934e96f1a2b9b0ca67b,
+        type: 3}
+      propertyPath: m_SortingLayer
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 5975059076501007699, guid: fb1f1404d90bc934e96f1a2b9b0ca67b,
         type: 3}

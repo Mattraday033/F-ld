@@ -149,6 +149,12 @@ public class FadeToBlackManager : MonoBehaviour
                 !fadeDictionary[FadeType.Screen].isFinished();
 	}
 
+	//the circle that grows out to cover the screen before combat; the activity stays Walking while it runs
+	public static bool isMidCombatTransition()
+	{
+        return isMidScreenFade() && fadeDictionary[FadeType.Screen] is CircleTransitionEnlarge;
+	}
+
 	public void setAndStartFadeBackIn(float fadeTimeMultiplier = 1f)
 	{
 		createFade(new FadeBackInTransition(fadeTimeMultiplier));

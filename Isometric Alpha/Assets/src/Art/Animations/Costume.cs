@@ -7,11 +7,13 @@ using UnityEngine;
 
 public enum WeaponAppearanceType
 {
+    None,
     Unarmed,
     Club,
     Javelin,
     Knife,
     OneHandedSword,
+    OneHandedAxe,
     Pickaxe,
     ShieldAxe,
     ShieldSpear,
@@ -291,7 +293,7 @@ public class Costume: IAppearance
     }
 
     public Costume  (
-                        BodyType bodyType, 
+                        BodyType bodyType,
                         WeaponAppearanceType weaponAppearanceType = WeaponAppearanceType.Unarmed,
                         FacialFeatureType facialFeatureType = FacialFeatureType.None,
                         HairType hairType = HairType.Bald,
@@ -300,8 +302,8 @@ public class Costume: IAppearance
                     )
     {
         this.bodyType = bodyType;
-        this.weaponAnimationInfo = WeaponAnimationInfoFactory.getWeaponAppearanceInfo(weaponAppearanceType);
         this.weaponAppearanceType = weaponAppearanceType;
+        this.weaponAnimationInfo = WeaponAnimationInfoFactory.getWeaponAppearanceInfo(weaponAppearanceType);
         this.facialFeatureType = facialFeatureType;
         this.hairType = hairType;
         this.cloakType = cloakType;
@@ -405,16 +407,13 @@ public class Costume: IAppearance
         return getSprites(layer, animationType)[0];
     }
 
-    public static Costume getDefaultCostume()
-    {
-        return new Costume(
+    public static Costume defaultCostume => new Costume(
                             bodyType: BodyType.LovashiArmor,
                             weaponAppearanceType: WeaponAppearanceType.SpearSimple,
                             // facialFeatureType: FacialFeatureType.Short_Goatee,
-                            hairType: HairType.Short_Ruffled,
+                            // hairType: HairType.Short_Ruffled,
                             cloakType: CloakType.None
                             );
-    }
 
     private static SpritePath getSpritePath(SpriteLayer layer, 
                                             Enum type, 
@@ -508,6 +507,17 @@ public class Costume: IAppearance
             case CharacterAnimationType.Attack_Normal_Back:
                 timings = AnimationDataList.getAttackAnimationTimings(weaponAnimationInfo[animationType]);
                 break;
+            //the weapon's poses don't cover these, so they're drawn in the NoWeapon pose
+            case CharacterAnimationType.Wounded:
+            case CharacterAnimationType.Wounded_Front:
+            case CharacterAnimationType.Wounded_Back:
+                timings = AnimationDataList.getWoundedAnimationTimings();
+                break;
+            case CharacterAnimationType.Attack_Special:
+            case CharacterAnimationType.Attack_Special_Front:
+            case CharacterAnimationType.Attack_Special_Back:
+                timings = AnimationDataList.getSpecialAttackAnimationTimings();
+                break;
             default:
                 return null;
         }
@@ -516,8 +526,10 @@ public class Costume: IAppearance
                                     {
                                         [SpriteLayer.Shield_Back] = getSprites(SpriteLayer.Shield_Back, animationType),
                                         [SpriteLayer.Weapon_Back] = getSprites(SpriteLayer.Weapon_Back, animationType),
+                                        [SpriteLayer.Weapon_Front] = getSprites(SpriteLayer.Weapon_Front, animationType),
                                         [SpriteLayer.Body] = getSprites(SpriteLayer.Body, animationType),
                                         [SpriteLayer.Cloak_Front] = getSprites(SpriteLayer.Cloak_Front, animationType),
+                                        [SpriteLayer.Cloak_Back] = getSprites(SpriteLayer.Cloak_Back, animationType),
                                         [SpriteLayer.Face] = getSprites(SpriteLayer.Face, animationType),
                                         [SpriteLayer.Hair] = getSprites(SpriteLayer.Hair, animationType),
                                         [SpriteLayer.Shield_Front] = getSprites(SpriteLayer.Shield_Front, animationType)
@@ -550,19 +562,122 @@ public static class WeaponAnimationInfoFactory
     {
         switch(type)
         {
+            case WeaponAppearanceType.None:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.NoWeapon
+                };
+            case WeaponAppearanceType.Unarmed:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.NoWeapon
+                };
+            case WeaponAppearanceType.Javelin:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.Javelin,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.Javelin,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.Javelin,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.Javelin,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.Javelin,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.Javelin
+                };
+            case WeaponAppearanceType.Knife:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.OneHandedWeapon,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.OneHandedWeapon,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.OneHandedStab,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.OneHandedStab
+                };
+            case WeaponAppearanceType.Club:
+            case WeaponAppearanceType.OneHandedSword:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.OneHandedWeapon,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.OneHandedWeapon,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.OneHandedSwing,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.OneHandedSwing
+                };
+            case WeaponAppearanceType.ShieldAxe:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.ShieldAxe,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.ShieldAxe,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.ShieldAxe,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.ShieldAxe
+                };
+            case WeaponAppearanceType.ShieldSpear:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.ShieldSpear,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.ShieldSpear,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.ShieldSpear,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.ShieldSpear
+                };
             case WeaponAppearanceType.SpearSimple:
             case WeaponAppearanceType.SpearGreat:
                 return new Dictionary<CharacterAnimationType, WeaponPose>()
                 {
-                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
                     [CharacterAnimationType.Idle_Back] = WeaponPose.TwoHandedStab,
                     [CharacterAnimationType.Idle_Front] = WeaponPose.TwoHandedStab,
-                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
-                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
                     [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.Polearm,
                     [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.Polearm,
                     [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.TwoHandedStab,
                     [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.TwoHandedStab
+                };
+
+            case WeaponAppearanceType.Pickaxe:
+            case WeaponAppearanceType.Shovel:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.TwoHandedSwing,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.TwoHandedSwing,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.TwoHandedSwing,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.TwoHandedSwing
+                };
+            case WeaponAppearanceType.SignalTorch:
+            case WeaponAppearanceType.Staff:
+            case WeaponAppearanceType.TwoHandedAxe:
+            case WeaponAppearanceType.TwoHandedHammer:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.TwoHandedSwing,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.TwoHandedSwing,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.Polearm,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.Polearm,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.TwoHandedSwing,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.TwoHandedSwing
+                };
+            case WeaponAppearanceType.Whip:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.Whip,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.Whip,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.Whip,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.Whip,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.Whip,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.Whip
                 };
             default:
                 return new Dictionary<CharacterAnimationType, WeaponPose>();

@@ -53,7 +53,27 @@ public class AllyStats : Stats
     {
         get
         {
-            return equippedItems.appearance;
+            Costume costume = equippedItems.appearance as Costume;
+
+            if(costume == null) Debug.LogError("Bad cast at AllyStats.appearance");
+
+            return new Costume(costume.bodyType,
+                                weaponAppearanceType: weaponAppearanceType,
+                                costume.facialFeatureType,
+                                costume.hairType,
+                                costume.cloakType);
+        }
+    }
+
+    public WeaponAppearanceType weaponAppearanceType
+    {
+        get
+        {
+            return combatActionArray.weaponAppearanceType;
+        }
+        set
+        {
+            combatActionArray.weaponAppearanceType = value;
         }
     }
 
