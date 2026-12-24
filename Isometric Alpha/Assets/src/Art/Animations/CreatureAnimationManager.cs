@@ -139,6 +139,17 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
         }
     }
 
+    public void reapplyAppearance()
+    {
+        //only costumes change with equipment, and a SpriteDescription with an offset moves its object every time it's applied
+        if(!(_AppearanceSource?.appearance is Costume costume))
+        {
+            return;
+        }
+
+        costume.applyAppearance(rendererList, currentIdle, updateColors: colorsPending);
+    }
+
     public IAppearance appearance
     {
         get
@@ -163,6 +174,11 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
         rendererList.Awake();
 
         shadowExtras = new ShadowExtras(this);
+
+        characterFacing.OnFacingChange.AddListener(handleMovementAnimation);
+
+        CombatActionArray.OnCombatActionArrayChange.AddListener(reapplyAppearance);
+        EquippedItems.OnEquipmentChange.AddListener(reapplyAppearance);
     }
 
     //the name and combatant components come with spawn behaviours that run after this one is added,
@@ -501,8 +517,6 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
         {
             movementTracker = GetComponent<MovementTracker>();
         }
-
-        characterFacing.OnFacingChange.AddListener(handleMovementAnimation);
     }
 
     private void OnDestroy()
@@ -511,6 +525,9 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
         MovementManager.OnMoveFinished.RemoveListener(handleMovementAnimation);
 
         characterFacing.OnFacingChange.RemoveListener(handleMovementAnimation);
+
+        CombatActionArray.OnCombatActionArrayChange.RemoveListener(reapplyAppearance);
+        EquippedItems.OnEquipmentChange.RemoveListener(reapplyAppearance);
 
         shadowExtras.destroy();
     }

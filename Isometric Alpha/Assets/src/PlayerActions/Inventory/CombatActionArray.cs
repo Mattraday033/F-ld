@@ -188,18 +188,17 @@ public class CombatActionArray : StatBoostSourceCombiner
 
         combatActions[slotIndex] = null;
 
+        if(!combatActions.Any(action => (action?.sourceItem as Weapon)?.weaponAppearanceType == _WeaponAppearanceType))
+        {
+            _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
+        }
+
         if(!LoadSaveFile.midLoad &&
             (PlayerStateManager.currentActivity == CurrentActivity.InUI || 
                 PlayerStateManager.currentActivity == CurrentActivity.InTutorialSequence))
         {
             MouseHoverManager.OnHoverPanelCreation.Invoke();
             OnCombatActionArrayChange.Invoke();
-        }
-
-        //the action that gave the current look is gone, so fall back to the first weapon still equipped
-        if(!combatActions.Any(action => (action?.sourceItem as Weapon)?.weaponAppearanceType == _WeaponAppearanceType))
-        {
-            _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
         }
     }
 

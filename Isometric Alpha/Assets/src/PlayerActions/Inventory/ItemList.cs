@@ -68,6 +68,7 @@ public static class ItemList
 	public const int treasureItemListIndex = 5;
 	public const int partyMemberWeaponListIndex = 6;
 	public const int bookListIndex = 7;
+	public const int testListIndex = 8;
 	
 	public const int rationsIndex = 0;
 	public const int bandagesIndex = 1;
@@ -394,6 +395,29 @@ public static class ItemList
         books.Add(new BookItem(new ItemListID(bookListIndex, directorsJournalThreeIndex), BookList.directorsJournalThreeKey, directorsJournalDescription, directorsJournalThreeIndex, new string[] {BookList.directorsJournalThreeReadFlag}));
         books.Add(new BookItem(new ItemListID(bookListIndex, directorsJournalFourIndex), BookList.directorsJournalFourKey, directorsJournalDescription, directorsJournalFourIndex, new string[] {BookList.directorsJournalFourReadFlag}));
 
+        weapons.Add(new Weapon(new WeaponListID(whipIndex), "Whip", "A coiled snake of pain.", "2S+2D+10", "S+D", IconType.Whip, SelectorTemplate.VerticalThree, worth: 35, isOneHanded, EffectAnimationType.Slash, traitToApply: TraitList.wounded));
+
+		List<Item> test = new List<Item>();
+
+		addTestWeapon(test, WeaponAppearanceType.None, IconType.Harmless, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.Unarmed, IconType.ThroatJab, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.Club, IconType.Wallop, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.Javelin, IconType.JavelinThrow, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.Knife, IconType.RedKnife, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.OneHandedSword, IconType.Slash, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.OneHandedAxe, IconType.Axe, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.Pickaxe, IconType.Gut, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.ShieldAxe, IconType.Shielded, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.ShieldSpear, IconType.BlueShield, isOneHanded);
+		addTestWeapon(test, WeaponAppearanceType.Shovel, IconType.Dice, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.SignalTorch, IconType.Signaling, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.SpearSimple, IconType.SpearThrust, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.SpearGreat, IconType.Skewer, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.Staff, IconType.Crown, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.TwoHandedAxe, IconType.AxeSwing, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.TwoHandedHammer, IconType.Hammer, isTwoHanded);
+		addTestWeapon(test, WeaponAppearanceType.Whip, IconType.Chain, isOneHanded);
+
 		allItems.Add(usableItems);          // listIndex = 0
 		allItems.Add(weapons);              // listIndex = 1
 		allItems.Add(armor);                // listIndex = 2
@@ -402,6 +426,7 @@ public static class ItemList
 		allItems.Add(treasure);             // listIndex = 5
 		allItems.Add(partyMemberWeapons);   // listIndex = 6
 		allItems.Add(books);                // listIndex = 7
+        allItems.Add(test);                 // listIndex = 8
 
         slaveMineDT = new DropTable(3, 5, new DropTableEntry[]{
                                                                     new DropTableEntry(getItem(usableItemListIndex, rationsIndex),      .1f),
@@ -425,6 +450,12 @@ public static class ItemList
                                                                     });	
 	}
 	
+	//the item's index is its position in the list, so saves always load the same weapon back
+	private static void addTestWeapon(List<Item> test, WeaponAppearanceType weaponAppearanceType, IconType icon, bool isTwoHanded)
+	{
+		test.Add(new Weapon(new ItemListID(testListIndex, test.Count), weaponAppearanceType.ToFriendlyString(), "", "1", "1", icon, SelectorTemplate.Single, worth: 1, isTwoHanded, weaponAppearanceType: weaponAppearanceType));
+	}
+
 	public static Item getItem(string listIndex, string itemIndex)
 	{
 		

@@ -72,6 +72,14 @@ public interface IAnimationManager : INameSource
 
 public class AnimationData
 {
+    public const int normalAnimSpeedMod = 1;
+    public const int slowAnimSpeedMod = 10;
+
+    public readonly static UnityEvent OnAnimSpeedModChange = new UnityEvent();
+
+    //how many times longer than its timing each frame is shown for
+    public static int animSpeedMod = normalAnimSpeedMod;
+
     private Dictionary<SpriteLayer, Sprite[]> sprites;
     private float[] timingInSeconds;
 
@@ -91,11 +99,18 @@ public class AnimationData
         this.placements = placements;
     }
 
+    public static void toggleAnimSpeedMod()
+    {
+        animSpeedMod = animSpeedMod == normalAnimSpeedMod ? slowAnimSpeedMod : normalAnimSpeedMod;
+
+        OnAnimSpeedModChange.Invoke();
+    }
+
     public IEnumerator animationCoroutine(IAnimationManager animationManager, bool loopAnimation = false)
     {
         SpriteLayerRendererList rendererList = animationManager.rendererList;
 
-        if(rendererList == null)
+        if(rendererList == null || timingInSeconds.Length <= 0)
         {
             animationManager.onAnimationFinished();
             yield break;
@@ -126,7 +141,7 @@ public class AnimationData
 
             wait += Time.deltaTime;
 
-            if(wait >= timingInSeconds[index])
+            if(wait >= timingInSeconds[index] * animSpeedMod)
             {
                 index++;
                 moveToNextSprite = true;

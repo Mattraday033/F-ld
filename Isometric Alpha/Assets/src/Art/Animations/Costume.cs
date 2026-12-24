@@ -335,14 +335,51 @@ public class Costume: IAppearance
             case SpriteLayer.Body:
                 return getSpritePath(layer, bodyType, animationType, getWeaponPose(animationType));
             case SpriteLayer.Weapon_Back:
+            case SpriteLayer.Weapon_Front:
                 return getSpritePath(layer, weaponAppearanceType, animationType);
             case SpriteLayer.Face:
                 return getSpritePath(layer, facialFeatureType, animationType, getWeaponPose(animationType));
             case SpriteLayer.Hair:
                 return getHairSpritePath(animationType);
+            //a shield's sprites are named after the weapon it's carried with
+            case SpriteLayer.Shield_Back:
+                return getPairedSpritePath(layer, SpriteLayer.Shield_Front, weaponAppearanceType, animationType);
+            case SpriteLayer.Shield_Front:
+                return getPairedSpritePath(layer, SpriteLayer.Shield_Back, weaponAppearanceType, animationType);
+            case SpriteLayer.Cloak_Back:
+                return getPairedSpritePath(layer, SpriteLayer.Cloak_Front, cloakType, animationType);
+            case SpriteLayer.Cloak_Front:
+                return getPairedSpritePath(layer, SpriteLayer.Cloak_Back, cloakType, animationType);
             default:
                 return SpritePath.NoSprite;
         }
+    }
+
+    //for an item drawn across a back and a front layer, where an animation may only have art for one of them.
+    //The other layer is left empty then, as falling back to another animation would draw the item twice
+    private static SpritePath getPairedSpritePath(SpriteLayer layer,
+                                                    SpriteLayer pairedLayer,
+                                                    Enum type,
+                                                    CharacterAnimationType animationType)
+    {
+        while(animationType != CharacterAnimationType.None)
+        {
+            if(Enum.TryParse(layer.ToString() + "_" + type.ToString() + "_" + animationType.ToString(),
+                                out SpritePath spritePath))
+            {
+                return spritePath;
+            }
+
+            if(Enum.TryParse(pairedLayer.ToString() + "_" + type.ToString() + "_" + animationType.ToString(),
+                                out SpritePath _))
+            {
+                return SpritePath.NoSprite;
+            }
+
+            animationType = animationType.nextAnimationType(layer);
+        }
+
+        return SpritePath.NoSprite;
     }
 
     //the canvas a hair type wears for any front facing animation it has no sprite of its own for
@@ -602,6 +639,7 @@ public static class WeaponAnimationInfoFactory
                     [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.OneHandedStab,
                     [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.OneHandedStab
                 };
+            case WeaponAppearanceType.OneHandedAxe:
             case WeaponAppearanceType.Club:
             case WeaponAppearanceType.OneHandedSword:
                 return new Dictionary<CharacterAnimationType, WeaponPose>()

@@ -542,8 +542,8 @@ public static class PlayerInputList
     #region State Independent KeyBinds
 
     //Keys whose effect does not depend on the current CurrentActivity, so one action serves every state that
-    //accepts them. Three of them - toggleTerrain, toggleKeyBindingsList and showFormula - are the only
-    //actions in this file that appear in more than one enable set, which is safe because none of their
+    //accepts them. Four of them - toggleTerrain, toggleKeyBindingsList, showFormula and toggleAnimSpeed - are the
+    //only actions in this file that appear in more than one enable set, which is safe because none of their
     //handlers can reach setCurrentActivity and so trigger the disable/re-enable cycle described below.
 
     #region Movement KeyBinds
@@ -707,6 +707,21 @@ public static class PlayerInputList
         }
 
         CombatInputManager.OnHideKeyBindingsList.Invoke();
+    }
+    #endregion
+
+    #endregion
+
+    #region Editor Only Keys
+
+    #region Toggle Animation Speed
+    //a fixed key rather than a KeyBind, so it isn't listed in the settings screen. Only enabled in the editor
+    public static readonly CustomInputAction toggleAnimSpeed = new CustomInputAction(KeyCode.CapsLock,
+                                                                                    onStarted: onToggleAnimSpeedKeyPress);
+
+    private static void onToggleAnimSpeedKeyPress(InputAction.CallbackContext context)
+    {
+        AnimationData.toggleAnimSpeedMod();
     }
     #endregion
 
@@ -2279,8 +2294,8 @@ public static class PlayerInputList
 
     //One method per CurrentActivity, in the order PlayerStateManager.updateEnabledInputActions switches on
     //them. Every action named below belongs to exactly one of these methods - the only exceptions are
-    //toggleTerrain, toggleKeyBindingsList and showFormula, whose handlers cannot reach setCurrentActivity
-    //and so cannot be disabled and re-enabled from inside their own callback.
+    //toggleTerrain, toggleKeyBindingsList, showFormula and toggleAnimSpeed, whose handlers cannot reach
+    //setCurrentActivity and so cannot be disabled and re-enabled from inside their own callback.
 
     public static void enableWalkingInputActions()
     {
@@ -2311,6 +2326,8 @@ public static class PlayerInputList
         walkingOpenSettings.enabled = true;
         walkingOpenMap.enabled = true;
         walkingOpenWorldMap.enabled = true;
+
+        toggleAnimSpeed.enabled = Application.isEditor;
     }
 
     public static void enableDialogueInputActions()
@@ -2347,6 +2364,8 @@ public static class PlayerInputList
 
         moveScreenLeft.enabled = true;
         moveScreenRight.enabled = true;
+
+        toggleAnimSpeed.enabled = Application.isEditor;
     }
 
     public static void enableMapInputActions()
@@ -2368,6 +2387,8 @@ public static class PlayerInputList
         cunningBackOut.enabled = true;
         cunningOpenSettings.enabled = true;
         cunningUseSkill.enabled = true;
+
+        toggleAnimSpeed.enabled = Application.isEditor;
     }
 
     public static void enableObservingInputActions()
@@ -2375,6 +2396,8 @@ public static class PlayerInputList
         observingBackOut.enabled = true;
         observingOpenSettings.enabled = true;
         observingUseSkill.enabled = true;
+
+        toggleAnimSpeed.enabled = Application.isEditor;
     }
 
     //No movement actions: IntimidateManager has no selector to move - executeSkill sweeps the whole grid and
@@ -2385,6 +2408,8 @@ public static class PlayerInputList
         intimidatingBackOut.enabled = true;
         intimidatingOpenSettings.enabled = true;
         intimidatingUseSkill.enabled = true;
+
+        toggleAnimSpeed.enabled = Application.isEditor;
     }
 
     public static void enableChestInputActions()

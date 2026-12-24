@@ -1,16 +1,25 @@
 fileFormatVersion: 2
-guid: c6aa9a72f58c33144bb4ba2c05591290
+guid: 173de410f9947654295682d5317cc05b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7511414669412779837
-    second: Combat_Idle_Front_0
+      213: 1245185795813559281
+    second: Attack_Normal_Front_0
   - first:
-      213: 6779930801409598756
-    second: Combat_Idle_Front_1
+      213: -833299932661177002
+    second: Attack_Normal_Front_1
   - first:
-      213: -6971003611564246374
-    second: Combat_Idle_Front_2
+      213: 8375890236711702602
+    second: Attack_Normal_Front_2
+  - first:
+      213: 7930767913458022303
+    second: Attack_Normal_Front_3
+  - first:
+      213: -3913919121459826103
+    second: Attack_Normal_Front_4
+  - first:
+      213: 7008916680489377890
+    second: Attack_Normal_Front_5
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -106,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Combat_Idle_Front_0
+      name: Attack_Normal_Front_0
       rect:
         serializedVersion: 2
         x: 0
@@ -121,14 +130,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3c83ef4c72812c790800000000000000
-      internalID: -7511414669412779837
+      spriteID: 1fb44de42e9c74110800000000000000
+      internalID: 1245185795813559281
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Combat_Idle_Front_1
+      name: Attack_Normal_Front_1
       rect:
         serializedVersion: 2
         x: 164
@@ -143,14 +152,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 425afbb6427271e50800000000000000
-      internalID: 6779930801409598756
+      spriteID: 655af5250268f64f0800000000000000
+      internalID: -833299932661177002
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Combat_Idle_Front_2
+      name: Attack_Normal_Front_2
       rect:
         serializedVersion: 2
         x: 328
@@ -165,8 +174,74 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a9a7fb43625024f90800000000000000
-      internalID: -6971003611564246374
+      spriteID: a401ddcfac32d3470800000000000000
+      internalID: 8375890236711702602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_Normal_Front_3
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 0
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f973bb5f56fbf0e60800000000000000
+      internalID: 7930767913458022303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_Normal_Front_4
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 0
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94237cdbb47fea9c0800000000000000
+      internalID: -3913919121459826103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Attack_Normal_Front_5
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 0
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26021e8069ca44160800000000000000
+      internalID: 7008916680489377890
       vertices: []
       indices: 
       edges: []
@@ -185,9 +260,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Combat_Idle_Front_0: -7511414669412779837
-      Combat_Idle_Front_1: 6779930801409598756
-      Combat_Idle_Front_2: -6971003611564246374
+      Attack_Normal_Front_0: 1245185795813559281
+      Attack_Normal_Front_1: -833299932661177002
+      Attack_Normal_Front_2: 8375890236711702602
+      Attack_Normal_Front_3: 7930767913458022303
+      Attack_Normal_Front_4: -3913919121459826103
+      Attack_Normal_Front_5: 7008916680489377890
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

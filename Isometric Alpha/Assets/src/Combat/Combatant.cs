@@ -512,44 +512,4 @@ public static class CombatantStatsExtensions
             animationManager.playSpawnAnimation();
         }
     }
-
-    public static void playAttackAnimation(this Stats stats)
-    {
-        CreatureAnimationManager animationManager = stats.getAnimationManager();
-
-        if(animationManager != null)
-        {
-            animationManager.playAttackAnimation();
-        }
-    }
-
-    public static void playAttackIntoFrontIdleAnimation(this Stats stats)
-    {
-        CreatureAnimationManager animationManager = stats.getAnimationManager();
-
-        if(animationManager != null)
-        {
-            animationManager.playAttackIntoFrontIdleAnimation();
-        }
-    }
-
-    public static void playAttackIntoSecondaryIdleAnimation(this Stats stats)
-    {
-        CreatureAnimationManager animationManager = stats.getAnimationManager();
-
-        if(animationManager != null)
-        {
-            animationManager.playAttackIntoSecondaryIdleAnimation();
-        }
-    }
-
-    public static void playSpecialAttackAnimation(this Stats stats)
-    {
-        CreatureAnimationManager animationManager = stats.getAnimationManager();
-
-        if(animationManager != null)
-        {
-            animationManager.playSpecialAttackAnimation();
-        }
-    }
 }

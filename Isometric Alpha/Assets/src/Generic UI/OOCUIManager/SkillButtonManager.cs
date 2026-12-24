@@ -188,11 +188,6 @@ public class SkillButtonManager : MonoBehaviour
         }
     }
 
-    public void useCurrentSkill()
-    {
-        useSkill();
-    }
-
     public static void useSkill()
     {
         switch(State.currentSkillType)

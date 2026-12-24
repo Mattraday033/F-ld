@@ -410,15 +410,11 @@ public static class EnumUtil
 
             case CharacterAnimationType.Vertical_Falling:
             case CharacterAnimationType.Idle_Front:
-                return CharacterAnimationType.OOC_Idle_Front;
-
-            case CharacterAnimationType.Idle_Back:
-                return CharacterAnimationType.OOC_Idle_Back;
-
             case CharacterAnimationType.Run_Front:
 
                 switch(layer)
                 {
+                    case SpriteLayer.Weapon_Front:
                     case SpriteLayer.Weapon_Back:
                         return CharacterAnimationType.None;
                         
@@ -426,10 +422,12 @@ public static class EnumUtil
                         return CharacterAnimationType.OOC_Idle_Front;
                 }
 
+            case CharacterAnimationType.Idle_Back:
             case CharacterAnimationType.Run_Back:
 
                 switch(layer)
                 {
+                    case SpriteLayer.Weapon_Front:
                     case SpriteLayer.Weapon_Back:
                         return CharacterAnimationType.None;
 

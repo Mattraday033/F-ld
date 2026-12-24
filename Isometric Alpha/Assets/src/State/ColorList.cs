@@ -219,6 +219,13 @@ public static class ColorList
 
     #endregion
 
+    #region Shields
+
+    public readonly static Color Shield_Blue = parseColor("#3F618B");
+    public readonly static Color Shield_YellowTrim = parseColor("#FEC662");
+
+    #endregion
+
     #endregion
 
     private static Color parseColor(string colorString)
@@ -304,13 +311,12 @@ public enum SpriteLayer
 
 public class ColorReplaceSchema
 {
-    private readonly Dictionary<ColorReplacementSlot, Color> shieldBack;
     private readonly Dictionary<ColorReplacementSlot, Color> weapon;
     private readonly Dictionary<ColorReplacementSlot, Color> body;
     private readonly Dictionary<ColorReplacementSlot, Color> cloak;
     private readonly Dictionary<ColorReplacementSlot, Color> face;
     private readonly Dictionary<ColorReplacementSlot, Color> hair;
-    private readonly Dictionary<ColorReplacementSlot, Color> shieldFront;
+    private readonly Dictionary<ColorReplacementSlot, Color> shield;
 
     public Color getColor(SpriteLayer section, ColorReplacementSlot slot)
     {
@@ -318,9 +324,6 @@ public class ColorReplaceSchema
 
         switch(section)
         {
-            case SpriteLayer.Shield_Back:
-                dict = shieldBack;
-                break;
             case SpriteLayer.Weapon_Back:
             case SpriteLayer.Weapon_Front:
                 dict = weapon;
@@ -338,8 +341,9 @@ public class ColorReplaceSchema
             case SpriteLayer.Hair:
                 dict = hair;
                 break;
+            case SpriteLayer.Shield_Back:
             case SpriteLayer.Shield_Front:
-                dict = shieldFront;
+                dict = shield;
                 break;
 
             default:
@@ -355,22 +359,14 @@ public class ColorReplaceSchema
         }
     }
 
-    public ColorReplaceSchema(  Dictionary<ColorReplacementSlot, Color> shieldBack = null,
+    public ColorReplaceSchema(  
                                 Dictionary<ColorReplacementSlot, Color> weapon = null,
                                 Dictionary<ColorReplacementSlot, Color> body = null,
                                 Dictionary<ColorReplacementSlot, Color> cloak = null,
                                 Dictionary<ColorReplacementSlot, Color> face = null,
                                 Dictionary<ColorReplacementSlot, Color> hair = null,
-                                Dictionary<ColorReplacementSlot, Color> shieldFront = null)
+                                Dictionary<ColorReplacementSlot, Color> shield = null)
     {
-
-        if(shieldBack != null)
-        {
-            this.shieldBack = shieldBack;
-        } else
-        {
-            this.shieldBack = getDefaultReplaceSchema();
-        }
 
         if(weapon != null)
         {
@@ -412,12 +408,12 @@ public class ColorReplaceSchema
             this.hair = getDefaultReplaceSchema();
         }
 
-        if(shieldFront != null)
+        if(shield != null)
         {
-            this.shieldFront = shieldFront;
+            this.shield = shield;
         } else
         {
-            this.shieldFront = getDefaultReplaceSchema();
+            this.shield = getDefaultReplaceSchema();
         }
     }
 
@@ -475,6 +471,11 @@ public static class ColorSchemaList
                                                                                 {
                                                                                     [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
                                                                                     [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
+                                                                                },
+                                                                                shield: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.B] = ColorList.Shield_Blue,
+                                                                                    [ColorReplacementSlot.O] = ColorList.Shield_YellowTrim
                                                                                 }
                                                                             ));
     }

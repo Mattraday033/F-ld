@@ -189,6 +189,12 @@ public static class Inventory
 
     }
 
+    //Mostly for testing purposes
+    public static void dumpAllItems()
+    {
+	    State.inventory = new Dictionary<string, Item>();
+    }
+
     public static bool equipmentContainsItem(string key)
     {
         List<PartyMember> partyMembers = PartyManager.getAllPartyMembers();

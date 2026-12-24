@@ -16,6 +16,8 @@ public static class TestScript
         State.debugDiscoverAllLocations = true;
         State.allLocationsFastTravelAvailable = true;
 
+        givePlayerTestWeapons();
+
         // State.debugRetreatAutoSucceed = true;
         // State.enableGridDebugger = true;
 
@@ -63,6 +65,19 @@ public static class TestScript
         // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.delversDreamIndex));
 
         // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.bronzeBadgeIndex));
+    }
+
+    private static void givePlayerTestWeapons()
+    {
+        Inventory.dumpAllItems();
+
+        foreach(Item item in ItemList.allItems[ItemList.testListIndex])
+        {
+            if(item is Weapon)
+            {
+                Inventory.addItem(ItemList.getItem(item.getItemListID()));
+            }
+        }
     }
 
 }
