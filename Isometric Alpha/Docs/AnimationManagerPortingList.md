@@ -2,7 +2,7 @@
 
 Every place where code that used the old `AnimationManager` was commented out and still has to be ported to `CreatureAnimationManager`.
 
-- **Old class:** [AnimationManager.cs](../Assets/src/Art/Animations/AnimationManager.cs). Almost all of its body is commented out and serves as the reference for the old behaviour.
+- **Old class:** [AnimationManager.cs](../Assets/src/DepricatedCombatActions/AnimationManager.cs). Almost all of its body is commented out and serves as the reference for the old behaviour.
 - **New class:** [CreatureAnimationManager.cs](../Assets/src/Art/Animations/CreatureAnimationManager.cs).
 
 Last audited 2026-10-21. Line numbers drift as files are edited, so search for the quoted code if a line doesn't match. When something is ported, move it to [Done](#done) instead of deleting it.

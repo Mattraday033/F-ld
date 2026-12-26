@@ -38,6 +38,10 @@ namespace Ink.Parsed
         public bool isConstantReference;
         public bool isListItemReference;
 
+        // Set when the path names a C# variable (e.g. QuestNameList.foodShortageQuestTitle)
+        // rather than anything in the ink itself.
+        public bool isCSharpReference { get { return _csharpResolution != null; } }
+
         public Runtime.VariableReference runtimeVarRef { get { return _runtimeVarRef; } }
 
         public VariableReference (List<Identifier> pathIdentifiers)
@@ -58,6 +62,18 @@ namespace Ink.Parsed
             if ( story.constants.TryGetValue (name, out constantValue) ) {
                 constantValue.GenerateConstantIntoContainer (container);
                 isConstantReference = true;
+                return;
+            }
+
+            if (TryResolveCSharpVariable ()) {
+                GenerateCSharpVariable (container);
+                return;
+            }
+
+            // Not allowed, and reported by ConstantDeclaration. Constants are copied to
+            // wherever they're used, which a runtime variable reference can't be.
+            if (parent is ConstantDeclaration) {
+                container.AddContent (new Runtime.IntValue (0));
                 return;
             }
 
@@ -84,9 +100,68 @@ namespace Ink.Parsed
             container.AddContent (_runtimeVarRef);
         }
 
+        // Anything with the same name in the ink takes priority over C#.
+        bool TryResolveCSharpVariable ()
+        {
+            if (_csharpResolution != null) return true;
+
+            if (path.Count < 2 || story.constants.ContainsKey (name)) return false;
+
+            if (path.Count == 2 && story.ResolveListItem (path [0], path [1], this)) return false;
+
+            if (new Path (pathIdentifiers).ResolveFromContext (this) != null) return false;
+
+            _csharpResolution = Runtime.CSharpVariables.Resolve (name);
+            story.csharpReferences [name] = _csharpResolution.signature;
+
+            if (_csharpResolution.kind == Runtime.CSharpVariables.Kind.Missing)
+                _csharpError = _csharpResolution.error;
+
+            // The compiler evaluates VAR and CONST values itself, without the game running
+            else if (_csharpResolution.kind == Runtime.CSharpVariables.Kind.Live && IsInGlobalDeclaration ())
+                _csharpError = "VAR and CONST can't start with the value of '" + name + "' because it can change while the game runs. Use {" + name + "} where it's needed, or make it a C# const";
+
+            return true;
+        }
+
+        bool IsInGlobalDeclaration ()
+        {
+            for (var ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
+                var assignment = ancestor as VariableAssignment;
+                if (ancestor is ConstantDeclaration || (assignment != null && assignment.isGlobalDeclaration))
+                    return true;
+            }
+            return false;
+        }
+
+        void GenerateCSharpVariable (Runtime.Container container)
+        {
+            // Placeholder only: the error is reported by ResolveReferences, so no story is produced
+            if (_csharpError != null) {
+                container.AddContent (new Runtime.IntValue (0));
+                return;
+            }
+
+            if (_csharpResolution.kind == Runtime.CSharpVariables.Kind.Constant) {
+                container.AddContent (Runtime.Value.Create (_csharpResolution.constantValue));
+                isConstantReference = true;
+                return;
+            }
+
+            _runtimeVarRef = new Runtime.VariableReference { csharpPath = name };
+            container.AddContent (_runtimeVarRef);
+        }
+
         public override void ResolveReferences (Story context)
         {
             base.ResolveReferences (context);
+
+            // Also covers references that never generated any content, such as an unused CONST
+            if (TryResolveCSharpVariable ()) {
+                if (_csharpError != null)
+                    Error (_csharpError, this);
+                return;
+            }
 
             // Work is already done if it's a constant or list item reference
             if (isConstantReference || isListItemReference) {
@@ -147,6 +222,8 @@ namespace Ink.Parsed
         }
 
         Runtime.VariableReference _runtimeVarRef;
+        Runtime.CSharpVariables.Resolution _csharpResolution;
+        string _csharpError;
     }
 }
 

@@ -32,6 +32,10 @@ namespace Ink.Parsed
         {
             base.ResolveReferences (context);
 
+            var variableReference = expression as VariableReference;
+            if (variableReference && !variableReference.isCSharpReference)
+                Error ("initial value for a constant must be a number, divert target or C# constant");
+
             context.CheckForNamingCollisions (this, constantIdentifier, Story.SymbolType.Var);
         }
 

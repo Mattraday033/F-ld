@@ -8,8 +8,10 @@ public class OffHandWeapon : Armor
 {
     private IconType icon;
 
-	public OffHandWeapon(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula, IconType icon)  : 
-    base(listID, key, loreDescription, offHandSlotIndex, Constants.tierZero, damageFormula, critFormula) 
+	public OffHandWeapon(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula, IconType icon,
+                    BodyType bodyType = BodyType.LovashiArmor,
+                    CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, offHandSlotIndex, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
         this.icon = icon;
         _Worth = DamageCalculator.calculateFormula(getDamageFormula(), worthStatsSource);
@@ -52,8 +54,10 @@ public class OffHandWeapon : Armor
 
 public class OffHandFist : OffHandWeapon
 {
-	public OffHandFist(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula)  : 
-    base(listID, key, loreDescription, damageFormula, critFormula, IconType.FistIcon) 
+	public OffHandFist(ItemListID listID, string key, string loreDescription, string damageFormula, string critFormula,
+                    BodyType bodyType = BodyType.LovashiArmor,
+                    CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, damageFormula, critFormula, IconType.FistIcon, bodyType, cloakType) 
     {
 
     }
@@ -77,8 +81,10 @@ public class OffHandFist : OffHandWeapon
 public class Shield : Armor
 {
     public Shield(ItemListID listID, string key, string loreDescription, int armorTier, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, offHandSlotIndex, armorTier, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, offHandSlotIndex, armorTier, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -117,8 +123,10 @@ public class Shield : Armor
 public class TierZeroShield : Shield
 {
     public TierZeroShield(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -127,8 +135,10 @@ public class TierZeroShield : Shield
 public class TierZeroHelmet : Armor
 {
     public TierZeroHelmet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, headSlotIndex, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, headSlotIndex, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -137,8 +147,10 @@ public class TierZeroHelmet : Armor
 public class TierZeroBody : Armor
 {
     public TierZeroBody(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, bodySlotIndex, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, bodySlotIndex, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -147,8 +159,10 @@ public class TierZeroBody : Armor
 public class TierZeroHands : Armor
 {
     public TierZeroHands(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, handsSlotIndex, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, handsSlotIndex, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -157,8 +171,10 @@ public class TierZeroHands : Armor
 public class TierZeroFeet : Armor
 {
     public TierZeroFeet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, feetSlotIndex, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, feetSlotIndex, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -167,8 +183,10 @@ public class TierZeroFeet : Armor
 public class Trinket : Armor
 {
     public Trinket(ItemListID listID, string key, string loreDescription = Constants.zeroRating, string damageFormula = Constants.zeroRating, 
-                                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, trinketSlotIndex, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, trinketSlotIndex, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -177,8 +195,10 @@ public class Trinket : Armor
 public class TierOneShield : Shield
 {
     public TierOneShield(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -187,8 +207,10 @@ public class TierOneShield : Shield
 public class TierOneHelmet : Armor
 {
     public TierOneHelmet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, headSlotIndex, Constants.tierOne, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, headSlotIndex, Constants.tierOne, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -197,8 +219,10 @@ public class TierOneHelmet : Armor
 public class TierOneBody : Armor
 {
     public TierOneBody(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, bodySlotIndex, Constants.tierOne, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, bodySlotIndex, Constants.tierOne, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -207,8 +231,10 @@ public class TierOneBody : Armor
 public class TierOneHands : Armor
 {
     public TierOneHands(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, handsSlotIndex, Constants.tierOne, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, handsSlotIndex, Constants.tierOne, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -217,8 +243,10 @@ public class TierOneHands : Armor
 public class TierOneFeet : Armor
 {
     public TierOneFeet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, feetSlotIndex, Constants.tierOne, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, feetSlotIndex, Constants.tierOne, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -227,8 +255,10 @@ public class TierOneFeet : Armor
 public class TierTwoShield : Shield
 {
     public TierTwoShield(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -237,8 +267,10 @@ public class TierTwoShield : Shield
 public class TierTwoHelmet : Armor
 {
     public TierTwoHelmet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, headSlotIndex, Constants.tierTwo, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, headSlotIndex, Constants.tierTwo, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -247,8 +279,10 @@ public class TierTwoHelmet : Armor
 public class TierTwoBody : Armor
 {
     public TierTwoBody(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, bodySlotIndex, Constants.tierTwo, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, bodySlotIndex, Constants.tierTwo, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -257,8 +291,10 @@ public class TierTwoBody : Armor
 public class TierTwoHands : Armor
 {
     public TierTwoHands(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, handsSlotIndex, Constants.tierTwo, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, handsSlotIndex, Constants.tierTwo, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -267,8 +303,10 @@ public class TierTwoHands : Armor
 public class TierTwoFeet : Armor
 {
     public TierTwoFeet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, feetSlotIndex, Constants.tierTwo, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, feetSlotIndex, Constants.tierTwo, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -277,8 +315,10 @@ public class TierTwoFeet : Armor
 public class TierThreeShield : Shield
 {
     public TierThreeShield(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -287,8 +327,10 @@ public class TierThreeShield : Shield
 public class TierThreeHelmet : Armor
 {
     public TierThreeHelmet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, headSlotIndex, Constants.tierThree, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, headSlotIndex, Constants.tierThree, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -297,8 +339,10 @@ public class TierThreeHelmet : Armor
 public class TierThreeBody : Armor
 {
     public TierThreeBody(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, bodySlotIndex, Constants.tierThree, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, bodySlotIndex, Constants.tierThree, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -307,8 +351,10 @@ public class TierThreeBody : Armor
 public class TierThreeHands : Armor
 {
     public TierThreeHands(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, handsSlotIndex, Constants.tierThree, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, handsSlotIndex, Constants.tierThree, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -317,8 +363,10 @@ public class TierThreeHands : Armor
 public class TierThreeFeet : Armor
 {
     public TierThreeFeet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, feetSlotIndex, Constants.tierThree, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, feetSlotIndex, Constants.tierThree, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -327,8 +375,10 @@ public class TierThreeFeet : Armor
 public class TierFourShield : Shield
 {
     public TierFourShield(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, Constants.tierZero, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -337,8 +387,10 @@ public class TierFourShield : Shield
 public class TierFourHelmet : Armor
 {
     public TierFourHelmet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, headSlotIndex, Constants.tierFour, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, headSlotIndex, Constants.tierFour, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -347,8 +399,10 @@ public class TierFourHelmet : Armor
 public class TierFourBody : Armor
 {
     public TierFourBody(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, bodySlotIndex, Constants.tierFour, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, bodySlotIndex, Constants.tierFour, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -357,8 +411,10 @@ public class TierFourBody : Armor
 public class TierFourHands : Armor
 {
     public TierFourHands(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, handsSlotIndex, Constants.tierFour, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, handsSlotIndex, Constants.tierFour, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }
@@ -367,8 +423,10 @@ public class TierFourHands : Armor
 public class TierFourFeet : Armor
 {
     public TierFourFeet(ItemListID listID, string key, string loreDescription, string damageFormula = Constants.zeroRating, 
-                                                                                                      string critFormula = Constants.zeroRating)  : 
-    base(listID, key, loreDescription, feetSlotIndex, Constants.tierFour, damageFormula, critFormula) 
+                                                                                                      string critFormula = Constants.zeroRating,
+                                                                                                      BodyType bodyType = BodyType.LovashiArmor,
+                                                                                                      CloakType cloakType = CloakType.None)  : 
+    base(listID, key, loreDescription, feetSlotIndex, Constants.tierFour, damageFormula, critFormula, bodyType, cloakType) 
     {
 
     }

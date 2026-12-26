@@ -1,0 +1,31 @@
+{
+    "JavelinFrameTimings": [10, 10, 35, 50],
+    "JavelinEffectIndex": 3,
+
+    "OneHandedWeaponFrameTimings": [15, 15, 20, 15, 15],
+    "OneHandedWeaponEffectIndex": 4,
+
+    "OneHandedStabFrameTimings": [12, 12, 12, 25, 12, 12],
+    "OneHandedStabEffectIndex": 3,
+
+    "OneHandedSwingFrameTimings": [10, 10, 30, 45],
+    "OneHandedSwingEffectIndex": 3,
+
+    "ShieldAxeFrameTimings": [10, 10, 35, 50],
+    "ShieldAxeEffectIndex": 3,
+
+    "ShieldSpearFrameTimings": [6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
+    "ShieldSpearEffectIndex": 9,
+
+    "SpecialFrameTimings": [65],
+    "SpecialEffectIndex": 0,
+
+    "TwoHandedStabFrameTimings": [8, 8, 14, 14, 8, 8, 1],
+    "TwoHandedStabEffectIndex": 6,
+
+    "TwoHandedSwingFrameTimings": [10, 10, 35, 50],
+    "TwoHandedSwingEffectIndex": 3,
+
+    "WhipFrameTimings": [8, 8, 10, 14, 16, 9],
+    "WhipEffectIndex": 5
+}

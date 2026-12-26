@@ -207,7 +207,10 @@ namespace Ink.Parsed
 
             else if( _variableReferenceToCount ) {
                 var runtimeVarRef = _variableReferenceToCount.runtimeVarRef;
-                if( runtimeVarRef.pathForCount != null ) {
+                if( _variableReferenceToCount.isCSharpReference ) {
+                    Error(name+" needs a divert target, but '"+_variableReferenceToCount.name+"' is a C# variable");
+                }
+                else if( runtimeVarRef != null && runtimeVarRef.pathForCount != null ) {
                     Error("Should be "+name+"(-> "+_variableReferenceToCount.name+"). Usage without the '->' only makes sense for variable targets.");
                 }
             }

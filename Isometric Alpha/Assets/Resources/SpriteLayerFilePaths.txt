@@ -2,8 +2,6 @@ Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Attack_Normal_Back
 Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Attack_Normal_Front
 Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Idle_Back
 Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Idle_Front
-Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Attack_Special_Back
-Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Attack_Special_Front
 Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Death_Back
 Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Death_Front
 Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/OOC_Idle_Back
@@ -28,6 +26,8 @@ Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Attack_Normal_Back
 Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Attack_Normal_Front
 Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Idle_Back
 Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Idle_Front
+Sprites/SpriteLayers/Body/LovashiArmor/Special/Attack_Normal_Back
+Sprites/SpriteLayers/Body/LovashiArmor/Special/Attack_Normal_Front
 Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Attack_Normal_Back
 Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Attack_Normal_Front
 Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Idle_Back

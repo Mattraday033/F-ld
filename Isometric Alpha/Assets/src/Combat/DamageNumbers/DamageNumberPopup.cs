@@ -100,7 +100,18 @@ public class DamageNumberPopup : MonoBehaviour
 		return create(targetCoords, damageAmount.ToString(), newPosition, direction, canvas, crit, healsTarget);
 	}
 
+	//shows the pop up straight away. For one that waits for an attack to land, queue a DamageAnimationBundle instead
 	public static DamageNumberPopup create(GridCoords targetCoords, string damageAmount, Vector3 newPosition, PopUpMoveDirection direction, Transform canvas, bool crit, bool healsTarget)
+	{
+		DamageNumberPopup popup = createHidden(damageAmount, newPosition, direction, canvas, crit, healsTarget);
+
+		popup.setToVisible();
+
+		return popup;
+	}
+
+	//the pop up stays hidden and still until setToVisible is called
+	public static DamageNumberPopup createHidden(string damageAmount, Vector3 newPosition, PopUpMoveDirection direction, Transform canvas, bool crit, bool healsTarget)
 	{
 		GameObject damageNumberObject;
 		
@@ -122,7 +133,6 @@ public class DamageNumberPopup : MonoBehaviour
         popup.enabled = false;
 
 		damageNumberObject.SetActive(false);
-        DamageNumberPopupQueue.addDamageNumberToQueue(targetCoords, popup);
 		
 		return popup;
 	}

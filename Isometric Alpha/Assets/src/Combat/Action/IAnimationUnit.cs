@@ -9,7 +9,7 @@ public interface IAnimationUnit
 {
     public readonly static Type[] executionOrder =  { 
                                                         typeof(StartAnimation), 
-                                                        typeof(CreateMessage), 
+                                                        typeof(QueueDamageAnimation),
                                                         typeof(CreateEffect)
                                                     };
 
@@ -57,39 +57,66 @@ public class StartAnimation : IAnimationUnit
     }
 }
 
-public class CreateMessage : IAnimationUnit
+//queues the results of a hit, to be shown when the attack's animation reaches its effect index
+public class QueueDamageAnimation : IAnimationUnit
 {
-    public string message;
-    public Combatant target;
-    public readonly bool crit;
-    public readonly bool healsTarget;
-    private DamageNumberPopup messagePopUp;
+    private readonly Stats target;
+    //where the target stood when it was hit, since dying can take it off the grid
+    private readonly List<GridCoords> positions;
+    private readonly string message;
+    private readonly bool crit;
+    private readonly bool healsTarget;
+    private readonly EffectAnimationType? effectType;
+    private readonly CharacterAnimationType animationType;
 
-    public CreateMessage(Combatant target, string message, bool crit = false, bool healsTarget = false)
+    private DamageAnimationBundle bundle;
+
+    public QueueDamageAnimation(Stats target,
+                                List<GridCoords> positions,
+                                string message,
+                                bool crit = false,
+                                bool healsTarget = false,
+                                EffectAnimationType? effectType = null,
+                                CharacterAnimationType animationType = CharacterAnimationType.None)
     {
         this.target = target;
+        this.positions = positions;
         this.message = message;
         this.crit = crit;
         this.healsTarget = healsTarget;
+        this.effectType = effectType;
+        this.animationType = animationType;
 
         AnimationUnitUtil.haltAllAnimationUnits.AddListener(halt);
     }
 
+    //the pop up is made here rather than with the unit, since damage previews make units but never perform them
     public void perform()
     {
-        DamageNumberPopup.create(target.stats.positions[0],
-                                message, 
-                                CombatGrid.getAveragePositionAt(target.stats.positions), 
-                                DamageNumberPopup.getDirectionByTargetCoords(target.stats.positions[0]),
-                                AnimationTracker.getInstance().damageNumberCanvas, crit, healsTarget);
+        DamageNumberPopup popUp = null;
+        GridCoords? coords = null;
+
+        if(positions.Count > 0)
+        {
+            coords = positions[0];
+
+            popUp = DamageNumberPopup.createHidden(message,
+                                                    CombatGrid.getAveragePositionAt(positions),
+                                                    DamageNumberPopup.getDirectionByTargetCoords(positions[0]),
+                                                    AnimationTracker.getInstance().damageNumberCanvas, crit, healsTarget);
+        }
+
+        bundle = new DamageAnimationBundle(target, popUp, effectType, animationType, coords);
+
+        DamageResultsAnimationQueue.add(bundle);
     }
 
     public void halt()
     {
-        if(messagePopUp != null && messagePopUp.gameObject != null)
+        if(bundle != null)
         {
-            GameObject.Destroy(messagePopUp.gameObject);
-            messagePopUp = null;
+            bundle.discard();
+            bundle = null;
         }
     }
 }

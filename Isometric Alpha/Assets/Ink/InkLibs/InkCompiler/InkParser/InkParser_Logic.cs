@@ -234,7 +234,12 @@ namespace Ink
             Whitespace ();
 
             var expr = Expect (Expression, "initial value for ") as Parsed.Expression;
-            if (!(expr is Number || expr is DivertTarget || expr is StringExpression)) {
+
+            // A dotted name may be a C# variable, which ConstantDeclaration checks once the whole story is parsed
+            var varRef = expr as VariableReference;
+            bool mayBeCSharpVariable = varRef != null && varRef.path.Count > 1;
+
+            if (!(expr is Number || expr is DivertTarget || expr is StringExpression || mayBeCSharpVariable)) {
                 Error ("initial value for a constant must be a number or divert target");
             }
 

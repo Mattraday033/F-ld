@@ -284,6 +284,9 @@ namespace Ink.UnityIntegration {
 			public string jsonAbsoluteFilePath;
 			public List<InkCompilerLog> logOutput = new List<InkCompilerLog>();
 			public List<string> unhandledErrorOutput = new List<string>();
+			// False if the ink never got far enough for its C# variables to be looked up
+			public bool foundCSharpReferences;
+			public List<InkCSharpReference> csharpReferences = new List<InkCSharpReference>();
 			public DateTime startTime;
 			public DateTime endTime;
 
@@ -576,6 +579,13 @@ namespace Ink.UnityIntegration {
 				var compiledStory = compiler.Compile();
 				if (compiledStory != null)
 					item.compiledJson = compiledStory.ToJson();
+
+				var csharpReferences = compiler.parsedStory == null ? null : compiler.parsedStory.csharpReferences;
+				if (csharpReferences != null) {
+					foreach (var reference in csharpReferences)
+						item.csharpReferences.Add(new InkCSharpReference { path = reference.Key, signature = reference.Value });
+					item.foundCSharpReferences = true;
+				}
 			} catch (SystemException e) {
 				item.unhandledErrorOutput.Add(string.Format(
 					"Ink Compiler threw exception \nError: {0}\n---- Trace ----\n{1}\n--------\n", e.Message,
@@ -625,6 +635,12 @@ namespace Ink.UnityIntegration {
 			}
 			AssetDatabase.StopAssetEditing();
 
+			// Remember which C# variables each file used, so it can be recompiled when they change
+			foreach (var compilingFile in compilationStack) {
+				if (compilingFile.foundCSharpReferences)
+					InkCSharpDependencies.SetReferences(compilingFile.inkFile.filePath, compilingFile.csharpReferences);
+			}
+			InkCSharpDependencies.Save();
 
 			// Sets output info for each InkFile (todos, warnings and errors); produces and fires the post-compliation log
 			bool errorsFound = false;
@@ -652,8 +668,8 @@ namespace Ink.UnityIntegration {
                         errorsFound = true;
                     } else {
                         compilingFile.SetOutputLog();
-                        bool errorsInEntireStory = false;
-                        bool warningsInEntireStory = false;
+                        bool errorsInEntireStory = compilingFile.inkFile.hasErrors;
+                        bool warningsInEntireStory = compilingFile.inkFile.hasWarnings;
                         foreach(var inkFile in compilingFile.inkFile.includesInkFiles) {
                             if(inkFile.hasErrors) {
                                 errorsInEntireStory = true;

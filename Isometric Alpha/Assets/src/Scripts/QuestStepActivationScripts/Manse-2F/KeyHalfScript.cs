@@ -6,8 +6,8 @@ public class KeyHalfScript : QuestStepActivationScript
 {
     public override void runScript(GameObject target = null)
     {
-        bool hasFirstKeyHalf = Inventory.inventoryContainsItem(ItemList.getItem(ItemList.keyItemListIndex, ItemList.directorsOfficeKeyFrontIndex).getKey());
-        bool hasSecondKeyHalf = Inventory.inventoryContainsItem(ItemList.getItem(ItemList.keyItemListIndex, ItemList.directorsOfficeKeyBackIndex).getKey());
+        bool hasFirstKeyHalf = Inventory.inventoryContainsItem(ItemList.getItem(ItemList.keyItemListIndex, KeyItemList.directorsOfficeKeyFrontIndex).getKey());
+        bool hasSecondKeyHalf = Inventory.inventoryContainsItem(ItemList.getItem(ItemList.keyItemListIndex, KeyItemList.directorsOfficeKeyBackIndex).getKey());
 
         if (hasFirstKeyHalf && hasSecondKeyHalf)
         {

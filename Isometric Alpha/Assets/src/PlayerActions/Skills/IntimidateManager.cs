@@ -260,7 +260,7 @@ public class IntimidateManager : CunningManager
                 createEffect(target.getTargetPosition());
             }
 
-            PlayerMovement.getInstance().animationManager.playAnimation(CharacterAnimationType.Attack_Normal);
+            PlayerMovement.currentAnimationManager?.playAnimation(CharacterAnimationType.Attack_Normal);
 
             destroySkillArea();
             decrementIntimidatesRemaining();

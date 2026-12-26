@@ -27,21 +27,30 @@ public class CombatActionArray : StatBoostSourceCombiner
     public const int numberOfActivatablePlayerCombatActions = 8;
     public const int maxPlayerCombatActions = 12;
 
-    public readonly static UnityEvent OnCombatActionArrayChange = new UnityEvent();
+    public readonly static UnityEvent OnCombatActionArrayChange = new UnityEvent(); 
 
     public WeaponAppearanceType _WeaponAppearanceType = WeaponAppearanceType.None;
-    public WeaponAppearanceType weaponAppearanceType
+    public WeaponAppearanceType weaponAppearanceType 
     {
         get
         {
-            if(_WeaponAppearanceType == WeaponAppearanceType.None)
+            switch(PlayerStateManager.currentActivity)
             {
-                _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
-            }
+                // case CurrentActivity.Intimidating:
+                // case CurrentActivity.Cunning:
+                // case CurrentActivity.Observing:
+                //     return WeaponAppearanceType.Special;
+                default:
+                
+                    if(_WeaponAppearanceType == WeaponAppearanceType.None)
+                    {
+                        _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
+                    }
 
-            return _WeaponAppearanceType == WeaponAppearanceType.None ? WeaponAppearanceType.Unarmed : _WeaponAppearanceType;
+                    return _WeaponAppearanceType == WeaponAppearanceType.None ? WeaponAppearanceType.Unarmed : _WeaponAppearanceType;   
+            }
         }
-        set
+        set 
         {
             _WeaponAppearanceType = value;
         }
@@ -52,9 +61,9 @@ public class CombatActionArray : StatBoostSourceCombiner
         get
         {
             return combatActions.Select(combatAction => combatAction?.sourceItem as Weapon)
-                                .Where(sourceItem => sourceItem != null)
-                                .Select(sourceItem => sourceItem.weaponAppearanceType)
-                                .FirstOrDefault(type => type != WeaponAppearanceType.None);
+                                        .Where(sourceItem => sourceItem != null)
+                                        .Select(sourceItem => sourceItem.weaponAppearanceType)
+                                        .FirstOrDefault(type => type != WeaponAppearanceType.None);
         }
     }
 

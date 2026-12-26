@@ -23,6 +23,10 @@ namespace Ink.Parsed
         public Dictionary<string, Expression> constants;
         public Dictionary<string, ExternalDeclaration> externals;
 
+        // C# variables used by the ink, with the signature each had when it was looked up.
+        // Null until ExportRuntime is called.
+        public Dictionary<string, string> csharpReferences;
+
         // Build setting for exporting:
         // When true, the visit count for *all* knots, stitches, choices,
         // and gathers is counted. When false, only those that are direclty
@@ -122,6 +126,7 @@ namespace Ink.Parsed
             // Find all constants before main export begins, so that VariableReferences know
             // whether to generate a runtime variable reference or the literal value
             constants = new Dictionary<string, Expression> ();
+            csharpReferences = new Dictionary<string, string> ();
             foreach (var constDecl in FindAll<ConstantDeclaration> ()) {
 
                 // Check for duplicate definitions
@@ -344,8 +349,9 @@ namespace Ink.Parsed
             message = sb.ToString ();
 
             if (_errorHandler != null) {
-                _hadError = errorType == ErrorType.Error;
-                _hadWarning = errorType == ErrorType.Warning;
+                // Never cleared here, or a later warning would hide an earlier error
+                if (errorType == ErrorType.Error) _hadError = true;
+                if (errorType == ErrorType.Warning) _hadWarning = true;
                 _errorHandler (message, errorType);
             } else {
                 throw new System.Exception (message);

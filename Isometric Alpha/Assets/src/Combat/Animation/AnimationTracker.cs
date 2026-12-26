@@ -31,11 +31,15 @@ public class AnimationTracker : MonoBehaviour
 
     private static Dictionary<int, IAnimationManager> currentAnimations;
 
+    //true when the animations finished while bundles were still queued, so checkAllAnimationsFinished has to run again
+    private static bool finishedCheckPending = false;
+
     private static AnimationTracker instance;
 
     [RuntimeInitializeOnLoadMethod]
     private static void initializeAnimationTracker()
     {
+        finishedCheckPending = false;
         currentAnimations = new Dictionary<int, IAnimationManager>();
         instance = null;
     }
@@ -61,6 +65,9 @@ public class AnimationTracker : MonoBehaviour
         {
             Destroy(kvp.Value.gameObject);
         }
+
+        DamageResultsAnimationQueue.clear();
+        finishedCheckPending = false;
 
         currentAnimations = new Dictionary<int, IAnimationManager>();
     }
@@ -107,12 +114,30 @@ public class AnimationTracker : MonoBehaviour
         }
     }
 
+    //the last bundle may have no animation of its own to run the check once it ends, so it's run here if it's still owed
+    public static void runPendingFinishedCheck()
+    {
+        if(finishedCheckPending)
+        {
+            checkAllAnimationsFinished();
+        }
+    }
+
     public static void checkAllAnimationsFinished()
     {
         if(currentAnimations.Count > 0)
         {
             return;
         }
+
+        //a queued bundle may still have a death to play, so the dead aren't cleaned up and combat doesn't end before it has
+        if(DamageResultsAnimationQueue.hasBundles)
+        {
+            finishedCheckPending = true;
+            return;
+        }
+
+        finishedCheckPending = false;
 
         //tracking works anywhere, but finishing every animation only ends a turn in combat
         if(CombatStateManager.inCombat)

@@ -21,6 +21,7 @@ public enum WeaponAppearanceType
     SignalTorch,
     SpearSimple,
     SpearGreat,
+    Special,
     Staff,
     TwoHandedAxe,
     TwoHandedHammer,
@@ -38,6 +39,7 @@ public enum WeaponPose
     Shield,
     ShieldAxe,
     ShieldSpear,
+    Special,
     TwoHandedStab,
     TwoHandedSwing,
     Whip
@@ -446,10 +448,10 @@ public class Costume: IAppearance
 
     public static Costume defaultCostume => new Costume(
                             bodyType: BodyType.LovashiArmor,
-                            weaponAppearanceType: WeaponAppearanceType.SpearSimple,
-                            // facialFeatureType: FacialFeatureType.Short_Goatee,
-                            // hairType: HairType.Short_Ruffled,
-                            cloakType: CloakType.None
+                            weaponAppearanceType: WeaponAppearanceType.SpearSimple
+                            // ,facialFeatureType: FacialFeatureType.Short_Goatee,
+                            // ,hairType: HairType.Short_Ruffled,
+                            // ,cloakType: CloakType.Cloak_Lovashi_Short
                             );
 
     private static SpritePath getSpritePath(SpriteLayer layer, 
@@ -536,6 +538,7 @@ public class Costume: IAppearance
     {
 
         float[] timings = null;
+        int effectIndex = AttackAnimationTimingList.noEffectIndex;
 
         switch(animationType)
         {
@@ -543,17 +546,13 @@ public class Costume: IAppearance
             case CharacterAnimationType.Attack_Normal_Front:
             case CharacterAnimationType.Attack_Normal_Back:
                 timings = AnimationDataList.getAttackAnimationTimings(weaponAnimationInfo[animationType]);
+                effectIndex = AnimationDataList.getAttackEffectIndex(weaponAnimationInfo[animationType]);
                 break;
             //the weapon's poses don't cover these, so they're drawn in the NoWeapon pose
             case CharacterAnimationType.Wounded:
             case CharacterAnimationType.Wounded_Front:
             case CharacterAnimationType.Wounded_Back:
                 timings = AnimationDataList.getWoundedAnimationTimings();
-                break;
-            case CharacterAnimationType.Attack_Special:
-            case CharacterAnimationType.Attack_Special_Front:
-            case CharacterAnimationType.Attack_Special_Back:
-                timings = AnimationDataList.getSpecialAttackAnimationTimings();
                 break;
             default:
                 return null;
@@ -586,7 +585,7 @@ public class Costume: IAppearance
             }
         }
 
-        return new AnimationData(spriteInfo, timingInSeconds: timings, placements: placements);
+        return new AnimationData(spriteInfo, timingInSeconds: timings, effectIndex: effectIndex, placements: placements);
     }
 
     #endregion
@@ -716,6 +715,17 @@ public static class WeaponAnimationInfoFactory
                     [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.Whip,
                     [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.Whip,
                     [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.Whip
+                };
+            case WeaponAppearanceType.Special:
+                return new Dictionary<CharacterAnimationType, WeaponPose>()
+                {
+                    //the Special pose only has art for attacking
+                    [CharacterAnimationType.Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Front] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.OOC_Idle_Back] = WeaponPose.NoWeapon,
+                    [CharacterAnimationType.Attack_Normal_Front] = WeaponPose.Special,
+                    [CharacterAnimationType.Attack_Normal_Back] = WeaponPose.Special
                 };
             default:
                 return new Dictionary<CharacterAnimationType, WeaponPose>();

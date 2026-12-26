@@ -30,12 +30,17 @@ public abstract class Armor : EquippableItem, IJSONConvertable
                     int slotID, 
                     int armorTier, 
                     string damageFormula = Constants.zeroRating, 
-                    string critFormula = Constants.zeroRating) : 
+                    string critFormula = Constants.zeroRating,
+                    BodyType bodyType = BodyType.LovashiArmor,
+                    CloakType cloakType = CloakType.None) : 
     base(listID, key, loreDescription, damageFormula, critFormula, subtypeName) 
     {
         this.slotID = slotID;
         this.armorTier = armorTier;
         this._Worth = calculateWorth(DamageCalculator.calculateFormula(getArmorFormula(), worthStatsSource), slotID);
+
+        this.bodyType = bodyType;
+        this.cloakType = cloakType;
     }
 
     public override IconType getIcon()

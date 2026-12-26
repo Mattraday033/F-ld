@@ -1,0 +1,4 @@
+<linker>
+    <!-- Ink scripts read C# variables by name (see Docs/InkCSharpVariables.md), which code stripping can't detect -->
+    <assembly fullname="Assembly-CSharp" preserve="all"/>
+</linker>

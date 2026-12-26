@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class AnimationDataList
 {
-    private readonly static Sprite blank = Resources.Load<Sprite>(PrefabNames.abilityEffectFolderPath + "Blank");
+    internal readonly static Sprite blank =Resources.Load<Sprite>(PrefabNames.abilityEffectFolderPath + "Blank");
 
     public readonly static AnimationData frontSelector2 = new AnimationData(
         new Dictionary<SpriteLayer, Sprite[]>()
@@ -584,30 +584,31 @@ public static class AnimationDataList
         }
     }
 
+    //edit these in Resources/Animations/AttackAnimationTimings.json
     public static float[] getAttackAnimationTimings(WeaponPose weaponPose)
+    {
+        return AttackAnimationTimingList.getTimings(weaponPose);
+    }
+
+    //the frame of the attack that the hit lands on. Edited in the same file as the timings
+    public static int getAttackEffectIndex(WeaponPose weaponPose)
     {
         switch(weaponPose)
         {
             case WeaponPose.Javelin:
-                return new float[] { 10f/60f, 10f/60f, 15f/60f, 20f/60f };
             case WeaponPose.OneHandedWeapon:
-                return new float[] { 10f/60f, 10f/60f, 16f/60f, 13f/60f, 11f/60f };
             case WeaponPose.OneHandedStab:
-                return new float[] { 10f/60f, 10f/60f, 10f/60f, 10f/60f, 10f/60f, 10f/60f };
             case WeaponPose.OneHandedSwing:
-                return new float[] { 9f/60f, 9f/60f, 18f/60f, 16f/60f, 10f/60f, 9f/60f };
             case WeaponPose.ShieldAxe:
-                return new float[] { 9f/60f, 9f/60f, 18f/60f, 16f/60f, 10f/60f, 9f/60f };
             case WeaponPose.ShieldSpear:
-                return new float[] { 6f/60f, 6f/60f, 6f/60f, 6f/60f, 6f/60f, 6f/60f, 6f/60f, 6f/60f, 6f/60f, 6f/60f };
+            case WeaponPose.Special:
             case WeaponPose.TwoHandedStab:
-                return new float[] { 8f/60f, 8f/60f, 14f/60f, 14f/60f, 8f/60f, 8f/60f, 1f/60f };
             case WeaponPose.TwoHandedSwing:
-                return new float[] { 8f/60f, 8f/60f, 12f/60f, 14f/60f, 6f/60f, 6f/60f };
             case WeaponPose.Whip:
-                return new float[] { 8f/60f, 8f/60f, 10f/60f, 14f/60f, 16f/60f, 9f/60f };
+                return AttackAnimationTimingList.getEffectIndex(weaponPose);
+            //the other poses have no attack timings, so they have no frame to land on either
             default:
-                return new float[0];
+                return AttackAnimationTimingList.noEffectIndex;
         }
     }
 
@@ -615,19 +616,6 @@ public static class AnimationDataList
     public static float[] getWoundedAnimationTimings()
     {
         return new float[] { 30f/60f };
-    }
-
-    //a single frame held for as long as the whole TwoHandedStab attack takes
-    public static float[] getSpecialAttackAnimationTimings()
-    {
-        float duration = 0f;
-
-        foreach(float frameTiming in getAttackAnimationTimings(WeaponPose.TwoHandedStab))
-        {
-            duration += frameTiming;
-        }
-
-        return new float[] { duration };
     }
 
     private static Sprite getSprite(string sheetPath, string spriteName)

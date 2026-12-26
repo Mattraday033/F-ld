@@ -5,6 +5,9 @@
         // Normal named variable
         public string name { get; set; }
 
+        // Variable reference is actually a C# variable, e.g. "PuzzleFlags.currentPuzzleIndex"
+        public string csharpPath { get; set; }
+
         // Variable reference is actually a path for a visit (read) count
         public Path pathForCount { get; set; }
 
@@ -39,7 +42,9 @@
 
         public override string ToString ()
         {
-            if (name != null) {
+            if (csharpPath != null) {
+                return string.Format ("csharp({0})", csharpPath);
+            } else if (name != null) {
                 return string.Format ("var({0})", name);
             } else {
                 var pathStr = pathStringForCount;

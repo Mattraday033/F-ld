@@ -43,28 +43,28 @@ public static class TestScript
 
         // PartyManager.getPlayerStats().getActionArray().equipCombatAction(CombatActionList.getCombatAction(PartyManager.getPlayerStats(), CombatActionList.godSpellAbilityKey), 0);
 
-        // Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, ItemList.rationsIndex, 50));
-        // // Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, ItemList.bandagesIndex, 5));
+        // Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, UsableItemList.rationsIndex, 50));
+        // // Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, UsableItemList.bandagesIndex, 5));
 
-        // // Inventory.addItem(ItemList.getItem(ItemList.treasureItemListIndex, ItemList.smallCoinPurseIndex));
+        // // Inventory.addItem(ItemList.getItem(ItemList.treasureItemListIndex, TreasureItemList.smallCoinPurseIndex));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.weaponsListIndex, ItemList.shivIndex, 2));
-        // Inventory.addItem(ItemList.getItem(ItemList.weaponsListIndex, ItemList.cudgelIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.weaponsListIndex, WeaponList.shivIndex, 2));
+        // Inventory.addItem(ItemList.getItem(ItemList.weaponsListIndex, WeaponList.cudgelIndex));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.bronzeDirkIndex));
-        // Inventory.addItem(ItemList.getItem(ItemList.weaponsListIndex, ItemList.heavyPickIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.bronzeDirkIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.weaponsListIndex, WeaponList.heavyPickIndex));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.wardensShieldIndex, 1));
+        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.wardensShieldIndex, 1));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.bronzeHelmetIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.bronzeHelmetIndex));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.salvagedGuardGlovesIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.salvagedGuardGlovesIndex));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.clothGlovesIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.clothGlovesIndex));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.delversDreamIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.delversDreamIndex));
 
-        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.bronzeBadgeIndex));
+        // Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.bronzeBadgeIndex));
     }
 
     private static void givePlayerTestWeapons()

@@ -371,14 +371,6 @@ public static class EnumUtil
             case CharacterAnimationType.Stand_Up_Back:
                 return CharacterAnimationType.OOC_Idle_Back;
 
-
-            case CharacterAnimationType.Attack_Special_Front:
-                return CharacterAnimationType.Attack_Normal_Front;
-
-            case CharacterAnimationType.Attack_Special_Back:
-                return CharacterAnimationType.Attack_Normal_Back;
-
-
             case CharacterAnimationType.Death_Front_Weaponless:
                 return CharacterAnimationType.Death_Front;
 
@@ -386,15 +378,43 @@ public static class EnumUtil
                 return CharacterAnimationType.Death_Back;
 
 
+            //the body is drawn empty handed for these, so a weapon or shield without art of its own is hidden
+            //rather than drawn in its idle position
             case CharacterAnimationType.Death_Front:
             case CharacterAnimationType.Wounded_Front:
+
+                switch(layer)
+                {
+                    case SpriteLayer.Weapon_Front:
+                    case SpriteLayer.Weapon_Back:
+                    case SpriteLayer.Shield_Front:
+                    case SpriteLayer.Shield_Back:
+                        return CharacterAnimationType.None;
+
+                    default:
+                        return CharacterAnimationType.Idle_Front;
+                }
+
+            case CharacterAnimationType.Death_Back:
+            case CharacterAnimationType.Wounded_Back:
+
+                switch(layer)
+                {
+                    case SpriteLayer.Weapon_Front:
+                    case SpriteLayer.Weapon_Back:
+                    case SpriteLayer.Shield_Front:
+                    case SpriteLayer.Shield_Back:
+                        return CharacterAnimationType.None;
+
+                    default:
+                        return CharacterAnimationType.Idle_Back;
+                }
+
             case CharacterAnimationType.Secondary_Idle_Front:
             case CharacterAnimationType.Spawn_Front:
             case CharacterAnimationType.Attack_Normal_Front:
                 return CharacterAnimationType.Idle_Front;
 
-            case CharacterAnimationType.Death_Back:
-            case CharacterAnimationType.Wounded_Back:
             case CharacterAnimationType.Secondary_Idle_Back:
             case CharacterAnimationType.Spawn_Back:
             case CharacterAnimationType.Attack_Normal_Back:

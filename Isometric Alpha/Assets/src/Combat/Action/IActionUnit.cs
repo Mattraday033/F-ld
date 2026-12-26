@@ -202,7 +202,7 @@ public class ApplyTrait : IActionUnit
         {
             traitApplicationState = TraitApplicationState.Resisted;
 
-            return new List<IAnimationUnit>() { new CreateMessage(target.getCombatant(), Constants.resist) };
+            return new List<IAnimationUnit>() { new QueueDamageAnimation(target, target.positions.ToList(), Constants.resist) };
         } else
         {
             target.addTrait(trait);
@@ -249,22 +249,22 @@ public class ApplyTrait : IActionUnit
 public class ChangeHealth : IActionUnit
 {
 
-    //the Stats this unit was made for, which may be a placeholder standing in for a combatant
     private readonly Stats queuedTarget;
-    //the combatant the placeholder stands for, or queuedTarget itself when it isn't in a reposition chain
     public Stats target => RepositionChainLookup.getOriginal(queuedTarget);
     private bool crit;
     private bool healing;
     private int damage;
+    private EffectAnimationType? effectType;
 
     private int originalHealth = -1;
 
-    public ChangeHealth(Stats target, int damage, bool crit, bool healing)
+    public ChangeHealth(Stats target, int damage, bool crit, bool healing, EffectAnimationType? effectType = null)
     {
         this.queuedTarget = target;
         this.damage = damage;
         this.crit = crit;
         this.healing = healing;
+        this.effectType = effectType;
     }
 
     public List<IAnimationUnit> perform()
@@ -278,23 +278,26 @@ public class ChangeHealth : IActionUnit
 
         originalHealth = target.currentHealth;
 
+        //copied before the damage is dealt, since dying can take the target off the grid
+        List<GridCoords> hitPositions = target.positions.ToList();
+
         target.modifyCurrentHealth(damage, healing, false);
 
-        Combatant combatant = target.getCombatant();
+        return new List<IAnimationUnit>()   {
+                                                new QueueDamageAnimation(target, hitPositions, damage.ToString(), crit, healing,
+                                                                            effectType, getResultAnimation())
+                                            };
+    }
 
-        List<IAnimationUnit> output = new List<IAnimationUnit>()   {
-                                                    new CreateMessage(combatant, damage.ToString(), crit, healing)
-                                                };
-
+    //a heal shows its number and effect without the target reacting
+    private CharacterAnimationType getResultAnimation()
+    {
         if(target.isDead)
         {
-            output.Add(new StartAnimation(combatant, CharacterAnimationType.Death));
-        } else
-        {
-            output.Add(new StartAnimation(combatant, CharacterAnimationType.Wounded));
+            return CharacterAnimationType.Death;
         }
 
-        return output;
+        return healing ? CharacterAnimationType.None : CharacterAnimationType.Wounded;
     }
 
     public void repeal()

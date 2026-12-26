@@ -31,6 +31,15 @@ IPreprocessBuild
         // If we're compiling, we've throw an error to cancel the build. Exit out immediately.
         if(!AssertNotCompiling()) return;
         EnsureInkIsCompiled();
+        EnsureCSharpVariablesExist();
+    }
+
+    // Ink that failed to compile keeps its previous JSON, so without this a build could ship out of date dialogue.
+    static void EnsureCSharpVariablesExist () {
+        InkCSharpDependencies.RecompileChangedFiles(true);
+        var missing = InkCSharpDependencies.GetMissingReferences();
+        if(missing.Count > 0)
+            throw new BuildFailedException("Ink uses C# variables that can't be read:\n"+string.Join("\n", missing));
     }
     
     // Prevent building if ink is currently compiling. 

@@ -397,16 +397,16 @@ When we were stuck in the mine together, Márcos asked me if I could forgive him
 -letNandorDecideGuardPunishments:
     //empty on purpose
 -gaveAGuardToTheCrowd:
-    finishQuest(Deal With the Prisoners, true, Delegation of duties.)
+    finishQuest({QuestNameList.dealWithThePrisonersQuestTitle}, true, {QuestNameList.dealWithThePrisonersStepTitleTwentyTwo})
 -else:
-    finishQuest(Deal With the Prisoners, true, Nándor's apprehension.)
+    finishQuest({QuestNameList.dealWithThePrisonersQuestTitle}, true, {QuestNameList.dealWithThePrisonersStepTitleTwentyOne})
 }
 
 {
 -spokeWithPageBeforePrisoners:
-    activateQuestStep(Leave the Camp,Return to Page.)
+    activateQuestStep({QuestNameList.leaveTheCampQuestTitle},{QuestNameList.leaveTheCampStepTitleThree})
 -else:
-    activateQuestStep(Leave the Camp,Speak with the Masons.)
+    activateQuestStep({QuestNameList.leaveTheCampQuestTitle},{QuestNameList.leaveTheCampStepTitleOne})
 }
 
 {refusedToHearNandorsTale:Very well. }On to other matters. With the prisoners no longer a concern, we can start thinking about leaving this wretched camp. I've placed Kastor in charge of getting the others prepared to leave, and he has informed me that the stores we found within the Manse were less than we expected. 
@@ -575,7 +575,7 @@ I will personally see that your orders are carried out. The others may not under
 
 === 3ea ===
 
-finishQuest(Food Shortage, true, Horsemeat for all.)
+finishQuest({QuestNameList.foodShortageQuestTitle}, true, {QuestNameList.foodShortageStepTitleThree})
 
 ->3e(->3j)
 
@@ -592,7 +592,7 @@ finishQuest(Food Shortage, true, Horsemeat for all.)
 
 === 3f ===
 
-finishQuest(Food Shortage, true, Uneven portions.)
+finishQuest({QuestNameList.foodShortageQuestTitle}, true, {QuestNameList.foodShortageStepTitleFour})
 
 prepItem()
 
@@ -606,7 +606,7 @@ giveItem(0,0,7)
 
 === 3g ===
 
-finishQuest(Food Shortage, true, Feast amidst famine.)
+finishQuest({QuestNameList.foodShortageQuestTitle}, true, {QuestNameList.foodShortageStepTitleFive})
 
 I question whether this is the best use of our food, but the others will be overjoyed. And perhaps that is all that matters at this time.
 
@@ -624,7 +624,7 @@ The others will certainly react poorly should they ever learn of this. I will do
 
 === 3i ===
 
-finishQuest(Food Shortage, true, They shall go hungry.)
+finishQuest({QuestNameList.foodShortageQuestTitle}, true, {QuestNameList.foodShortageStepTitleSix})
 
 prepItem()
 
@@ -659,7 +659,7 @@ I'm glad that is over. It makes me... uncomfortable to pass judgement on others.
 
 {
 -sworeToBurnCsalansBody:
-    finishQuest(Food Shortage, true, I kept my word.)
+    finishQuest({QuestNameList.foodShortageQuestTitle}, true, {QuestNameList.foodShortageStepTitleOne})
 }
 setToTrue(orderedTheHorsesBurned)
 
@@ -669,7 +669,7 @@ setToTrue(orderedTheHorsesBurned)
 
 {
 -sworeToBurnCsalansBody:
-    activateQuestStep(Food Shortage, I broke my word.)
+    activateQuestStep({QuestNameList.foodShortageQuestTitle}, {QuestNameList.foodShortageStepTitleTwo})
 }
 
 setToTrue(orderedTheHorsesEaten)
@@ -692,16 +692,16 @@ setToTrue(nandorLeftPartyOverPrisonerPunishment)
 
 removeFromParty({nandorIndex})
 
-activateQuestStep(Food Shortage, Discuss with Kastor.)
+activateQuestStep({QuestNameList.foodShortageQuestTitle}, {QuestNameList.foodShortageStepTitleZero})
 
 {
 -spokeWithPageBeforePrisoners:
-    activateQuestStep(Leave the Camp,Return to Page.)
+    activateQuestStep({QuestNameList.leaveTheCampQuestTitle},{QuestNameList.leaveTheCampStepTitleThree})
 -else:
-    activateQuestStep(Leave the Camp,Time to leave.)
+    activateQuestStep({QuestNameList.leaveTheCampQuestTitle},{QuestNameList.leaveTheCampStepTitleTwo})
 }
 
-finishQuest(Deal With the Prisoners, true, Nándor's fury.)
+finishQuest({QuestNameList.dealWithThePrisonersQuestTitle}, true, {QuestNameList.dealWithThePrisonersStepTitleTwenty})
 
 ->FinalClose
 

@@ -112,6 +112,11 @@ namespace Ink.Parsed
                                 break;
                             }
 
+                            if (varRef.pathIdentifiers.Count > 1) {
+                                Error ("can't pass '" + varRef.name + "' by reference. 'ref " + argExpected.identifier + "' requires the name of an ink VAR.");
+                                break;
+                            }
+
                             var varPointer = new Runtime.VariablePointerValue (varRef.name);
                             container.AddContent (varPointer);
                         }

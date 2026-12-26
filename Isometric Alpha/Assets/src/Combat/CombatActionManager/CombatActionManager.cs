@@ -243,9 +243,7 @@ public class CombatActionManager : MonoBehaviour
         {
             runCombatAction(action);
 
-            do{
-                yield return null;
-            }while(AnimationTracker.getInstance().hasOngoingAnimations());
+            yield return waitOnAnimations();
 
             if(action.followUpAction != null)
             {
@@ -279,11 +277,28 @@ public class CombatActionManager : MonoBehaviour
         pendingFollowUp = null;
     }
 
-	public IEnumerator waitOnCombatAction()
-	{
+    //waits until an action's animations have ended and all of its results have been shown
+    private static IEnumerator waitOnAnimations()
+    {
         do{
             yield return null;
-        }while(AnimationTracker.getInstance().hasOngoingAnimations());
+
+            //not every bundle has an animation left to release it: a single frame attack never reaches its effect index,
+            //and a cell hit more than once by an action has more bundles than the attack advances
+            if(!AnimationTracker.getInstance().hasOngoingAnimations() && DamageResultsAnimationQueue.hasBundles)
+            {
+                DamageResultsAnimationQueue.advance();
+
+                yield return new WaitForSeconds(HeartBeatManager.mediumBeatLengthSeconds);
+            }
+        }while(AnimationTracker.getInstance().hasOngoingAnimations() || DamageResultsAnimationQueue.hasBundles);
+
+        AnimationTracker.runPendingFinishedCheck();
+    }
+
+	public IEnumerator waitOnCombatAction()
+	{
+        yield return waitOnAnimations();
 
         currentWait = null;
 

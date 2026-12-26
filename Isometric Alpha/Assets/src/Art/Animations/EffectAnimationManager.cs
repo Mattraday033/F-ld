@@ -74,11 +74,12 @@ public class AnimationData
 {
     public const int normalAnimSpeedMod = 1;
     public const int slowAnimSpeedMod = 10;
+    public static int animSpeedMod = normalAnimSpeedMod;
 
     public readonly static UnityEvent OnAnimSpeedModChange = new UnityEvent();
 
-    //how many times longer than its timing each frame is shown for
-    public static int animSpeedMod = normalAnimSpeedMod;
+    //plays the next DamageAnimationBundle queued on every coordinate
+    public readonly static UnityEvent AdvanceAllAnimationQueues = new UnityEvent();
 
     private Dictionary<SpriteLayer, Sprite[]> sprites;
     private float[] timingInSeconds;
@@ -86,16 +87,24 @@ public class AnimationData
     private SFXType? sfx;
     private int sfxIndex;
 
+    private int _EffectIndex;
+    private int effectIndex => _EffectIndex >= 0 && _EffectIndex < timingInSeconds.Length ? _EffectIndex : timingInSeconds.Length - 1;
+
     //one placement per frame for each layer drawn on a small canvas. Layers left out fill the body frame
     private Dictionary<SpriteLayer, CanvasPlacement[]> placements;
 
-    public AnimationData(Dictionary<SpriteLayer, Sprite[]> sprites, float[] timingInSeconds, SFXType? sfx = null, int sfxIndex = 0,
+    public AnimationData(Dictionary<SpriteLayer, Sprite[]> sprites,
+                            float[] timingInSeconds, 
+                            SFXType? sfx = null, 
+                            int sfxIndex = 0,
+                            int effectIndex = -1,
                             Dictionary<SpriteLayer, CanvasPlacement[]> placements = null)
     {
         this.sprites = sprites;
         this.timingInSeconds = timingInSeconds;
         this.sfx = sfx;
         this.sfxIndex = sfxIndex;
+        this._EffectIndex = effectIndex;
         this.placements = placements;
     }
 
@@ -106,7 +115,30 @@ public class AnimationData
         OnAnimSpeedModChange.Invoke();
     }
 
-    public IEnumerator animationCoroutine(IAnimationManager animationManager, bool loopAnimation = false)
+    //how many blank frames an effect opens with to wait out the attacker's swing. The last frame is never counted
+    private int leadInFrames
+    {
+        get
+        {
+            if(!sprites.TryGetValue(SpriteLayer.Body, out Sprite[] bodySprites))
+            {
+                return 0;
+            }
+
+            int lastIndex = Math.Min(bodySprites.Length, timingInSeconds.Length) - 1;
+            int frames = 0;
+
+            while(frames < lastIndex && bodySprites[frames] == AnimationDataList.blank)
+            {
+                frames++;
+            }
+
+            return frames;
+        }
+    }
+
+    //skipLeadIn is for an effect started as the attack lands, which has no swing left to wait out
+    public IEnumerator animationCoroutine(IAnimationManager animationManager, bool loopAnimation = false, bool skipLeadIn = false)
     {
         SpriteLayerRendererList rendererList = animationManager.rendererList;
 
@@ -116,7 +148,7 @@ public class AnimationData
             yield break;
         }
 
-        int index = 0;
+        int index = skipLeadIn ? leadInFrames : 0;
         float wait = 0f;
         bool moveToNextSprite = true;
 
@@ -163,6 +195,12 @@ public class AnimationData
                 if(sfx.HasValue && index == sfxIndex)
                 {
                     AudioManager.playAudioClipAsSingleton(sfx.Value);
+                }
+
+                //looping animations, like the gem and selectors, never land a hit
+                if(!loopAnimation && index == effectIndex)
+                {
+                    AdvanceAllAnimationQueues.Invoke();
                 }
 
                 wait = 0f;
@@ -245,7 +283,8 @@ public class EffectAnimationManager : MonoBehaviour, IAnimationManager
                                                         EffectAnimationType effectType,
                                                         AnimationData animationData,
                                                         bool loops = false,
-                                                        DamagePacket? damagePacket = null)
+                                                        DamagePacket? damagePacket = null,
+                                                        bool skipLeadIn = false)
     {
         GameObject creature = Instantiate(Resources.Load<GameObject>(PrefabNames.creaturePrefab), CombatGrid.getPositionAt(coords), Quaternion.identity);
 
@@ -262,7 +301,7 @@ public class EffectAnimationManager : MonoBehaviour, IAnimationManager
 
         effect.determineOutline();
 
-        effect.StartCoroutine(animationData.animationCoroutine(effect, loops));
+        effect.startAnimation(skipLeadIn);
 
         return effect;
     }
@@ -286,12 +325,12 @@ public class EffectAnimationManager : MonoBehaviour, IAnimationManager
         }
     }
 
-    public void startAnimation()
+    public void startAnimation(bool skipLeadIn = false)
     {
         if(_AnimationData != null && !started)
         {
             started = true;
-            StartCoroutine(_AnimationData.animationCoroutine(this, loopAnimation: loops));
+            StartCoroutine(_AnimationData.animationCoroutine(this, loopAnimation: loops, skipLeadIn: skipLeadIn));
         }
     }
 

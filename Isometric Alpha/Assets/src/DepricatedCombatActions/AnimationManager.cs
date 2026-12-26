@@ -5,22 +5,6 @@ using UnityEngine.Events;
 using System;
 using System.Linq;
 
-public enum CharacterAnimationType { 
-                                    None, 
-                                    Idle_Front, Idle_Back,
-                                    OOC_Idle_Front, OOC_Idle_Back,
-                                    Secondary_Idle, Secondary_Idle_Front, Secondary_Idle_Back,
-                                    Run_Front, Run_Front_Left, Run_Front_Right, 
-                                    Run_Back, Run_Back_Left, Run_Back_Right, 
-                                    Wounded, Wounded_Front, Wounded_Back, OOC_Wounded_Front, OOC_Wounded_Back,
-                                    Death, Secondary_Death, Death_Front, Death_Back, Death_Front_Weaponless, Death_Back_Weaponless,
-                                    Attack_Normal, Attack_Normal_Front, Attack_Normal_Back, 
-                                    Attack_Special, Attack_Special_Front, Attack_Special_Back,
-                                    StandUp, Stand_Up_Front, Stand_Up_Back, 
-                                    Spawn, Spawn_Front, Spawn_Back,
-                                    Vertical_Falling
-                                    }
-
 public class AnimationManager : MonoBehaviour//, IAnimationTracker
 {
     // public readonly static CharacterAnimationType[] loopedAnimationTypes = new CharacterAnimationType[]

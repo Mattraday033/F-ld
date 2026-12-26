@@ -60,40 +60,40 @@ public abstract class StatBoostSource : INameSource
     {
         switch (uniqueName)
         {
-            case ItemList.minersHelmetKey:
-            case ItemList.rottenSandalsKey:
-            case ItemList.clothGlovesKey:
-            case ItemList.slaveRagsKey:
-            case ItemList.servantsClothesKey:
+            case ArmorList.minersHelmetKey:
+            case ArmorList.rottenSandalsKey:
+            case ArmorList.clothGlovesKey:
+            case ArmorList.slaveRagsKey:
+            case ArmorList.servantsClothesKey:
                 return "1";
-            case ItemList.thatchNecklaceKey:
-            case ItemList.bronzeBadgeKey:
-            case ItemList.delversDreamKey:
-            case ItemList.leatherGlovesKey:
-            case ItemList.leatherBootsKey:
-            case ItemList.salvagedGuardGlovesKey:
-            case ItemList.salvagedGuardBootsKey:
-            case ItemList.cookingPotKey:
+            case ArmorList.thatchNecklaceKey:
+            case ArmorList.bronzeBadgeKey:
+            case ArmorList.delversDreamKey:
+            case ArmorList.leatherGlovesKey:
+            case ArmorList.leatherBootsKey:
+            case ArmorList.salvagedGuardGlovesKey:
+            case ArmorList.salvagedGuardBootsKey:
+            case ArmorList.cookingPotKey:
                 return "2";
-            case ItemList.paddedArmorKey:
-            case ItemList.salvagedGuardHelmKey:
-            case ItemList.bronzeCavalryHelmetKey:
-            case ItemList.leatherArmorKey:
+            case ArmorList.paddedArmorKey:
+            case ArmorList.salvagedGuardHelmKey:
+            case ArmorList.bronzeCavalryHelmetKey:
+            case ArmorList.leatherArmorKey:
                 return "3";
-            case ItemList.potLidKey:
-            case ItemList.salvagedGuardArmorKey:
+            case ArmorList.potLidKey:
+            case ArmorList.salvagedGuardArmorKey:
                 return "4";
-            case ItemList.bronzeCuirassKey:
+            case ArmorList.bronzeCuirassKey:
                 return "5";
             // case "":
             //     return "6";
-            case ItemList.plumedHelmetKey:
+            case ArmorList.plumedHelmetKey:
                 return "C + 2";
-            case ItemList.wardensShieldKey:
+            case ArmorList.wardensShieldKey:
                 return "2S+4";
-            case ItemList.martialArtistsBeltKey:
+            case ArmorList.martialArtistsBeltKey:
                 return "W";
-            case ItemList.priestsShawlKey:
+            case ArmorList.priestsShawlKey:
                 return "W+C+1";
             case StatSourceNameList.shoredUpKey:
                 return "25";
@@ -111,7 +111,7 @@ public abstract class StatBoostSource : INameSource
     {
         switch (uniqueName)
         {
-            case ItemList.unsentLettersKey:
+            case ArmorList.unsentLettersKey:
                 return "S+4";       
             case CombatActionList.crushingBlowName:
                 return "50";
@@ -129,12 +129,12 @@ public abstract class StatBoostSource : INameSource
             case StatSourceNameList.coordinatedKey:
             case StatSourceNameList.chewBuzzKey:
                 return "4";
-            case ItemList.salvagedGuardGlovesKey:
+            case ArmorList.salvagedGuardGlovesKey:
                 return "D";            
-            case ItemList.luckyTalismanKey:
-            case ItemList.salvagedGuardArmorKey:
-            case ItemList.salvagedGuardBootsKey:
-            case ItemList.salvagedGuardHelmKey:
+            case ArmorList.luckyTalismanKey:
+            case ArmorList.salvagedGuardArmorKey:
+            case ArmorList.salvagedGuardBootsKey:
+            case ArmorList.salvagedGuardHelmKey:
                 return "2";
         }
 
@@ -158,14 +158,14 @@ public abstract class StatBoostSource : INameSource
             case StatSourceNameList.halfHandStanceKey:
             case StatSourceNameList.bloodlustKey:
                 return "1";
-            case ItemList.martialArtistsBeltKey:
-            case ItemList.plumedHelmetKey:
+            case ArmorList.martialArtistsBeltKey:
+            case ArmorList.plumedHelmetKey:
                 return "2";
             case StatSourceNameList.riledKey:
                 return "3";
             case StatSourceNameList.coordinatedKey:
             case StatSourceNameList.predationKey:
-            case ItemList.luckyTalismanKey:
+            case ArmorList.luckyTalismanKey:
             case StatSourceNameList.chewBuzzKey:
                 return "4";
             case StatSourceNameList.cohesionKey:
@@ -195,7 +195,7 @@ public abstract class StatBoostSource : INameSource
                 return "10";
             case StatSourceNameList.protectedKey:
                 return "15";
-            case ItemList.wardensShieldKey:
+            case ArmorList.wardensShieldKey:
                 return "S+1";
             default:
                 return Constants.zeroRating;
@@ -227,7 +227,7 @@ public abstract class StatBoostSource : INameSource
         {
             case NPCNameList.weft + ZoneOfInfluenceTrait.zoiTraitName:
                 return "2C";
-            case ItemList.priestsShawlKey:
+            case ArmorList.priestsShawlKey:
                 return "3";
             default:
                 return Constants.zeroRating;
@@ -285,7 +285,7 @@ public abstract class StatBoostSource : INameSource
         {
             case NPCNameList.gaspar + ZoneOfInfluenceTrait.zoiTraitName:
                 return Strength.woundResistPerStrength+"C";
-            case ItemList.bronzeBadgeKey:
+            case ArmorList.bronzeBadgeKey:
                 return "10";
         }
 
@@ -296,12 +296,12 @@ public abstract class StatBoostSource : INameSource
     {
         switch (uniqueName)
         {
-            case ItemList.leatherArmorKey:
+            case ArmorList.leatherArmorKey:
                 return "S+1";
-            case ItemList.leatherGlovesKey:
-            case ItemList.leatherBootsKey:
+            case ArmorList.leatherGlovesKey:
+            case ArmorList.leatherBootsKey:
                 return "3";
-            case ItemList.martialArtistsBeltKey:
+            case ArmorList.martialArtistsBeltKey:
                 return "1";
             default:
                 return Constants.zeroRating;
@@ -312,11 +312,11 @@ public abstract class StatBoostSource : INameSource
     {
         switch (uniqueName)
         {
-            case ItemList.bronzeCavalryHelmetKey:
+            case ArmorList.bronzeCavalryHelmetKey:
                 return "5";
-            case ItemList.bronzeCuirassKey:
+            case ArmorList.bronzeCuirassKey:
                 return "S+4";     
-            case ItemList.unsentLettersKey:
+            case ArmorList.unsentLettersKey:
                 return "C+4";       
             default:
                 return Constants.zeroRating;
@@ -391,9 +391,9 @@ public abstract class StatBoostSource : INameSource
         {
             case NPCNameList.nandor + ZoneOfInfluenceTrait.zoiTraitName:
                 return Wisdom.mentalResistPerWisdom+"C";
-            case ItemList.delversDreamKey:
+            case ArmorList.delversDreamKey:
                 return "10";
-            case ItemList.priestsShawlKey:
+            case ArmorList.priestsShawlKey:
                 return "5";
         }
 
@@ -548,7 +548,7 @@ public abstract class StatBoostSource : INameSource
     {
         switch (uniqueName)
         {
-            case ItemList.silverSpoonKey:
+            case ArmorList.silverSpoonKey:
                 return "20";
         }
 
@@ -568,7 +568,7 @@ public abstract class StatBoostSource : INameSource
     {
         switch (uniqueName)
         {
-            case ItemList.signalTorchKey:
+            case ArmorList.signalTorchKey:
                 return "20";
             default:
                 return Constants.zeroRating;

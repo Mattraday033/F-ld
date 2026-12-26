@@ -70,6 +70,8 @@ public class PlayerMovement : MovementTracker
 
     private static PlayerMovement instance;
 
+    public static CreatureAnimationManager? currentAnimationManager => instance?.animationManager;
+
 
     [RuntimeInitializeOnLoadMethod]
     private static void initializePlayerMovement()

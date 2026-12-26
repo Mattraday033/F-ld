@@ -442,13 +442,14 @@ public static class ColorSchemaList
     {
         colorSchemaDict = new Dictionary<string, ColorReplaceSchema>();
 
-        colorSchemaDict.Add(MonsterNameList.spearman, new ColorReplaceSchema(
+        colorSchemaDict.Add(MonsterNameList.disciplinarian, new ColorReplaceSchema(
                                                                                 weapon: new Dictionary<ColorReplacementSlot, Color>()
                                                                                 {
-                                                                                    [ColorReplacementSlot.B] = ColorList.Metal_Bronze,
+                                                                                    [ColorReplacementSlot.B] = ColorList.Leather_BeltBrown,
                                                                                     [ColorReplacementSlot.V] = ColorList.Cloth_PaleBlue,
                                                                                     [ColorReplacementSlot.O] = ColorList.Wood_WeaponShaft
                                                                                 },
+
                                                                                 body: new Dictionary<ColorReplacementSlot, Color>()
                                                                                 {
                                                                                     [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
@@ -463,18 +464,76 @@ public static class ColorSchemaList
                                                                                     [ColorReplacementSlot.S] = ColorList.Leather_DullGrey,
                                                                                     [ColorReplacementSlot.P] = ColorList.Leather_BeltBrown,
                                                                                 },
+
                                                                                 hair: new Dictionary<ColorReplacementSlot, Color>()
                                                                                 {
                                                                                     [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
                                                                                 },
+
                                                                                 face: new Dictionary<ColorReplacementSlot, Color>()
                                                                                 {
                                                                                     [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
                                                                                     [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
                                                                                 },
+
+                                                                                cloak: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.O] = ColorList.Cloth_DeepRed,
+                                                                                    [ColorReplacementSlot.V] = ColorList.Metal_Bronze
+                                                                                },
+                                                                                
                                                                                 shield: new Dictionary<ColorReplacementSlot, Color>()
                                                                                 {
                                                                                     [ColorReplacementSlot.B] = ColorList.Shield_Blue,
+                                                                                    [ColorReplacementSlot.T] = ColorList.Leather_BeltBrown,
+                                                                                    [ColorReplacementSlot.O] = ColorList.Shield_YellowTrim
+                                                                                }
+                                                                            ));
+
+        colorSchemaDict.Add(MonsterNameList.spearman, new ColorReplaceSchema(
+                                                                                weapon: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.B] = ColorList.Metal_Bronze,
+                                                                                    [ColorReplacementSlot.V] = ColorList.Cloth_PaleBlue,
+                                                                                    [ColorReplacementSlot.O] = ColorList.Wood_WeaponShaft
+                                                                                },
+
+                                                                                body: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
+                                                                                    [ColorReplacementSlot.G] = ColorList.Skin_LightBrown,
+                                                                                    [ColorReplacementSlot.B] = ColorList.Metal_Bronze,
+                                                                                    [ColorReplacementSlot.C] = ColorList.Metal_BronzeShadow,            
+                                                                                    [ColorReplacementSlot.M] = ColorList.Metal_Bronze,
+                                                                                    [ColorReplacementSlot.Y] = ColorList.Metal_BronzeShadow,
+                                                                                    [ColorReplacementSlot.O] = ColorList.Metal_Brass,
+                                                                                    [ColorReplacementSlot.V] = ColorList.Cloth_SuppressedBlue,
+                                                                                    [ColorReplacementSlot.T] = ColorList.Cloth_PaleBlue,
+                                                                                    [ColorReplacementSlot.S] = ColorList.Leather_DullGrey,
+                                                                                    [ColorReplacementSlot.P] = ColorList.Leather_BeltBrown,
+                                                                                },
+
+                                                                                hair: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
+                                                                                },
+
+                                                                                face: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
+                                                                                    [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
+                                                                                },
+
+                                                                                cloak: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.O] = ColorList.Cloth_DeepRed,
+                                                                                    [ColorReplacementSlot.V] = ColorList.Metal_Bronze
+                                                                                },
+                                                                                
+                                                                                shield: new Dictionary<ColorReplacementSlot, Color>()
+                                                                                {
+                                                                                    [ColorReplacementSlot.B] = ColorList.Shield_Blue,
+                                                                                    [ColorReplacementSlot.T] = ColorList.Leather_BeltBrown,
                                                                                     [ColorReplacementSlot.O] = ColorList.Shield_YellowTrim
                                                                                 }
                                                                             ));

@@ -47,14 +47,14 @@ public static class EnemyPackInfoList
                                                                                                         EnemyAmountList.sixAngryBranded
                                                                                                        },
                                                                                                         DropTableList.slaveMineDTKey,
-                                                                                                        guaranteedDrops: new ItemListID[]{ new ArmorListID(ItemList.unsentLettersIndex) }
+                                                                                                        guaranteedDrops: new ItemListID[]{ new ArmorListID(ArmorList.unsentLettersIndex) }
                                                                                                         );
 
     public readonly static BossPackInfo deszoFightAlone = new BossPackInfo(new CreatureAmount[] { 
                                                                                                     EnemyAmountList.dezso
                                                                                                 },
                                                                                                 DropTableList.slaveMineDTKey,
-                                                                                                guaranteedDrops: new ItemListID[]{ new ArmorListID(ItemList.unsentLettersIndex) });
+                                                                                                guaranteedDrops: new ItemListID[]{ new ArmorListID(ArmorList.unsentLettersIndex) });
 
     #endregion
 
@@ -63,7 +63,7 @@ public static class EnemyPackInfoList
     private readonly static EnemyPackInfo caveMatronBatBoss = new BossPackInfo(new CreatureAmount[] { EnemyAmountList.caveMatron },
                                                                                                     DropTableList.slaveMineDTKey,
                                                                                                     guaranteedDrops: new ItemListID[] { new ItemListID(  ItemList.keyItemListIndex,
-                                                                                                                                        ItemList.mineArmoryKeyIndex) }, 
+                                                                                                                                        KeyItemList.mineArmoryKeyIndex) }, 
                                                                                                                                         xpDrop: 100);
 
     private readonly static EnemyPackInfo wormBoss = new BossPackInfo(new CreatureAmount[] {  
@@ -92,7 +92,7 @@ public static class EnemyPackInfoList
                                                                                                        },
                                                                                                         DropTableList.lovashiGuardsDTKey,
                                                                                                         FlagNameList.kendeUponEnteringKitchens,
-                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(ItemList.scaldIndex) },
+                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(WeaponList.scaldIndex) },
                                                                                                         script: new KendeFightQuestScript(),
                                                                                                         xpDrop: 100);
 
@@ -103,7 +103,7 @@ public static class EnemyPackInfoList
                                                                                                        },
                                                                                                         DropTableList.lovashiGuardsDTKey,
                                                                                                         FlagNameList.kendeUponEnteringKitchens,
-                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(ItemList.scaldIndex) },
+                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(WeaponList.scaldIndex) },
                                                                                                         script: new KendeFightQuestScript(),
                                                                                                         xpDrop: 100);
 
@@ -113,7 +113,7 @@ public static class EnemyPackInfoList
                                                                                                        },
                                                                                                         DropTableList.lovashiGuardsDTKey,
                                                                                                         FlagNameList.kendeUponEnteringKitchens,
-                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(ItemList.scaldIndex) },
+                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(WeaponList.scaldIndex) },
                                                                                                         script: new KendeFightQuestScript(),
                                                                                                         xpDrop: 100);
 
@@ -124,7 +124,7 @@ public static class EnemyPackInfoList
                                                                                                        },
                                                                                                         DropTableList.lovashiGuardsDTKey,
                                                                                                         FlagNameList.kendeUponEnteringKitchens,
-                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(ItemList.scaldIndex) },
+                                                                                                        guaranteedDrops: new WeaponListID[]{ new WeaponListID(WeaponList.scaldIndex) },
                                                                                                         script: new KendeFightQuestScript(),
                                                                                                         xpDrop: 100);
 
@@ -143,7 +143,7 @@ public static class EnemyPackInfoList
                                                                                                        },
                                                                                                         DropTableList.lovashiGuardsDTKey,
                                                                                                         FlagNameList.killedAdelaInManse,
-                                                                                                        guaranteedDrops: new ItemListID[]  {new ItemListID(ItemList.keyItemListIndex, ItemList.directorsOfficeKeyBackIndex)},
+                                                                                                        guaranteedDrops: new ItemListID[]  {new ItemListID(ItemList.keyItemListIndex, KeyItemList.directorsOfficeKeyBackIndex)},
                                                                                                         script: new KeyHalfScript(), 
                                                                                                         xpDrop: 150,
                                                                                                         spawnDetailsList: new List<CombatantSpawnDetails>()
@@ -198,7 +198,7 @@ public static class EnemyPackInfoList
                                                                                                                     EnemyAmountList.twoSmallRocks
                                                                                                                  },
                                                                                                                  DropTableList.lovashiGuardsDTKey,
-                                                                                                                 guaranteedDrops: new ItemListID[]{new ItemListID(ItemList.usableItemListIndex, ItemList.rockCakeIndex)},
+                                                                                                                 guaranteedDrops: new ItemListID[]{new ItemListID(ItemList.usableItemListIndex, UsableItemList.rockCakeIndex)},
                                                                                                                  xpDrop: 100);
 
     #endregion
@@ -208,21 +208,21 @@ public static class EnemyPackInfoList
     #region Named Lovashi Guard Fights
 
     public readonly static EnemyPackInfo guardVazulFight = new EnemyPackInfo(new CreatureAmount[] { EnemyAmountList.guardVazul }, DropTableList.slaveMineDTKey,
-                                                                                    new ItemListID[]  {new ItemListID(ItemList.usableItemListIndex, ItemList.chewIndex, Constants.sizeThree),
-                                                                                                        new ItemListID(ItemList.armorListIndex, ItemList.bronzeDirkIndex)});
+                                                                                    new ItemListID[]  {new ItemListID(ItemList.usableItemListIndex, UsableItemList.chewIndex, Constants.sizeThree),
+                                                                                                        new ItemListID(ItemList.armorListIndex, ArmorList.bronzeDirkIndex)});
 
     public readonly static EnemyPackInfo guardAndrasWithKeyFight = new EnemyPackInfo(new CreatureAmount[] { EnemyAmountList.guardAndras }, DropTableList.slaveMineDTKey,
-                                                                                    new ItemListID[]  {new ItemListID(ItemList.armorListIndex, ItemList.luckyTalismanIndex),
-                                                                                                        new ItemListID(ItemList.keyItemListIndex, ItemList.mineArmoryKeyIndex),
-                                                                                                        new ItemListID(ItemList.keyItemListIndex, ItemList.barracksArmoryKeyIndex)});
+                                                                                    new ItemListID[]  {new ItemListID(ItemList.armorListIndex, ArmorList.luckyTalismanIndex),
+                                                                                                        new ItemListID(ItemList.keyItemListIndex, KeyItemList.mineArmoryKeyIndex),
+                                                                                                        new ItemListID(ItemList.keyItemListIndex, KeyItemList.barracksArmoryKeyIndex)});
     public readonly static EnemyPackInfo guardAndrasWithOutKeyFight = new EnemyPackInfo(new CreatureAmount[] { EnemyAmountList.guardAndras }, DropTableList.slaveMineDTKey,
-                                                                                        new ItemListID[] { new ItemListID(ItemList.armorListIndex, ItemList.luckyTalismanIndex),
-                                                                                                        new ItemListID(ItemList.keyItemListIndex, ItemList.barracksArmoryKeyIndex)});
+                                                                                        new ItemListID[] { new ItemListID(ItemList.armorListIndex, ArmorList.luckyTalismanIndex),
+                                                                                                        new ItemListID(ItemList.keyItemListIndex, KeyItemList.barracksArmoryKeyIndex)});
     public readonly static EnemyPackInfo imreFight = new EnemyPackInfo(new CreatureAmount[] { EnemyAmountList.imre }, DropTableList.slaveMineDTKey);
 
     public readonly static EnemyPackInfo muzsaFight = new EnemyPackInfo(new CreatureAmount[] { EnemyAmountList.muzsa, EnemyAmountList.twoSpearmen },
                                                                                         DropTableList.lovashiGuardsDTKey,
-                                                                                        new ItemListID[] { new ItemListID(ItemList.armorListIndex, ItemList.bronzeCuirassIndex)});
+                                                                                        new ItemListID[] { new ItemListID(ItemList.armorListIndex, ArmorList.bronzeCuirassIndex)});
 
     public readonly static EnemyPackInfo takacsPuppetFight = new EnemyPackInfo(new CreatureAmount[] {
                                                                                         EnemyAmountList.axemanPuppets,
@@ -248,7 +248,7 @@ public static class EnemyPackInfoList
                                                                                                         EnemyAmountList.guardVirag 
                                                                                                        },
                                                                                                         DropTableList.lovashiGuardsDTKey,
-                                                                                                        guaranteedDrops: new ItemListID[]  {new ItemListID(ItemList.questItemListIndex, ItemList.blastingJellyIndex)},
+                                                                                                        guaranteedDrops: new ItemListID[]  {new ItemListID(ItemList.questItemListIndex, QuestItemList.blastingJellyIndex)},
                                                                                                         xpDrop: 150, 
                                                                                                         script: new KilledMineLvlThreeGuardsB4BreachScript());
 
@@ -259,7 +259,7 @@ public static class EnemyPackInfoList
                                                                                                         EnemyAmountList.guardVirag 
                                                                                                        },
                                                                                                         DropTableList.lovashiGuardsDTKey,
-                                                                                                        guaranteedDrops: new ItemListID[]  {new ItemListID(ItemList.questItemListIndex, ItemList.blastingJellyIndex)},
+                                                                                                        guaranteedDrops: new ItemListID[]  {new ItemListID(ItemList.questItemListIndex, QuestItemList.blastingJellyIndex)},
                                                                                                         xpDrop: 150, 
                                                                                                         script: new KilledMineLvlThreeGuardsB4BreachScript());
 
@@ -577,7 +577,7 @@ public static class EnemyPackInfoList
                                                                                                                  }, xpDrop: 100,
                                                                                                                  guaranteedDrops: new ItemListID[]
                                                                                                                  {
-                                                                                                                     new ItemListID(ItemList.armorListIndex, ItemList.bronzeHelmetIndex, Constants.indexOne)
+                                                                                                                     new ItemListID(ItemList.armorListIndex, ArmorList.bronzeHelmetIndex, Constants.indexOne)
                                                                                                                  });
 
 

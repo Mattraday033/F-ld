@@ -146,9 +146,9 @@ public struct StatsWrapper
         placed = partyMember.placed;
 
         partyMemberPlacedPosition = partyMember.placedPosition.x + "_" + partyMember.placedPosition.y + "_" + partyMember.placedPosition.z;
-        partyMemberFormationCoords = Formation.findLocationOfStats(partyMember.stats);
+        partyMemberFormationCoords = Formation.findLocationOfStats(partyMember.stats); 
 
-        currentEquipment = SaveBlueprint.convertToJson(partyMember.stats.equippedItems.equippedItems);
+        currentEquipment = partyMember.stats.equippedItemsSaveWrappers;
         combatActions = SaveBlueprint.convertToJson(partyMember.stats.actionArray.getActions());
     }
 

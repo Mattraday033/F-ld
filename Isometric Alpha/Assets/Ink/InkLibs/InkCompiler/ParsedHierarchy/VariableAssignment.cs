@@ -86,7 +86,7 @@ namespace Ink.Parsed
             // Initial VAR x = [intialValue] declaration, not re-assignment
             if (this.isGlobalDeclaration) {
                 var variableReference = expression as VariableReference;
-                if (variableReference && !variableReference.isConstantReference && !variableReference.isListItemReference) {
+                if (variableReference && !variableReference.isConstantReference && !variableReference.isListItemReference && !variableReference.isCSharpReference) {
                     Error ("global variable assignments cannot refer to other variables, only literal values, constants and list items");
                 }
             }

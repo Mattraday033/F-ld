@@ -1672,6 +1672,11 @@ namespace Ink.Runtime
                     foundValue = new IntValue (count);
                 }
 
+                // C# variable
+                else if (varRef.csharpPath != null) {
+                    foundValue = CSharpVariables.ReadLive (varRef.csharpPath);
+                }
+
                 // Normal variable reference
                 else {
 

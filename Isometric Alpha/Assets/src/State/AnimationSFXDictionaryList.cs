@@ -54,7 +54,7 @@ public static class AnimationSFXDictionaryList
     public readonly static Dictionary<CharacterAnimationType, SFXType> bipedalBatAudioDictionary = new Dictionary<CharacterAnimationType, SFXType>
     {
         [CharacterAnimationType.Attack_Normal] = SFXType.BatHowl,
-        [CharacterAnimationType.Attack_Special] = SFXType.BatHowl,
+        [CharacterAnimationType.Attack_Normal] = SFXType.BatHowl,
         [CharacterAnimationType.Death] = SFXType.BatDeath2,
         [CharacterAnimationType.Secondary_Death] = SFXType.BatDeath2 
     };
@@ -66,25 +66,25 @@ public static class AnimationSFXDictionaryList
     public readonly static Dictionary<CharacterAnimationType, SFXType> biteWormAudioDictionary = new Dictionary<CharacterAnimationType, SFXType>
     {
         [CharacterAnimationType.Attack_Normal] = SFXType.Bite,
-        [CharacterAnimationType.Attack_Special] = SFXType.WormExplodeOnDeath
+        [CharacterAnimationType.Attack_Normal] = SFXType.WormExplodeOnDeath
     };
 
     public readonly static Dictionary<CharacterAnimationType, SFXType> massiveWormAudioDictionary = new Dictionary<CharacterAnimationType, SFXType>
     {
         // [CharacterAnimationType.Attack_Normal] = AudioClipList.batSwarmAttackSound,
-        [CharacterAnimationType.Attack_Special] = SFXType.WormExplodeOnDeath
+        [CharacterAnimationType.Attack_Normal] = SFXType.WormExplodeOnDeath
     };
 
     public readonly static Dictionary<CharacterAnimationType, SFXType> summonWormAudioDictionary = new Dictionary<CharacterAnimationType, SFXType>
     {
         [CharacterAnimationType.Attack_Normal] = SFXType.WormSummon,
-        [CharacterAnimationType.Attack_Special] = SFXType.WormExplodeOnDeath
+        [CharacterAnimationType.Attack_Normal] = SFXType.WormExplodeOnDeath
     };
 
     public readonly static Dictionary<CharacterAnimationType, SFXType> vomitWormAudioDictionary = new Dictionary<CharacterAnimationType, SFXType>
     {
         [CharacterAnimationType.Attack_Normal] = SFXType.WormAcidVomit,
-        [CharacterAnimationType.Attack_Special] = SFXType.WormExplodeOnDeath
+        [CharacterAnimationType.Attack_Normal] = SFXType.WormExplodeOnDeath
     };
 
     #endregion

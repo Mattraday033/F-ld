@@ -46,7 +46,7 @@ public class ItemCombatAction : CombatAction, IJSONConvertable
 			_QueuingUnits.Add(new ChargeItemUse());
 		}
 
-        _ActivationAnimationType = CharacterAnimationType.Attack_Special;
+        _ActivationAnimationType = CharacterAnimationType.Attack_Normal;
 
         selectorLogicModule = sourceItem.selectorLogicModule.clone(this);
         useDescriptionLogicModule = new ItemUseDescription(this);

@@ -11,8 +11,35 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, IAppearanceSou
     public const int totalEquipmentSlots = 6;
     public readonly static UnityEvent OnEquipmentChange = new UnityEvent();
 
+    public CloakType cloakType
+    {
+        get
+        {
+            if(trinket != null && trinket.cloakType != CloakType.None)
+            {
+                return trinket.cloakType;
+            } else if(body != null && body.cloakType != CloakType.None)
+            {
+                return body.cloakType;
+            } else
+            {
+                return CloakType.None;
+            }
+        }
+    }
+
     public Stats owner;
-    public EquippableItem[] equippedItems = new EquippableItem[totalEquipmentSlots];
+
+    public Armor offHand => equippedItems[Armor.offHandSlotIndex] as Armor;
+    public Armor head => equippedItems[Armor.headSlotIndex] as Armor;
+    public Armor body => equippedItems[Armor.bodySlotIndex] as Armor;
+    public Armor hands => equippedItems[Armor.handsSlotIndex] as Armor;
+    public Armor feet => equippedItems[Armor.feetSlotIndex] as Armor;
+    public Trinket trinket => equippedItems[Armor.trinketSlotIndex] as Trinket;
+
+    private EquippableItem[] equippedItems = new EquippableItem[totalEquipmentSlots];
+
+    public string[] saveWrappers => SaveBlueprint.convertToJson(equippedItems);
 
     public IAppearance appearance
     {

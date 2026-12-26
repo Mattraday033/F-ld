@@ -295,7 +295,7 @@ public static class OOCSpawnDetailsList
         //                             Constants.sizeTwo,
         //                             Axis.DescendingX,
         //                             new GateKeyDetails("*This is the gate to the Barracks' Armory. It is currently locked, and watched closely by the guards.*",
-        //                                                ItemList.barracksArmoryKeyName,
+        //                                                KeyItemList.barracksArmoryKeyName,
         //                                                HostilityScriptList.openBarracksGateScriptKey,
         //                                                "the " + MapDisplayNameList.lovashiCamp)));
 
@@ -307,7 +307,7 @@ public static class OOCSpawnDetailsList
         //                                     Constants.sizeTwo,
         //                                     Axis.DescendingX,
         //                                     new GateKeyDetails("*This is the gate to the Barracks' Armory. It is currently locked.*",
-        //                                                     ItemList.barracksArmoryKeyName)));
+        //                                                     KeyItemList.barracksArmoryKeyName)));
 
         oocSpawnDetailsDict.Add(LocationNameList.guardHouseSouthWest, list);
         #endregion
@@ -1317,7 +1317,7 @@ public static class OOCSpawnDetailsList
 
         list.Add(new ContainerSpawnDetails(Constants.indexZero, new Vector3Int(8, 9), Facing.SouthEast, type: ContainerType.Chest));
 
-        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(0, 13), ItemList.mineGuardsDiaryIndex, appearance: SpriteDescriptionList.note));
+        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(0, 13), BookItemList.mineGuardsDiaryIndex, appearance: SpriteDescriptionList.note));
 
         list.Add(new GateSpawnDetails(SpriteDescriptionList.blockRubbleGate,
                                     NPCNameList.awkwardRubble,
@@ -2135,7 +2135,7 @@ public static class OOCSpawnDetailsList
 
         list.Add(new HiddenTerrainSpawnDetails(SecretDoorKeyList.manseHiddenGardenFlag, index: Constants.indexOne));
 
-        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(7, 0), ItemList.orderTranscriptIndex, appearance: SpriteDescriptionList.noteOnGround));
+        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(7, 0), BookItemList.orderTranscriptIndex, appearance: SpriteDescriptionList.noteOnGround));
 
         list.Add(new ContainerSpawnDetails(Constants.indexZero, new Vector3Int(8, 3), Facing.SouthWest, type: ContainerType.Shelf));
         list.Add(new ContainerSpawnDetails(Constants.indexOne, new Vector3Int(8, 2), Facing.SouthWest, type: ContainerType.Shelf));
@@ -2181,7 +2181,7 @@ public static class OOCSpawnDetailsList
 
         list = new List<OOCSpawnDetails>();
 
-        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(3, 3), ItemList.pitSecondEntranceNoteIndex, appearance: SpriteDescriptionList.noteOnGround));
+        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(3, 3), BookItemList.pitSecondEntranceNoteIndex, appearance: SpriteDescriptionList.noteOnGround));
 
         list.Add(new ContainerSpawnDetails(Constants.indexZero, new Vector3Int(3, 0), Facing.SouthWest, type: ContainerType.Chest));
 
@@ -2205,7 +2205,7 @@ public static class OOCSpawnDetailsList
 
         list = new List<OOCSpawnDetails>();
 
-        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(6, 0), ItemList.orderTranscriptIndex, appearance: SpriteDescriptionList.note));
+        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(6, 0), BookItemList.orderTranscriptIndex, appearance: SpriteDescriptionList.note));
 
         list.Add(new HiddenTerrainSpawnDetails(secretDoorKeys: new List<string>(){SecretDoorKeyList.meetingRoomSecretEntrance, SecretDoorKeyList.officeSecretEntranceFlag}, index: Constants.indexOne));
 
@@ -2267,7 +2267,7 @@ public static class OOCSpawnDetailsList
 
         list = new List<OOCSpawnDetails>();
 
-        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(3, 1), ItemList.pageDiaryFirstEntryIndex, appearance: SpriteDescriptionList.note));
+        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(3, 1), BookItemList.pageDiaryFirstEntryIndex, appearance: SpriteDescriptionList.note));
 
         oocSpawnDetailsDict.Add(ZoneKeyList.manseFirstFloor + LocationNameList.section3d, list);
 
@@ -2279,7 +2279,7 @@ public static class OOCSpawnDetailsList
 
         list.Add(new ContainerSpawnDetails(Constants.indexZero, new Vector3Int(1, 2), Facing.SouthEast, type: ContainerType.Chest));
         
-        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(0, -1), ItemList.pageDiarySecondEntryIndex, appearance: SpriteDescriptionList.note));
+        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(0, -1), BookItemList.pageDiarySecondEntryIndex, appearance: SpriteDescriptionList.note));
 
         oocSpawnDetailsDict.Add(ZoneKeyList.manseFirstFloor + LocationNameList.section3e, list);
 
@@ -2318,7 +2318,7 @@ public static class OOCSpawnDetailsList
 
         list = new List<OOCSpawnDetails>();
 
-        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(6, -3), ItemList.directorsJournalThreeIndex, appearance: SpriteDescriptionList.note));
+        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(6, -3), BookItemList.directorsJournalThreeIndex, appearance: SpriteDescriptionList.note));
 
         oocSpawnDetailsDict.Add(ZoneKeyList.manseSecondFloor + LocationNameList.section1b, list);
 
@@ -2331,7 +2331,7 @@ public static class OOCSpawnDetailsList
         list.Add(new ContainerSpawnDetails(Constants.indexZero, new Vector3Int(-2, -3), Facing.SouthWest, type: ContainerType.Shelf));
         list.Add(new ContainerSpawnDetails(Constants.indexOne, new Vector3Int(-2, -2), Facing.SouthWest, type: ContainerType.Shelf));
         
-        list.Add(new BookSpawnDetails(NPCNameList.memo, new Vector3Int(-2, 1), ItemList.brandedMemoIndex, appearance: SpriteDescriptionList.note));
+        list.Add(new BookSpawnDetails(NPCNameList.memo, new Vector3Int(-2, 1), BookItemList.brandedMemoIndex, appearance: SpriteDescriptionList.note));
 
         oocSpawnDetailsDict.Add(ZoneKeyList.manseSecondFloor + LocationNameList.section1c, list);
 
@@ -2378,7 +2378,7 @@ public static class OOCSpawnDetailsList
         list.Add(new VaultableObjectSpawnDetails(NPCNameList.vaultableBarrels, new Vector3Int(0, 6), VaultableObject.diffThreeVaultableBarrelsOneTile, appearance: SpriteDescriptionList.vaultableBarrels));
         list.Add(new VaultableObjectSpawnDetails(NPCNameList.vaultableBarrels, new Vector3Int(-1, 6), VaultableObject.diffThreeVaultableBarrelsOneTile, appearance: SpriteDescriptionList.vaultableBarrels));
 
-        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(4, 5), ItemList.directorsJournalTwoIndex, appearance: SpriteDescriptionList.noteOnGround));
+        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(4, 5), BookItemList.directorsJournalTwoIndex, appearance: SpriteDescriptionList.noteOnGround));
 
         list.Add(new ContainerSpawnDetails(Constants.indexFive, new Vector3Int(4, 4), Facing.SouthWest, type: ContainerType.Chest));
 
@@ -2504,7 +2504,7 @@ public static class OOCSpawnDetailsList
         list.Add(new VaultableObjectSpawnDetails(NPCNameList.vaultableBarrels, new Vector3Int(1, -4), VaultableObject.diffTwoVaultableBarrelsOneTile, appearance: SpriteDescriptionList.vaultableBarrels));
         list.Add(new VaultableObjectSpawnDetails(NPCNameList.vaultableBarrels, new Vector3Int(1, -5), VaultableObject.diffTwoVaultableBarrelsOneTile, appearance: SpriteDescriptionList.vaultableBarrels));
 
-        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(-6, 0), ItemList.orderTranscriptIndex, appearance: SpriteDescriptionList.note));
+        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(-6, 0), BookItemList.orderTranscriptIndex, appearance: SpriteDescriptionList.note));
         
         // list.Add(new HiddenTerrainSpawnDetails(SecretDoorKeyList.southEastCampWallPatchThree, ZoneKeyList.manseSecondFloor + LocationNameList.office, Constants.indexOne));
 
@@ -2534,7 +2534,7 @@ public static class OOCSpawnDetailsList
         list = new List<OOCSpawnDetails>();
 
         list.Add(new ContainerSpawnDetails(Constants.indexZero, new Vector3Int(3, 2), Facing.SouthWest, type: ContainerType.Chest));
-        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(3, 1), ItemList.pitClosureNoteIndex, appearance: SpriteDescriptionList.noteOnGround));
+        list.Add(new BookSpawnDetails(NPCNameList.orders, new Vector3Int(3, 1), BookItemList.pitClosureNoteIndex, appearance: SpriteDescriptionList.noteOnGround));
 
         oocSpawnDetailsDict.Add(ZoneKeyList.pit + LocationNameList.section1a, list);
 
@@ -2584,7 +2584,7 @@ public static class OOCSpawnDetailsList
         list = new List<OOCSpawnDetails>();
 
         list.Add(new ContainerSpawnDetails(Constants.indexZero, new Vector3Int(-6, 5), Facing.SouthEast, type: ContainerType.Chest));
-        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(-5, 2), ItemList.directorsJournalFourIndex, appearance: SpriteDescriptionList.noteOnGround));
+        list.Add(new BookSpawnDetails(NPCNameList.diary, new Vector3Int(-5, 2), BookItemList.directorsJournalFourIndex, appearance: SpriteDescriptionList.noteOnGround));
 
         oocSpawnDetailsDict.Add(ZoneKeyList.pit + LocationNameList.section2d, list);
 

@@ -26,14 +26,14 @@ public static class ShopkeeperInventoryList
 
         shopkeeperInventories[NPCNameList.kende] = new Dictionary<string, Item>();
 
-        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, ItemList.rationsIndex, 15), shopkeeperInventories[NPCNameList.kende]);
+        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, UsableItemList.rationsIndex, 15), shopkeeperInventories[NPCNameList.kende]);
 
-        Inventory.addItem(ItemList.getItem(ItemList.questItemListIndex, ItemList.candyIndex, 1), shopkeeperInventories[NPCNameList.kende]);
+        Inventory.addItem(ItemList.getItem(ItemList.questItemListIndex, QuestItemList.candyIndex, 1), shopkeeperInventories[NPCNameList.kende]);
 
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.clothGlovesIndex, 1), shopkeeperInventories[NPCNameList.kende]);
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.rottenSandalsIndex, 1), shopkeeperInventories[NPCNameList.kende]);
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.potLidIndex, 1), shopkeeperInventories[NPCNameList.kende]);
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.minersHelmetIndex, 1), shopkeeperInventories[NPCNameList.kende]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.clothGlovesIndex, 1), shopkeeperInventories[NPCNameList.kende]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.rottenSandalsIndex, 1), shopkeeperInventories[NPCNameList.kende]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.potLidIndex, 1), shopkeeperInventories[NPCNameList.kende]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.minersHelmetIndex, 1), shopkeeperInventories[NPCNameList.kende]);
 
         buyBackInventories[NPCNameList.kende] = new Dictionary<string, Item>();
 
@@ -47,14 +47,14 @@ public static class ShopkeeperInventoryList
 
         shopkeeperInventories[NPCNameList.uros] = new Dictionary<string, Item>();
 
-        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, ItemList.rationsIndex, 10), shopkeeperInventories[NPCNameList.uros]);
-        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, ItemList.properFoodIndex, 5), shopkeeperInventories[NPCNameList.uros]);
-        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, ItemList.thistleTeaIndex, 5), shopkeeperInventories[NPCNameList.uros]);
+        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, UsableItemList.rationsIndex, 10), shopkeeperInventories[NPCNameList.uros]);
+        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, UsableItemList.properFoodIndex, 5), shopkeeperInventories[NPCNameList.uros]);
+        Inventory.addItem(ItemList.getItem(ItemList.usableItemListIndex, UsableItemList.thistleTeaIndex, 5), shopkeeperInventories[NPCNameList.uros]);
 
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.salvagedGuardHelmIndex, 1), shopkeeperInventories[NPCNameList.uros]);
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.salvagedGuardArmorIndex, 1), shopkeeperInventories[NPCNameList.uros]);
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.salvagedGuardGlovesIndex, 1), shopkeeperInventories[NPCNameList.uros]);
-        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ItemList.salvagedGuardBootsIndex, 1), shopkeeperInventories[NPCNameList.uros]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.salvagedGuardHelmIndex, 1), shopkeeperInventories[NPCNameList.uros]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.salvagedGuardArmorIndex, 1), shopkeeperInventories[NPCNameList.uros]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.salvagedGuardGlovesIndex, 1), shopkeeperInventories[NPCNameList.uros]);
+        Inventory.addItem(ItemList.getItem(ItemList.armorListIndex, ArmorList.salvagedGuardBootsIndex, 1), shopkeeperInventories[NPCNameList.uros]);
 
         buyBackInventories[NPCNameList.uros] = new Dictionary<string, Item>();
 

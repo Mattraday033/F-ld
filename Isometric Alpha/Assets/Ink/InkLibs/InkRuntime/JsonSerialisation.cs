@@ -208,6 +208,10 @@ namespace Ink.Runtime
                 {
                     writer.WriteProperty("CNT?", readCountPath);
                 }
+                else if (varRef.csharpPath != null)
+                {
+                    writer.WriteProperty("C#?", varRef.csharpPath);
+                }
                 else
                 {
                     writer.WriteProperty("VAR?", varRef.name);
@@ -320,6 +324,7 @@ namespace Ink.Runtime
         // 
         // Var ref:        {"VAR?": "varName"}
         //                 {"CNT?": "stitch name"}
+        //                 {"C#?": "CSharpClass.variable"}
         // 
         // ChoicePoint:    {"*": pathString,
         //                  "flg": 18 }
@@ -456,6 +461,8 @@ namespace Ink.Runtime
                     var readCountVarRef = new VariableReference ();
                     readCountVarRef.pathStringForCount = propValue.ToString ();
                     return readCountVarRef;
+                } else if (obj.TryGetValue ("C#?", out propValue)) {
+                    return new VariableReference { csharpPath = propValue.ToString () };
                 }
 
                 // Variable assignment

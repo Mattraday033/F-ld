@@ -5,6 +5,21 @@ using UnityEngine.Events;
 using System;
 using System.Linq;
 
+public enum CharacterAnimationType { 
+                                    None, 
+                                    Idle_Front, Idle_Back,
+                                    OOC_Idle_Front, OOC_Idle_Back,
+                                    Secondary_Idle, Secondary_Idle_Front, Secondary_Idle_Back,
+                                    Run_Front, Run_Front_Left, Run_Front_Right, 
+                                    Run_Back, Run_Back_Left, Run_Back_Right, 
+                                    Wounded, Wounded_Front, Wounded_Back, OOC_Wounded_Front, OOC_Wounded_Back,
+                                    Death, Secondary_Death, Death_Front, Death_Back, Death_Front_Weaponless, Death_Back_Weaponless,
+                                    Attack_Normal, Attack_Normal_Front, Attack_Normal_Back, 
+                                    StandUp, Stand_Up_Front, Stand_Up_Back, 
+                                    Spawn, Spawn_Front, Spawn_Back,
+                                    Vertical_Falling
+                                    }
+
 public interface IAppearanceSource
 {
     public IAppearance appearance
@@ -251,18 +266,6 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
 
                 return;
 
-            case CharacterAnimationType.Attack_Special:            
-
-                if(characterFacing.facingNorth)
-                {
-                    playAnimation(CharacterAnimationType.Attack_Special_Back);
-                }
-
-                if(characterFacing.facingSouth)
-                {
-                    playAnimation(CharacterAnimationType.Attack_Special_Front);
-                }
-                return;
             case CharacterAnimationType.Attack_Normal:
 
                 if(characterFacing.facingNorth)
@@ -290,8 +293,6 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
 
             case CharacterAnimationType.Wounded_Front:
             case CharacterAnimationType.Wounded_Back:
-            case CharacterAnimationType.Attack_Special_Front:
-            case CharacterAnimationType.Attack_Special_Back:
             case CharacterAnimationType.Attack_Normal_Front:
             case CharacterAnimationType.Attack_Normal_Back:
 
@@ -455,11 +456,6 @@ public class CreatureAnimationManager : MonoBehaviour, IAnimationManager
         {
             currentIdle = CharacterAnimationType.Secondary_Idle_Front;
         }
-    }
-
-    public void playSpecialAttackAnimation()
-    {
-        playAnimation(CharacterAnimationType.Attack_Special);
     }
 
     public void playWoundedAnimation()

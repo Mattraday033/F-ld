@@ -35,7 +35,8 @@ public static class TargetingLogicList
         action.actionCatalog.Add(targets.Select(t => new ChangeHealth(t,
                                                         CombatActionUtil.calculateDamage(action, t, out bool criticalDamage),
                                                         criticalDamage,
-                                                        action.healsTarget)).Cast<IActionUnit>().ToList());
+                                                        action.healsTarget,
+                                                        action.effectAnimationType)).Cast<IActionUnit>().ToList());
         return action.actionCatalog;
     });
 
@@ -46,7 +47,8 @@ public static class TargetingLogicList
                                                                                                         m.target,
                                                                                                         (int) (CombatActionUtil.calculateDamage(action, m.target, out bool criticalDamage) * (1.0f + (m.rowDifference * Constants.thirtyPercentPerSquareMoved))),
                                                                                                         criticalDamage,
-                                                                                                        action.healsTarget)).Cast<IActionUnit>().ToList());
+                                                                                                        action.healsTarget,
+                                                                                                        action.effectAnimationType)).Cast<IActionUnit>().ToList());
 
         return action.actionCatalog;
     });
@@ -86,7 +88,8 @@ public static class TargetingLogicList
             action.actionCatalog.Add(new ChangeHealth(target,
                                                      CombatActionUtil.calculateDamage(action, target, out bool criticalDamage),
                                                      criticalDamage,
-                                                     healing: true));
+                                                     healing: true,
+                                                     effectType: action.effectAnimationType));
         }
 
         return action.actionCatalog;

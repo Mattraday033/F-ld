@@ -10,8 +10,6 @@ public enum SpritePath
     Body_LovashiArmor_Javelin_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Attack_Normal_Front
     Body_LovashiArmor_Javelin_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Idle_Back
     Body_LovashiArmor_Javelin_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Javelin/Idle_Front
-    Body_LovashiArmor_NoWeapon_Attack_Special_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Attack_Special_Back
-    Body_LovashiArmor_NoWeapon_Attack_Special_Front, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Attack_Special_Front
     Body_LovashiArmor_NoWeapon_Death_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Death_Back
     Body_LovashiArmor_NoWeapon_Death_Front, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/Death_Front
     Body_LovashiArmor_NoWeapon_OOC_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/NoWeapon/OOC_Idle_Back
@@ -36,6 +34,8 @@ public enum SpritePath
     Body_LovashiArmor_ShieldAxe_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Attack_Normal_Front
     Body_LovashiArmor_ShieldAxe_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Idle_Back
     Body_LovashiArmor_ShieldAxe_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/ShieldAxe/Idle_Front
+    Body_LovashiArmor_Special_Attack_Normal_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Special/Attack_Normal_Back
+    Body_LovashiArmor_Special_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Special/Attack_Normal_Front
     Body_LovashiArmor_TwoHandedStab_Attack_Normal_Back, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Attack_Normal_Back
     Body_LovashiArmor_TwoHandedStab_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Attack_Normal_Front
     Body_LovashiArmor_TwoHandedStab_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/TwoHandedStab/Idle_Back

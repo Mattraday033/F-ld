@@ -77,6 +77,18 @@ public class AllyStats : Stats
         }
     }
 
+    public CloakType cloakType
+    {
+        get
+        {
+            return weaponAppearanceType == WeaponAppearanceType.Javelin ? CloakType.Quiver_Javelin : equippedItems.cloakType;
+        }
+        set
+        {
+            cloakType = value; 
+        }
+    }
+
     public CombatActionArray combatActionArray;
 
     private EquippedItems _EquippedItems;
@@ -475,12 +487,9 @@ public class AllyStats : Stats
 
     #region Equipment
 
-    public override EquippedItems equippedItems => _EquippedItems;
+    public string[] equippedItemsSaveWrappers => equippedItems.saveWrappers;
 
-    // public override string getBonusCritChanceFromArmor()
-    // {
-    //     return "" + StatBoostSource.calculateAllStatFormulas(this, getAllStatBoosts(), b => b.getCritFormula());
-    // }
+    public override EquippedItems equippedItems => _EquippedItems;
 
     public override int totalArmorRating
     {
