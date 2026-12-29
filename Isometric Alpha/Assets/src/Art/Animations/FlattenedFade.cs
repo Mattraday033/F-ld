@@ -58,7 +58,8 @@ public class FlattenedFade : MonoBehaviour
             return false;
         }
 
-        if(rendererList == null || rendererList[SpriteLayer.Body] == null)
+        //the capture camera films world sprites, so a character drawn with Images can't be faded this way
+        if(rendererList == null || !(rendererList[SpriteLayer.Body] is SpriteGraphicRenderer body) || !GraphicRenderer.exists(body))
         {
             return false;
         }
@@ -68,7 +69,7 @@ public class FlattenedFade : MonoBehaviour
         if(flattenedFade == null)
         {
             flattenedFade = rendererList.gameObject.AddComponent<FlattenedFade>();
-            flattenedFade.initialize(rendererList);
+            flattenedFade.initialize(rendererList, body.spriteRenderer);
         }
 
         flattenedFade.setAlpha(alpha);
@@ -76,9 +77,9 @@ public class FlattenedFade : MonoBehaviour
         return true;
     }
 
-    private void initialize(SpriteLayerRendererList rendererList)
+    private void initialize(SpriteLayerRendererList rendererList, SpriteRenderer bodyRenderer)
     {
-        bodyRenderer = rendererList[SpriteLayer.Body];
+        this.bodyRenderer = bodyRenderer;
 
         slot = takeSlot();
 

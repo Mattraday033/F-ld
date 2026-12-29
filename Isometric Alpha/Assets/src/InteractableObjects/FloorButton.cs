@@ -24,7 +24,7 @@ public class FloorButton : MonoBehaviour, INameSource
     }
 
     //the button is a single sprite, so like SpriteDescription appearances it draws to the body layer
-    private SpriteRenderer buttonRenderer { get { return _RendererList[SpriteLayer.Body]; } }
+    private GraphicRenderer buttonRenderer { get { return _RendererList[SpriteLayer.Body]; } }
 
     public int index;
 

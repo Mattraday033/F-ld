@@ -4,26 +4,26 @@ using UnityEngine;
 
 public static class RendererUtil
 {
-    public static void updatePolygonCollider(SpriteRenderer spriteRenderer, PolygonCollider2D polygonCollider2D)
+    public static void updatePolygonCollider(GraphicRenderer graphicRenderer, PolygonCollider2D polygonCollider2D)
     {
-        if(spriteRenderer.sprite == null || spriteRenderer.sprite.GetPhysicsShapeCount() <= 0)
+        if(graphicRenderer.sprite == null || graphicRenderer.sprite.GetPhysicsShapeCount() <= 0)
         {
             return;
         }
 
         List<Vector2> pointsList = new List<Vector2>();
 
-        spriteRenderer.sprite.GetPhysicsShape(0, pointsList);
+        graphicRenderer.sprite.GetPhysicsShape(0, pointsList);
 
         //the physics shape is in unflipped sprite space, while flipping mirrors the rendered sprite around its pivot (local origin)
-        if(spriteRenderer.flipX || spriteRenderer.flipY)
+        if(graphicRenderer.flipX || graphicRenderer.flipY)
         {
             for(int index = 0; index < pointsList.Count; index++)
             {
                 Vector2 point = pointsList[index];
 
-                pointsList[index] = new Vector2(spriteRenderer.flipX ? -point.x : point.x,
-                                                spriteRenderer.flipY ? -point.y : point.y);
+                pointsList[index] = new Vector2(graphicRenderer.flipX ? -point.x : point.x,
+                                                graphicRenderer.flipY ? -point.y : point.y);
             }
         }
 

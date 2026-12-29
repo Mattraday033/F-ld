@@ -18,6 +18,12 @@ public class SortingLayerInfo
         renderer.sortingLayerName = sortingLayerName;
         renderer.sortingOrder = layerPriority;
     }
+
+    public void setRendererSortingLayer(GraphicRenderer renderer)
+    {
+        renderer.sortingLayerName = sortingLayerName;
+        renderer.sortingOrder = layerPriority;
+    }
 }
 
 public static class SortingLayerManager

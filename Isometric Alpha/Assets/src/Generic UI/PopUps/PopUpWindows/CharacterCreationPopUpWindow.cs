@@ -13,7 +13,8 @@ public class CharacterCreationPopUpWindow : PopUpWindow
     private const string characterSpriteExampleName = "CharGen";
 
     private static CharacterCreationPopUpWindow instance;
-    public readonly static string[] portraitSpriteNameList = new string[]{ NPCNameList.protagPrefix+1, NPCNameList.protagPrefix+2 };
+
+    public SpriteLayerRendererList characterSprite;
 
     public TMP_InputField nameField;
 
@@ -41,11 +42,8 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
     public PrimaryStatsPanel primaryStatsPanel;
 
-    public int portraitNameIndex = 0;
-    public int spriteNameIndex = 0;
 
     public Image portraitImage;
-    public Image spriteImage;
 
     public CharGenDescriptionPanel starPanel;
 
@@ -215,7 +213,6 @@ public class CharacterCreationPopUpWindow : PopUpWindow
     private void updatePortraitSpriteImages()
     {
         portraitImage.sprite = getPortrait();
-        spriteImage.sprite = getSprite();
     }
 
     public void setInteractability()
@@ -314,8 +311,7 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         PartyManager.addPlayerStatsToDict(player.stats);
 
         SaveBlueprint cleanSaveBlueprint = SaveHandler.getCleanSlateSave();
-        cleanSaveBlueprint.playerPortraitName = portraitSpriteNameList[portraitNameIndex];
-        cleanSaveBlueprint.playerSpriteName = portraitSpriteNameList[spriteNameIndex];
+        cleanSaveBlueprint.playerPortraitName = HumanAppearanceOptionList.portraitSpriteNameList[portraitNameIndex];
         cleanSaveBlueprint.partyMemberStats = new StatsWrapper[]{ new StatsWrapper(player)};
 
         Dictionary<string, bool> startingFlags = new Dictionary<string, bool>();
@@ -417,68 +413,6 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         }
     }
 
-    private Sprite getSprite()
-    {
-        return SpriteUtil.loadSpriteFromResources(EnemyTypeFolderPathList.getEnemyTypeFolderPath(portraitSpriteNameList[spriteNameIndex])+characterSpriteExampleName);
-    }
-
-    private Sprite getPortrait()
-    {
-        return SpriteUtil.loadSpriteFromResources(PrefabNames.portraitFolder + portraitSpriteNameList[portraitNameIndex]);
-    }
-
-    public void incrementSpriteIndex()
-    {
-        if(spriteNameIndex >= portraitSpriteNameList.Length-1)
-        {
-            spriteNameIndex = 0;
-        } else
-        {
-            spriteNameIndex++;
-        }
-
-        updatePortraitSpriteImages();
-    }
-
-    public void decrementSpriteIndex()
-    {
-        if(spriteNameIndex <= 0)
-        {
-            spriteNameIndex = portraitSpriteNameList.Length-1;
-        } else
-        {
-            spriteNameIndex--;
-        }
-
-        updatePortraitSpriteImages();
-    }
-
-    public void incrementPortraitIndex()
-    {
-        if(portraitNameIndex >= portraitSpriteNameList.Length-1)
-        {
-            portraitNameIndex = 0;
-        } else
-        {
-            portraitNameIndex++;
-        }
-
-        updatePortraitSpriteImages();
-    }
-
-    public void decrementPortraitIndex()
-    {
-        if(portraitNameIndex <= 0)
-        {
-            portraitNameIndex = portraitSpriteNameList.Length-1;
-        } else
-        {
-            portraitNameIndex--;
-        }
-
-        updatePortraitSpriteImages();
-    }
-
     public static void hideWindow()
     {
         if(instance != null && instance.windowCanvas != null)
@@ -486,4 +420,105 @@ public class CharacterCreationPopUpWindow : PopUpWindow
             instance.windowCanvas.enabled = false;
         }
     }
+
+    #region Portrait
+
+    public int portraitNameIndex = HumanAppearanceOptionList.randomPortraitIndex+1;
+
+    private Sprite getPortrait()
+    {
+        return SpriteUtil.loadSpriteFromResources(PrefabNames.portraitFolder + HumanAppearanceOptionList.portraitSpriteNameList[portraitNameIndex]);
+    }
+
+    public void incrementPortraitIndex()
+    {
+        portraitNameIndex = portraitNameIndex >= HumanAppearanceOptionList.portraitSpriteNameList.Length-1 ?
+                            portraitNameIndex = 0 : 
+                            portraitNameIndex+1;
+
+        updatePortraitSpriteImages();
+    }
+
+    public void decrementPortraitIndex()
+    {
+        portraitNameIndex = portraitNameIndex <= 0 ?
+                            HumanAppearanceOptionList.portraitSpriteNameList.Length-1 : 
+                            portraitNameIndex-1;
+
+        updatePortraitSpriteImages();
+    }
+    #endregion
+
+    #region Cloth Color
+
+    public int clothColorIndex;
+
+    private Color getClothColor()
+    {
+        return HumanAppearanceOptionList.clothColors[clothColorIndex];
+    }
+
+    public void incrementClothColorIndex()
+    {
+        clothColorIndex = clothColorIndex >= HumanAppearanceOptionList.clothColors.Count-1 ?
+                            0 :
+                            clothColorIndex+1;
+    }
+
+    public void decrementClothColorIndex()
+    {
+        clothColorIndex = clothColorIndex <= 0 ?
+                            HumanAppearanceOptionList.clothColors.Count-1 :
+                            clothColorIndex-1;
+    }
+    #endregion
+
+    #region Hair Color
+
+    public int hairColorIndex;
+
+    private Color getHairColor()
+    {
+        return HumanAppearanceOptionList.hairColors[hairColorIndex];
+    }
+
+    public void incrementHairColorIndex()
+    {
+        hairColorIndex = hairColorIndex >= HumanAppearanceOptionList.hairColors.Count-1 ?
+                            0 :
+                            hairColorIndex+1;
+    }
+
+    public void decrementHairColorIndex()
+    {
+        hairColorIndex = hairColorIndex <= 0 ?
+                            HumanAppearanceOptionList.hairColors.Count-1 :
+                            hairColorIndex-1;
+    }
+    #endregion
+
+    #region Skin Color
+
+    public int skinColorIndex;
+
+    private Color getSkinColor()
+    {
+        return HumanAppearanceOptionList.skinColors[skinColorIndex];
+    }
+
+    public void incrementSkinColorIndex()
+    {
+        skinColorIndex = skinColorIndex >= HumanAppearanceOptionList.skinColors.Count-1 ?
+                            0 :
+                            skinColorIndex+1;
+    }
+
+    public void decrementSkinColorIndex()
+    {
+        skinColorIndex = skinColorIndex <= 0 ?
+                            HumanAppearanceOptionList.skinColors.Count-1 :
+                            skinColorIndex-1;
+    }
+    #endregion
+
 }

@@ -135,7 +135,7 @@ public class Spike : Obstacle
     //the spikes ride on the body layer, the way every other single sprite obstacle does
     private void setSprite(Sprite sprite, SortingLayerInfo sortingLayerInfo)
     {
-        SpriteRenderer bodyRenderer = rendererList[SpriteLayer.Body];
+        GraphicRenderer bodyRenderer = rendererList[SpriteLayer.Body];
 
         bodyRenderer.sprite = sprite;
 

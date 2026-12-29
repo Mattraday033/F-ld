@@ -84,9 +84,9 @@ public static class SpriteUtil
         }
     }
 
-    public static Vector3 getTopOfBounds(SpriteRenderer renderer, float multiplier = 1f)
+    public static Vector3 getTopOfBounds(GraphicRenderer renderer, float multiplier = 1f)
     {
-        if(renderer == null || renderer.sprite == null)
+        if(!GraphicRenderer.exists(renderer) || renderer.sprite == null)
         {
             return Vector3.zero;
         }

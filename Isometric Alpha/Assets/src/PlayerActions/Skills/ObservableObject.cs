@@ -181,15 +181,15 @@ public class ObservableObject : MonoBehaviour, IRevealable
     private SpriteLayerRendererList _RendererList;
 
     //SpriteDescription appearances only draw to the body layer, so it holds the secret door's sprite
-    private SpriteRenderer doorRenderer { get { return _RendererList[SpriteLayer.Body]; } }
+    private GraphicRenderer doorRenderer { get { return _RendererList[SpriteLayer.Body]; } }
 
     //the renderer list shows or hides this with the player's terrain state
     public Sprite terrainSprite
     {
         get
         {
-            SpriteRenderer terrainRenderer = _RendererList[SpriteLayer.Terrain];
-            return terrainRenderer != null ? terrainRenderer.sprite : null;
+            GraphicRenderer terrainRenderer = _RendererList[SpriteLayer.Terrain];
+            return GraphicRenderer.exists(terrainRenderer) ? terrainRenderer.sprite : null;
         }
         set
         {
@@ -325,9 +325,9 @@ public class ObservableObject : MonoBehaviour, IRevealable
 
         doorRenderer.color = Color.magenta;
 
-        SpriteRenderer terrainRenderer = _RendererList[SpriteLayer.Terrain];
+        GraphicRenderer terrainRenderer = _RendererList[SpriteLayer.Terrain];
 
-        if(terrainRenderer != null)
+        if(GraphicRenderer.exists(terrainRenderer))
         {
             terrainRenderer.color = Color.magenta;
         }

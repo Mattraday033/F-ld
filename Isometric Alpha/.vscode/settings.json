@@ -138,6 +138,23 @@
     "omnisharp.enableEditorConfigSupport": false,
     "omnisharp.enableRoslynAnalyzers": true,
     "csharp.semanticHighlighting.enabled": true,
+    "editor.tokenColorCustomizations": {
+        "[Visual Studio 2019 Dark]": {
+            "textMateRules": [
+                {
+                    "name": "C# #region and #endregion, matching public/private",
+                    "scope": [
+                        "keyword.preprocessor.region.cs",
+                        "keyword.preprocessor.endregion.cs",
+                        "punctuation.separator.hash.cs"
+                    ],
+                    "settings": {
+                        "foreground": "#569CD6"
+                    }
+                }
+            ]
+        }
+    },
     "csharp.format.enable": true,
     "editor.suggest.showWords": false,
     "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": false,

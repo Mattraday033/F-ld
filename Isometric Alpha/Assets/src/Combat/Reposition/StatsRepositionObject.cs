@@ -30,7 +30,7 @@ public class StatsRepositionObject : MonoBehaviour
 		}
 
 		//the combatant is drawn in layers, so the body stands in for it on this single renderer
-		SpriteRenderer combatantBodyRenderer = combatant.rendererList[SpriteLayer.Body];
+		GraphicRenderer combatantBodyRenderer = combatant.rendererList[SpriteLayer.Body];
 
 		spriteRenderer.sprite = combatantBodyRenderer.sprite;
 		spriteRenderer.color = combatantBodyRenderer.color;

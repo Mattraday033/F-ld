@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
 
 public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 {
@@ -31,35 +32,72 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         return textureIDs;
     }
 
+    //each layer is drawn by an Image or a SpriteRenderer, and the Image is used when both are given.
+    //Prefabs saved before the SpriteRenderers were renamed still hold the former names
     #region SpriteRenderers
-    [SerializeField]
-    private SpriteRenderer outlineRenderer;
-    [SerializeField]
-    private SpriteRenderer shieldBackRenderer;
-    [SerializeField, FormerlySerializedAs("weaponRenderer")]
-    private SpriteRenderer weaponBackRenderer;
-    [SerializeField]
-    private SpriteRenderer cloakBackRenderer;
-    [SerializeField]
-    private SpriteRenderer bodyRenderer;
-    [SerializeField, FormerlySerializedAs("cloakRenderer")]
-    private SpriteRenderer cloakFrontRenderer;
-    [SerializeField]
-    private SpriteRenderer faceRenderer;
-    [SerializeField]
-    private SpriteRenderer hairRenderer;
-    [SerializeField]
-    private SpriteRenderer weaponFrontRenderer;
-    [SerializeField]
-    private SpriteRenderer shieldFrontRenderer;
+    [Header("Sprite Renderers (world prefabs)")]
+    [SerializeField,FormerlySerializedAs("outlineRenderer")]
+    private SpriteRenderer outlineSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("shieldBackRenderer")]
+    private SpriteRenderer shieldBackSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("weaponBackRenderer"), FormerlySerializedAs("weaponRenderer")]
+    private SpriteRenderer weaponBackSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("cloakBackRenderer")]
+    private SpriteRenderer cloakBackSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("bodyRenderer")]
+    private SpriteRenderer bodySpriteRenderer;
+    [SerializeField, FormerlySerializedAs("cloakFrontRenderer"), FormerlySerializedAs("cloakRenderer")]
+    private SpriteRenderer cloakFrontSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("faceRenderer")]
+    private SpriteRenderer faceSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("hairRenderer")]
+    private SpriteRenderer hairSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("weaponFrontRenderer")]
+    private SpriteRenderer weaponFrontSpriteRenderer;
+    [SerializeField, FormerlySerializedAs("shieldFrontRenderer")]
+    private SpriteRenderer shieldFrontSpriteRenderer;
     //optional, and deliberately never falls back to the body: only prefabs that sit in the terrain have one
-    [SerializeField]
-    private SpriteRenderer terrainRenderer;
+    [SerializeField, FormerlySerializedAs("terrainRenderer")]
+    private SpriteRenderer terrainSpriteRenderer;
     #endregion
 
-    private bool instantiated = false;
-    private Dictionary<SpriteLayer, SpriteRenderer> spriteLayers;
+    #region Images
+    [Space(30, order = 0)]
+    [Header("Images (UI prefabs, used over a Sprite Renderer if both are set)", order = 1)]
+    [SerializeField]
+    private Image outlineImage;
+    [SerializeField]
+    private Image shieldBackImage;
+    [SerializeField]
+    private Image weaponBackImage;
+    [SerializeField]
+    private Image cloakBackImage;
+    [SerializeField]
+    private Image bodyImage;
+    [SerializeField]
+    private Image cloakFrontImage;
+    [SerializeField]
+    private Image faceImage;
+    [SerializeField]
+    private Image hairImage;
+    [SerializeField]
+    private Image weaponFrontImage;
+    [SerializeField]
+    private Image shieldFrontImage;
+    [SerializeField]
+    private Image terrainImage;
+    #endregion
 
+    //wrappers around whichever graphic each of these was given, made in Awake. The outline and terrain are null without one
+    private GraphicRenderer outlineRenderer;
+    private GraphicRenderer bodyRenderer;
+    private GraphicRenderer terrainRenderer;
+
+    private bool instantiated = false;
+    private Dictionary<SpriteLayer, GraphicRenderer> spriteLayers;
+
+    [Space(30, order = 0)]
+    [Header("Collider", order = 1)]
     public PolygonCollider2D bodyCollider;
 
     public void Awake()
@@ -69,29 +107,33 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
             return;
         }
 
-        spriteLayers = new Dictionary<SpriteLayer, SpriteRenderer>()
+        outlineRenderer = createGraphicRenderer(outlineImage, outlineSpriteRenderer);
+        bodyRenderer = createGraphicRenderer(bodyImage, bodySpriteRenderer);
+        terrainRenderer = createGraphicRenderer(terrainImage, terrainSpriteRenderer);
+
+        spriteLayers = new Dictionary<SpriteLayer, GraphicRenderer>()
         {
             [SpriteLayer.Body] = bodyRenderer,
 
-            [SpriteLayer.Shield_Back] = orBody(shieldBackRenderer),
-            [SpriteLayer.Weapon_Back] = orBody(weaponBackRenderer),
-            [SpriteLayer.Cloak_Back] = orBody(cloakBackRenderer),
-            [SpriteLayer.Cloak_Front] = orBody(cloakFrontRenderer),
-            [SpriteLayer.Face] = orBody(faceRenderer),
-            [SpriteLayer.Hair] = orBody(hairRenderer),
-            [SpriteLayer.Weapon_Front] = orBody(weaponFrontRenderer),
-            [SpriteLayer.Shield_Front] = orBody(shieldFrontRenderer),
+            [SpriteLayer.Shield_Back] = orBody(shieldBackImage, shieldBackSpriteRenderer),
+            [SpriteLayer.Weapon_Back] = orBody(weaponBackImage, weaponBackSpriteRenderer),
+            [SpriteLayer.Cloak_Back] = orBody(cloakBackImage, cloakBackSpriteRenderer),
+            [SpriteLayer.Cloak_Front] = orBody(cloakFrontImage, cloakFrontSpriteRenderer),
+            [SpriteLayer.Face] = orBody(faceImage, faceSpriteRenderer),
+            [SpriteLayer.Hair] = orBody(hairImage, hairSpriteRenderer),
+            [SpriteLayer.Weapon_Front] = orBody(weaponFrontImage, weaponFrontSpriteRenderer),
+            [SpriteLayer.Shield_Front] = orBody(shieldFrontImage, shieldFrontSpriteRenderer),
 
             [SpriteLayer.Terrain] = terrainRenderer
         };
 
-        foreach(SpriteRenderer renderer in allRenderers)
+        foreach(GraphicRenderer renderer in allRenderers)
         {
             renderer.RegisterSpriteChangeCallback(onSpriteChange);
         }
 
 
-        foreach(SpriteRenderer renderer in allRenderers)
+        foreach(GraphicRenderer renderer in allRenderers)
         {
             registeredBehaviours[renderer] = new Dictionary<Component, List<RegisterBehaviour>>();
         }
@@ -101,14 +143,14 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
             registerBehaviour(SpriteLayer.Body, this, () => RendererUtil.updatePolygonCollider(bodyRenderer, bodyCollider));
         }
 
-        if(outlineRenderer != null)
+        if(GraphicRenderer.exists(outlineRenderer))
         {
             //the prefab's outline renderer starts enabled, which would run the outline shader for nothing until the first removeOutline
             outlineRenderer.enabled = false;
 
             foreach(SpriteLayer layer in EnumUtil.CharacterSpriteLayers)
             {
-                SpriteRenderer renderer = spriteLayers[layer];
+                GraphicRenderer renderer = spriteLayers[layer];
 
                 if(!outlineTextureIDs.ContainsKey(renderer))
                 {
@@ -122,23 +164,40 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         instantiated = true;
     }
 
-    private SpriteRenderer orBody(SpriteRenderer renderer)
+    //null when neither is given
+    private static GraphicRenderer createGraphicRenderer(Image image, SpriteRenderer spriteRenderer)
     {
-        return renderer != null ? renderer : bodyRenderer;
+        if(image != null)
+        {
+            return new ImageGraphicRenderer(image);
+        }
+
+        if(spriteRenderer != null)
+        {
+            return new SpriteGraphicRenderer(spriteRenderer);
+        }
+
+        return null;
+    }
+
+    //a missing layer shares the body's own wrapper, as layers are compared by wrapper to tell when one is standing in
+    private GraphicRenderer orBody(Image image, SpriteRenderer spriteRenderer)
+    {
+        return createGraphicRenderer(image, spriteRenderer) ?? bodyRenderer;
     }
 
     //null when the prefab has no terrain renderer
-    public SpriteRenderer this[SpriteLayer layer]
+    public GraphicRenderer this[SpriteLayer layer]
     {
         get {
                 return spriteLayers[layer];
             }
     }
 
-    public bool hasTerrainRenderer { get { return terrainRenderer != null; } }
+    public bool hasTerrainRenderer { get { return GraphicRenderer.exists(terrainRenderer); } }
 
     //the renderers that make up the character's appearance, which leaves out the terrain renderer
-    private IEnumerable<SpriteRenderer> characterRenderers
+    private IEnumerable<GraphicRenderer> characterRenderers
     {
         get
         {
@@ -149,16 +208,16 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         }
     }
 
-    private IEnumerable<SpriteRenderer> allRenderers
+    private IEnumerable<GraphicRenderer> allRenderers
     {
         get
         {
-            foreach(SpriteRenderer renderer in characterRenderers)
+            foreach(GraphicRenderer renderer in characterRenderers)
             {
                 yield return renderer;
             }
 
-            if(terrainRenderer != null)
+            if(GraphicRenderer.exists(terrainRenderer))
             {
                 yield return terrainRenderer;
             }
@@ -171,12 +230,12 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         bool bodyFlipChanged = bodyRenderer.flipX != flip;
 
         //the terrain sprite belongs to the map rather than the character, so it keeps its own facing
-        foreach(SpriteRenderer renderer in characterRenderers)
+        foreach(GraphicRenderer renderer in characterRenderers)
         {
             renderer.flipX = flip;
         }
 
-        if(outlineRenderer != null)
+        if(GraphicRenderer.exists(outlineRenderer))
         {
             outlineRenderer.flipX = flip;
         }
@@ -190,11 +249,11 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     //the terrain renderer's visibility is owned by the terrain state, so these leave it alone
     public void setToSingleLayer(SpriteLayer spriteLayer)
     {
-        SpriteRenderer singleRenderer = spriteLayers[spriteLayer];
+        GraphicRenderer singleRenderer = spriteLayers[spriteLayer];
 
         foreach(SpriteLayer layer in EnumUtil.CharacterSpriteLayers)
         {
-            SpriteRenderer renderer = spriteLayers[layer];
+            GraphicRenderer renderer = spriteLayers[layer];
 
             //compared by renderer, as a missing layer stands in on the body's
             if(renderer == singleRenderer)
@@ -234,7 +293,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     private void setAllLayersEnabled(bool enabled)
     {
-        foreach(SpriteRenderer renderer in characterRenderers)
+        foreach(GraphicRenderer renderer in characterRenderers)
         {
             renderer.enabled = enabled;
         }
@@ -254,9 +313,9 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     public void moveCharacterLayers(Transform parent, int layer)
     {
         //a missing layer stands in on the body's renderer, so the body would otherwise be moved more than once
-        HashSet<SpriteRenderer> moved = new HashSet<SpriteRenderer>();
+        HashSet<GraphicRenderer> moved = new HashSet<GraphicRenderer>();
 
-        foreach(SpriteRenderer renderer in characterRenderers)
+        foreach(GraphicRenderer renderer in characterRenderers)
         {
             if(moved.Add(renderer))
             {
@@ -268,7 +327,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     public void setAlpha(float alpha)
     {
-        foreach(SpriteRenderer renderer in characterRenderers)
+        foreach(GraphicRenderer renderer in characterRenderers)
         {
             Color color = renderer.color;
             color.a = alpha;
@@ -280,9 +339,9 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     //a missing layer stands in on the body's renderer, and is left out so its colors don't overwrite the body's
     public Material getColorSchemaMaterial(SpriteLayer layer)
     {
-        SpriteRenderer renderer = spriteLayers[layer];
+        GraphicRenderer renderer = spriteLayers[layer];
 
-        if(renderer == null || (layer != SpriteLayer.Body && renderer == bodyRenderer))
+        if(!GraphicRenderer.exists(renderer) || (layer != SpriteLayer.Body && renderer == bodyRenderer))
         {
             return null;
         }
@@ -290,16 +349,21 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         return renderer.material;
     }
 
+    //changing a material's values doesn't tell a canvas to redraw
     public void onColorSchemaMaterialsChanged()
     {
+        foreach(GraphicRenderer renderer in characterRenderers)
+        {
+            renderer.SetMaterialDirty();
+        }
     }
     #endregion
 
     #region Canvas
     //where each renderer's sprite sits on the body frame. A renderer that was never placed isn't in here, and fills the frame
-    private readonly Dictionary<SpriteRenderer, CanvasPlacement> placements = new();
+    private readonly Dictionary<GraphicRenderer, CanvasPlacement> placements = new();
 
-    private CanvasPlacement getPlacement(SpriteRenderer renderer)
+    private CanvasPlacement getPlacement(GraphicRenderer renderer)
     {
         return placements.TryGetValue(renderer, out CanvasPlacement placement) ? placement : CanvasPlacement.identity;
     }
@@ -307,7 +371,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     //sets a layer's sprite along with where it sits on the body frame, for layers that may be drawn on a small canvas
     public void setLayerSprite(SpriteLayer layer, Sprite sprite, CanvasPlacement placement)
     {
-        SpriteRenderer renderer = spriteLayers[layer];
+        GraphicRenderer renderer = spriteLayers[layer];
 
         //a layer standing in on the body renderer is drawn as the body, which always fills its own frame
         if(renderer == bodyRenderer)
@@ -336,6 +400,8 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
             material.SetTextureScale(mainTextureID, placement.layerTiling);
             material.SetTextureOffset(mainTextureID, placement.layerOffset);
+
+            renderer.SetMaterialDirty();
         }
 
         if(spriteChanged)
@@ -352,7 +418,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     #region Outline
     //which of the outline shader's texture slots each renderer fills. A renderer standing in for missing layers fills several
-    private readonly Dictionary<SpriteRenderer, List<int>> outlineTextureIDs = new();
+    private readonly Dictionary<GraphicRenderer, List<int>> outlineTextureIDs = new();
 
     //fetched on the first createOutline, so a character that's never outlined doesn't get its own material instance
     private Material outlineMaterial;
@@ -366,7 +432,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     public void createOutline(Color color, float sizeMod = 4f)
     {
-        if(outlineRenderer == null || bodyRenderer.sprite == null)
+        if(!GraphicRenderer.exists(outlineRenderer) || bodyRenderer.sprite == null)
         {
             return;
         }
@@ -382,7 +448,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
             matchOutlineToBodySprite();
 
-            foreach(KeyValuePair<SpriteRenderer, List<int>> kvp in outlineTextureIDs)
+            foreach(KeyValuePair<GraphicRenderer, List<int>> kvp in outlineTextureIDs)
             {
                 setOutlineTextures(kvp.Key, kvp.Value);
             }
@@ -406,7 +472,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     public void removeOutline()
     {
-        if(outlineRenderer == null)
+        if(!GraphicRenderer.exists(outlineRenderer))
         {
             return;
         }
@@ -420,7 +486,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         return outlineColor;
     }
 
-    private void updateOutlineLayer(SpriteRenderer renderer)
+    private void updateOutlineLayer(GraphicRenderer renderer)
     {
         if(outlineActive)
         {
@@ -433,7 +499,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     //copies one renderer's new sprite onto the outline. Runs inside the sprite change callback, ahead of the
     //registered behaviours, so it must never throw
-    private void syncOutlineLayer(SpriteRenderer renderer)
+    private void syncOutlineLayer(GraphicRenderer renderer)
     {
         //the terrain renderer isn't part of the outline
         if(!outlineTextureIDs.TryGetValue(renderer, out List<int> textureIDs))
@@ -471,7 +537,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         outlineMaterial.SetFloat(colorOutlineSizeYID, sizeY);
     }
 
-    private void setOutlineTextures(SpriteRenderer renderer, List<int> textureIDs)
+    private void setOutlineTextures(GraphicRenderer renderer, List<int> textureIDs)
     {
         Sprite sprite = renderer.sprite;
 
@@ -495,7 +561,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     //only prefabs with a terrain renderer take part, so the player's own renderer list is never touched by this
     private void OnEnable()
     {
-        if(terrainRenderer == null)
+        if(!GraphicRenderer.exists(terrainRenderer))
         {
             return;
         }
@@ -511,7 +577,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     public void setTerrainSprite(Sprite sprite)
     {
-        if(terrainRenderer == null)
+        if(!GraphicRenderer.exists(terrainRenderer))
         {
             return;
         }
@@ -525,7 +591,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     //forceRenderingOff hides the character layers without disturbing which of them setToSingleLayer enabled
     private void applyTerrainState(TerrainHiddenState terrainState)
     {
-        if(terrainRenderer == null)
+        if(!GraphicRenderer.exists(terrainRenderer))
         {
             return;
         }
@@ -561,7 +627,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
 
     private void setCharacterTerrainVisibility(bool visible, SpriteMaskInteraction maskInteraction)
     {
-        foreach(SpriteRenderer renderer in characterRenderers)
+        foreach(GraphicRenderer renderer in characterRenderers)
         {
             renderer.forceRenderingOff = !visible;
             renderer.maskInteraction = maskInteraction;
@@ -569,7 +635,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
     }
     #endregion
 
-    private Dictionary<SpriteRenderer, Dictionary<Component, List<RegisterBehaviour>>> registeredBehaviours = new();
+    private Dictionary<GraphicRenderer, Dictionary<Component, List<RegisterBehaviour>>> registeredBehaviours = new();
 
     public void registerBehaviour(SpriteLayer layer, Component component, RegisterBehaviour behaviour)
     {
@@ -599,7 +665,7 @@ public class SpriteLayerRendererList : MonoBehaviour, IColorSchemaTarget
         registeredBehaviours[spriteLayers[layer]].Remove(component);
     }
 
-    private void onSpriteChange(SpriteRenderer renderer)
+    private void onSpriteChange(GraphicRenderer renderer)
     {
         updateOutlineLayer(renderer);
 
