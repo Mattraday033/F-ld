@@ -5,6 +5,13 @@ using UnityEngine;
 using Newtonsoft.Json;
 using System;
 
+public enum MaterialType
+{
+    Leather,
+    Bronze,
+    Iron
+}
+
 [System.Serializable]
 public abstract class EquippableItem : Item, IJSONConvertable
 {
@@ -22,12 +29,24 @@ public abstract class EquippableItem : Item, IJSONConvertable
     public HairType hairType { get; protected set; } = HairType.Bald;
     public CloakType cloakType { get; protected set; } = CloakType.None;
 
+    public readonly MaterialType materialType;
+    public readonly MaterialType secondaryArmorMaterial;
+
     public const string typeName = "Equip";
 
-    public EquippableItem(ItemListID listId, string key, string loreDescription, string damageFormula, string critFormula, string subtype, int worth = 0) : 
+    public EquippableItem(ItemListID listId,
+                            string key, 
+                            string loreDescription, 
+                            string damageFormula, 
+                            string critFormula, 
+                            string subtype, 
+                            int worth = 0,
+                            MaterialType materialType = MaterialType.Bronze,
+                            MaterialType secondaryArmorMaterial = MaterialType.Bronze) :
     base(listId, key, loreDescription, damageFormula, critFormula, typeName, subtype, worth)
     {
-        
+        this.materialType = materialType;
+        this.secondaryArmorMaterial = secondaryArmorMaterial;
     }
 
     public int getArmorRating()

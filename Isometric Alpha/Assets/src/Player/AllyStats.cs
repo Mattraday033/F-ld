@@ -49,6 +49,8 @@ public class AllyStats : Stats
     public int level { get; private set; }
     public int xp;
 
+
+    public override MaterialTypeApplicationLogic materialTypeApplicationLogic => MaterialTypeApplicationLogicList.partyMemberMaterialLogic;
     public override IAppearance appearance
     {
         get
@@ -61,7 +63,12 @@ public class AllyStats : Stats
                                 weaponAppearanceType: weaponAppearanceType,
                                 costume.facialFeatureType,
                                 costume.hairType,
-                                costume.cloakType);
+                                costume.cloakType,
+                                weaponMaterial: combatActionArray.weaponMaterial,
+                                armorMaterial: equippedItems.armorMaterial,
+                                secondaryArmorMaterial: equippedItems.secondaryArmorMaterial,
+                                materialTypeApplicationLogic: materialTypeApplicationLogic,
+                                colorReplaceSchema: colorReplaceSchema);
         }
     }
 
@@ -70,10 +77,6 @@ public class AllyStats : Stats
         get
         {
             return combatActionArray.weaponAppearanceType;
-        }
-        set
-        {
-            combatActionArray.weaponAppearanceType = value;
         }
     }
 

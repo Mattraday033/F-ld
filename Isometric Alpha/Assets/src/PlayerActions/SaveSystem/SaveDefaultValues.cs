@@ -20,6 +20,10 @@ public static class SaveDefaultValues
     public const string defaultPortraitName = NPCNameList.thatch;
     public const string defaultSpriteName = NPCNameList.thatch;
 
+    public readonly static Color defaultSkinColor = ColorList.Skin_LightBrown;
+    public readonly static Color defaultHairColor = ColorList.Hair_DarkBrown;
+    public readonly static Color defaultClothColor = ColorList.Cloth_FadedRed;
+
     public const int defaultIndexNegativeOne = -1;
     public const int defaultStatZero = 0;
     public const int defaultStatOne = 1;

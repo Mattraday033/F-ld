@@ -151,6 +151,13 @@
                     "settings": {
                         "foreground": "#569CD6"
                     }
+                },
+                {
+                    "name": "C# fields, matching parameters",
+                    "scope": "entity.name.variable.field.cs",
+                    "settings": {
+                        "foreground": "#9CDCFE"
+                    }
                 }
             ]
         }

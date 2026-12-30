@@ -32,8 +32,10 @@ public abstract class Armor : EquippableItem, IJSONConvertable
                     string damageFormula = Constants.zeroRating, 
                     string critFormula = Constants.zeroRating,
                     BodyType bodyType = BodyType.LovashiArmor,
-                    CloakType cloakType = CloakType.None) : 
-    base(listID, key, loreDescription, damageFormula, critFormula, subtypeName) 
+                    MaterialType materialType = MaterialType.Bronze,
+                    CloakType cloakType = CloakType.None,
+                    MaterialType secondaryArmorMaterial = MaterialType.Bronze) :
+    base(listID, key, loreDescription, damageFormula, critFormula, subtypeName, materialType: materialType, secondaryArmorMaterial: secondaryArmorMaterial)
     {
         this.slotID = slotID;
         this.armorTier = armorTier;

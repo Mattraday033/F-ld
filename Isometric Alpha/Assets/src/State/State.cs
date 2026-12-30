@@ -37,7 +37,6 @@ public static class State
 	// public static EquippableItem[] equippedItems = new EquippableItem[6];
 	//public static CombatAction[] CombatActionArray = new CombatAction[CombatActionArray.maxPlayerCombatActions];
 
-	public static string[] lessonsLearned = new string[0];
 	public static Formation formation = new Formation();
 
     public static SkillType currentSkillType;
@@ -59,6 +58,8 @@ public static class State
     }
 
 	public static bool onLeftFoot;
+
+    public static ColorReplaceSchema playerColorSchema = default(ColorWrapper).getColorSchema();
 
 	public static Dictionary<string, List<string>> allKnownMapData = new Dictionary<string, List<string>>();
 
@@ -86,7 +87,8 @@ public static class State
 
         allKnownMapData = blueprint.extractAllKnownMapDataFromJson();
 
-        playerPortraitName = blueprint.playerPortraitName;
+        playerPortraitName = blueprint.playerColorWrapper.getPortraitName(blueprint.playerPortraitName);
+        playerColorSchema = blueprint.playerColorWrapper.getColorSchema();
         playerSpriteName = blueprint.playerSpriteName;
 
         formation = new Formation();

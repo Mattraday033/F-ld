@@ -401,7 +401,8 @@ public static class WeaponList
                 worth: whipWorth,
                 isTwoHanded: ItemList.isOneHanded,
                 effectAnimationType: EffectAnimationType.Slash,
-                traitToApply: TraitList.wounded);
+                traitToApply: TraitList.wounded,
+                materialType: MaterialType.Leather);
     #endregion
 
 }

@@ -141,7 +141,8 @@ public static class ArmorList
     public static Item paddedArmor =>
     new TierOneBody(new ArmorListID(paddedArmorIndex),
                     paddedArmorKey,
-                    paddedArmorLoreDescription);
+                    paddedArmorLoreDescription,
+                    cloakType: CloakType.Cloak_Lovashi_Short);
     #endregion
 
     #region Thatch's Silver Necklace

@@ -56,6 +56,7 @@ public class EnemyStats : Stats
 
     #region Sprite and GameObject
 
+    public override MaterialTypeApplicationLogic materialTypeApplicationLogic => MaterialTypeApplicationLogicList.enemyMaterialLogic;
     public override Color outlineColor => ColorList.attacksOnSight;
 
     #endregion

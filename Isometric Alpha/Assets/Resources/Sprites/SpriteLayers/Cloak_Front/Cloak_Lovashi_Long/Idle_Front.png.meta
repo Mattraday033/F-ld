@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: 8a23defa0911ad646b46fc962fc0924f
+guid: c5e8c024e5a15ac40bf044e2865284af
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6827422395813542647
-    second: Death_Front_0
+      213: -7511414669412779837
+    second: Combat_Idle_Front_0
+  - first:
+      213: 6779930801409598756
+    second: Combat_Idle_Front_1
+  - first:
+      213: -6971003611564246374
+    second: Combat_Idle_Front_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +52,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
@@ -100,7 +106,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Death_Front_0
+      name: Combat_Idle_Front_0
       rect:
         serializedVersion: 2
         x: 0
@@ -115,8 +121,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 905ccf5118f1041a0800000000000000
-      internalID: -6827422395813542647
+      spriteID: 3c83ef4c72812c790800000000000000
+      internalID: -7511414669412779837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Combat_Idle_Front_1
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 0
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 425afbb6427271e50800000000000000
+      internalID: 6779930801409598756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Combat_Idle_Front_2
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 0
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9a7fb43625024f90800000000000000
+      internalID: -6971003611564246374
       vertices: []
       indices: 
       edges: []
@@ -135,7 +185,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Death_Front_0: -6827422395813542647
+      Combat_Idle_Front_0: -7511414669412779837
+      Combat_Idle_Front_1: 6779930801409598756
+      Combat_Idle_Front_2: -6971003611564246374
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

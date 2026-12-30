@@ -180,6 +180,45 @@ public struct StatsWrapper
 
 }
 
+//what the player chose at character creation. Colors are hex codes, such as "#A2755F".
+//Saves made before this existed leave every field null, so each one is read with a fallback
+[System.Serializable]
+public struct ColorWrapper
+{
+    public string portraitName;
+
+    public string hairColor;
+    public string skinColor;
+    public string clothColorOne;
+    public string clothColorTwo;
+
+    public ColorWrapper(string portraitName, ColorReplaceSchema schema)
+    {
+        this.portraitName = portraitName;
+
+        //the same slots HumanAppearanceOptionList.generatePlayerColorSchema fills
+        hairColor = ColorList.toHexCode(schema.getColor(SpriteLayer.Hair, ColorReplacementSlot.G));
+        skinColor = ColorList.toHexCode(schema.getColor(SpriteLayer.Body, ColorReplacementSlot.R));
+        clothColorOne = ColorList.toHexCode(schema.getColor(SpriteLayer.Body, ColorReplacementSlot.V));
+        clothColorTwo = ColorList.toHexCode(schema.getColor(SpriteLayer.Body, ColorReplacementSlot.T));
+    }
+
+    public ColorReplaceSchema getColorSchema()
+    {
+        return HumanAppearanceOptionList.generatePlayerColorSchema(
+                                            ColorList.parseColor(skinColor, SaveDefaultValues.defaultSkinColor),
+                                            ColorList.parseColor(hairColor, SaveDefaultValues.defaultHairColor),
+                                            ColorList.parseColor(clothColorOne, SaveDefaultValues.defaultClothColor),
+                                            ColorList.parseColor(clothColorTwo, SaveDefaultValues.defaultClothColor)
+                                        );
+    }
+
+    public string getPortraitName(string fallback)
+    {
+        return string.IsNullOrEmpty(portraitName) ? fallback : portraitName;
+    }
+}
+
 [System.Serializable]
 public struct QuestWrapper
 {

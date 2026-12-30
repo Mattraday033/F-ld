@@ -68,6 +68,9 @@ public abstract class Stats : ICloneable, IDescribable, IDescribableInBlocks, IA
         get;
     }
 
+    public ColorReplaceSchema colorReplaceSchema => ColorSchemaList.getSchema(characterName);
+    public abstract MaterialTypeApplicationLogic materialTypeApplicationLogic { get; }
+
     public bool inPreviewMode = false;
     public bool inOnDeathEffect = false;
 

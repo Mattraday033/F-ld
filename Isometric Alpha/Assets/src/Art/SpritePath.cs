@@ -47,23 +47,18 @@ public enum SpritePath
     Body_LovashiArmor_Whip_Attack_Normal_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Whip/Attack_Normal_Front
     Body_LovashiArmor_Whip_Idle_Back, // Sprites/SpriteLayers/Body/LovashiArmor/Whip/Idle_Back
     Body_LovashiArmor_Whip_Idle_Front, // Sprites/SpriteLayers/Body/LovashiArmor/Whip/Idle_Front
-    Cloak_Attack_Normal_Back, // Sprites/SpriteLayers/Cloak/Attack_Normal_Back
-    Cloak_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak/Attack_Normal_Front
-    Cloak_Attack_Normal_FrontExecutioner, // Sprites/SpriteLayers/Cloak/Attack_Normal_Front - Executioner
-    Cloak_Attack_Special_Back, // Sprites/SpriteLayers/Cloak/Attack_Special_Back
-    Cloak_Attack_Special_Front, // Sprites/SpriteLayers/Cloak/Attack_Special_Front
-    Cloak_Death_Front, // Sprites/SpriteLayers/Cloak/Death_Front
-    Cloak_Death_back, // Sprites/SpriteLayers/Cloak/Death_back
-    Cloak_Idle_Back, // Sprites/SpriteLayers/Cloak/Idle_Back
-    Cloak_Idle_Front, // Sprites/SpriteLayers/Cloak/Idle_Front
-    Cloak_OOC_Idle_Back, // Sprites/SpriteLayers/Cloak/OOC_Idle_Back
-    Cloak_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak/OOC_Idle_Front
-    Cloak_Run_Back_Left, // Sprites/SpriteLayers/Cloak/Run_Back_Left
-    Cloak_Run_Back_Right, // Sprites/SpriteLayers/Cloak/Run_Back_Right
-    Cloak_Run_Front_Left, // Sprites/SpriteLayers/Cloak/Run_Front_Left
-    Cloak_Run_Front_Right, // Sprites/SpriteLayers/Cloak/Run_Front_Right
-    Cloak_Wounded_Back, // Sprites/SpriteLayers/Cloak/Wounded_Back
-    Cloak_Wounded_Front, // Sprites/SpriteLayers/Cloak/Wounded_Front
+    Cloak_Back_Cloak_Lovashi_Long_Attack_Normal_Back, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Attack_Normal_Back
+    Cloak_Back_Cloak_Lovashi_Long_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Attack_Normal_Front
+    Cloak_Back_Cloak_Lovashi_Long_Attack_Normal_FrontExecutioner, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Attack_Normal_Front - Executioner
+    Cloak_Back_Cloak_Lovashi_Long_Attack_Special_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Attack_Special_Front
+    Cloak_Back_Cloak_Lovashi_Long_Death_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Death_Front
+    Cloak_Back_Cloak_Lovashi_Long_Death_back, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Death_back
+    Cloak_Back_Cloak_Lovashi_Long_Idle_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Idle_Front
+    Cloak_Back_Cloak_Lovashi_Long_OOC_Idle_Back, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/OOC_Idle_Back
+    Cloak_Back_Cloak_Lovashi_Long_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/OOC_Idle_Front
+    Cloak_Back_Cloak_Lovashi_Long_Run_Front_Left, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Run_Front_Left
+    Cloak_Back_Cloak_Lovashi_Long_Run_Front_Right, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Run_Front_Right
+    Cloak_Back_Cloak_Lovashi_Long_Wounded_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Long/Wounded_Front
     Cloak_Back_Cloak_Lovashi_Short_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Attack_Normal_Front
     Cloak_Back_Cloak_Lovashi_Short_Attack_Special_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Attack_Special_Front
     Cloak_Back_Cloak_Lovashi_Short_Death_Front, // Sprites/SpriteLayers/Cloak_Back/Cloak_Lovashi_Short/Death_Front
@@ -83,6 +78,13 @@ public enum SpritePath
     Cloak_Back_Quiver_Javelin_Run_Front_Left, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Run_Front_Left
     Cloak_Back_Quiver_Javelin_Run_Front_Right, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Run_Front_Right
     Cloak_Back_Quiver_Javelin_Wounded_Front, // Sprites/SpriteLayers/Cloak_Back/Quiver_Javelin/Wounded_Front
+    Cloak_Front_Cloak_Lovashi_Long_Attack_Special_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Long/Attack_Special_Back
+    Cloak_Front_Cloak_Lovashi_Long_Idle_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Long/Idle_Back
+    Cloak_Front_Cloak_Lovashi_Long_Idle_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Long/Idle_Front
+    Cloak_Front_Cloak_Lovashi_Long_OOC_Idle_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Long/OOC_Idle_Front
+    Cloak_Front_Cloak_Lovashi_Long_Run_Back_Left, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Long/Run_Back_Left
+    Cloak_Front_Cloak_Lovashi_Long_Run_Back_Right, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Long/Run_Back_Right
+    Cloak_Front_Cloak_Lovashi_Long_Wounded_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Long/Wounded_Back
     Cloak_Front_Cloak_Lovashi_Short_Attack_Normal_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Attack_Normal_Back
     Cloak_Front_Cloak_Lovashi_Short_Attack_Normal_Front, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Attack_Normal_Front
     Cloak_Front_Cloak_Lovashi_Short_Attack_Special_Back, // Sprites/SpriteLayers/Cloak_Front/Cloak_Lovashi_Short/Attack_Special_Back
@@ -181,8 +183,6 @@ public enum SpritePath
     Weapon_Back_SpearGreat_OOC_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearGreat/OOC_Idle_Front
     Weapon_Back_SpearSimple_Attack_Normal_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Attack_Normal_Back
     Weapon_Back_SpearSimple_Attack_Normal_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Attack_Normal_Front
-    Weapon_Back_SpearSimple_Death_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Death_Back
-    Weapon_Back_SpearSimple_Death_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Death_Front
     Weapon_Back_SpearSimple_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Idle_Back
     Weapon_Back_SpearSimple_Idle_Front, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/Idle_Front
     Weapon_Back_SpearSimple_OOC_Idle_Back, // Sprites/SpriteLayers/Weapon_Back/SpearSimple/OOC_Idle_Back

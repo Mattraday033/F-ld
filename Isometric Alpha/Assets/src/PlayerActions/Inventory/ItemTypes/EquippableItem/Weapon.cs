@@ -30,8 +30,9 @@ public class Weapon : EquippableItem, IJSONConvertable
                     bool isTwoHanded, 
                     EffectAnimationType effectAnimationType = EffectAnimationType.Slash,
                     Trait traitToApply = null,
-                    WeaponAppearanceType weaponAppearanceType = WeaponAppearanceType.Unarmed) :
-    base(listId, key, loreDescription, damageFormula, critFormula, subtypeName, worth)
+                    WeaponAppearanceType weaponAppearanceType = WeaponAppearanceType.Unarmed,
+                    MaterialType materialType = MaterialType.Bronze) :
+    base(listId, key, loreDescription, damageFormula, critFormula, subtypeName, worth, materialType)
 	{
 		this.isTwoHanded = isTwoHanded;
 		this.icon = icon;

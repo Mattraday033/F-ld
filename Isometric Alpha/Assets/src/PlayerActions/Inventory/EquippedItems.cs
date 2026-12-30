@@ -28,6 +28,9 @@ public class EquippedItems : StatBoostSourceCombiner, ICloneable, IAppearanceSou
         }
     }
 
+    public MaterialType armorMaterial => body != null ? body.materialType : MaterialType.Bronze;
+    public MaterialType secondaryArmorMaterial => body != null ? body.secondaryArmorMaterial : MaterialType.Bronze;
+
     public Stats owner;
 
     public Armor offHand => equippedItems[Armor.offHandSlotIndex] as Armor;

@@ -162,30 +162,30 @@ public class ChargeItemUse : IQueuingUnit
 //The table holds its actions weakly, so an action that's resolved and never unqueued doesn't keep its entry alive
 public class SetActorWeaponAppearance : IQueuingUnit
 {
-    private readonly ConditionalWeakTable<CombatAction, StrongBox<WeaponAppearanceType>> previousAppearances =
-        new ConditionalWeakTable<CombatAction, StrongBox<WeaponAppearanceType>>();
+    private readonly ConditionalWeakTable<CombatAction, StrongBox<Weapon>> previousWeapons =
+        new ConditionalWeakTable<CombatAction, StrongBox<Weapon>>();
 
     public void onQueue(CombatAction action)
     {
-        if(!(action.actorStats is AllyStats actor) || !(action.sourceItem is EquippableItem item))
+        if(!(action.actorStats is AllyStats actor) || !(action.sourceItem is Weapon weapon))
         {
             return;
         }
 
-        previousAppearances.Remove(action);
-        previousAppearances.Add(action, new StrongBox<WeaponAppearanceType>(actor.weaponAppearanceType));
+        previousWeapons.Remove(action);
+        previousWeapons.Add(action, new StrongBox<Weapon>(actor.combatActionArray.lastUsedWeapon));
 
-        actor.weaponAppearanceType = item.weaponAppearanceType;
+        actor.combatActionArray.lastUsedWeapon = weapon;
     }
 
     public void onUnqueue(CombatAction action)
     {
-        if(!(action.actorStats is AllyStats actor) || !previousAppearances.TryGetValue(action, out StrongBox<WeaponAppearanceType> previous))
+        if(!(action.actorStats is AllyStats actor) || !previousWeapons.TryGetValue(action, out StrongBox<Weapon> previous))
         {
             return;
         }
 
-        actor.weaponAppearanceType = previous.Value;
-        previousAppearances.Remove(action);
+        actor.combatActionArray.lastUsedWeapon = previous.Value;
+        previousWeapons.Remove(action);
     }
 }

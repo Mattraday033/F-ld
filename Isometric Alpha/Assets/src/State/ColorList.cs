@@ -229,14 +229,25 @@ public static class ColorList
     #endregion
 
     private static Color parseColor(string colorString)
-    {    
-        if(ColorUtility.TryParseHtmlString(colorString, out Color color))
+    {
+        return parseColor(colorString, Color.white);
+    }
+
+    //returns the fallback when the string is missing or isn't a color
+    public static Color parseColor(string colorString, Color fallback)
+    {
+        if(!string.IsNullOrEmpty(colorString) && ColorUtility.TryParseHtmlString(colorString, out Color color))
         {
             return color;
         } else
         {
-            return Color.white;
+            return fallback;
         }
+    }
+
+    public static string toHexCode(Color color)
+    {
+        return "#" + ColorUtility.ToHtmlStringRGB(color);
     }
 
     private static Dictionary<string, Color> rubbleColorDict;
@@ -318,37 +329,33 @@ public class ColorReplaceSchema
     private readonly Dictionary<ColorReplacementSlot, Color> hair;
     private readonly Dictionary<ColorReplacementSlot, Color> shield;
 
-    public Color getColor(SpriteLayer section, ColorReplacementSlot slot)
+    private Dictionary<ColorReplacementSlot, Color> getDictBySpriteLayer(SpriteLayer spriteLayer)
     {
-        Dictionary<ColorReplacementSlot, Color> dict;
-
-        switch(section)
+        switch(spriteLayer)
         {
             case SpriteLayer.Weapon_Back:
             case SpriteLayer.Weapon_Front:
-                dict = weapon;
-                break;
+                return weapon;
             case SpriteLayer.Body:
-                dict = body;
-                break;
+                return body;
             case SpriteLayer.Cloak_Back:
             case SpriteLayer.Cloak_Front:
-                dict = cloak;
-                break;
+                return cloak;
             case SpriteLayer.Face:
-                dict = face;
-                break;
+                return face;
             case SpriteLayer.Hair:
-                dict = hair;
-                break;
+                return hair;
             case SpriteLayer.Shield_Back:
             case SpriteLayer.Shield_Front:
-                dict = shield;
-                break;
-
+                return shield;
             default:
-                return Color.black;
+                return weapon;
         }
+    }
+
+    public Color getColor(SpriteLayer section, ColorReplacementSlot slot)
+    {
+        Dictionary<ColorReplacementSlot, Color> dict = getDictBySpriteLayer(section);
 
         if(dict.ContainsKey(slot))
         {
@@ -357,6 +364,11 @@ public class ColorReplaceSchema
         {
             return Color.black;
         }
+    }
+
+    public void setColor(SpriteLayer section, ColorReplacementSlot slot, Color color)
+    {
+        getDictBySpriteLayer(section)[slot] = color;
     }
 
     public ColorReplaceSchema(  
@@ -429,6 +441,11 @@ public static class ColorSchemaList
 
     public static ColorReplaceSchema getSchema(string name)
     {
+        if(name == null || name.Contains(PartyManager.playerMarker))
+        {
+            return State.playerColorSchema;
+        }
+
         if(!colorSchemaDict.ContainsKey(name))
         {
             return new ColorReplaceSchema(); 
@@ -442,100 +459,22 @@ public static class ColorSchemaList
     {
         colorSchemaDict = new Dictionary<string, ColorReplaceSchema>();
 
-        colorSchemaDict.Add(MonsterNameList.disciplinarian, new ColorReplaceSchema(
-                                                                                weapon: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.B] = ColorList.Leather_BeltBrown,
-                                                                                    [ColorReplacementSlot.V] = ColorList.Cloth_PaleBlue,
-                                                                                    [ColorReplacementSlot.O] = ColorList.Wood_WeaponShaft
-                                                                                },
+        #region Disciplinarian
 
-                                                                                body: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
-                                                                                    [ColorReplacementSlot.G] = ColorList.Skin_LightBrown,
-                                                                                    [ColorReplacementSlot.B] = ColorList.Metal_Bronze,
-                                                                                    [ColorReplacementSlot.C] = ColorList.Metal_BronzeShadow,            
-                                                                                    [ColorReplacementSlot.M] = ColorList.Metal_Bronze,
-                                                                                    [ColorReplacementSlot.Y] = ColorList.Metal_BronzeShadow,
-                                                                                    [ColorReplacementSlot.O] = ColorList.Metal_Brass,
-                                                                                    [ColorReplacementSlot.V] = ColorList.Cloth_SuppressedBlue,
-                                                                                    [ColorReplacementSlot.T] = ColorList.Cloth_PaleBlue,
-                                                                                    [ColorReplacementSlot.S] = ColorList.Leather_DullGrey,
-                                                                                    [ColorReplacementSlot.P] = ColorList.Leather_BeltBrown,
-                                                                                },
+        colorSchemaDict.Add(MonsterNameList.disciplinarian, HumanAppearanceOptionList.generateColorReplaceSchemaByBodyType(BodyType.LovashiArmor));
 
-                                                                                hair: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
-                                                                                },
+        colorSchemaDict[MonsterNameList.disciplinarian].setColor(SpriteLayer.Body, ColorReplacementSlot.V, ColorList.Cloth_DarkerGrey);
+        colorSchemaDict[MonsterNameList.disciplinarian].setColor(SpriteLayer.Body, ColorReplacementSlot.T, ColorList.Cloth_LightGrey);
 
-                                                                                face: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
-                                                                                    [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
-                                                                                },
+        #endregion
 
-                                                                                cloak: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.O] = ColorList.Cloth_DeepRed,
-                                                                                    [ColorReplacementSlot.V] = ColorList.Metal_Bronze
-                                                                                },
-                                                                                
-                                                                                shield: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.B] = ColorList.Shield_Blue,
-                                                                                    [ColorReplacementSlot.T] = ColorList.Leather_BeltBrown,
-                                                                                    [ColorReplacementSlot.O] = ColorList.Shield_YellowTrim
-                                                                                }
-                                                                            ));
+        #region Spearman
 
-        colorSchemaDict.Add(MonsterNameList.spearman, new ColorReplaceSchema(
-                                                                                weapon: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.B] = ColorList.Metal_Bronze,
-                                                                                    [ColorReplacementSlot.V] = ColorList.Cloth_PaleBlue,
-                                                                                    [ColorReplacementSlot.O] = ColorList.Wood_WeaponShaft
-                                                                                },
+        colorSchemaDict.Add(MonsterNameList.spearman, HumanAppearanceOptionList.generateColorReplaceSchemaByBodyType(BodyType.LovashiArmor));
 
-                                                                                body: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
-                                                                                    [ColorReplacementSlot.G] = ColorList.Skin_LightBrown,
-                                                                                    [ColorReplacementSlot.B] = ColorList.Metal_Bronze,
-                                                                                    [ColorReplacementSlot.C] = ColorList.Metal_BronzeShadow,            
-                                                                                    [ColorReplacementSlot.M] = ColorList.Metal_Bronze,
-                                                                                    [ColorReplacementSlot.Y] = ColorList.Metal_BronzeShadow,
-                                                                                    [ColorReplacementSlot.O] = ColorList.Metal_Brass,
-                                                                                    [ColorReplacementSlot.V] = ColorList.Cloth_SuppressedBlue,
-                                                                                    [ColorReplacementSlot.T] = ColorList.Cloth_PaleBlue,
-                                                                                    [ColorReplacementSlot.S] = ColorList.Leather_DullGrey,
-                                                                                    [ColorReplacementSlot.P] = ColorList.Leather_BeltBrown,
-                                                                                },
+        colorSchemaDict[MonsterNameList.spearman].setColor(SpriteLayer.Body, ColorReplacementSlot.V, ColorList.Cloth_SuppressedBlue);
+        colorSchemaDict[MonsterNameList.spearman].setColor(SpriteLayer.Body, ColorReplacementSlot.T, ColorList.Cloth_PaleBlue);
 
-                                                                                hair: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
-                                                                                },
-
-                                                                                face: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.R] = ColorList.Skin_LightBrown,
-                                                                                    [ColorReplacementSlot.G] = ColorList.Hair_DarkBrown
-                                                                                },
-
-                                                                                cloak: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.O] = ColorList.Cloth_DeepRed,
-                                                                                    [ColorReplacementSlot.V] = ColorList.Metal_Bronze
-                                                                                },
-                                                                                
-                                                                                shield: new Dictionary<ColorReplacementSlot, Color>()
-                                                                                {
-                                                                                    [ColorReplacementSlot.B] = ColorList.Shield_Blue,
-                                                                                    [ColorReplacementSlot.T] = ColorList.Leather_BeltBrown,
-                                                                                    [ColorReplacementSlot.O] = ColorList.Shield_YellowTrim
-                                                                                }
-                                                                            ));
+        #endregion
     }
 }

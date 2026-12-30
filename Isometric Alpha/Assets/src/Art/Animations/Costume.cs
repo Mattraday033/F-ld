@@ -277,6 +277,16 @@ public class Costume: IAppearance
     public readonly HairType hairType;
     public readonly CloakType cloakType;
 
+    public readonly MaterialType weaponMaterial;
+    public readonly MaterialType armorMaterial;
+    public readonly MaterialType secondaryArmorMaterial;
+    public readonly MaterialTypeApplicationLogic materialTypeApplicationLogic;
+
+    public readonly ColorReplaceSchema _ColorReplaceSchema;
+
+    public ColorReplaceSchema colorReplaceSchema => 
+    materialTypeApplicationLogic(weaponMaterial, armorMaterial, secondaryArmorMaterial, _ColorReplaceSchema);
+
     private bool _Large;
     public bool large
     {
@@ -300,6 +310,11 @@ public class Costume: IAppearance
                         FacialFeatureType facialFeatureType = FacialFeatureType.None,
                         HairType hairType = HairType.Bald,
                         CloakType cloakType = CloakType.None,
+                        MaterialType weaponMaterial = MaterialType.Bronze,
+                        MaterialType armorMaterial = MaterialType.Bronze,
+                        MaterialType secondaryArmorMaterial = MaterialType.Bronze,
+                        MaterialTypeApplicationLogic materialTypeApplicationLogic = null,
+                        ColorReplaceSchema colorReplaceSchema = null,
                         bool large = false
                     )
     {
@@ -310,14 +325,19 @@ public class Costume: IAppearance
         this.hairType = hairType;
         this.cloakType = cloakType;
 
+        this.weaponMaterial = weaponMaterial;
+        this.armorMaterial = armorMaterial;
+        this.secondaryArmorMaterial = secondaryArmorMaterial;
+        this.materialTypeApplicationLogic = materialTypeApplicationLogic != null ? 
+                                            materialTypeApplicationLogic : 
+                                            MaterialTypeApplicationLogicList.enemyMaterialLogic;
+
+        this._ColorReplaceSchema = colorReplaceSchema != null ? colorReplaceSchema : ColorSchemaList.getSchema(MonsterNameList.spearman);
+
         this._Large = large;
     }
 
     #region Sprites/Colors
-    private ColorReplaceSchema getColorSchema()
-    {
-        return ColorSchemaList.getSchema(MonsterNameList.spearman);
-    }
 
     private WeaponPose getWeaponPose(CharacterAnimationType animationType)
     {
@@ -499,7 +519,7 @@ public class Costume: IAppearance
 
         if(updateColors)
         {
-            rendererList.interpretSchema(getColorSchema());
+            rendererList.interpretSchema(colorReplaceSchema);
         }
 
         SpritePath bodyPath = getSpritePath(SpriteLayer.Body, type);
@@ -527,7 +547,7 @@ public class Costume: IAppearance
 
         headshotDisplay.bodyImage.sprite = HeadshotDisplay.getHeadSprite(bodyType);
 
-        headshotDisplay.interpretSchema(getColorSchema());
+        headshotDisplay.interpretSchema(colorReplaceSchema);
     }
 
     #endregion

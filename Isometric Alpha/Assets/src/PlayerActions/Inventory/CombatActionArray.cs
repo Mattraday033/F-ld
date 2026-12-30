@@ -29,8 +29,29 @@ public class CombatActionArray : StatBoostSourceCombiner
 
     public readonly static UnityEvent OnCombatActionArrayChange = new UnityEvent(); 
 
-    public WeaponAppearanceType _WeaponAppearanceType = WeaponAppearanceType.None;
-    public WeaponAppearanceType weaponAppearanceType 
+    private Weapon firstWeaponInArray => combatActions.Select(combatAction => combatAction?.sourceItem as Weapon)
+                                        .FirstOrDefault(weapon => weapon != null);
+
+    private Weapon _LastUsedWeapon;
+
+    public Weapon lastUsedWeapon
+    {
+        get
+        {
+            if(_LastUsedWeapon == null)
+            {
+                _LastUsedWeapon = firstWeaponInArray;
+            }
+
+            return _LastUsedWeapon;
+        }
+        set
+        {
+            _LastUsedWeapon = value;
+        }
+    }
+
+    public MaterialType weaponMaterial
     {
         get
         {
@@ -42,28 +63,29 @@ public class CombatActionArray : StatBoostSourceCombiner
                 //     return WeaponAppearanceType.Special;
                 default:
                 
-                    if(_WeaponAppearanceType == WeaponAppearanceType.None)
-                    {
-                        _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
-                    }
-
-                    return _WeaponAppearanceType == WeaponAppearanceType.None ? WeaponAppearanceType.Unarmed : _WeaponAppearanceType;   
+                    return lastUsedWeapon != null ?
+                            lastUsedWeapon.materialType :
+                            MaterialType.Bronze;
             }
-        }
-        set 
-        {
-            _WeaponAppearanceType = value;
         }
     }
 
-    private WeaponAppearanceType firstWeaponAppearanceTypeInArray
+    public WeaponAppearanceType weaponAppearanceType
     {
         get
         {
-            return combatActions.Select(combatAction => combatAction?.sourceItem as Weapon)
-                                        .Where(sourceItem => sourceItem != null)
-                                        .Select(sourceItem => sourceItem.weaponAppearanceType)
-                                        .FirstOrDefault(type => type != WeaponAppearanceType.None);
+            switch(PlayerStateManager.currentActivity)
+            {
+                // case CurrentActivity.Intimidating:
+                // case CurrentActivity.Cunning:
+                // case CurrentActivity.Observing:
+                //     return WeaponAppearanceType.Special;
+                default:
+                
+                    return lastUsedWeapon != null ?
+                            lastUsedWeapon.weaponAppearanceType :
+                            WeaponAppearanceType.Unarmed;
+            }
         }
     }
 
@@ -197,9 +219,12 @@ public class CombatActionArray : StatBoostSourceCombiner
 
         combatActions[slotIndex] = null;
 
-        if(!combatActions.Any(action => (action?.sourceItem as Weapon)?.weaponAppearanceType == _WeaponAppearanceType))
+        //once the last used weapon is gone, weaponAppearanceType picks a new one the next time it's read.
+        //Compared by key, as some actions hand back a new copy of their weapon each time
+        if(_LastUsedWeapon != null &&
+            !combatActions.Any(action => action?.sourceItem is Weapon weapon && weapon.getKey().Equals(_LastUsedWeapon.getKey())))
         {
-            _WeaponAppearanceType = firstWeaponAppearanceTypeInArray;
+            _LastUsedWeapon = null;
         }
 
         if(!LoadSaveFile.midLoad &&

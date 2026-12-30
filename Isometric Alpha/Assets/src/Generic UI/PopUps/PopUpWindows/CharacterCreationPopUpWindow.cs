@@ -14,8 +14,6 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
     private static CharacterCreationPopUpWindow instance;
 
-    public SpriteLayerRendererList characterSprite;
-
     public TMP_InputField nameField;
 
     public AllyStats currentStats;
@@ -67,7 +65,6 @@ public class CharacterCreationPopUpWindow : PopUpWindow
                 EventSystem.current.currentSelectedGameObject == getInstanceCC().nameField.gameObject;
     }
 
-
     private void Awake()
     {
         if (instance != null)
@@ -86,10 +83,15 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         HeadlessLogger.LogEvent("CharacterCreation.Opened");
     }
 
-    void Update()
+    private void Start()
     {
-        KeyPressManager.updateKeyBools();
+        updateExampleColorSchema();
     }
+
+    // void Update()
+    // {
+    //     KeyPressManager.updateKeyBools();
+    // }
 
     //The settings (Esc) and accept-input (Return) keys leave the name field; the MainMenu actions call this.
     //Returns whether the field was focused.
@@ -188,8 +190,6 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
         pointsToSpendDisplay.text = "" + pointsToSpend;
 
-        updatePortraitSpriteImages();
-
         statPageTitle.text = currentPrimaryStatPage.ToString() + ":";
         statAmount.text = "" + getStatAmount();
 
@@ -208,11 +208,6 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         statCombatDescription.text = currentPrimaryStatPage.getPrimaryStatCharGenCombatDescription();
         statDialogueDescription.text = currentPrimaryStatPage.getPrimaryStatCharGenDialogueDescription();
         statMobilityDescription.text = currentPrimaryStatPage.getPrimaryStatCharGenMobilityDescription();
-    }
-
-    private void updatePortraitSpriteImages()
-    {
-        portraitImage.sprite = getPortrait();
     }
 
     public void setInteractability()
@@ -312,6 +307,7 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
         SaveBlueprint cleanSaveBlueprint = SaveHandler.getCleanSlateSave();
         cleanSaveBlueprint.playerPortraitName = HumanAppearanceOptionList.portraitSpriteNameList[portraitNameIndex];
+        cleanSaveBlueprint.playerColorWrapper = new ColorWrapper(cleanSaveBlueprint.playerPortraitName, getChosenColorSchema());
         cleanSaveBlueprint.partyMemberStats = new StatsWrapper[]{ new StatsWrapper(player)};
 
         Dictionary<string, bool> startingFlags = new Dictionary<string, bool>();
@@ -421,22 +417,50 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         }
     }
 
+    #region ColorReplaceSchema/SpriteLayerRendererList 
+
+    public SpriteLayerRendererList characterSprite;
+
+    private void updateExampleColorSchema()
+    {
+        portraitImage.sprite = portraitSprite;
+        clothColorOneExample.color = clothColorOne;
+        clothColorTwoExample.color = clothColorTwo;
+        hairColorExample.color = hairColor;
+        skinColorExample.color = skinColor;
+
+        characterSprite.interpretSchema(getChosenColorSchema());
+    }
+
+    private ColorReplaceSchema getChosenColorSchema()
+    {
+        return HumanAppearanceOptionList.generatePlayerColorSchema(skinColor, hairColor, clothColorOne, clothColorTwo);
+    }
+
+    #endregion
+
     #region Portrait
 
-    public int portraitNameIndex = HumanAppearanceOptionList.randomPortraitIndex+1;
-
-    private Sprite getPortrait()
+    private int _PortraitNameIndex = HumanAppearanceOptionList.randomPortraitIndex;
+    public int portraitNameIndex
     {
-        return SpriteUtil.loadSpriteFromResources(PrefabNames.portraitFolder + HumanAppearanceOptionList.portraitSpriteNameList[portraitNameIndex]);
-    }
+        get
+        {
+            return _PortraitNameIndex;
+        }
+        set
+        {
+            _PortraitNameIndex = value;
+            updateExampleColorSchema();
+        }
+    } 
+    private Sprite portraitSprite => SpriteUtil.loadSpriteFromResources(PrefabNames.portraitFolder + HumanAppearanceOptionList.portraitSpriteNameList[portraitNameIndex]);
 
     public void incrementPortraitIndex()
     {
         portraitNameIndex = portraitNameIndex >= HumanAppearanceOptionList.portraitSpriteNameList.Length-1 ?
-                            portraitNameIndex = 0 : 
+                            0 :
                             portraitNameIndex+1;
-
-        updatePortraitSpriteImages();
     }
 
     public void decrementPortraitIndex()
@@ -444,42 +468,93 @@ public class CharacterCreationPopUpWindow : PopUpWindow
         portraitNameIndex = portraitNameIndex <= 0 ?
                             HumanAppearanceOptionList.portraitSpriteNameList.Length-1 : 
                             portraitNameIndex-1;
+    }
 
-        updatePortraitSpriteImages();
+    #endregion
+
+    #region Cloth Color 1
+
+    public Image clothColorOneExample;
+    private int _ClothColorOneIndex = HumanAppearanceOptionList.randomClothColorIndex;
+    public int clothColorOneIndex
+    {
+        get
+        {
+            return _ClothColorOneIndex;
+        }
+        set
+        {
+            _ClothColorOneIndex = value;
+            updateExampleColorSchema();
+        }
+    }
+    private Color clothColorOne => HumanAppearanceOptionList.clothColors[clothColorOneIndex];
+
+    public void incrementclothColorOneIndex()
+    {
+        clothColorOneIndex = clothColorOneIndex >= HumanAppearanceOptionList.clothColors.Count-1 ?
+                            0 :
+                            clothColorOneIndex+1;
+    }
+
+    public void decrementclothColorOneIndex()
+    {
+        clothColorOneIndex = clothColorOneIndex <= 0 ?
+                            HumanAppearanceOptionList.clothColors.Count-1 :
+                            clothColorOneIndex-1;
     }
     #endregion
 
-    #region Cloth Color
+    #region Cloth Color 2
 
-    public int clothColorIndex;
-
-    private Color getClothColor()
+    public Image clothColorTwoExample;
+    private int _ClothColorTwoIndex = HumanAppearanceOptionList.randomClothColorIndex;
+    public int clothColorTwoIndex
     {
-        return HumanAppearanceOptionList.clothColors[clothColorIndex];
+        get
+        {
+            return _ClothColorTwoIndex;
+        }
+        set
+        {
+            _ClothColorTwoIndex = value;
+            updateExampleColorSchema();
+        }
     }
+    private Color clothColorTwo => HumanAppearanceOptionList.clothColors[clothColorTwoIndex];
 
-    public void incrementClothColorIndex()
+    public void incrementclothColorTwoIndex()
     {
-        clothColorIndex = clothColorIndex >= HumanAppearanceOptionList.clothColors.Count-1 ?
+        clothColorTwoIndex = clothColorTwoIndex >= HumanAppearanceOptionList.clothColors.Count-1 ?
                             0 :
-                            clothColorIndex+1;
+                            clothColorTwoIndex+1;
     }
 
-    public void decrementClothColorIndex()
+    public void decrementclothColorTwoIndex()
     {
-        clothColorIndex = clothColorIndex <= 0 ?
+        clothColorTwoIndex = clothColorTwoIndex <= 0 ?
                             HumanAppearanceOptionList.clothColors.Count-1 :
-                            clothColorIndex-1;
+                            clothColorTwoIndex-1;
     }
     #endregion
 
     #region Hair Color
 
-    public int hairColorIndex;
+    public Image hairColorExample;
+    private Color hairColor => HumanAppearanceOptionList.hairColors[hairColorIndex];
 
-    private Color getHairColor()
+    private int _HairColorIndex = HumanAppearanceOptionList.randomHairColorIndex;
+    public int hairColorIndex
     {
-        return HumanAppearanceOptionList.hairColors[hairColorIndex];
+        get
+        {
+            return _HairColorIndex;
+        }
+        set
+        {
+            _HairColorIndex = value;
+            updateExampleColorSchema();
+        }
     }
 
     public void incrementHairColorIndex()
@@ -499,11 +574,21 @@ public class CharacterCreationPopUpWindow : PopUpWindow
 
     #region Skin Color
 
-    public int skinColorIndex;
+    public Image skinColorExample;
+    private Color skinColor => HumanAppearanceOptionList.skinColors[skinColorIndex];
 
-    private Color getSkinColor()
+    private int _SkinColorIndex = HumanAppearanceOptionList.randomSkinColorIndex;
+    public int skinColorIndex
     {
-        return HumanAppearanceOptionList.skinColors[skinColorIndex];
+        get
+        {
+            return _SkinColorIndex;
+        }
+        set
+        {
+            _SkinColorIndex = value;
+            updateExampleColorSchema();
+        }
     }
 
     public void incrementSkinColorIndex()

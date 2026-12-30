@@ -22,6 +22,10 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
     public string playerPortraitName = NPCNameList.thatch;
     public string playerSpriteName = NPCNameList.thatch;
 
+    //a null here would otherwise fail the whole save's deserialization, as a struct can't hold one
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    public ColorWrapper playerColorWrapper;
+
 	public string currentZone;
 	public string currentLocation;
 	public Vector3Int playerCell;
@@ -78,6 +82,7 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
 
         saveBlueprint.playerPortraitName = State.playerPortraitName;
         saveBlueprint.playerSpriteName = State.playerSpriteName;
+        saveBlueprint.playerColorWrapper = new ColorWrapper(State.playerPortraitName, State.playerColorSchema);
 
 		saveBlueprint.terrainHidden = State.terrainHidden;
 
@@ -148,6 +153,7 @@ public class SaveBlueprint : IDescribable, ISortable, IDescribableInBlocks, ICom
 
         this.playerPortraitName = GetFromJson.getElementFromJson(this.saveName, nameof(playerPortraitName), jsonDynamic, SaveDefaultValues.defaultPortraitName);
         this.playerSpriteName = GetFromJson.getElementFromJson(this.saveName, nameof(playerSpriteName), jsonDynamic, SaveDefaultValues.defaultSpriteName);
+        this.playerColorWrapper = GetFromJson.getElementFromJson<ColorWrapper>(this.saveName, nameof(playerColorWrapper), jsonDynamic, default(ColorWrapper));
 
 		this.currentZone = GetFromJson.getElementFromJson(this.saveName, nameof(currentLocation), jsonDynamic, SaveDefaultValues.defaultZoneName);
 		this.currentLocation = GetFromJson.getElementFromJson(this.saveName, nameof(currentLocation), jsonDynamic, SaveDefaultValues.defaultLocationName);
